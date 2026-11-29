@@ -26,8 +26,8 @@ html.dark .mh-leaf{color:#d9cfb6}
 .mh-go{background:var(--gold);color:var(--deep);border:0;border-radius:999px;padding:11px 22px;font-weight:800!important;font-size:15px!important;display:flex;align-items:center;gap:6px}
 .mh-go svg{width:14px;height:14px;fill:currentColor}
 /* لما تنزل لتحت: سطر «أكمل» صغير ثابت فوق */
-.mh-mini{position:fixed;top:calc(var(--tb-h,64px) + env(safe-area-inset-top,0px));left:0;right:0;z-index:30;margin:0;background:var(--deep);padding:10px 18px;transform:translateY(-120%);transition:transform .2s;box-shadow:0 8px 20px #0003}
-#mushafView.mh-scrolled .mh-mini{transform:none}
+.mh-mini{position:fixed;top:var(--tb-h,64px);left:0;right:0;z-index:30;margin:0;background:var(--deep);padding:10px 18px;transform:translateY(-120%);visibility:hidden;transition:transform .2s,visibility .2s;box-shadow:0 8px 20px #0003}
+/* الشريط الصغير: الشريط العلوي (--tb-h) فيه مسافة النوتش أصلًا، فمنزوّدهاش تاني (كانت بتطلّع حتة منه تحت الشريط وهو مخفي على الآيفون) */#mushafView.mh-scrolled .mh-mini{transform:none;visibility:visible}
 html:not([data-view="mushaf"]) .mh-mini{display:none}
 /* شريط الأجزاء = الختمة */
 .mh-jz{padding:16px 18px 6px}

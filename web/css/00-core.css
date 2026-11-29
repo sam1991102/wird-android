@@ -1131,7 +1131,7 @@ html.dark .qk-h h2{color:var(--gold-2)}
 .qk-bar{height:8px;border-radius:var(--rd-pill);background:var(--line);overflow:hidden}.qk-bar i{display:block;height:100%;background:var(--gold);border-radius:inherit}
 .mp-rep{display:inline-flex;align-items:center;gap:var(--s2);height:40px;min-width:40px;padding:0 var(--s8);border-radius:var(--rd-pill);border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;font:700 13px var(--font-ui)}.mp-rep.on{background:var(--gold);border-color:var(--gold);color:var(--deep)}.mp-rep .ic{width:18px;height:18px}
 #quranCard[hidden]{display:none!important}
-.qk{margin-block:var(--s12)}
+/* بطاقة المصحف في الرئيسية مسافة عادية؛ الهامش السالب للصفحة #mushafView بس */.container.qk{margin-block:var(--s12)}
 .qk #khatma{margin:0}.qk .kh-card{border:0!important;box-shadow:none!important;background:none!important;padding:var(--s12) 0 0!important;border-top:1px solid var(--line)!important;border-radius:0!important}
 .qk .kh-card .kh-k{color:var(--gold-ink)}html.dark .qk .kh-card .kh-k{color:var(--gold-2)}
 .kd-tile{display:flex;align-items:center;gap:var(--s14);width:calc(100% - 32px);margin:var(--s12) auto;padding:var(--s10);border:1px solid var(--line);border-radius:var(--rd-l);background:var(--paper);color:inherit;text-align:start;cursor:pointer;font:inherit}
