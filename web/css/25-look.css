@@ -192,3 +192,13 @@ html.art-wc #homeAlerts:has(.da-card:not(.sky-night):not(.sky-sunset):not(.sky-d
 .da-st:not(.is-now) .da-dot{fill:transparent;stroke:color-mix(in srgb,var(--da-gold) 55%,transparent);stroke-width:1.25}
 .da-st:not(.is-now){color:var(--da-gold)}
 .da-st.is-past{opacity:.5}
+/* مساحة لمس ٤٠ بكسل على الأقل للأزرار الصغيرة (سهولة الاستخدام) */
+#installBtn.tb-inst{min-height:40px!important;height:40px}
+.qk-dl{min-height:40px}
+/* المصحف: أرقام الأجزاء ٦ في الصف وطول لمس ٤٠ بدل ١٥ رقم صغير */
+#mushafView .mh-strip{grid-template-columns:repeat(6,1fr)}
+#mushafView .mh-strip>button{min-height:40px}
+/* بطاقة المصحف في الرئيسية: «تحميل للقراءة بدون إنترنت» رابط هادي مش زرار بارز */
+.qk-dl{border-color:transparent;padding-inline:var(--s4);text-decoration:underline;text-underline-offset:3px;opacity:.75}
+/* «وِردي الخاص» أول قسم لما يكون فيه أذكار محفوظة (ui/core/49-web-home.js) */
+.l2-sh .l2-shb.is-mine-on{order:-1}

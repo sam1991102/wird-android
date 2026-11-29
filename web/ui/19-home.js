@@ -62,7 +62,7 @@ function render(box){if(!box)return;var t=null;try{t=prayerDay(0).t}catch(e){}
   {k:"evening",n:"المساء",at:t.asr,from:t.asr,to:t.isha,ic:"moon",rx:/المساء/},
   {k:"sleep",n:"النوم",at:t.isha,from:t.isha,to:t.fajr+24,ic:"zz",rx:/النوم/}];
  var night=now<t.fajr||now>=t.isha,cur=night?"sleep":now>=t.asr?"evening":now>=t.sunrise+1/3&&now<t.dhuhr-1/6?"duha":"morning",sun=pos(now);
- var g='<svg class="da-svg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="مسار اليوم">'
+ var g='<svg class="da-svg" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="مسار اليوم">'
   +'<path class="da-track" d="'+arc(0,1)+'"/>'+(night?"":'<path class="da-done" d="'+arc(0,sun)+'"/>');
  if(!night&&now<t.maghrib){var s=pt(sun);/* بعد المغرب الشمس غربت: مفيش نقطة شمس */g+='<circle class="da-sun" cx="'+s[0].toFixed(1)+'" cy="'+s[1].toFixed(1)+'" r="5"/>'}
  st.forEach(function(x){var p=pt(pos(x.at)),on=x.k===cur,past=!on&&now>=t.fajr&&now<t.isha+24&&(x.k==="morning"?now>=t.sunrise+1/3:x.k==="duha"?now>=t.dhuhr-1/6:x.k==="evening"?now>=t.isha:false),r=on?21:16;

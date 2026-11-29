@@ -50,3 +50,4 @@ function paint(){var n=pick(),el=document.getElementById("surahDay");
 __wOnDom(paint);__wEvery(60,paint);
 })();
 
+/*mine-first*/(function(){function f(){var t=document.querySelector('.l2-sh .l2-si[data-t^="وِردي"]');if(!t)return;var b=t.closest(".l2-shb");if(!b)return;var on=!/^[٠0]\s/.test((b.querySelector("small,.l2-ss,span:last-child")||b).textContent.replace(/^.*?الخاص/,"").trim());if(b.classList.contains("is-mine-on")!==on)b.classList.toggle("is-mine-on",on)}window.__wOnDom&&__wOnDom(f);f()})();
