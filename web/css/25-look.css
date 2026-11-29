@@ -172,6 +172,13 @@ html.art-wc #ayCard::after{background-image:url(/art/wc-moon.webp);width:96px;he
 html.art-wc #surahDay::after{background-image:url(/art/wc-moon.webp);width:72px;height:72px;inset-inline-end:132px;top:50%;transform:translateY(-50%);opacity:.65}
 html.art-wc #webWelcome::after{background-image:url(/art/wc-mosque.webp);width:200px;height:150px;inset-inline-end:40%;bottom:0;opacity:.5;background-position:bottom center}
 html.art-wc.dark :is(#ratbCard,#ayCard,#surahDay,#webWelcome)::after{opacity:.55}
+/* رسمة الوقت في بطاقة «وقتها الآن» في الأذكار: شروق للصباح، غروب للمساء، هلال للنوم، سجادة وسبحة لبعد الصلاة */
+html.art-wc .l2-now{position:relative;overflow:hidden;isolation:isolate}
+html.art-wc .l2-now::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:no-repeat center/contain;width:120px;top:var(--s8);bottom:var(--s8);inset-inline-end:var(--s40);opacity:.9}
+html.art-wc .l2-now[data-go="morning"]::after{background-image:url(/art/wc-sunrise.webp)}
+html.art-wc .l2-now[data-go="evening"]::after{background-image:url(/art/wc-sunset.webp)}
+html.art-wc .l2-now[data-go="sleep"]::after{background-image:url(/art/wc-night.webp)}
+html.art-wc .l2-now[data-go="prayer"]::after{background-image:url(/art/wc-rug.webp)}
 /* الجامع المائي في التطبيق كمان: على أفق سما المواقيت، وجنب عنوان الأذكار */
 html.art-wc #prayer .prayer-head{isolation:isolate}
 html.art-wc #prayer .prayer-head::after{content:"";position:absolute;z-index:0;pointer-events:none;background:url(/art/wc-mosque.webp) no-repeat bottom center/contain;width:150px;height:112px;inset-inline-end:var(--s12);bottom:0;opacity:.6}

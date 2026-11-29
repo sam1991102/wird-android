@@ -17,6 +17,22 @@
    "type": "image/webp"
   },
   {
+   "name": "art/wc-sunrise.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-sunset.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-night.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-rug.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/wc-mosque.webp",
    "type": "image/webp"
   },

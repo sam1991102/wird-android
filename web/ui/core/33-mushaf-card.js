@@ -21,8 +21,12 @@ function top(){ensure();var last=+G("wird-mushaf-page",0),sura=G("wird-mushaf-su
    '<span class="qk-meta"><b>'+(sura?"سورة "+sura:"أكمل القراءة")+'</b><small>صفحة '+AR(last)+(jz?" · الجزء "+AR(jz):"")+'</small>'+
    '<span class="qk-prog" role="img" aria-label="'+AR(Math.round(last/6.04))+'٪ من المصحف"><i style="width:'+(last/6.04).toFixed(1)+'%"></i></span></span>'+
    '<span class="qk-go" aria-hidden="true">تابع</span></button>'}
+ /* أول مرة (لسه مقراش): نفس البطاقة بس «ابدأ من الفاتحة»، بدل ما البطاقة تبان عنوان لوحده */
+ else h+='<button type="button" class="qk-cont" data-q="cont"><span class="qk-leaf" aria-hidden="true"><span class="qk-ln"></span></span>'+
+   '<span class="qk-meta"><b>ابدأ من الفاتحة</b><small>صفحة ١ · الجزء ١</small></span>'+
+   '<span class="qk-go" aria-hidden="true">ابدأ</span></button>';
  tp.innerHTML=h;
- if(last&&window.__mushafLeaf)__mushafLeaf(last).then(function(r){var ln=tp.querySelector(".qk-ln");if(!ln||!r||!r.t)return;
+ if(window.__mushafLeaf)__mushafLeaf(last||1).then(function(r){var ln=tp.querySelector(".qk-ln");if(!ln||!r||!r.t)return;
   ln.textContent=r.t.split(/\s+/).slice(0,14).join(" ")+"…";ln.parentNode.classList.add("on")})}
 function place(){ensure();var v=document.documentElement.dataset.view||"home",kh=document.getElementById("khatma");if(kh&&kh.parentNode!==el)el.appendChild(kh);
  var mv=document.getElementById("mushafView"),hp=document.getElementById("homePlus")||document.querySelector(".hero");
