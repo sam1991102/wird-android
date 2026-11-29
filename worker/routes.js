@@ -56,8 +56,8 @@ function qibla(la,lo){const r=Math.PI/180,K=[21.4225,39.8262],dl=(K[1]-lo)*r,y=M
 const NAV=[["/","الرئيسية"],["/الأذكار","الأذكار"],["/القرآن-الكريم","القرآن"],["/"+PRAY_ROOT,"المواقيت"],["/اتجاه-القبلة","القبلة"],["/التقويم-الهجري","التقويم الهجري"],["/عداد-التسبيح","السبحة"]];
 const APK_URL="https://github.com/sam1991102/wird-android/releases/latest/download/wird.apk";
 function siteShell(o){const cur=o.path||"";
- return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${esc(o.title)}</title><meta name="description" content="${esc(o.desc)}"><link rel="canonical" href="${o.url}">
+ return `<!doctype html><html lang="${o.lang||"ar"}" dir="${o.lang==="en"?"ltr":"rtl"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(o.title)}</title><meta name="description" content="${esc(o.desc)}"><link rel="canonical" href="${o.url}">${o.alt||""}
 <meta property="og:type" content="${o.ogType||"website"}"><meta property="og:site_name" content="وِرد"><meta property="og:locale" content="ar_AR"><meta property="og:title" content="${esc(o.ogTitle||o.title)}"><meta property="og:description" content="${esc(o.desc)}"><meta property="og:url" content="${o.url}"><meta property="og:image" content="${o.img||o.origin+"/landing/home.jpg"}">${o.img?'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">':""}
 <meta name="theme-color" content="#08402a"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/tajawal-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css">
@@ -151,11 +151,19 @@ function articlePage(a,origin){const url=origin+enc("/"+ART_ROOT+"/"+a.slug);
   const ld={"@context":"https://schema.org","@type":"Article","headline":a.title,"inLanguage":"ar","mainEntityOfPage":url,"publisher":{"@type":"Organization","name":"وِرد"}};
   return siteShell({origin,path:"/"+ART_ROOT,url,title:a.title+" | وِرد",desc:a.lead,ogType:"article",ld:[ld],body:`<div class="w pg info ar"><nav class="pg-crumb" aria-label="مسار التنقل"><a href="/">وِرد</a> · <a href="${enc("/"+ART_ROOT)}">مقالات</a></nav><h1>${esc(a.title)}</h1><p class="pg-lead">${esc(a.lead)}</p>${artBody(a)}</div>`})}
 /* ===== English: صفحة تعريف بالإنجليزي /en ===== */
+/* النسخة العربي (الرئيسية) والإنجليزي (/en) نفس الموقع بلغتين: hreflang بيعرّف جوجل بده */
+const LANG_ALT=o=>'<link rel="alternate" hreflang="ar" href="'+o+'/"><link rel="alternate" hreflang="en" href="'+o+'/en"><link rel="alternate" hreflang="x-default" href="'+o+'/">';
+/* llms.txt: تعريف قصير بوِرد وأهم صفحاته لمحركات البحث بالذكاء الاصطناعي (ChatGPT وغيره) */
+function llms(o){const L=(t,u,d)=>"- ["+t+"]("+o+enc(u)+")"+(d?": "+d:"");
+  return ["# وِرد (Wird)","","> تطبيق ويب عربي مجاني للأذكار ومواقيت الصلاة والقرآن الكريم. كل ذكر معاه مصدره من القرآن والسنة. من غير إعلانات ولا حساب، وبيشتغل من غير إنترنت. Free Arabic web app for adhkar, prayer times and the Quran.","",
+   "## الأذكار",...Object.keys(ROUTES).filter(c=>CAT_SLUG[c]&&ADHKAR.some(x=>x.cat===c)).map(c=>L(TITLE[c]||ROUTES[c],catPath(c),"مكتوبة كاملة بالتشكيل مع العدد والمصدر")),"",
+   "## الصلاة والقرآن",L("مواقيت الصلاة","/"+PRAY_ROOT,"مواقيت اليوم لكل مدينة مع الأذان"),L("القرآن الكريم","/"+QROOT,"المصحف كامل بالرسم العثماني، وصفحة لكل سورة"),L("اتجاه القبلة","/اتجاه-القبلة"),L("التقويم الهجري","/التقويم-الهجري"),L("عداد التسبيح","/عداد-التسبيح"),L("الإذاعة","/الإذاعة","إذاعة القرآن الكريم"),"",
+   "## عن وِرد",L("المقالات","/مقالات"),L("تنزيل التطبيق","/download"),L("English","/en"),""].join("\n")}
 function enPage(origin){
   const body=`<div class="w pg info" dir="ltr" lang="en"><h1>Wird: daily adhkar, prayer times and the Quran</h1><p class="pg-lead">Wird is a free Arabic app for Muslims: morning and evening adhkar with a counter, accurate prayer times with the adhan, the Qibla direction, and the full Quran. No ads, no account, and it works offline.</p>
 <h2>What you get</h2><ul><li>Adhkar from the Quran and Sunnah, each with its source</li><li>Prayer times for your city, with an adhan alert for every prayer</li><li>Qibla compass, Hijri calendar and a tasbih counter</li><li>The full Quran in Uthmani script, with tafsir and recitation</li></ul>
 <p>The adhkar and Quran text are in Arabic.</p><p><a class="b b-gold" href="/">Open Wird</a> <a class="b b-line" href="/download">Download the app</a></p></div>`;
-  return siteShell({origin,path:"/en",url:origin+"/en",title:"Wird: daily adhkar, prayer times and the Quran",desc:"Free Arabic app with morning and evening adhkar, prayer times with adhan, Qibla and the full Quran. No ads, works offline.",body});
+  return siteShell({origin,lang:"en",alt:LANG_ALT(origin),path:"/en",url:origin+"/en",title:"Wird: daily adhkar, prayer times and the Quran",desc:"Free Arabic app with morning and evening adhkar, prayer times with adhan, Qibla and the full Quran. No ads, works offline.",body});
 }
 /* شريط التعريف في رئيسية الويب (ui/core/49-web-home.js بيظبطه ويربط أزراره). بييجي في HTML عشان ما يحصلش زقّ للصفحة (CLS) */
 const WEB_BAND='<section id="webWelcome" class="ww" data-v="home" aria-labelledby="wwH"><button type="button" class="ww-x icon-btn" aria-label="إخفاء التعريف">✕</button><div class="ww-copy"><h2 id="wwH" class="ww-h">أذكارك ومواقيت صلاتك ومصحفك، في مكان واحد</h2><p class="ww-resume" hidden></p><p class="ww-p">من القرآن والسنة، وكل ذكر معاه مصدره. مجاني، ومن غير إعلانات ولا حساب، وبيشتغل من غير إنترنت.</p><div class="ww-act"><button type="button" class="btn btn-primary ww-go" data-focus="morning">ابدأ أذكار الصباح</button><a class="btn btn-ghost" href="/download">نزّل التطبيق</a></div></div><nav class="ww-cats" aria-label="أقسام الأذكار">'+[["morning","الصباح"],["evening","المساء"],["sleep","النوم"],["prayer","بعد الصلاة"],["wake","الاستيقاظ"],["travel","السفر"]].map(c=>'<button type="button" class="ww-c" data-focus="'+c[0]+'">أذكار '+c[1]+'</button>').join("")+'<button type="button" class="ww-c ww-all" data-ww="lib">كل الأذكار</button></nav></section><script>try{if(localStorage.getItem("wird-ww-off")==="1"||matchMedia("(display-mode: standalone)").matches)document.getElementById("webWelcome").remove()}catch(e){}</script>';
@@ -170,6 +178,10 @@ function appHtml(origin,o){let html=FILES["index.html"][1].split(OLD_ORIGIN).joi
     html=html.replace(/(<link rel="canonical" href=")[^"]*/,"$1"+url).replace(/(<meta property="og:url" content=")[^"]*/,"$1"+url);
     if(o.seo)html=html.replace('<div id="toast"',o.seo+'\n<div id="toast"')}
   html=html.replace('<main id="main">','<main id="main">'+WEB_BAND);
+  if(!o.cat&&!o.path)html=html.replace('</head>',LANG_ALT(origin)+'</head>');
+  if(o.ld)html=html.replace('</head>',ld(o.ld)+'</head>');
+  /* عنوان رئيسي واحد بس: لو الصفحة ليها عنوانها (seo أو صفحة قسم)، العنوان العام المخفي بيبقى فقرة */
+  if((html.match(/<h1[\s>]/g)||[]).length>1)html=html.replace(/<h1 id="pageH1"([^>]*)>([\s\S]*?)<\/h1>/,'<p id="pageH1"$1>$2</p>');
   const boot={slugs:CAT_SLUG,views:VIEW_PATH,...(o.cat?{cat:o.cat}:{}),...(o.boot||{})};
   return html.replace('</head>','<script>window.__wirdBoot='+JSON.stringify(boot).replace(/</g,"\\u003c")+'</script></head>')}
 async function appRoute(dp,origin,ctx){
@@ -191,6 +203,7 @@ async function appRoute(dp,origin,ctx){
     seo:seoBox("القرآن الكريم",'<ol>'+SUR_N.map((n,i)=>'<li><a href="'+enc("/"+surSlug(i))+'">سورة '+esc(n)+'</a></li>').join("")+'</ol>')});
   if(dp.startsWith("سورة-")){const i=SUR_N.findIndex((n,j)=>surSlug(j)===dp);if(i<0)return null;const vs=await surahText(i,ctx);
     return appHtml(origin,{path:"/"+surSlug(i),title:"سورة "+SUR_N[i]+" مكتوبة كاملة بالرسم العثماني | وِرد",desc:"سورة "+SUR_N[i]+" مكتوبة كاملة بالتشكيل، "+AR(SUR_C[i])+" آية، مع التفسير والتلاوة في مصحف وِرد.",boot:{view:"mushaf",surah:i+1},
+      ld:{"@context":"https://schema.org","@type":"Chapter","name":"سورة "+SUR_N[i],"position":i+1,"inLanguage":"ar","url":origin+enc("/"+surSlug(i)),"isPartOf":{"@type":"Book","name":"القرآن الكريم","inLanguage":"ar","url":origin+enc("/"+QROOT)}},
       seo:seoBox("سورة "+esc(SUR_N[i]),vs?'<p>'+vs.map((v,j)=>esc(v)+" ﴿"+AR(j+1)+"﴾").join(" ")+'</p>':"")})}
   const T={"عداد-التسبيح":["عداد التسبيح | وِرد","سبحة إلكترونية: اختار الذكر ودوس، والعدد بيتحفظ على جهازك.",{view:"tasbih"}],
     "اتجاه-القبلة":["اتجاه القبلة من موقعك | وِرد","اعرف اتجاه القبلة بالبوصلة من موقعك.",{open:"qibla"}],
@@ -372,6 +385,7 @@ export default{
     if(p==="app"||p.startsWith("app/")){const c=url.searchParams.get("c");return Response.redirect(url.origin+(c&&CAT_SLUG[c]?enc(catPath(c)):"/"),301)}
     if(ROUTES[p]&&CAT_SLUG[p])return Response.redirect(url.origin+enc(catPath(p)),301);
     {const om=p.match(/^d\/(\d+)$/);if(om){const d=ADHKAR.find(x=>x.id===+om[1]);if(d)return Response.redirect(url.origin+enc(dPath(d)),301)}}
+    if(p==="llms.txt")return new Response(llms(url.origin),{headers:{...headers,"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=86400"}});
     if(p==="sitemap.xml")return new Response(sitemap(url.origin),{headers:{...headers,"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600"}});
     {const r=await appRoute(dp,url.origin,ctx);if(r)return new Response(r,{headers:{...headers,"content-type":"text/html; charset=utf-8","cache-control":"no-cache"}})}
     if(dp===ART_ROOT)return new Response(articlesIndex(url.origin),{headers:{...headers,...SITE_H(3600)}});
