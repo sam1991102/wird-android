@@ -98,15 +98,7 @@ jobs:
           name: wird-android-${{ github.run_number }}
           path: out/*
 
-      # نسخة تجريبية (أي push): بتتحط في إصدار ثابت اسمه test (Pre-release) ومبتوصلش للناس ولا لفحص التحديث جوه التطبيق
-      - name: Publish test build
-        if: env.REL == '0' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release delete test --cleanup-tag -y || true
-          gh release create test out/wird.apk --prerelease --target "$GITHUB_SHA" --title "نسخة تجريبية ${{ github.run_number }}" --notes "للتجربة بس، مش للنشر. الإصدار الرسمي: آخر إصدار في القائمة."
-
+      # أي push عادي = نسخة تجريبية: بتفضل في Artifacts بتاعة التشغيل بس، ومبتوصلش للناس ولا لفحص التحديث جوه التطبيق
       # إصدار رسمي: tag فيه رقم الإصدار ورقم البناء (v1-b180)؛ رقم البناء بيقارنه التطبيق عشان يعرف فيه أحدث
       - name: Publish release
         if: env.REL != '0'
