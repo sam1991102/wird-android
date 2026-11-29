@@ -89,6 +89,22 @@
    "type": "image/webp"
   },
   {
+   "name": "art/wc-radio.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-gears.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-hourglass.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-olive.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/wc-tools.webp",
    "type": "image/webp"
   },
