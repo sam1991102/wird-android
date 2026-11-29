@@ -105,6 +105,7 @@ declare var __wirdErrors: any;
 declare var __wirdGeo: any;
 declare var __wirdGo: any;
 declare var __wirdHardUpdate: any;
+declare var __wirdIcon: any;
 declare var __wirdInstall: any;
 declare var __wirdLook: any;
 declare var __wirdNative: any;

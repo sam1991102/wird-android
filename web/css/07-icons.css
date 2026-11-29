@@ -13,3 +13,4 @@ html.ic-wird .dr2 .dr-i2[data-n]{--c:color-mix(in srgb,var(--primary) 12%,var(--
 html.ic-wird .dr2 .dr-p .dr-i2 .dr-ic svg.wi{color:var(--primary)!important;stroke:none!important;fill:none!important;width:20px!important;height:20px!important}
 html.ic-wird.dark .dr2 .dr-i2[data-n]{--c:color-mix(in srgb,var(--primary) 28%,var(--paper))}
 html.ic-wird.dark .dr2 .dr-p .dr-i2 .dr-ic svg.wi{color:var(--on-dark)!important}
+.l2-si svg.wi{width:22px;height:22px;color:var(--primary)}
