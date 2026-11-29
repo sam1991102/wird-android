@@ -224,3 +224,14 @@ a.pp-row{font-size:16px;gap:12px}a.pp-row span{white-space:nowrap}a.pp-row stron
 .dl-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}.dl-card h2{font-size:22px;margin:0 0 6px}.dl-card ol{padding-inline-start:20px;margin:6px 0 0;line-height:1.9}.dl-card .b{margin-top:10px}
 .dl-app li::before{content:"";flex:none;width:8px;height:8px;margin-top:10px;border-radius:50%;background:var(--gold)}
 @media(max-width:760px){.dl-app{grid-template-columns:1fr}}
+/* القرآن */
+.srs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.sr{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);text-decoration:none;color:inherit}
+.sr-n{grid-row:span 2;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--mint);color:var(--green);font-weight:700;font-size:14px}
+.sr b{font:700 19px Amiri,serif}.sr small{color:var(--ink-2)}
+.sq{max-width:860px}.sq-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(20px,4vw,40px)}
+.sq-bs{text-align:center;font:400 26px Amiri,serif;margin:0 0 14px}
+.sq-t{font:400 clamp(22px,4.4vw,28px)/2.3 Amiri,serif;text-align:justify;margin:0}.sq-a{color:var(--gold-ink);font-size:.8em;white-space:nowrap}
+.sq-cta{margin:20px 0 0}.sq-err{color:var(--ink-2)}
+/* مقالات */
+.ar-it{padding:14px 16px;margin:10px 0;border:1px solid var(--line);border-radius:16px;background:var(--card)}.ar-it p{margin:0 0 6px}.ar-t{font:400 19px/2 Amiri,serif}.ar-s{color:var(--ink-2);font-size:14px}

@@ -121,7 +121,7 @@ function tick(){var n=new Date(Date.now()+OFF*36e5),h=n.getUTCHours()+n.getUTCMi
    "/" وكل الروابط العربي = الموقع. التطبيق على /app/ (والتطبيق المتثبت بيبدأ منه)، ومساراته الداخلية
    (/kids و/learn و/hadith…) بتفتح التطبيق برضه.
    كل الصفحات بنفس القالب: siteShell (شريط علوي + تذييل) وملف /site.css. */
-const NAV=[["/","الرئيسية"],["/الأذكار","الأذكار"],["/"+PRAY_ROOT,"المواقيت"],["/اتجاه-القبلة","القبلة"],["/التقويم-الهجري","التقويم الهجري"],["/عداد-التسبيح","السبحة"]];
+const NAV=[["/","الرئيسية"],["/الأذكار","الأذكار"],["/القرآن-الكريم","القرآن"],["/"+PRAY_ROOT,"المواقيت"],["/اتجاه-القبلة","القبلة"],["/التقويم-الهجري","التقويم الهجري"],["/عداد-التسبيح","السبحة"]];
 const APK_URL="https://github.com/sam1991102/wird-android/releases/latest/download/wird.apk";
 function siteShell(o){const cur=o.path||"";
  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -304,6 +304,48 @@ function downloadPage(origin){
 <div class="shots"><img src="/landing/home.jpg" alt="الشاشة الرئيسية في وِرد" loading="lazy" width="390" height="844"><img src="/landing/prayer.jpg" alt="مواقيت الصلاة في وِرد" loading="lazy" width="390" height="844"><img src="/landing/library.jpg" alt="مكتبة الأذكار في وِرد" loading="lazy" width="390" height="844"></div></div></div>`;
   return siteShell({origin,path:"/download",url:origin+"/download",title:"نزّل تطبيق وِرد | أذكار الصباح والمساء ومواقيت الصلاة والمصحف",desc:"نزّل تطبيق وِرد مجانًا لأندرويد وآيفون: الأذكار بالعدّاد، ومواقيت الصلاة بالأذان، والمصحف، من غير إعلانات وبيشتغل من غير إنترنت.",body});
 }
+/* ===== القرآن الكريم: /القرآن-الكريم و/سورة-<اسم>. النص (الرسم العثماني) من api.quran.com ومتخزن في كاش Cloudflare ===== */
+const SUR_N=["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"],SUR_C=[7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6],QROOT="القرآن-الكريم";
+const surSlug=i=>"سورة-"+SUR_N[i].replace(/\s+/g,"-");
+function quranIndex(origin){
+  const li=SUR_N.map((n,i)=>`<a class="sr" href="${enc("/"+surSlug(i))}"><span class="sr-n">${AR(i+1)}</span><b>سورة ${esc(n)}</b><small>${AR(SUR_C[i])} آية</small></a>`).join("");
+  const body=`<div class="w pg"><nav class="pg-crumb" aria-label="مسار التنقل"><a href="/">وِرد</a> · القرآن الكريم</nav><h1>القرآن الكريم</h1><p class="pg-lead">سور القرآن الكريم الـ١١٤ مكتوبة كاملة بالرسم العثماني. اختار السورة واقرأها، أو افتحها في مصحف وِرد بالتفسير والتلاوة.</p><div class="srs">${li}</div></div>`;
+  return siteShell({origin,path:"/"+QROOT,url:origin+enc("/"+QROOT),title:"القرآن الكريم مكتوبًا كاملًا بالرسم العثماني | وِرد",desc:"سور القرآن الكريم الـ١١٤ مكتوبة كاملة بالرسم العثماني مع عدد آيات كل سورة.",body});
+}
+async function surahPage(i,origin,ctx){
+  const key=new Request("https://wird-cache/quran/"+(i+1));let vs=null;
+  try{const c=await caches.default.match(key);if(c)vs=await c.json()}catch(e){}
+  if(!vs){try{const r=await fetch("https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number="+(i+1),{headers:{accept:"application/json"}});
+    if(r.ok){const j=await r.json();vs=(j.verses||[]).map(v=>v.text_uthmani.trim());if(vs.length===SUR_C[i]){try{ctx&&ctx.waitUntil(caches.default.put(key,new Response(JSON.stringify(vs),{headers:{"cache-control":"public, max-age=2592000","content-type":"application/json"}})))}catch(e){}}else vs=null}}catch(e){}}
+  const n=SUR_N[i],url=origin+enc("/"+surSlug(i)),title="سورة "+n+" مكتوبة كاملة بالرسم العثماني | وِرد";
+  const desc="سورة "+n+" مكتوبة كاملة بالتشكيل والرسم العثماني، "+AR(SUR_C[i])+" آية. اقرأها أو افتحها في مصحف وِرد بالتفسير والتلاوة.";
+  const text=vs?`${i!==0&&i!==8?'<p class="sq-bs">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>':""}<p class="sq-t">${vs.map((v,k)=>esc(v)+` <span class="sq-a">﴿${AR(k+1)}﴾</span>`).join(" ")}</p>`:`<p class="sq-err">النص مش متاح دلوقتي. افتح السورة في مصحف وِرد.</p>`;
+  const nav=`<nav class="dp-nav" aria-label="السورة السابقة والتالية">${i>0?`<a href="${enc("/"+surSlug(i-1))}" rel="prev"><small>السابقة</small>سورة ${esc(SUR_N[i-1])}</a>`:"<span></span>"}${i<113?`<a href="${enc("/"+surSlug(i+1))}" rel="next"><small>التالية</small>سورة ${esc(SUR_N[i+1])}</a>`:"<span></span>"}</nav>`;
+  const body=`<div class="w pg sq"><nav class="pg-crumb" aria-label="مسار التنقل"><a href="/">وِرد</a> · <a href="${enc("/"+QROOT)}">القرآن الكريم</a> · سورة ${esc(n)}</nav><h1>سورة ${esc(n)}</h1><p class="pg-lead">السورة رقم ${AR(i+1)} في المصحف، وعدد آياتها ${AR(SUR_C[i])}.</p><div class="sq-card">${text}</div><p class="sq-cta"><a class="b b-gold" href="/app/#mushaf">اقرأها في مصحف وِرد بالتفسير والتلاوة</a></p>${nav}</div>`;
+  const ld={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"وِرد","item":origin+"/"},{"@type":"ListItem","position":2,"name":"القرآن الكريم","item":origin+enc("/"+QROOT)},{"@type":"ListItem","position":3,"name":"سورة "+n,"item":url}]};
+  return {html:siteShell({origin,path:"/"+QROOT,url,title,desc,ld:[ld],body}),ok:!!vs};
+}
+/* ===== مقالات: مبنية من بيانات الأذكار الموثّقة في التطبيق (النص والفضل والمصدر)، من غير أي إضافة ===== */
+const ART_ROOT="مقالات";
+const ARTS=[
+ {slug:"اذكار-الصباح-والمساء-وقتها-وفضلها",title:"أذكار الصباح والمساء: وقتها وفضلها",cats:["morning","evening"],lead:"دليل مختصر لوقت أذكار الصباح والمساء، وفضل كل ذكر كما ورد في مصدره."},
+ {slug:"اذكار-النوم-والاستيقاظ",title:"أذكار النوم والاستيقاظ",cats:["sleep","wake"],lead:"الأذكار اللي بتتقال قبل النوم وأول ما تصحى، مع فضلها ومصادرها."},
+ {slug:"الاذكار-بعد-الصلاة-المفروضة",title:"الأذكار بعد الصلاة المفروضة",cats:["prayer"],lead:"الأذكار اللي بتتقال بعد السلام من الصلاة المفروضة، بعدد مراتها ومصادرها."}
+];
+function artBody(a){return a.cats.filter(k=>ROUTES[k]).map(k=>{const items=ADHKAR.filter(x=>x.cat===k);
+  return `<h2>${esc(TITLE[k]||ROUTES[k])}</h2>${WHEN[k]?`<p><b>وقتها:</b> ${esc(WHEN[k])}</p>`:""}`+items.filter(x=>x.fadl).map(x=>`<section class="ar-it"><p class="ar-t">${esc(plain(x.text).split(/\s+/).slice(0,14).join(" "))}…</p><p>${esc(x.fadl)}</p>${x.source?`<p class="ar-s">المصدر: ${esc(x.source)}</p>`:""}<a href="${enc(dPath(x))}">النص كامل</a></section>`).join("")+`<p><a class="b b-line" href="${enc(catPath(k))}">اقرأ ${esc(TITLE[k]||ROUTES[k])} كاملة مع العدّاد</a></p>`}).join("")}
+function articlesIndex(origin){const li=ARTS.map(a=>`<a class="cat" href="${enc("/"+ART_ROOT+"/"+a.slug)}"><div><h3>${esc(a.title)}</h3><p>${esc(a.lead)}</p></div></a>`).join("");
+  return siteShell({origin,path:"/"+ART_ROOT,url:origin+enc("/"+ART_ROOT),title:"مقالات عن الأذكار | وِرد",desc:"مقالات قصيرة عن أوقات الأذكار وفضلها ومصادرها من القرآن والسنة.",body:`<div class="w pg"><nav class="pg-crumb" aria-label="مسار التنقل"><a href="/">وِرد</a> · مقالات</nav><h1>مقالات</h1><p class="pg-lead">أدلة قصيرة عن أوقات الأذكار وفضلها، وكل فضل معاه مصدره.</p><div class="cats">${li}</div></div>`})}
+function articlePage(a,origin){const url=origin+enc("/"+ART_ROOT+"/"+a.slug);
+  const ld={"@context":"https://schema.org","@type":"Article","headline":a.title,"inLanguage":"ar","mainEntityOfPage":url,"publisher":{"@type":"Organization","name":"وِرد"}};
+  return siteShell({origin,path:"/"+ART_ROOT,url,title:a.title+" | وِرد",desc:a.lead,ogType:"article",ld:[ld],body:`<div class="w pg info ar"><nav class="pg-crumb" aria-label="مسار التنقل"><a href="/">وِرد</a> · <a href="${enc("/"+ART_ROOT)}">مقالات</a></nav><h1>${esc(a.title)}</h1><p class="pg-lead">${esc(a.lead)}</p>${artBody(a)}</div>`})}
+/* ===== English: صفحة تعريف بالإنجليزي /en ===== */
+function enPage(origin){
+  const body=`<div class="w pg info" dir="ltr" lang="en"><h1>Wird: daily adhkar, prayer times and the Quran</h1><p class="pg-lead">Wird is a free Arabic app for Muslims: morning and evening adhkar with a counter, accurate prayer times with the adhan, the Qibla direction, and the full Quran. No ads, no account, and it works offline.</p>
+<h2>What you get</h2><ul><li>Adhkar from the Quran and Sunnah, each with its source</li><li>Prayer times for your city, with an adhan alert for every prayer</li><li>Qibla compass, Hijri calendar and a tasbih counter</li><li>The full Quran in Uthmani script, with tafsir and recitation</li></ul>
+<p>The adhkar and Quran text are in Arabic.</p><p><a class="b b-gold" href="/app/">Open Wird</a> <a class="b b-line" href="/download">Download the app</a></p></div>`;
+  return siteShell({origin,path:"/en",url:origin+"/en",title:"Wird: daily adhkar, prayer times and the Quran",desc:"Free Arabic app with morning and evening adhkar, prayer times with adhan, Qibla and the full Quran. No ads, works offline.",body});
+}
 function catSitePage(slug,origin){
   const t=TITLE[slug]||ROUTES[slug],items=ADHKAR.filter(x=>x.cat===slug),n=items.length,url=origin+enc(catPath(slug));
   const total=items.reduce((a,x)=>a+(x.repeat||1),0);
@@ -328,7 +370,7 @@ function catSitePage(slug,origin){
   return siteShell({origin,path:catPath(slug),url,title:t+" مكتوبة كاملة مع عداد | وِرد",desc,body,script});
 }
 function sitemap(origin){const day=new Date().toISOString().slice(0,10),u=(path,pr)=>"<url><loc>"+origin+enc(path)+"</loc><lastmod>"+day+"</lastmod>"+(pr?"<priority>"+pr+"</priority>":"")+"</url>";
- const pages=["/","/download","/الأذكار","/التقويم-الهجري","/اتجاه-القبلة","/عداد-التسبيح","/ما-الجديد","/about.html","/privacy.html","/contact.html"].map(x=>u(x,x==="/"?"1.0":"0.6"));
+ const pages=["/","/download","/en","/الأذكار","/"+QROOT,"/"+ART_ROOT,...ARTS.map(a=>"/"+ART_ROOT+"/"+a.slug),...SUR_N.map((n,i)=>"/"+surSlug(i)),"/التقويم-الهجري","/اتجاه-القبلة","/عداد-التسبيح","/ما-الجديد","/about.html","/privacy.html","/contact.html"].map(x=>u(x,x==="/"?"1.0":"0.6"));
  const cats=Object.keys(ROUTES).filter(k=>ADHKAR.some(x=>x.cat===k)).map(k=>u(catPath(k),"0.9"));
  const dk=ADHKAR.filter(d=>ROUTES[d.cat]).map(d=>u(dPath(d),"0.7"));
  const pr=[u("/"+PRAY_ROOT,"0.8")].concat(P_CITIES.map(c=>u("/"+PRAY_ROOT+"/"+citySlug(c),"0.8")));
@@ -498,6 +540,11 @@ export default{
     {const seg=dp.split("/"),k=SLUG_CAT[seg[0]];
      if(k&&seg.length===1&&ROUTES[k])return new Response(catSitePage(k,url.origin),{headers:{...headers,...SITE_H(900)}});
      if(k&&seg.length===2){const id=SLUG_D[k+"/"+seg[1]],d=id&&ADHKAR.find(x=>x.id===id);if(d)return new Response(dhikrPage(d,url.origin),{headers:{...headers,"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=3600"}})}}
+    if(dp===QROOT)return new Response(quranIndex(url.origin),{headers:{...headers,...SITE_H(86400)}});
+    if(dp.startsWith("سورة-")){const i=SUR_N.findIndex((n,k)=>surSlug(k)===dp);if(i>=0){const r=await surahPage(i,url.origin,ctx);return new Response(r.html,{headers:{...headers,...SITE_H(r.ok?86400:60)}})}}
+    if(dp===ART_ROOT)return new Response(articlesIndex(url.origin),{headers:{...headers,...SITE_H(3600)}});
+    if(dp.startsWith(ART_ROOT+"/")){const a=ARTS.find(a=>ART_ROOT+"/"+a.slug===dp);if(a)return new Response(articlePage(a,url.origin),{headers:{...headers,...SITE_H(3600)}})}
+    if(p==="en")return new Response(enPage(url.origin),{headers:{...headers,...SITE_H(3600)}});
     {const seg=dp.split("/");if(seg[0]===PRAY_ROOT){const H={...headers,"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=900"};
       if(seg.length===1)return new Response(prayerIndex(url.origin),{headers:H});
       const c=P_CITIES.find(c=>citySlug(c)===seg[1]);if(c&&seg.length===2)return new Response(prayerCity(c,url.origin),{headers:H})}}
