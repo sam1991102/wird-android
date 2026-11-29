@@ -2,7 +2,8 @@
 ;(function(){/* v242: ركن الأطفال — قصص السيرة مع رسوم (بلا وجوه) */
 var AR=__ar;
 var G=function(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},S=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
-var ART=window.__kidsArt,K=window.__kidsStories;/* الرسوم في 34a-kids-art.js والقصص في 34b-kids-stories.js */
+/* الرسوم (34a) والقصص (34b) في ملف منفصل /kids-data.js بيتحمّل أول ما الطفل يفتح الركن بس، عشان ميتقلش فتح التطبيق */
+var ART={},K=[];function need(cb){if(window.__kidsStories){K=window.__kidsStories;ART=window.__kidsArt||{};return cb()}var s=document.createElement("script");s.src="/kids-data.js";s.onload=function(){K=window.__kidsStories||[];ART=window.__kidsArt||{};cb()};s.onerror=function(){s.remove();try{toast("تعذّر تحميل القصص، اتأكد من الاتصال")}catch(e){}};document.head.appendChild(s)}
 var GRP=function(){var C=["قصص الأنبياء","قصص من القرآن","السيرة النبوية","تعلّم عبادتك"],o=[];C.forEach(function(c){var f=1;K.forEach(function(s,i){if(s.cat===c){o.push({s:s,i:i,h:f?c:""});f=0}})});return o};
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var /* صور حقيقية من Pixabay (رخصة Pixabay، من غير ناس) للمشاهد الطبيعية والأماكن؛ المعاني والأشخاص فاضلين رسوم (tools/kids-photos.json) */
@@ -19,7 +20,7 @@ function shell(title,sub){if(root)close(true);root=document.createElement("div")
 var CATS=[["تعلّم عبادتك","الوضوء والصلاة خطوة بخطوة","cwudu-k"],["قصص الأنبياء","من آدم إلى عيسى عليهم السلام","a_flood"],["قصص من القرآن","أصحاب الكهف ولقمان وذو القرنين","a_cave"],["السيرة النبوية","قصص من حياة النبي ﷺ","tile"]];
 function inCat(c){var o=[];K.forEach(function(s,i){if(s.cat===c)o.push(i)});return o}
 function top(){try{root.scrollTo(0,0)}catch(e){}var bb=root.querySelector(".kd-body");if(bb)bb.scrollTop=0;window.scrollTo(0,0)}
-function list(){document.querySelectorAll(".kd-sub").forEach(function(x){x.remove()});var b=shell("رُكن الأطفال","تعلّم وقصص من القرآن والسيرة"),st=stars0(),n=Object.keys(st).length;b.className="wp-body kd-body kd-home";
+function list(){need(list0)}function list0(){document.querySelectorAll(".kd-sub").forEach(function(x){x.remove()});var b=shell("رُكن الأطفال","تعلّم وقصص من القرآن والسيرة"),st=stars0(),n=Object.keys(st).length;b.className="wp-body kd-body kd-home";
  b.innerHTML='<div class="kd-stars" aria-label="نجومك"><span>نجومك</span><b>'+AR(n)+' ★</b></div>'+CATS.map(function(c,ci){var ids=inCat(c[0]),done=ids.filter(function(i){return st[K[i].id]}).length;return'<button type="button" class="kd-card kd-cat" data-c="'+ci+'">'+svg(c[2])+'<span class="kd-ct"><b>'+c[0]+'</b><small>'+c[1]+'</small><small class="kd-n">'+AR(ids.length)+(ids.length>10?' قصة':' قصص')+' · ★ '+AR(done)+'</small></span></button>'}).join("")+'<p class="kd-note">كل القصص من القرآن الكريم والسنة الصحيحة، ومكان كل آية مذكور في آخر القصة.</p>';
  b.onclick=function(e){var c=e.target.closest(".kd-cat");if(c)cat(+c.dataset.c)};top()}
 function sub(t,s,cls){var el=document.createElement("div");el.className="wp-page tl-page kd-page kd-sub";el.innerHTML='<header class="wp-h"><button type="button" class="wp-back" aria-label="رجوع">→</button><div><h1></h1><p></p></div></header><div class="wp-body kd-body '+cls+'"></div>';el.querySelector("h1").textContent=t;el.querySelector("p").textContent=s;el.querySelector(".wp-back").onclick=function(){el.classList.remove("in");setTimeout(function(){el.remove()},180)};document.body.appendChild(el);requestAnimationFrame(function(){el.classList.add("in")});setTimeout(function(){el.classList.add("in")},60);return{el:el,b:el.querySelector(".kd-body"),back:function(){el.querySelector(".wp-back").click()}}}

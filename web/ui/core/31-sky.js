@@ -82,7 +82,7 @@ function paint(){var el=build();if(!el)return;var st=state(),d=hDay();if(el.data
   var gp=F.gr.formatToParts(now);put(el,".sk-gr",gv(gp,"day")+" "+gv(gp,"month"));put(el,".sk-gy",gv(gp,"year"))}catch(e){}}
  var ch=document.querySelector(".tb-strip .tp-chip b");put(el,".sk-period",ch?ch.textContent:"");
  var n=next();if(n){put(el,".sk-np",PN[n.k]+" بعد");put(el,".sk-cd",fmt(n.left))}}
-paint();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",paint);/* كارت السماء في الرئيسية بس: لا يوجد داعي يتحسب كل ثانية وهو مش ظاهر */__wEverySec(function(){if(!document.hidden&&(document.documentElement.dataset.view||"home")==="home")paint()});document.addEventListener("visibilitychange",function(){if(!document.hidden){last="";paint()}});
+requestAnimationFrame(paint);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",paint);/* كارت السماء في الرئيسية بس: لا يوجد داعي يتحسب كل ثانية وهو مش ظاهر */__wEverySec(function(){if(!document.hidden&&(document.documentElement.dataset.view||"home")==="home")paint()});document.addEventListener("visibilitychange",function(){if(!document.hidden){last="";paint()}});
 window.__skyCard=paint;})();
 
 
@@ -97,5 +97,5 @@ function today(){var h=document.getElementById("todayDate");if(!h)return;var ks=
 /* ٣) إخفاء شريط الصلاة القادمة في الرئيسية طالما بطاقة السماء ظاهرة */
 function watch(){var c=document.getElementById("skyCard"),H=document.documentElement;if(!c)return;var on=c.offsetParent!==null;var r=c.getBoundingClientRect();var tb=document.querySelector(".topbar");var top=tb?tb.getBoundingClientRect().bottom:0;H.classList.toggle("sky-vis",on&&r.bottom>top+70&&r.top<innerHeight)}addEventListener("scroll",function(){watch()},{passive:true});addEventListener("hashchange",function(){setTimeout(watch,50)});
 function tick(){phrase();today();watch()}
-tick();__wEverySec(function(){if(!document.hidden&&(document.documentElement.dataset.view||"home")==="home")tick()});document.addEventListener("visibilitychange",function(){if(!document.hidden)tick()});
+requestAnimationFrame(tick);__wEverySec(function(){if(!document.hidden&&(document.documentElement.dataset.view||"home")==="home")tick()});document.addEventListener("visibilitychange",function(){if(!document.hidden)tick()});
 })();

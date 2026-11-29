@@ -19,7 +19,10 @@ export function build() {
   const m = JSON.parse(read('manifest.json'));
   const F = {};
   for (const f of m.files) {
-    if (f.name === 'ui.js') F[f.name] = [f.type, m.ui.map(p => read('ui/' + p)).join('')];
+    /* ui.js متقسّم لـ٣ ملفات بنفس الترتيب (uiSplit = أول وحدة في كل ملف جديد): كل سكريبت بيتنفّذ في مهمة لوحده،
+       فالمتصفح بيقدر يرسم ويستجيب بينهم بدل مهمة واحدة طويلة (TBT) */
+    if (/^ui[23]?\.js$/.test(f.name)) { const cut = [0, ...m.uiSplit.map(x => m.ui.indexOf(x)), m.ui.length]; if (cut.includes(-1)) throw new Error('uiSplit: وحدة مش في ui'); const k = f.name === 'ui.js' ? 0 : +f.name[2] - 1; F[f.name] = [f.type, m.ui.slice(cut[k], cut[k + 1]).map(p => read('ui/' + p)).join('')]; }
+    else if (f.name === 'kids-data.js') F[f.name] = [f.type, m.kids.map(p => read('ui/' + p)).join('')];
     else if (f.name === 'styles.css') F[f.name] = [f.type, m.css.map(p => read('css/' + p)).join('')];
     // الصور والخطوط محفوظة base64؛ العنصر التالت (1) بيقول للـ Worker يفكّها لبايتات قبل ما يبعتها
     else F[f.name] = isBin(f.type) ? [f.type, read('site/' + f.name), 1] : [f.type, read('site/' + f.name)];
