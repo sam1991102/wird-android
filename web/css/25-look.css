@@ -172,4 +172,9 @@ html.art-wc #ayCard::after{background-image:url(/art/wc-moon.webp);width:96px;he
 html.art-wc #surahDay::after{background-image:url(/art/wc-moon.webp);width:72px;height:72px;inset-inline-end:132px;top:50%;transform:translateY(-50%);opacity:.65}
 html.art-wc #webWelcome::after{background-image:url(/art/wc-mosque.webp);width:200px;height:150px;inset-inline-end:40%;bottom:0;opacity:.5;background-position:bottom center}
 html.art-wc.dark :is(#ratbCard,#ayCard,#surahDay,#webWelcome)::after{opacity:.55}
+/* الجامع المائي في التطبيق كمان: على أفق سما المواقيت، وجنب عنوان الأذكار */
+html.art-wc #prayer .prayer-head{isolation:isolate}
+html.art-wc #prayer .prayer-head::after{content:"";position:absolute;z-index:0;pointer-events:none;background:url(/art/wc-mosque.webp) no-repeat bottom center/contain;width:150px;height:112px;inset-inline-end:var(--s12);bottom:0;opacity:.6}
+html.art-wc #lib2{position:relative}
+html.art-wc #lib2::before{content:"";position:absolute;z-index:0;pointer-events:none;background:url(/art/wc-mosque.webp) no-repeat bottom center/contain;width:96px;height:58px;inset-inline-end:var(--s12);top:-4px;opacity:.6}
 @media (max-width:640px){html.art-wc #webWelcome::after{display:none}html.art-wc #ratbCard::after{width:28px;height:72px;inset-inline-end:var(--s12)}html.art-wc #surahDay::after{inset-inline-end:112px}}
