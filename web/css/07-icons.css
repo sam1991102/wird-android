@@ -4,3 +4,12 @@ svg.ph{fill:currentColor!important;stroke:none!important}
 .dr2 .dr-p .dr-i2 .dr-ic svg.ph{fill:var(--on-dark)!important;width:18px!important;height:18px!important}
 .bottom-nav.nav5 .ni svg.ph{width:26px!important;height:26px!important}
 .dr2 .dr-search svg.ph{width:18px!important;height:18px!important;flex:none;fill:var(--muted)!important}
+
+/* أيقونات وِرد (ui/12-icons.js → W): الخط بلون النص، واللمسة بالدهبي */
+.wi{overflow:visible}.wi .a{fill:var(--gold)}.wi .as{stroke:var(--gold)}
+.bottom-nav [aria-current] .wi,.bottom-nav .active .wi{filter:none}
+/* مع أيقونات وِرد: مربعات القائمة الجانبية بلون واحد هادي (أخضر فاتح والأيقونة خضرا) بدل ألوان قوس قزح */
+html.ic-wird .dr2 .dr-i2[data-n]{--c:color-mix(in srgb,var(--primary) 12%,var(--paper))}
+html.ic-wird .dr2 .dr-p .dr-i2 .dr-ic svg.wi{color:var(--primary)!important;stroke:none!important;fill:none!important;width:20px!important;height:20px!important}
+html.ic-wird.dark .dr2 .dr-i2[data-n]{--c:color-mix(in srgb,var(--primary) 28%,var(--paper))}
+html.ic-wird.dark .dr2 .dr-p .dr-i2 .dr-ic svg.wi{color:var(--on-dark)!important}

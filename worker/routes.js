@@ -157,6 +157,8 @@ function enPage(origin){
 <p>The adhkar and Quran text are in Arabic.</p><p><a class="b b-gold" href="/">Open Wird</a> <a class="b b-line" href="/download">Download the app</a></p></div>`;
   return siteShell({origin,path:"/en",url:origin+"/en",title:"Wird: daily adhkar, prayer times and the Quran",desc:"Free Arabic app with morning and evening adhkar, prayer times with adhan, Qibla and the full Quran. No ads, works offline.",body});
 }
+/* شريط التعريف في رئيسية الويب (ui/core/49-web-home.js بيظبطه ويربط أزراره). بييجي في HTML عشان ما يحصلش زقّ للصفحة (CLS) */
+const WEB_BAND='<section id="webWelcome" class="ww" data-v="home" aria-labelledby="wwH"><button type="button" class="ww-x icon-btn" aria-label="إخفاء التعريف">✕</button><div class="ww-copy"><h2 id="wwH" class="ww-h">أذكارك ومواقيت صلاتك ومصحفك، في مكان واحد</h2><p class="ww-resume" hidden></p><p class="ww-p">من القرآن والسنة، وكل ذكر معاه مصدره. مجاني، ومن غير إعلانات ولا حساب، وبيشتغل من غير إنترنت.</p><div class="ww-act"><button type="button" class="btn btn-primary ww-go" data-focus="morning">ابدأ أذكار الصباح</button><a class="btn btn-ghost" href="/download">نزّل التطبيق</a></div></div><nav class="ww-cats" aria-label="أقسام الأذكار">'+[["morning","الصباح"],["evening","المساء"],["sleep","النوم"],["prayer","بعد الصلاة"],["wake","الاستيقاظ"],["travel","السفر"]].map(c=>'<button type="button" class="ww-c" data-focus="'+c[0]+'">أذكار '+c[1]+'</button>').join("")+'<button type="button" class="ww-c ww-all" data-ww="lib">كل الأذكار</button></nav></section><script>try{if(localStorage.getItem("wird-ww-off")==="1"||matchMedia("(display-mode: standalone)").matches)document.getElementById("webWelcome").remove()}catch(e){}</script>';
 /* ===== التطبيق على الروابط العربي ===== */
 const VIEW_PATH={library:"الأذكار",prayer:PRAY_ROOT,mushaf:"القرآن-الكريم",tasbih:"عداد-التسبيح",radio:"الإذاعة"};
 function seoBox(h1,inner){return '<section class="seo-ix" aria-labelledby="seoH"><h1 id="seoH">'+h1+'</h1>'+inner+'</section>'}
@@ -167,6 +169,7 @@ function appHtml(origin,o){let html=FILES["index.html"][1].split(OLD_ORIGIN).joi
     if(o.desc)html=html.replace(/(<meta name="description" content=")[^"]*/,"$1"+esc(o.desc)).replace(/(<meta property="og:description" content=")[^"]*/,"$1"+esc(o.desc));
     html=html.replace(/(<link rel="canonical" href=")[^"]*/,"$1"+url).replace(/(<meta property="og:url" content=")[^"]*/,"$1"+url);
     if(o.seo)html=html.replace('<div id="toast"',o.seo+'\n<div id="toast"')}
+  html=html.replace('<main id="main">','<main id="main">'+WEB_BAND);
   const boot={slugs:CAT_SLUG,views:VIEW_PATH,...(o.cat?{cat:o.cat}:{}),...(o.boot||{})};
   return html.replace('</head>','<script>window.__wirdBoot='+JSON.stringify(boot).replace(/</g,"\\u003c")+'</script></head>')}
 async function appRoute(dp,origin,ctx){

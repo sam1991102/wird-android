@@ -3,26 +3,21 @@
    — مين إحنا، وزرار يبدأ أذكار الوقت الحالي، وروابط الأقسام. نفس التطبيق تحته. بيتقفل بـ× ويفضل مقفول. */
 var R=document.documentElement,K="wird-ww-off";
 function off(){try{return localStorage.getItem(K)==="1"}catch(e){return false}}
-var CATS=[["morning","الصباح"],["evening","المساء"],["sleep","النوم"],["prayer","بعد الصلاة"],["wake","الاستيقاظ"],["travel","السفر"]];
+/* الشريط بييجي جاهز من السيرفر في HTML الصفحة (worker/routes.js → WEB_BAND) عشان ما يزقّش الصفحة وهي بتتحمّل؛
+   هنا بنظبط زرار الوقت الحالي و«كمّل من حيث وقفت» ونربط الأزرار، أو نشيله في التطبيق المتثبت/لو الزائر قفله */
 function build(){
- if(R.classList.contains("is-app")||off()||document.getElementById("webWelcome"))return;
- var main=document.getElementById("main");if(!main)return;
+ var s=document.getElementById("webWelcome");if(!s)return;
+ if(R.classList.contains("is-app")||off()){s.remove();return}
+ if(s.dataset.on)return;s.dataset.on="1";
  var hs=document.getElementById("heroStart"),cat=(hs&&hs.dataset.focus)||"morning",lbl=(document.getElementById("heroStartText")||{}).textContent||"ابدأ أذكار الصباح";
- /* زائر راجع وبادئ أذكار الوقت ده ولسه ما خلصهاش: الشريط بيقوله كمّل من حيث وقفت */
  var resume="";try{var its=catItems(cat),dn=its.filter(function(x){return (progress[x.id]||0)>=x.repeat}).length,st=its.some(function(x){return (progress[x.id]||0)>0});
-  if(st&&dn<its.length)resume=(document.getElementById("heroStartText")||{}).textContent?'كمّلت '+__ar(dn)+' من '+__ar(its.length)+' — كمّل من حيث وقفت':""}catch(e){}
- var s=document.createElement("section");s.id="webWelcome";s.className="ww";s.dataset.v="home";s.setAttribute("aria-labelledby","wwH");
- s.innerHTML='<button type="button" class="ww-x icon-btn" aria-label="إخفاء التعريف">✕</button>'+
-  '<div class="ww-copy"><h2 id="wwH" class="ww-h">أذكارك ومواقيت صلاتك ومصحفك، في مكان واحد</h2>'+(resume?'<p class="ww-resume">'+resume+'</p>':'')+''+
-  '<p class="ww-p">من القرآن والسنة، وكل ذكر معاه مصدره. مجاني، ومن غير إعلانات ولا حساب، وبيشتغل من غير إنترنت.</p>'+
-  '<div class="ww-act"><button type="button" class="btn btn-primary" data-focus="'+cat+'">'+(resume?lbl.replace(/^ابدأ/,"كمّل"):lbl)+'</button><a class="btn btn-ghost" href="/download">نزّل التطبيق</a></div></div>'+
-  '<nav class="ww-cats" aria-label="أقسام الأذكار">'+CATS.map(function(c){return '<button type="button" class="ww-c" data-focus="'+c[0]+'">أذكار '+c[1]+'</button>'}).join("")+'<button type="button" class="ww-c ww-all" data-ww="lib">كل الأذكار</button></nav>';
- main.insertBefore(s,main.firstChild);
+  if(st&&dn<its.length)resume='كمّلت '+__ar(dn)+' من '+__ar(its.length)+' — كمّل من حيث وقفت'}catch(e){}
+ var go=s.querySelector(".ww-go");if(go){go.dataset.focus=cat;go.textContent=resume?lbl.replace(/^ابدأ/,"كمّل"):lbl}
+ var rp=s.querySelector(".ww-resume");if(rp){rp.textContent=resume;rp.hidden=!resume}
  s.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
   if(b.classList.contains("ww-x")){try{localStorage.setItem(K,"1")}catch(x){}s.remove();return}
   if(b.dataset.ww==="lib"){window.__goTab&&window.__goTab("library");return}
   if(b.dataset.focus&&window.openFocus){e.stopPropagation();window.openFocus(b.dataset.focus)}});
- window.__iconsRedraw&&window.__iconsRedraw();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(build,0)});else setTimeout(build,0);
 })();

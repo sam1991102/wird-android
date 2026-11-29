@@ -48,3 +48,5 @@
 .sd{display:flex;align-items:center;justify-content:space-between;gap:var(--s12);background:var(--paper);border:1px solid var(--line);border-radius:var(--rd-l);padding:var(--s16) var(--s20)}
 .sd h2{margin:0;font-size:var(--t-lg)}.sd p{margin:var(--s4) 0 0;color:var(--muted);font-size:var(--t-sm)}
 @media (max-width:760px){main>#surahDay{order:4}}
+/* التطبيق المتثبت: الشريط مش بيظهر حتى قبل ما الـ JS يشيله */
+@media (display-mode:standalone){#webWelcome{display:none!important}}
