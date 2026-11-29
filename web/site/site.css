@@ -219,3 +219,4 @@ a{color:inherit}img{max-width:100%;display:block}
 .pp-cta{margin-top:24px}
 a.pp-row{font-size:16px;gap:12px}a.pp-row span{white-space:nowrap}a.pp-row strong{font-size:14px;font-weight:600;white-space:nowrap}
 .dp-badge{color:var(--green)}
+.info{max-width:760px}.info h2{font-size:20px;margin:28px 0 8px}.info .note{margin-top:18px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.info ul{padding-inline-start:22px;line-height:1.9}

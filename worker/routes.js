@@ -121,7 +121,7 @@ function tick(){var n=new Date(Date.now()+OFF*36e5),h=n.getUTCHours()+n.getUTCMi
    "/" وكل الروابط العربي = الموقع. التطبيق على /app/ (والتطبيق المتثبت بيبدأ منه)، ومساراته الداخلية
    (/kids و/learn و/hadith…) بتفتح التطبيق برضه.
    كل الصفحات بنفس القالب: siteShell (شريط علوي + تذييل) وملف /site.css. */
-const NAV=[["/","الرئيسية"],["/app/#library","الأذكار"],["/app/#prayer","المواقيت"],["/اتجاه-القبلة","القبلة"],["/التقويم-الهجري","التقويم الهجري"],["/app/#tasbih","السبحة"]];
+const NAV=[["/","الرئيسية"],["/الأذكار","الأذكار"],["/"+PRAY_ROOT,"المواقيت"],["/اتجاه-القبلة","القبلة"],["/التقويم-الهجري","التقويم الهجري"],["/عداد-التسبيح","السبحة"]];
 const APK_URL="https://github.com/sam1991102/wird-android/releases/latest/download/wird.apk";
 function siteShell(o){const cur=o.path||"";
  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -274,6 +274,19 @@ function seoIndex(slug,name,origin){
     '<h2>أقسام أخرى</h2><p class="seo-ix-cats">'+other.map(k=>'<a href="'+enc(catPath(k))+'">'+esc(TITLE[k]||ROUTES[k])+'</a>').join("")+'</p></section>'+data.map(ld).join("");
 }
 /* صفحة قسم الأذكار بقالب الموقع (المتصفح): نفس المحتوى الكامل والـ SEO، مع رأس الموقع والتذييل وزر فتح التطبيق */
+/* فهرس كل أقسام الأذكار على الموقع: /الأذكار */
+function azkarIndex(origin){
+  const cats=Object.keys(ROUTES).filter(k=>CAT_SLUG[k]&&ADHKAR.some(d=>d.cat===k));
+  const cnt=k=>ADHKAR.filter(d=>d.cat===k).length;
+  const cards=cats.map(k=>`<a class="cat" href="${enc(catPath(k))}"><div><h3>${TITLE[k]||ROUTES[k]}</h3>${WHEN[k]?`<p>${esc(WHEN[k].split("،")[0].replace(/\.$/,""))}</p>`:""}</div><span class="cat-n">${AR(cnt(k))} ذكرًا</span></a>`).join("");
+  const body=`<div class="w pg"><nav class="pg-crumb" aria-label="مسار التنقل"><a href="/">وِرد</a> · الأذكار</nav><h1>الأذكار</h1><p class="pg-lead">كل أقسام الأذكار مكتوبة كاملة بالتشكيل، مع عدّاد لكل ذكر ومصدره من القرآن والسنة.</p><div class="cats">${cards}</div></div>`;
+  return siteShell({origin,path:"/الأذكار",url:origin+enc("/الأذكار"),title:"الأذكار كاملة: الصباح والمساء والنوم وبعد الصلاة | وِرد",desc:"كل أقسام الأذكار مكتوبة كاملة بالتشكيل مع عدّاد لكل ذكر ومصدره.",body});
+}
+/* صفحات عن وِرد والخصوصية والتواصل بقالب الموقع: المحتوى من web/site/*.html */
+function infoPage(f,origin){const h=FILES[f][1],g=r=>(h.match(r)||[])[1]||"";
+  const main=g(/<main[^>]*>([\s\S]*?)<\/main>/).replace(/<p class="eyebrow">[\s\S]*?<\/p>/,"");
+  const title=g(/<title>([^<]*)/),desc=g(/<meta name="description" content="([^"]*)/),path="/"+f;
+  return siteShell({origin,path,url:origin+path,title,desc,body:'<div class="w pg info"><nav class="pg-crumb" aria-label="مسار التنقل"><a href="/">وِرد</a> · '+esc(title.split(" | ")[0])+'</nav>'+main+'</div>'})}
 function catSitePage(slug,origin){
   const t=TITLE[slug]||ROUTES[slug],items=ADHKAR.filter(x=>x.cat===slug),n=items.length,url=origin+enc(catPath(slug));
   const total=items.reduce((a,x)=>a+(x.repeat||1),0);
@@ -298,7 +311,7 @@ function catSitePage(slug,origin){
   return siteShell({origin,path:catPath(slug),url,title:t+" مكتوبة كاملة مع عداد | وِرد",desc,body,script});
 }
 function sitemap(origin){const day=new Date().toISOString().slice(0,10),u=(path,pr)=>"<url><loc>"+origin+enc(path)+"</loc><lastmod>"+day+"</lastmod>"+(pr?"<priority>"+pr+"</priority>":"")+"</url>";
- const pages=["/","/download","/التقويم-الهجري","/اتجاه-القبلة","/عداد-التسبيح","/ما-الجديد","/about.html","/privacy.html","/contact.html"].map(x=>u(x,x==="/"?"1.0":"0.6"));
+ const pages=["/","/download","/الأذكار","/التقويم-الهجري","/اتجاه-القبلة","/عداد-التسبيح","/ما-الجديد","/about.html","/privacy.html","/contact.html"].map(x=>u(x,x==="/"?"1.0":"0.6"));
  const cats=Object.keys(ROUTES).filter(k=>ADHKAR.some(x=>x.cat===k)).map(k=>u(catPath(k),"0.9"));
  const dk=ADHKAR.filter(d=>ROUTES[d.cat]).map(d=>u(dPath(d),"0.7"));
  const pr=[u("/"+PRAY_ROOT,"0.8")].concat(P_CITIES.map(c=>u("/"+PRAY_ROOT+"/"+citySlug(c),"0.8")));
@@ -481,8 +494,9 @@ export default{
     }
     /* موقع وِرد في المتصفح: "/" من غير query ولا كوكي التطبيق المتثبت = الصفحة الرئيسية للموقع */
     if(!p&&req.method==="GET")return new Response(homePage(url.origin),{headers:{...headers,...SITE_H(300)}});
-    {let dp0="";try{dp0=decodeURIComponent(p)}catch(e){}const SP={"التقويم-الهجري":hijriPage,"اتجاه-القبلة":qiblaPage,"عداد-التسبيح":tasbihPage,"ما-الجديد":changelogPage}[dp0];if(SP)return new Response(SP(url.origin),{headers:{...headers,...SITE_H(dp0==="التقويم-الهجري"?900:3600)}})}
+    {let dp0="";try{dp0=decodeURIComponent(p)}catch(e){}const SP={"الأذكار":azkarIndex,"التقويم-الهجري":hijriPage,"اتجاه-القبلة":qiblaPage,"عداد-التسبيح":tasbihPage,"ما-الجديد":changelogPage}[dp0];if(SP)return new Response(SP(url.origin),{headers:{...headers,...SITE_H(dp0==="التقويم-الهجري"?900:3600)}})}
     /* صفحة تعريف وِرد وتنزيله (للبحث والمشاركة)، و"/" بيفتح التطبيق على طول */
+    if(/^(about|privacy|contact)\.html$/.test(p)&&FILES[p])return new Response(infoPage(p,url.origin),{headers:{...headers,...SITE_H(3600)}});
     if(p==="download"&&FILES["landing.html"])return new Response(FILES["landing.html"][1],{headers:{...headers,"content-type":"text/html; charset=utf-8","cache-control":"no-cache"}});
     if(!p)p="index.html";
     let status=200;
