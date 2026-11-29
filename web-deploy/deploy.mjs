@@ -64,10 +64,31 @@ if (missing.length) throw new Error('files on the live site are missing from web
 const badBin = Object.keys(F).filter(k => /^(image\/(png|jpe?g|webp|gif)|font\/)/.test(F[k][0]) && F[k][2] !== 1);
 if (badBin.length) throw new Error('binary files without the binary flag: ' + badBin.join(', '));
 
+// 2b) الصور والخطوط (الملفات الثنائية) بتترفع كملفات Pages عادية، مش جوه كود السيرفر:
+//     كود السيرفر حده 3MB، وملفات Pages ببلاش لحد 20 ألف ملف (25MB للملف). السيرفر بيجيبها من env.ASSETS.
+//     تطبيق أندرويد مش متأثر: app-bundle.mjs بياخد البناء كامل بالصور.
+const BINS = Object.keys(F).filter(k => F[k][2] === 1);
+const { hash: blake3 } = await import('blake3-wasm');
+const ext = k => (k.match(/\.([^./]+)$/) || [, ''])[1];
+const BH = Object.fromEntries(BINS.map(k => [k, blake3(F[k][1] + ext(k)).toString('hex').slice(0, 32)]));
+const PJ = '/pages/projects/wird-azkar';
+async function pagesAsset(path, jwt, body) {
+  const r = await fetch('https://api.cloudflare.com/client/v4/pages/assets/' + path, { method: 'POST', headers: { Authorization: 'Bearer ' + jwt, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!j.success) throw new Error('pages/assets/' + path + ' → ' + r.status + ' ' + JSON.stringify(j.errors || j).slice(0, 200));
+  return j.result;
+}
+const jwt = (await cf(PJ + '/upload-token')).jwt;
+const missingBins = await pagesAsset('check-missing', jwt, { hashes: Object.values(BH) });
+console.log('static files: ' + BINS.length + ', new or changed: ' + missingBins.length);
+const W = Object.fromEntries(Object.entries(F).filter(([k]) => !(k in BH)));
+
 // 3) المقارنة مع المنشور: أي ملف اتغيّر؟ (sw.js بنقارنه من غير رقم الإصدار)
 const strip = s => s.replace(/wird-v\d+/g, 'wird-v');
-const changed = Object.keys(F).filter(k => !LIVE[k] || LIVE[k][0] !== F[k][0] || strip(LIVE[k][1]) !== strip(F[k][1]) || !!LIVE[k][2] !== !!F[k][2]);
-const added = Object.keys(F).filter(k => !LIVE[k]);
+const changed = Object.keys(W).filter(k => !LIVE[k] || LIVE[k][0] !== W[k][0] || strip(LIVE[k][1]) !== strip(W[k][1]) || !!LIVE[k][2] !== !!W[k][2]);
+// صورة جديدة أو متغيّرة لازم تزوّد إصدار الكاش برضه، عشان المستخدمين ياخدوها
+for (const k of BINS) if (missingBins.includes(BH[k])) changed.push(k);
+const added = Object.keys(F).filter(k => !LIVE[k] && !(k in BH));
 console.log(changed.length ? 'changed: ' + changed.map(k => `${k} (${LIVE[k] ? LIVE[k][1].length : 0} → ${F[k][1].length})`).join(', ') : 'identical to the live site');
 if (added.length) console.log('new files: ' + added.join(', '));
 
@@ -77,7 +98,8 @@ const ver = changed.length ? liveVer + 1 : liveVer;
 F['sw.js'][1] = F['sw.js'][1].replace(/wird-v\d+/g, 'wird-v' + ver);
 console.log('sw.js: wird-v' + ver);
 
-const out = 'const FILES=' + JSON.stringify(F) + tail;
+W['sw.js'] = F['sw.js'];
+const out = 'const FILES=' + JSON.stringify(W) + tail;
 await import('data:text/javascript;base64,' + Buffer.from(out).toString('base64')).catch(e => { if (e instanceof SyntaxError) throw new Error('built code does not parse: ' + e.message); console.log('note:', e.message); });
 console.log('built', out.length, 'bytes');
 
@@ -105,6 +127,17 @@ console.log('built', out.length, 'bytes');
 if (DRY) { console.log('dry run: nothing deployed'); process.exit(0); }
 if (!changed.length && !routesChanged) { console.log('nothing changed: skipping upload'); process.exit(0); }
 
+// 5b) رفع الصور الجديدة أو المتغيّرة على Pages (الباقي موجود هناك من قبل)
+if (missingBins.length) {
+  const todo = BINS.filter(k => missingBins.includes(BH[k]));
+  for (let i = 0; i < todo.length; i += 20) {
+    const part = todo.slice(i, i + 20);
+    await retry('static upload', () => pagesAsset('upload', jwt, part.map(k => ({ key: BH[k], value: F[k][1], metadata: { contentType: F[k][0] }, base64: true }))));
+  }
+  console.log('static files uploaded: ' + todo.length);
+}
+await pagesAsset('upsert-hashes', jwt, { hashes: Object.values(BH) });
+
 // 6) Worker azkar
 await retry('worker upload', async () => {
   const fd = new FormData();
@@ -121,7 +154,9 @@ console.log('worker azkar: deployed');
 // 7) Pages wird-azkar
 const r = await retry('pages upload', () => {
   const fd = new FormData();
-  fd.append('manifest', fs.readFileSync(here + 'assets.json', 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(here + 'assets.json', 'utf8'));
+  for (const k of BINS) manifest['/' + k] = BH[k];
+  fd.append('manifest', JSON.stringify(manifest));
   fd.append('branch', 'main');
   fd.append('_worker.js', new Blob([out], { type: 'application/javascript+module' }), '_worker.js');
   return cf('/pages/projects/wird-azkar/deployments', { method: 'POST', body: fd });

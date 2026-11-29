@@ -383,7 +383,7 @@ export default{
     if(p==="download")return new Response(downloadPage(url.origin),{headers:{...headers,...SITE_H(3600)}});
     if(!p)p="index.html";
     let status=200;
-    if(!FILES[p]){if(env&&env.ASSETS){const ar=await env.ASSETS.fetch(new Request(new URL("/"+p,url.origin),{method:"GET"}));if(ar.ok){const h=new Headers(ar.headers);for(const [k,v] of Object.entries(headers))h.set(k,v);h.set("cache-control",/\.(png|jpg|jpeg|webp|woff2|svg|ico)$/.test(p)?"public, max-age=2592000, immutable":"public, max-age=86400");if(p.endsWith(".woff2"))h.set("access-control-allow-origin","*");return new Response(ar.body,{status:200,headers:h})}}p="404.html";status=404}
+    if(!FILES[p]){/* الصور والخطوط مش جوه الكود: على Pages من env.ASSETS، وعلى worker azkar (مفيهوش ASSETS) من نسخة Pages */const AS=env&&env.ASSETS?env.ASSETS:(/\.(png|jpe?g|webp|gif|svg|ico|woff2?|mp3|ttf)$/i.test(p)?{fetch:r=>fetch(new URL(new URL(r.url).pathname,"https://wird-azkar.pages.dev"))}:null);if(AS){const ar=await AS.fetch(new Request(new URL("/"+p,url.origin),{method:"GET"}));if(ar.ok){const h=new Headers(ar.headers);for(const [k,v] of Object.entries(headers))h.set(k,v);h.set("cache-control",/\.(png|jpg|jpeg|webp|woff2|svg|ico)$/.test(p)?"public, max-age=2592000, immutable":"public, max-age=86400");if(p.endsWith(".woff2"))h.set("access-control-allow-origin","*");return new Response(ar.body,{status:200,headers:h})}}p="404.html";status=404}
     const [type,body,isBin]=FILES[p];
     const out=isBin?(BIN[p]||(BIN[p]=Uint8Array.from(atob(body),c=>c.charCodeAt(0)))):body.split(OLD_ORIGIN).join(url.origin);
     const longCache=/\.(png|svg|jpg|woff2)$/.test(p);
