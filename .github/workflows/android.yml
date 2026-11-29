@@ -5,6 +5,8 @@ on:
     branches: [main]
     # الموقع متحزّم جوه التطبيق (web/app-bundle.mjs)، فأي تعديل في web/ لازم يطلع في نسخة أندرويد جديدة
     paths-ignore: ['qa/**', 'worker/**', '.github/workflows/deploy-web.yml', '.github/workflows/qa.yml']
+    # إصدار رسمي للناس: tag اسمه r + رقم الإصدار (r1, r2...). أي push عادي بيبني نسخة تجريبية بس
+    tags: ['r*']
   workflow_dispatch:
 
 permissions:
@@ -27,6 +29,15 @@ jobs:
 
       - name: TypeScript lock (real bugs only)
         run: npm i -g typescript@5.9.3 >/dev/null && node web/ts-lint.mjs
+
+      - name: Release or test build?
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/r* ]]; then
+            REL="${GITHUB_REF_NAME#r}"; [[ "$REL" =~ ^[0-9]+$ ]] || { echo "::error::tag لازم يكون r ورقم (r1)"; exit 1; }
+            echo "REL=$REL" >> "$GITHUB_ENV"; echo "VNAME=$REL.0" >> "$GITHUB_ENV"
+          else
+            echo "REL=0" >> "$GITHUB_ENV"; echo "VNAME=0.test.${{ github.run_number }}" >> "$GITHUB_ENV"
+          fi
 
       - name: Bundle the website inside the app (works offline)
         run: node web/app-bundle.mjs
@@ -56,7 +67,7 @@ jobs:
         working-directory: android
         env:
           VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: 1.0.${{ github.run_number }}
+          VERSION_NAME: ${{ env.VNAME }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: wird
@@ -86,9 +97,22 @@ jobs:
           name: wird-android-${{ github.run_number }}
           path: out/*
 
+      # نسخة تجريبية (أي push): بتتحط في إصدار ثابت اسمه test (Pre-release) ومبتوصلش للناس ولا لفحص التحديث جوه التطبيق
+      - name: Publish test build
+        if: env.REL == '0' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete test --cleanup-tag -y || true
+          gh release create test out/wird.apk --prerelease --target "$GITHUB_SHA" --title "نسخة تجريبية ${{ github.run_number }}" --notes "للتجربة بس، مش للنشر. الإصدار الرسمي: آخر إصدار في القائمة."
+
+      # إصدار رسمي: tag فيه رقم الإصدار ورقم البناء (v1-b180)؛ رقم البناء بيقارنه التطبيق عشان يعرف فيه أحدث
       - name: Publish release
+        if: env.REL != '0'
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: وِرد أندرويد 1.0.${{ github.run_number }}
+          tag_name: v${{ env.REL }}-b${{ github.run_number }}
+          name: وِرد — إصدار ${{ env.REL }}
+          body_path: .github/release-notes/r${{ env.REL }}.md
+          make_latest: true
           files: out/*

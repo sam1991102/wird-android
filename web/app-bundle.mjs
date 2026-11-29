@@ -25,7 +25,7 @@ for (const [name, [, body, bin]] of Object.entries(site)) {
 }
 
 // ١أ) رقم نسخة التطبيق: نفس رقم البناء اللي بيتحط في versionCode واسم الإصدار v1.0.N، عشان «تحقق من التحديث» جوه التطبيق يقارنه بآخر إصدار على GitHub
-put('app-version.json', Buffer.from(JSON.stringify({ code: +(process.env.GITHUB_RUN_NUMBER || 0) })));
+put('app-version.json', Buffer.from(JSON.stringify({ code: +(process.env.GITHUB_RUN_NUMBER || 0), rel: +(process.env.REL || 0) })));
 files.add('/app-version.json');
 
 // ١ب) المصحف المدني (صفحات + خطوط) والتفسير الميسر من المستودع نفسه: app-data/qdata (tools/fetch-quran-data.mjs)
