@@ -218,12 +218,12 @@ html.art-wc .mh-hd::after{background-image:url(/art/wc-mushaf.webp);width:40px;h
 html.art-wc :has(> #stT)::after{background-image:url(/art/wc-gears.webp);top:50%;transform:translateY(-50%)}
 html.art-wc #stats::after{background-image:url(/art/wc-hourglass.webp);inset-inline-end:var(--s16)}
 html.art-wc #favoritesSection::after{background-image:url(/art/wc-olive.webp);inset-inline-end:var(--s16)}
-/* كارت السما: محطات «أذكار اليوم» رسومات مائية،  */
-html:not(.art-wc) .da-art{display:none}
-html.art-wc .da-st .da-art+svg{display:none}
 /* الجامع المائي في التطبيق كمان: على أفق سما المواقيت، وجنب عنوان الأذكار */
 html.art-wc #prayer .prayer-head{isolation:isolate}
 html.art-wc #prayer .prayer-head::after{content:"";position:absolute;z-index:0;pointer-events:none;background:url(/art/wc-mosque.webp) no-repeat bottom center/contain;width:150px;height:112px;inset-inline-end:var(--s12);bottom:0;opacity:.6}
 html.art-wc #lib2{position:relative}
 html.art-wc #lib2::before{content:"";position:absolute;z-index:0;pointer-events:none;background:url(/art/wc-mosque.webp) no-repeat bottom center/contain;width:96px;height:58px;inset-inline-end:var(--s12);top:-4px;opacity:.6}
 @media (max-width:640px){html.art-wc #webWelcome::after{display:none}html.art-wc #ratbCard::after{width:28px;height:72px;inset-inline-end:32%}html.art-wc #surahDay::after{inset-inline-end:112px}}
+/* محطات «أذكار اليوم»: سما صغيرة للوقت مكان الأيقونة */
+.da-st .da-sky+svg{display:none}
+.da-st.is-past{opacity:.6}

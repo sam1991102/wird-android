@@ -53,6 +53,13 @@ function pt(t){var u=1-t;return[u*u*P0[0]+2*u*t*C[0]+t*t*P2[0],u*u*P0[1]+2*u*t*C
 function arc(a,b){var d="",n=40;for(var i=0;i<=n;i++){var p=pt(a+(b-a)*i/n);d+=(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}return d}
 function cat(rx){try{return(categories.find(function(c){return rx.test(c.name)})||{}).id}catch(e){return null}}
 function hours(){return __nowH()}
+/* محطة «أذكار اليوم» = سما صغيرة للوقت ده (شروق/شمس عالية/غروب/هلال) بدل الأيقونة */
+var SKY={morning:["#f7c9a0","#8fb7d6",.72,"sun"],duha:["#bfe0f5","#5aa0d6",.38,"sun"],evening:["#f3a35d","#7a3d5c",.75,"sun"],sleep:["#1d2c5c","#070b1e",.4,"moon"]};
+function daSky(k,cx,cy,r){var c=SKY[k],id="dag-"+k,h=cy-r+2*r*c[2],o='<defs><linearGradient id="'+id+'" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient><clipPath id="'+id+'c"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'"/></clipPath></defs><g class="da-sky" clip-path="url(#'+id+'c)"><rect x="'+(cx-r)+'" y="'+(cy-r)+'" width="'+2*r+'" height="'+2*r+'" fill="url(#'+id+')"/>';
+ if(c[3]==="sun")o+='<circle cx="'+cx+'" cy="'+h.toFixed(1)+'" r="'+(r*.38).toFixed(1)+'" fill="#ffe08a"/>';
+ else o+='<circle cx="'+(cx+r*.08)+'" cy="'+(cy-r*.05)+'" r="'+(r*.42).toFixed(1)+'" fill="#f3e6b8"/><circle cx="'+(cx+r*.25)+'" cy="'+(cy-r*.18)+'" r="'+(r*.38).toFixed(1)+'" fill="'+c[1]+'"/>';
+ if(k!=="sleep")o+='<path d="M'+(cx-r)+' '+(cy+r*.45)+' Q'+(cx-r*.4)+' '+(cy+r*.2)+' '+cx+' '+(cy+r*.42)+' T'+(cx+r)+' '+(cy+r*.35)+' V'+(cy+r)+' H'+(cx-r)+'Z" fill="#2f5d4a" opacity=".9"/>';
+ return o+'</g>'}
 function render(box){if(!box)return;var t=null;try{t=prayerDay(0).t}catch(e){}
  if(!t){box.innerHTML="";return}
  var span=t.isha-t.fajr,pos=function(h){return Math.max(0,Math.min(1,(h-t.fajr)/span))},now=hours();
@@ -65,7 +72,7 @@ function render(box){if(!box)return;var t=null;try{t=prayerDay(0).t}catch(e){}
   +'<path class="da-track" d="'+arc(0,1)+'"/>'+(night?"":'<path class="da-done" d="'+arc(0,sun)+'"/>');
  if(!night&&now<t.maghrib){var s=pt(sun);/* بعد المغرب الشمس غربت: مفيش نقطة شمس */g+='<circle class="da-sun" cx="'+s[0].toFixed(1)+'" cy="'+s[1].toFixed(1)+'" r="5"/>'}
  st.forEach(function(x){var p=pt(pos(x.at)),on=x.k===cur,past=!on&&now>=t.fajr&&now<t.isha+24&&(x.k==="morning"?now>=t.sunrise+1/3:x.k==="duha"?now>=t.dhuhr-1/6:x.k==="evening"?now>=t.isha:false),r=on?21:16;
-  g+='<g class="da-st'+(on?" is-now":"")+(past?" is-past":"")+'" data-k="'+x.k+'" tabindex="0" role="button" aria-label="أذكار '+x.n+'"><circle class="da-halo" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(r+7)+'"/><circle class="da-dot" cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'"/><clipPath id="dac-'+x.k+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(r-2)+'"/></clipPath><image class="da-art" href="/art/wc-'+({morning:"sunrise",duha:"dhuhr",evening:"sunset",sleep:"night"})[x.k]+'.webp" x="'+(p[0]-r)+'" y="'+(p[1]-r)+'" width="'+(2*r)+'" height="'+(2*r)+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#dac-'+x.k+')"/><svg x="'+(p[0]-r*.6)+'" y="'+(p[1]-r*.6)+'" width="'+(r*1.2)+'" height="'+(r*1.2)+'" viewBox="0 0 24 24" fill="none" class="da-ic">'+(x.ic==="duha"?DUHA:IC[x.ic])+'</svg></g>'});
+  g+='<g class="da-st'+(on?" is-now":"")+(past?" is-past":"")+'" data-k="'+x.k+'" tabindex="0" role="button" aria-label="أذكار '+x.n+'"><circle class="da-halo" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(r+7)+'"/><circle class="da-dot" cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'"/>'+daSky(x.k,p[0],p[1],r-2)+'<svg x="'+(p[0]-r*.6)+'" y="'+(p[1]-r*.6)+'" width="'+(r*1.2)+'" height="'+(r*1.2)+'" viewBox="0 0 24 24" fill="none" class="da-ic">'+(x.ic==="duha"?DUHA:IC[x.ic])+'</svg></g>'});
  g+="</svg>";
  var labels='<div class="da-labels">'+st.map(function(x){var on=x.k===cur,left=Math.max(13,Math.min(87,pt(pos(x.at))[0]/W*100));return'<button type="button" class="da-lb'+(on?" is-now":"")+'" data-k="'+x.k+'" style="left:'+left.toFixed(1)+'%"><b>'+x.n+'</b>'+(on?'<small>الآن</small>':'')+'</button>'}).join("")+"</div>";
  var curS=st.filter(function(x){return x.k===cur})[0],fri=new Date().getDay()===5;
