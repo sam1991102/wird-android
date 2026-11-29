@@ -166,13 +166,15 @@ html.is-app :is(#installBtn,.footer){display:none!important}
 
 /* رسومات مائية (المظهر ← الألوان ← رسومات مائية؛ مفعّلة في نمط «عصري»). مولّدة بـ Canva لوِرد وخلفيتها اتشالت (site/art/*.webp)، زينة بس: مش بتتداس ومش بتغطي الكلام */
 html.art-wc :is(#ratbCard,#ayCard,#surahDay,#webWelcome,.ayah-day .dy-card){position:relative;overflow:hidden;isolation:isolate}
-html.art-wc :is(#ratbCard,#ayCard,#surahDay,#webWelcome)::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:no-repeat center/contain;opacity:.9}
+html.art-wc :is(#ratbCard,#surahDay,#webWelcome)::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:no-repeat center/contain;opacity:.9}
 html.art-wc #ratbCard::after{background-image:url(/art/wc-lantern.webp);background-position:top center;width:40px;height:104px;inset-inline-end:22%;top:0;opacity:.75}
-html.art-wc #ayCard::after{background-image:url(/art/wc-moon.webp);width:110px;height:96px;inset-inline-end:var(--s4);bottom:var(--s4);opacity:.7}
-html.art-wc #ayCard[data-tod="morning"]::after{background-image:url(/art/wc-sunrise.webp)}html.art-wc #ayCard[data-tod="evening"]::after{background-image:url(/art/wc-sunset.webp)}html.art-wc #ayCard[data-tod="sleep"]::after{background-image:url(/art/wc-night.webp)}html.art-wc #ayCard[data-tod="prayer"]::after{background-image:url(/art/wc-rug.webp)}
+/* كارت اليوم: رسمة الوقت جوه الكارت كخلفية مائية هادية ورا النص (مش طالعة برّه) */
+html.art-wc #ayCard .dy-card::before{content:"";position:absolute;z-index:-1;pointer-events:none;background:url(/art/wc-moon.webp) no-repeat center/contain;inset:auto;width:64px;height:44px;inset-inline-end:var(--s12);bottom:calc(var(--s40) + var(--s8));opacity:.85;transform:none;border:0;border-radius:0;box-shadow:none}
+html.art-wc.dark #ayCard .dy-card::before{opacity:.7}
+html.art-wc #ayCard[data-tod="morning"] .dy-card::before{background-image:url(/art/wc-sunrise.webp)}html.art-wc #ayCard[data-tod="evening"] .dy-card::before{background-image:url(/art/wc-sunset.webp)}html.art-wc #ayCard[data-tod="sleep"] .dy-card::before{background-image:url(/art/wc-night.webp)}html.art-wc #ayCard[data-tod="prayer"] .dy-card::before{background-image:url(/art/wc-rug.webp)}
 html.art-wc #surahDay::after{background-image:url(/art/wc-moon.webp);width:72px;height:72px;inset-inline-end:132px;top:50%;transform:translateY(-50%);opacity:.65}
 html.art-wc #webWelcome::after{background-image:url(/art/wc-mosque.webp);width:200px;height:150px;inset-inline-end:40%;bottom:0;opacity:.5;background-position:bottom center}
-html.art-wc.dark :is(#ratbCard,#ayCard,#surahDay,#webWelcome)::after{opacity:.55}
+html.art-wc.dark :is(#ratbCard,#surahDay,#webWelcome)::after{opacity:.55}
 /* رسمة الوقت في بطاقة «وقتها الآن» في الأذكار: شروق للصباح، غروب للمساء، هلال للنوم، سجادة وسبحة لبعد الصلاة */
 html.art-wc .l2-now{position:relative;overflow:hidden;isolation:isolate}
 html.art-wc .l2-now::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:no-repeat center/contain;width:120px;top:var(--s8);bottom:var(--s8);inset-inline-end:var(--s40);opacity:.9}
@@ -200,12 +202,12 @@ html.art-wc .prayer-list li.isha .pl-ic{background-image:url(/art/wc-isha.webp)}
 /* أقسام المكتبة: رسمة مائية مكان الأيقونة (Higgsfield + Gemini) */
 html.art-wc .l2-sh .l2-si{background-repeat:no-repeat;background-position:center;background-size:contain;background-color:transparent}
 html.art-wc .l2-sh .l2-si svg{opacity:0}
-html.art-wc .l2-sh .l2-si[data-t^="الحج"]{background-image:url(/art/wc-hajj.webp)}
-html.art-wc .l2-sh .l2-si[data-t^="الرقية"]{background-image:url(/art/wc-ruqya.webp)}
+html.art-wc .l2-sh .l2-si[data-t^="الحج"]{background-image:url(/art/wc-kaaba.webp)}
+html.art-wc .l2-sh .l2-si[data-t^="الرقية"]{background-image:url(/art/wc-ruqya2.webp)}
 html.art-wc .l2-sh .l2-si[data-t^="أسماء الله"]{background-image:url(/art/wc-names.webp)}
 html.art-wc .l2-sh .l2-si[data-t^="رُكن الأطفال"]{background-image:url(/art/wc-kids.webp)}
-html.art-wc .l2-sh .l2-si[data-t^="تعليم العبادات"]{background-image:url(/art/wc-learn.webp)}
-html.art-wc .l2-sh .l2-si[data-t^="وِردي"]{background-image:url(/art/wc-mine.webp)}
+html.art-wc .l2-sh .l2-si[data-t^="تعليم العبادات"]{background-image:url(/art/wc-ibrik.webp)}
+html.art-wc .l2-sh .l2-si[data-t^="وِردي"]{background-image:url(/art/wc-book.webp)}
 html.art-wc .l2-sh .l2-si[data-t^="أدوات"]{background-image:url(/art/wc-tools.webp)}
 html.art-wc .l2-sh .l2-si[data-t^="مكتبة الأحاديث"]{background-image:url(/art/wc-hadith.webp)}
 /* الجامع المائي في التطبيق كمان: على أفق سما المواقيت، وجنب عنوان الأذكار */
