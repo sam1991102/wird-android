@@ -6,7 +6,7 @@
 var R=document.documentElement,K="wird-look";
 var DEF={ac:"",bg:"cream",bgc:"",card:"white",ink:"normal",bar:"color",onTab:"primary",
  font:"plex",deco:"diwani",textf:"amiri",weight:"normal",size:100,lh:"normal",
- rd:"normal",shadow:"normal",border:"on",density:"normal",icons:"wird",labels:"on",motion:"full",art:"off"};
+ rd:"normal",shadow:"normal",border:"on",density:"normal",icons:"wird",labels:"on",motion:"full",art:"wc"};
 var PRE={classic:{},hadi:{bg:"gray",bar:"light",onTab:"gold",font:"plex",weight:"light",rd:"round",shadow:"soft",border:"off",icons:"wird",art:"wc"}};
 var ACS=[["","أخضر وِرد"],["#32735c","أخضر هادي"],["#0f5c46","زمردي غامق"],["#2f5d8c","أزرق"],["#7d2e3a","عنابي"],["#7a5a3a","بني"],["#5b4b8a","بنفسجي"],["#22303c","كحلي"]];
 var T={"--t-2xs":11,"--t-xs":12,"--t-sm":13,"--t-md":14,"--t-base":16,"--t-lg":18,"--t-xl":20,"--t-2xl":24,"--t-3xl":28,"--t-4xl":32};
@@ -51,6 +51,8 @@ function load(){try{var o=JSON.parse(localStorage.getItem(K)||"null");if(o){/* �
   if(o.rd==="round"&&!o.shadow)o.shadow="soft";/* بلكس بقى الخط الافتراضي: مرة واحدة للي كان محفوظ عنده تجوّل */
   /* أيقونات وِرد بقت الافتراضي: مرة واحدة للي كان محفوظ عنده «عادية» (الافتراضي القديم) */
   try{if(!localStorage.getItem("wird-look-i2")){localStorage.setItem("wird-look-i2","1");if(!o.icons||o.icons==="regular"){o.icons="wird";localStorage.setItem(K,JSON.stringify(o))}}}catch(e){}
+  /* الرسومات المائية بقت الافتراضي: اللي عنده "بدون" محفوظة من قبل كده (القيمة القديمة الافتراضية) يتحوّل مرة واحدة */
+  try{if(!localStorage.getItem("wird-look-a2")){localStorage.setItem("wird-look-a2","1");if(!o.art||o.art==="off"){o.art="wc";localStorage.setItem(K,JSON.stringify(o))}}}catch(e){}
   try{if(!localStorage.getItem("wird-look-f2")){localStorage.setItem("wird-look-f2","1");if(o.font==="tajawal"){o.font="plex";localStorage.setItem(K,JSON.stringify(o))}}}catch(e){}
   return Object.assign({},DEF,o)}}catch(e){}
  try{if(localStorage.getItem("wird-skin")==="hadi"){localStorage.setItem("wird-skin","classic");var h=Object.assign({},DEF,PRE.hadi);localStorage.setItem(K,JSON.stringify(h));return h}}catch(e){}
