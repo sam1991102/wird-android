@@ -163,3 +163,13 @@ html.rd-round :is(.lk-lv-btn,.lk-lv-chip){border-radius:var(--rd-pill)}
 
 /* جوه التطبيق المتثبت: مفيش زرار تثبيت ولا روابط الموقع (ui/core/48-app-shell.js) */
 html.is-app :is(#installBtn,.footer){display:none!important}
+
+/* رسومات مائية (المظهر ← الألوان ← رسومات مائية؛ مفعّلة في نمط «عصري»). مولّدة بـ Canva لوِرد وخلفيتها اتشالت (site/art/*.webp)، زينة بس: مش بتتداس ومش بتغطي الكلام */
+html.art-wc :is(#ratbCard,#ayCard,#surahDay,#webWelcome,.ayah-day .dy-card){position:relative;overflow:hidden;isolation:isolate}
+html.art-wc :is(#ratbCard,#ayCard,#surahDay,#webWelcome)::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:no-repeat center/contain;opacity:.9}
+html.art-wc #ratbCard::after{background-image:url(/art/wc-lantern.webp);background-position:top center;width:40px;height:104px;inset-inline-end:22%;top:0;opacity:.75}
+html.art-wc #ayCard::after{background-image:url(/art/wc-moon.webp);width:96px;height:96px;inset-inline-end:var(--s4);bottom:var(--s4);opacity:.7}
+html.art-wc #surahDay::after{background-image:url(/art/wc-moon.webp);width:72px;height:72px;inset-inline-end:132px;top:50%;transform:translateY(-50%);opacity:.65}
+html.art-wc #webWelcome::after{background-image:url(/art/wc-mosque.webp);width:200px;height:150px;inset-inline-end:40%;bottom:0;opacity:.5;background-position:bottom center}
+html.art-wc.dark :is(#ratbCard,#ayCard,#surahDay,#webWelcome)::after{opacity:.55}
+@media (max-width:640px){html.art-wc #webWelcome::after{display:none}html.art-wc #ratbCard::after{width:28px;height:72px;inset-inline-end:var(--s12)}html.art-wc #surahDay::after{inset-inline-end:112px}}

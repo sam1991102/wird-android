@@ -1,0 +1,50 @@
+/* الكمبيوتر (≥1100px): نفس التطبيق، بس الرئيسية عمودين — السما واليوم ثابتين على جنب، والأذكار والأدوات على الجنب التاني */
+@media (min-width:1100px){
+  html[data-view="home"] main{padding-top:var(--s16);display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);column-gap:var(--s24);max-width:1240px;margin-inline:auto;padding-inline:var(--s24);align-items:start}
+  html[data-view="home"] main>*{grid-column:2;width:auto;max-width:none;margin-inline:0}
+  html[data-view="home"] main>#skyCard{grid-column:1;grid-row:1 / span 30;position:sticky;top:calc(var(--tb-h,100px) + var(--s16));margin-top:var(--s16)}
+  html[data-view="home"] main>.container:not(#skyCard){min-width:0}
+}
+/* باقي الشاشات على الكمبيوتر: عرض مريح للقراية في النص */
+@media (min-width:1100px){
+  html[data-view]:not([data-view="home"]):not([data-view="mushaf"]) main>.container{max-width:1080px;margin-inline:auto}
+}
+/* شريط التعريف في الويب (ui/core/49-web-home.js) */
+.ww{position:relative;margin:var(--s16) auto 0;max-width:1160px;width:calc(100% - 2*var(--s16));padding:var(--s24);border-radius:var(--rd-l);background:var(--card);border:1px solid var(--line);display:grid;gap:var(--s16)}
+.ww-h{font-size:var(--t-2xl);line-height:1.4;margin:0;color:var(--ink)}
+.ww-p{margin:var(--s8) 0 0;color:var(--ink-2);max-width:60ch}
+.ww-act{display:flex;flex-wrap:wrap;gap:var(--s8);margin-top:var(--s16)}
+.ww-cats{display:flex;flex-wrap:wrap;gap:var(--s8);align-content:start}
+.ww-c{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:var(--rd-pill);padding:var(--s8) var(--s16);font:inherit;cursor:pointer}
+.ww-c:hover{border-color:var(--primary)}.ww-all{color:var(--primary);font-weight:700}
+.ww-x{position:absolute;inset-inline-end:var(--s8);top:var(--s8)}
+@media (max-width:640px){.ww-p{display:none}.ww-cats{display:none}.ww{padding:var(--s16)}.ww-h{padding-inline-end:var(--s40)}}
+@media (min-width:1100px){
+  .ww{grid-template-columns:1.2fr 1fr;align-items:center;padding:var(--s32)}
+  html[data-view="home"] main>#webWelcome{grid-column:1 / -1;grid-row:1;width:auto;max-width:none;margin:0 0 var(--s8)}
+  html[data-view="home"] main>#skyCard{grid-row:2 / span 30}
+  html[data-view="home"] main>#ratbCard{margin-top:var(--s16)}
+}
+/* مواقيت اليوم في الرئيسية على الكمبيوتر */
+.hpr{background:var(--card);border:1px solid var(--line);border-radius:var(--rd-l);padding:var(--s16) var(--s20)}
+.hpr-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s8)}.hpr-h h2{font-size:var(--t-lg);margin:0}.hpr-h a{color:var(--primary);font-weight:700;text-decoration:none;font-size:var(--t-sm)}
+.hpr-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s8)}
+.hpr-l li{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s10) var(--s6);border-radius:var(--rd-m);background:var(--paper)}
+.hpr-l li span{color:var(--muted);font-size:var(--t-sm)}.hpr-l li b{font-size:var(--t-md)}
+.hpr-l li.past{opacity:.6}.hpr-l li.next{background:var(--primary);color:var(--paper);opacity:1}.hpr-l li.next span{color:inherit}
+@media (min-width:1100px){
+  html[data-view="home"] main>#homeAside{grid-column:1;grid-row:2 / span 30;display:grid;gap:var(--s16);margin-top:var(--s16)}
+  #homeAside>#skyCard{width:auto;max-width:none;margin:0}
+  #homeAside>#homePrayers{width:auto;max-width:none;margin:0}
+  html:not([data-view="home"]) #homeAside{display:none}
+}
+@media (max-width:1099px){#homePrayers{display:none}}
+/* الشاشات الفوقية (الهجري، ركن الأطفال، التعليم، القبلة، القارئ، العدّاد) على التابلت والكمبيوتر: بتسيب مكان الشريط الجانبي،
+   فالتنقل يفضل ظاهر ومتاح والضغط عليه بيقفل الشاشة الفوقية ويروح للمكان المطلوب (ui/core/10-shell.js go) */
+@media (min-width:761px){.wp-page,.qx,.reader,#focus{inset-inline-start:118px!important;width:auto!important}}
+@media (min-width:761px) and (max-width:1000px){.wp-page,.qx,.reader,#focus{inset-inline-start:104px!important}}
+/* كمّل من حيث وقفت + سورة اليوم */
+.ww-resume{margin:var(--s8) 0 0;color:var(--primary);font-weight:700}
+.sd{display:flex;align-items:center;justify-content:space-between;gap:var(--s12);background:var(--paper);border:1px solid var(--line);border-radius:var(--rd-l);padding:var(--s16) var(--s20)}
+.sd h2{margin:0;font-size:var(--t-lg)}.sd p{margin:var(--s4) 0 0;color:var(--muted);font-size:var(--t-sm)}
+@media (max-width:760px){main>#surahDay{order:4}}

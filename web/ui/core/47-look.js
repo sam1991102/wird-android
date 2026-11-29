@@ -6,13 +6,13 @@
 var R=document.documentElement,K="wird-look";
 var DEF={ac:"",bg:"cream",bgc:"",card:"white",ink:"normal",bar:"color",onTab:"primary",
  font:"plex",deco:"diwani",textf:"amiri",weight:"normal",size:100,lh:"normal",
- rd:"normal",shadow:"normal",border:"on",density:"normal",icons:"regular",labels:"on",motion:"full"};
-var PRE={classic:{},hadi:{bg:"gray",bar:"light",onTab:"gold",font:"plex",weight:"light",rd:"round",shadow:"soft",border:"off",icons:"thin"}};
+ rd:"normal",shadow:"normal",border:"on",density:"normal",icons:"regular",labels:"on",motion:"full",art:"off"};
+var PRE={classic:{},hadi:{bg:"gray",bar:"light",onTab:"gold",font:"plex",weight:"light",rd:"round",shadow:"soft",border:"off",icons:"thin",art:"wc"}};
 var ACS=[["","أخضر وِرد"],["#32735c","أخضر هادي"],["#0f5c46","زمردي غامق"],["#2f5d8c","أزرق"],["#7d2e3a","عنابي"],["#7a5a3a","بني"],["#5b4b8a","بنفسجي"],["#22303c","كحلي"]];
 var T={"--t-2xs":11,"--t-xs":12,"--t-sm":13,"--t-md":14,"--t-base":16,"--t-lg":18,"--t-xl":20,"--t-2xl":24,"--t-3xl":28,"--t-4xl":32};
 var SP={"--s4":4,"--s6":6,"--s8":8,"--s10":10,"--s12":12,"--s14":14,"--s16":16,"--s20":20,"--s24":24,"--s28":28,"--s32":32};
-var CLS={bg:["white","gray","custom"],card:["tint"],ink:["soft","strong"],bar:["light"],onTab:["gold"],font:["plex"],deco:["ui"],textf:["ui"],weight:["light","bold"],lh:["tight","airy"],rd:["sharp","round"],shadow:["none","soft","strong"],border:["off"],icons:["thin","fill"],labels:["off"],motion:["off"]};
-var PFX={bg:"bg-",card:"cd-",ink:"ink-",bar:"tb-",onTab:"on-",font:"f-",deco:"dc-",textf:"tx-",weight:"w-",lh:"lh-",rd:"rd-",shadow:"sh-",border:"bd-",icons:"ic-",labels:"nl-",motion:"mo-"};
+var CLS={bg:["white","gray","custom"],card:["tint"],ink:["soft","strong"],bar:["light"],onTab:["gold"],font:["plex"],deco:["ui"],textf:["ui"],weight:["light","bold"],lh:["tight","airy"],rd:["sharp","round"],shadow:["none","soft","strong"],border:["off"],icons:["thin","fill"],labels:["off"],motion:["off"],art:["wc"]};
+var PFX={bg:"bg-",card:"cd-",ink:"ink-",bar:"tb-",onTab:"on-",font:"f-",deco:"dc-",textf:"tx-",weight:"w-",lh:"lh-",rd:"rd-",shadow:"sh-",border:"bd-",icons:"ic-",labels:"nl-",motion:"mo-",art:"art-"};
 
 /* القايمة: [المجموعة، [[المفتاح، الاسم، الشرح، النوع، الاختيارات]]] */
 var G=[
@@ -22,6 +22,7 @@ var G=[
   ["ac","اللون الأساسي","الأزرار والتبويب المختار والعناوين المميزة","color"],
   ["bg","لون الخلفية","","tiles",[["cream","كريمي"],["white","أبيض"],["gray","رمادي"],["custom","من اختيارك"]]],
   ["card","لون البطاقات","","seg",[["white","أبيض"],["tint","بلون الخلفية"]]],
+  ["art","رسومات مائية","هلال وفانوس وقبة مرسومين بالألوان المائية في بعض البطاقات","seg",[["off","بدون"],["wc","مائية"]]],
   ["ink","لون الكلام","","seg",[["soft","هادي"],["normal","عادي"],["strong","غامق"]]],
   ["bar","الشريط العلوي","","tiles",[["color","ملوّن"],["light","فاتح"]]],
   ["onTab","لون التبويب المختار","في الشريط السفلي","seg",[["primary","اللون الأساسي"],["gold","دهبي"]]]]],

@@ -12,7 +12,7 @@ const main=$("main");if(!main||$(".nav5"))return;
 // الشريط السفلي: صفحات (روابط) + الإذاعة والإعدادات (أزرار تفتح صفحات فوقية). السبحة موجودة في القائمة الجانبية.
 const TABS=[["home","الرئيسية","home"],["library","الأذكار","list"],["mushaf","المصحف","quran"],["radio","الإذاعة","radio"],["prayer","المواقيت","clock"],["settings","الإعدادات","settings",1]];
 const nav=document.createElement("nav");nav.className="bottom-nav nav5";nav.setAttribute("aria-label","التنقل الرئيسي");
-nav.innerHTML=TABS.map(([v,t,i,btn])=>btn?`<button type="button" class="nv-x${v==="radio"?" nv-radio":""}" data-tab="${v}"><span class="ni" aria-hidden="true">${icon(i)}</span><span class="nt">${t}</span></button>`:`<a href="${v==="home"?"/":"/#"+v}" data-tab="${v}"${v==="radio"?' class="nv-radio"':""}><span class="ni" aria-hidden="true">${icon(i)}</span><span class="nt">${t}</span></a>`).join("");
+nav.innerHTML=TABS.map(([v,t,i,btn])=>btn?`<button type="button" class="nv-x${v==="radio"?" nv-radio":""}" data-tab="${v}"><span class="ni" aria-hidden="true">${icon(i)}</span><span class="nt">${t}</span></button>`:`<a href="${v==="home"?"/":"/"+({library:"الأذكار",mushaf:"القرآن-الكريم",radio:"الإذاعة",prayer:"مواقيت-الصلاة"}[v]||"#"+v)}" data-tab="${v}"${v==="radio"?' class="nv-radio"':""}><span class="ni" aria-hidden="true">${icon(i)}</span><span class="nt">${t}</span></a>`).join("");
 nav.addEventListener("click",e=>{const b=e.target.closest(".nv-x");if(!b)return;e.preventDefault();
  if(b.dataset.tab==="settings"){window.__openSettings&&__openSettings();return}
 });
@@ -33,11 +33,16 @@ const libBack=$(".lib-back");
 let restoring=0,skipPop=0,ovDepth=0,closingByPop=0;
 const cur=()=>{const l=R.dataset.lib||"grid";return {w:1,v:R.dataset.view||"home",lib:l,cat:l==="list"&&typeof activeCategory!=="undefined"?activeCategory:""}};
 const unrest=()=>setTimeout(()=>{restoring--},0);
-const urlFor=s=>s.v==="library"&&s.lib==="list"&&s.cat&&!["all","mine"].includes(s.cat)?"/"+s.cat:(s.v==="home"?"/":"/#"+s.v);
+/* رابط عربي لكل شاشة (نفس جدول السيرفر في worker/routes.js، وبييجي منه في __wirdBoot) */
+const BOOT=window.__wirdBoot||{},SLUG=BOOT.slugs||{},VP=BOOT.views||{library:"الأذكار",prayer:"مواقيت-الصلاة",mushaf:"القرآن-الكريم",tasbih:"عداد-التسبيح",radio:"الإذاعة"};
+const urlFor=s=>s.v==="library"&&s.lib==="list"&&s.cat&&!["all","mine"].includes(s.cat)?"/"+(SLUG[s.cat]||s.cat):(s.v==="home"?"/":VP[s.v]?"/"+VP[s.v]:"/#"+s.v);
 const push=()=>{if(restoring)return;const s=cur();if(s.v==="settings")return;/* الإعدادات طبقة فوقية لها مدخل ov فقط */const h=history.state;if(h&&h.w&&!h.ov&&h.v===s.v&&h.lib===s.lib&&h.cat===s.cat)return;_ps(s,"",urlFor(s))};
 const mark=()=>{};/* حالة الزر المنوّر في ui/15-nav2.js وحده */
 const toGrid=()=>{if(R.dataset.lib==="list"&&libBack){restoring++;libBack.click();unrest()}};
 function go(v){
+ /* زرار من الشريط = رجوع لشاشة أساسية: اقفل أي صفحة فوقية (القبلة، الهجري، ركن الأطفال…) والرابط يبقى رابط الشاشة دي */
+ {let o=openOv(),g=6;while(o.length&&g--){closeOv(o[o.length-1]);o=openOv()}}
+ if(v===R.dataset.view&&v!=="library"){setTimeout(()=>{try{const u=urlFor(cur());if(decodeURI(location.pathname)!==u)_rs(cur(),"",u)}catch(e){}},0)}
  if(!mq.matches){const t=v==="home"?$("#top"):v==="mushaf"?mv:document.getElementById(v);t&&t.scrollIntoView({behavior:"smooth"});return}
  if(v==="library"&&R.dataset.view==="library"&&R.dataset.lib==="list"){backFromList();return}
  if(R.dataset.view===v){scrollTo({top:0,behavior:"smooth"});return}
@@ -58,10 +63,16 @@ let lockY=0,locked=false;
 const lock=()=>{if(locked)return;locked=true;lockY=scrollY;const b=document.body.style;b.position="fixed";b.top=-lockY+"px";b.left="0";b.right="0";b.width="100%";R.classList.add("ov-lock")};
 const unlock=()=>{if(!locked)return;locked=false;const b=document.body.style;b.position=b.top=b.left=b.right=b.width="";R.classList.remove("ov-lock");scrollTo(0,lockY)};
 const LOCKSEL=OV+",.tasbih-full";
+/* Esc بيقفل الصفحات الفوقية العامة (wp-page) والبحث (wd-sheet) — الباقي (القارئ، القبلة، العدّاد…) ليه Esc بتاعه */
+/* "/" بيفتح البحث على الكمبيوتر (لو مش بتكتب في خانة) */
+addEventListener("keydown",e=>{if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey||openOv().length)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(window.__openSearch){e.preventDefault();__openSearch()}});
+addEventListener("keydown",e=>{if(e.key!=="Escape"||e.defaultPrevented)return;const o=openOv(),t=o[o.length-1];if(t&&(t.classList.contains("wp-page")||t.classList.contains("wd-sheet"))){e.preventDefault();closeOv(t)}});
 const needLock=()=>[...document.querySelectorAll(LOCKSEL)].some(vis);
 let raf=0;const check=()=>{raf=0;const n=openOv().length;(n>0||needLock())?lock():unlock();
  if(n>ovDepth){for(let i=ovDepth;i<n;i++)_ps({...cur(),ov:1,ovd:i+1},"",location.href)}
  else if(n<ovDepth&&!closingByPop){const k=ovDepth-n;if(!IOSA){skipPop+=k;history.go(-k)}}
+ /* آخر صفحة فوقية اتقفلت (القسم، القبلة، الهجري، ركن الأطفال… حتى لو اتفتحت من رابط مباشر): الرابط يرجع رابط الشاشة اللي تحتها */
+ if(n===0&&ovDepth>0)setTimeout(()=>{if(openOv().length)return;try{const u=urlFor(cur());if(decodeURI(location.pathname)!==u)_rs(history.state,"",u)}catch(e){}},150);
  ovDepth=n};
 const sched=()=>{if(!raf)raf=setTimeout(check,40)};new MutationObserver(sched).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class","style","open"]});new MutationObserver(sched).observe(R,{attributes:true,attributeFilter:["class","style","data-view","data-lib"]});document.addEventListener("click",()=>setTimeout(sched,350),true);document.addEventListener("transitionend",sched,true);
 addEventListener("popstate",e=>{
@@ -86,9 +97,15 @@ addEventListener("popstate",e=>{
 let booted=0;const _set=window.setCategory;window.setCategory=function(c,p){if(p===false&&booted&&!restoring)return;return _set.apply(this,arguments)};setTimeout(()=>{booted=1},1500);
 
 restoring++;
-const h=location.hash.slice(1);if(mq.matches&&["library","mushaf","tasbih","prayer","radio"].includes(h)&&!slugFromPath())window.__setView(h);
+const h=location.hash.slice(1),bv=BOOT.view||(["library","mushaf","tasbih","prayer","radio"].includes(h)?h:"");
+if(mq.matches&&bv&&!slugFromPath())window.__setView(bv);
 restoring--;
-_rs(cur(),"",location.href);mark();syncTitle();
+/* الرابط القديم بالـ hash (/#prayer) بيتكتب بالرابط العربي؛ أي رابط تاني (/kids و/learn وروابط الأقسام…) بيفضل زي ما هو */
+_rs(cur(),"",!BOOT.view&&bv?urlFor(cur()):location.pathname+location.search);mark();syncTitle();
+/* شاشات فوقية من الرابط: /اتجاه-القبلة و/التقويم-الهجري و/سورة-… */
+/* /اذكار-الصباح/<ذكر>: القسم مفتوح على الذكر ده بالظبط */
+if(BOOT.dhikr)setTimeout(()=>{try{if(typeof openFocus!=="function")return;openFocus(BOOT.cat);const i=F.list.findIndex(x=>x.id===BOOT.dhikr);if(i>=0){F.i=i;renderFocus()}}catch(e){}},500);
+if(BOOT.open||BOOT.surah)setTimeout(()=>{try{if(BOOT.open==="qibla")window.__openQibla&&__openQibla();else if(BOOT.open==="hijri")window.__openHijri&&__openHijri();else if(BOOT.surah)window.__openSurahN&&__openSurahN(BOOT.surah)}catch(e){}},400);
 window.__wirdGo=go;
 })();
 
