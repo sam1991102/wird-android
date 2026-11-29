@@ -197,17 +197,17 @@ html.art-wc .prayer-list li.dhuhr .pl-ic{background-image:url(/art/wc-dhuhr.webp
 html.art-wc .prayer-list li.asr .pl-ic{background-image:url(/art/wc-asr.webp)}
 html.art-wc .prayer-list li.maghrib .pl-ic{background-image:url(/art/wc-sunset.webp)}
 html.art-wc .prayer-list li.isha .pl-ic{background-image:url(/art/wc-isha.webp)}
-/* أقسام المكتبة: رسمة مائية مكان الأيقونة */
+/* أقسام المكتبة: رسمة مائية مكان الأيقونة (Higgsfield + Gemini) */
 html.art-wc .l2-sh .l2-si{background-repeat:no-repeat;background-position:center;background-size:contain;background-color:transparent}
 html.art-wc .l2-sh .l2-si svg{opacity:0}
 html.art-wc .l2-sh .l2-si[data-t^="الحج"]{background-image:url(/art/wc-hajj.webp)}
 html.art-wc .l2-sh .l2-si[data-t^="الرقية"]{background-image:url(/art/wc-ruqya.webp)}
 html.art-wc .l2-sh .l2-si[data-t^="أسماء الله"]{background-image:url(/art/wc-names.webp)}
 html.art-wc .l2-sh .l2-si[data-t^="رُكن الأطفال"]{background-image:url(/art/wc-kids.webp)}
-html.art-wc .l2-sh .l2-si[data-t^="تعليم العبادات"]{background-image:url(/art/wc-rug.webp)}
-html.art-wc .l2-sh .l2-si[data-t^="وِردي"]{background-image:url(/art/wc-tasbih.webp)}
-html.art-wc .l2-sh .l2-si[data-t^="أدوات"]{background-image:url(/art/wc-qibla.webp)}
-html.art-wc .l2-sh .l2-si[data-t^="مكتبة الأحاديث"]{background-image:url(/art/wc-mosque.webp)}
+html.art-wc .l2-sh .l2-si[data-t^="تعليم العبادات"]{background-image:url(/art/wc-learn.webp)}
+html.art-wc .l2-sh .l2-si[data-t^="وِردي"]{background-image:url(/art/wc-mine.webp)}
+html.art-wc .l2-sh .l2-si[data-t^="أدوات"]{background-image:url(/art/wc-tools.webp)}
+html.art-wc .l2-sh .l2-si[data-t^="مكتبة الأحاديث"]{background-image:url(/art/wc-hadith.webp)}
 /* الجامع المائي في التطبيق كمان: على أفق سما المواقيت، وجنب عنوان الأذكار */
 html.art-wc #prayer .prayer-head{isolation:isolate}
 html.art-wc #prayer .prayer-head::after{content:"";position:absolute;z-index:0;pointer-events:none;background:url(/art/wc-mosque.webp) no-repeat bottom center/contain;width:150px;height:112px;inset-inline-end:var(--s12);bottom:0;opacity:.6}

@@ -81,6 +81,22 @@
    "type": "image/webp"
   },
   {
+   "name": "art/wc-learn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-mine.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-tools.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-hadith.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/wc-mosque.webp",
    "type": "image/webp"
   },
