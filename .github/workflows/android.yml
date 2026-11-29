@@ -5,8 +5,6 @@ on:
     branches: [main]
     # الموقع متحزّم جوه التطبيق (web/app-bundle.mjs)، فأي تعديل في web/ لازم يطلع في نسخة أندرويد جديدة
     paths-ignore: ['qa/**', 'worker/**', '.github/workflows/deploy-web.yml', '.github/workflows/qa.yml']
-    # إصدار رسمي للناس: tag اسمه r + رقم الإصدار (r1, r2...). أي push عادي بيبني نسخة تجريبية بس
-    tags: ['r*']
   workflow_dispatch:
 
 permissions:
@@ -31,10 +29,13 @@ jobs:
         run: npm i -g typescript@5.9.3 >/dev/null && node web/ts-lint.mjs
 
       - name: Release or test build?
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/r* ]]; then
-            REL="${GITHUB_REF_NAME#r}"; [[ "$REL" =~ ^[0-9]+$ ]] || { echo "::error::tag لازم يكون r ورقم (r1)"; exit 1; }
-            echo "REL=$REL" >> "$GITHUB_ENV"; echo "VNAME=$REL.0" >> "$GITHUB_ENV"
+          # الإصدار الرسمي بيطلع لما يتضاف ملف ملاحظات جديد .github/release-notes/r<N>.md ولسه مفيش إصدار v<N>-b*
+          N=$(ls .github/release-notes/ 2>/dev/null | sed -n 's/^r\([0-9]\+\)\.md$/\1/p' | sort -n | tail -1)
+          if [ -n "$N" ] && [ "$GITHUB_REF" = refs/heads/main ] && ! gh release list -L 200 --json tagName -q '.[].tagName' | grep -q "^v$N-b"; then
+            echo "REL=$N" >> "$GITHUB_ENV"; echo "VNAME=$N.0" >> "$GITHUB_ENV"; echo "::notice::إصدار رسمي $N"
           else
             echo "REL=0" >> "$GITHUB_ENV"; echo "VNAME=0.test.${{ github.run_number }}" >> "$GITHUB_ENV"
           fi
