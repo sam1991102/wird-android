@@ -1,6 +1,7 @@
 // يبني ملفات موقع وِرد من المستودع: web/site + أجزاء ui.js من web/ui + أجزاء styles.css من web/css
 // الترتيب والأنواع في web/manifest.json. الناتج: { name: [contentType, body] } بنفس شكل FILES في الـ Worker.
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { check as themeCheck } from './theme-lint.mjs';
 import { check as uiCheck } from './ui-lint.mjs';
 
@@ -26,6 +27,18 @@ export function build() {
     else if (f.name === 'styles.css') F[f.name] = [f.type, m.css.map(p => read('css/' + p)).join('')];
     // الصور والخطوط محفوظة base64؛ العنصر التالت (1) بيقول للـ Worker يفكّها لبايتات قبل ما يبعتها
     else F[f.name] = isBin(f.type) ? [f.type, read('site/' + f.name), 1] : [f.type, read('site/' + f.name)];
+  }
+  /* رقم نسخة في روابط السكريبتات والستايل (index.html وقائمة الكاش في sw.js): المتصفح بيجيب كل الملفات من نفس النسخة،
+     فمستحيل الكاش القديم يدّي ملف قديم مع ملفات جديدة في نفس الفتحة */
+  const V = ['styles.css', 'data.js', 'app.js', 'ui.js', 'ui2.js', 'ui3.js'];
+  const h = createHash('sha256'); for (const k of V) h.update(F[k][1]); const ver = h.digest('hex').slice(0, 10);
+  for (const k of V) {
+    const a = 'src="/' + k + '"', b = 'href="/' + k + '"', q = '"/' + k + '"';
+    const html = F['index.html'][1], sw = F['sw.js'][1];
+    const t = html.includes(a) ? a : b;
+    if (html.split(t).length !== 2 || sw.split(q).length !== 2) throw new Error('نسخة الملفات: ' + k + ' لازم يكون مذكور مرة واحدة في index.html و sw.js');
+    F['index.html'][1] = html.replace(t, t.slice(0, -1) + '?v=' + ver + '"');
+    F['sw.js'][1] = sw.replace(q, '"/' + k + '?v=' + ver + '"');
   }
   return F;
 }
