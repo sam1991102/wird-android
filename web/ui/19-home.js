@@ -14,6 +14,7 @@ function findAy(main){var out=[];
  if(out.indexOf(box)<0&&!out.some(function(o){return o.contains(box)}))out.push(box)});
 return out}
 function card(list){var c=document.getElementById("ayCard");if(!c){c=document.createElement("section");c.id="ayCard";c.className="container";c.dataset.v="home";c.setAttribute("aria-label","آية وحديث اليوم")}
+/* رسمة كارت اليوم بتتبع الوقت (CSS: #ayCard[data-tod]) */try{c.dataset.tod=timeCategory()}catch(e){}
 if(!list.length)return c;
 list.sort(function(x,y){return isHd(x)-isHd(y)});
 list.forEach(function(x){if(x.parentNode!==c)c.appendChild(x)});

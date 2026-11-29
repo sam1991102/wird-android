@@ -168,7 +168,8 @@ html.is-app :is(#installBtn,.footer){display:none!important}
 html.art-wc :is(#ratbCard,#ayCard,#surahDay,#webWelcome,.ayah-day .dy-card){position:relative;overflow:hidden;isolation:isolate}
 html.art-wc :is(#ratbCard,#ayCard,#surahDay,#webWelcome)::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:no-repeat center/contain;opacity:.9}
 html.art-wc #ratbCard::after{background-image:url(/art/wc-lantern.webp);background-position:top center;width:40px;height:104px;inset-inline-end:22%;top:0;opacity:.75}
-html.art-wc #ayCard::after{background-image:url(/art/wc-moon.webp);width:96px;height:96px;inset-inline-end:var(--s4);bottom:var(--s4);opacity:.7}
+html.art-wc #ayCard::after{background-image:url(/art/wc-moon.webp);width:110px;height:96px;inset-inline-end:var(--s4);bottom:var(--s4);opacity:.7}
+html.art-wc #ayCard[data-tod="morning"]::after{background-image:url(/art/wc-sunrise.webp)}html.art-wc #ayCard[data-tod="evening"]::after{background-image:url(/art/wc-sunset.webp)}html.art-wc #ayCard[data-tod="sleep"]::after{background-image:url(/art/wc-night.webp)}html.art-wc #ayCard[data-tod="prayer"]::after{background-image:url(/art/wc-rug.webp)}
 html.art-wc #surahDay::after{background-image:url(/art/wc-moon.webp);width:72px;height:72px;inset-inline-end:132px;top:50%;transform:translateY(-50%);opacity:.65}
 html.art-wc #webWelcome::after{background-image:url(/art/wc-mosque.webp);width:200px;height:150px;inset-inline-end:40%;bottom:0;opacity:.5;background-position:bottom center}
 html.art-wc.dark :is(#ratbCard,#ayCard,#surahDay,#webWelcome)::after{opacity:.55}
@@ -179,6 +180,23 @@ html.art-wc .l2-now[data-go="morning"]::after{background-image:url(/art/wc-sunri
 html.art-wc .l2-now[data-go="evening"]::after{background-image:url(/art/wc-sunset.webp)}
 html.art-wc .l2-now[data-go="sleep"]::after{background-image:url(/art/wc-night.webp)}
 html.art-wc .l2-now[data-go="prayer"]::after{background-image:url(/art/wc-rug.webp)}
+/* رسمة لكل صفحة: التسبيح (سبحة)، القبلة (بوصلة)، الهجري (هلال وتقويم)، المصحف في الرئيسية (رحل)، وصورة لكل صلاة في جدول المواقيت */
+html.art-wc .tasbih-copy{position:relative}
+html.art-wc .tasbih-copy::before{content:"";position:absolute;pointer-events:none;background:url(/art/wc-tasbih.webp) no-repeat center/contain;width:46px;height:52px;top:calc(var(--s4) * -1);inset-inline-end:0;opacity:.9}
+html.art-wc .qx-top{position:relative}
+html.art-wc .qx-top::after{content:"";position:absolute;pointer-events:none;background:url(/art/wc-qibla.webp) no-repeat center/contain;width:44px;height:48px;top:50%;transform:translateY(-50%);inset-inline-end:var(--s16);opacity:.9}
+html.art-wc .hj-today{position:relative}
+html.art-wc .hj-today::after{content:"";position:absolute;pointer-events:none;background:url(/art/wc-hijri.webp) no-repeat center/contain;width:48px;height:56px;top:50%;transform:translateY(-50%);inset-inline-end:var(--s12);opacity:.9}
+html.art-wc .qk-cont{position:relative;isolation:isolate}
+html.art-wc .qk-cont::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:url(/art/wc-mushaf.webp) no-repeat center/contain;width:96px;top:var(--s6);bottom:var(--s6);inset-inline-end:96px;opacity:.85}
+html.art-wc .prayer-list li .pl-ic,html.art-wc .pc2 .prayer-list li.next .pl-ic{background-repeat:no-repeat;background-position:center;background-size:cover;border-radius:var(--rd-m);overflow:hidden}
+html.art-wc .prayer-list li .pl-ic svg{opacity:0}
+html.art-wc .prayer-list li.fajr .pl-ic{background-image:url(/art/wc-fajr.webp)}
+html.art-wc .prayer-list li.sunrise .pl-ic{background-image:url(/art/wc-sunrise.webp)}
+html.art-wc .prayer-list li.dhuhr .pl-ic{background-image:url(/art/wc-dhuhr.webp)}
+html.art-wc .prayer-list li.asr .pl-ic{background-image:url(/art/wc-asr.webp)}
+html.art-wc .prayer-list li.maghrib .pl-ic{background-image:url(/art/wc-sunset.webp)}
+html.art-wc .prayer-list li.isha .pl-ic{background-image:url(/art/wc-isha.webp)}
 /* الجامع المائي في التطبيق كمان: على أفق سما المواقيت، وجنب عنوان الأذكار */
 html.art-wc #prayer .prayer-head{isolation:isolate}
 html.art-wc #prayer .prayer-head::after{content:"";position:absolute;z-index:0;pointer-events:none;background:url(/art/wc-mosque.webp) no-repeat bottom center/contain;width:150px;height:112px;inset-inline-end:var(--s12);bottom:0;opacity:.6}

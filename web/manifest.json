@@ -33,6 +33,38 @@
    "type": "image/webp"
   },
   {
+   "name": "art/wc-mushaf.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-tasbih.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-qibla.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-hijri.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-fajr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-dhuhr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-asr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wc-isha.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/wc-mosque.webp",
    "type": "image/webp"
   },
