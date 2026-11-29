@@ -220,3 +220,7 @@ a{color:inherit}img{max-width:100%;display:block}
 a.pp-row{font-size:16px;gap:12px}a.pp-row span{white-space:nowrap}a.pp-row strong{font-size:14px;font-weight:600;white-space:nowrap}
 .dp-badge{color:var(--green)}
 .info{max-width:760px}.info h2{font-size:20px;margin:28px 0 8px}.info .note{margin-top:18px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.info ul{padding-inline-start:22px;line-height:1.9}
+.dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:8px 0 28px}
+.dl-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}.dl-card h2{font-size:22px;margin:0 0 6px}.dl-card ol{padding-inline-start:20px;margin:6px 0 0;line-height:1.9}.dl-card .b{margin-top:10px}
+.dl-app li::before{content:"";flex:none;width:8px;height:8px;margin-top:10px;border-radius:50%;background:var(--gold)}
+@media(max-width:760px){.dl-app{grid-template-columns:1fr}}

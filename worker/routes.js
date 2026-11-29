@@ -287,6 +287,23 @@ function infoPage(f,origin){const h=FILES[f][1],g=r=>(h.match(r)||[])[1]||"";
   const main=g(/<main[^>]*>([\s\S]*?)<\/main>/).replace(/<p class="eyebrow">[\s\S]*?<\/p>/,"");
   const title=g(/<title>([^<]*)/),desc=g(/<meta name="description" content="([^"]*)/),path="/"+f;
   return siteShell({origin,path,url:origin+path,title,desc,body:'<div class="w pg info"><nav class="pg-crumb" aria-label="مسار التنقل"><a href="/">وِرد</a> · '+esc(title.split(" | ")[0])+'</nav>'+main+'</div>'})}
+/* صفحة التنزيل /download بقالب الموقع: أندرويد (APK) وآيفون (إضافة للشاشة الرئيسية) */
+function downloadPage(origin){
+  const body=`<div class="w pg dl"><nav class="pg-crumb" aria-label="مسار التنقل"><a href="/">وِرد</a> · التنزيل</nav>
+<h1>نزّل وِرد على موبايلك</h1><p class="pg-lead">أذكارك اليومية، ومواقيت صلاتك بالأذان، ومصحفك، في تطبيق واحد. مجاني، ومن غير إعلانات ولا حساب، وبيشتغل من غير إنترنت.</p>
+<div class="dl-grid">
+<section class="dl-card" aria-labelledby="dlA"><h2 id="dlA">أندرويد</h2><p>نزّل ملف التطبيق وافتحه. لو الموبايل سألك، اسمح بالتثبيت من المتصفح.</p><a class="b b-gold" href="${APK_URL}">نزّل لأندرويد</a></section>
+<section class="dl-card" aria-labelledby="dlI"><h2 id="dlI">آيفون</h2><p>افتح الموقع من سفاري، وبعدين:</p><ol><li>دوس على زرار المشاركة تحت</li><li>اختار «إضافة إلى الشاشة الرئيسية»</li><li>دوس «إضافة»، وهيظهر وِرد مع تطبيقاتك</li></ol></section>
+<section class="dl-card" aria-labelledby="dlW"><h2 id="dlW">من المتصفح</h2><p>استخدم وِرد على طول من غير تنزيل، على الكمبيوتر أو الموبايل.</p><a class="b b-line" href="/app/">افتح وِرد</a></section>
+</div>
+<div class="app dl-app"><div><h2>إيه اللي في التطبيق</h2><ul>
+<li>الذكر المناسب في وقته: الصباح الصبح، والمساء بعد العصر، والنوم بالليل</li>
+<li>عدّاد لكل ذكر، وتكمل من حيث وقفت</li>
+<li>مواقيت حسب مدينتك، وتنبيه بالأذان لكل صلاة، ومنبّه للفجر</li>
+<li>اتجاه القبلة، والمصحف كامل بالتفسير، والسبحة، وركن الأطفال</li></ul></div>
+<div class="shots"><img src="/landing/home.jpg" alt="الشاشة الرئيسية في وِرد" loading="lazy" width="390" height="844"><img src="/landing/prayer.jpg" alt="مواقيت الصلاة في وِرد" loading="lazy" width="390" height="844"><img src="/landing/library.jpg" alt="مكتبة الأذكار في وِرد" loading="lazy" width="390" height="844"></div></div></div>`;
+  return siteShell({origin,path:"/download",url:origin+"/download",title:"نزّل تطبيق وِرد | أذكار الصباح والمساء ومواقيت الصلاة والمصحف",desc:"نزّل تطبيق وِرد مجانًا لأندرويد وآيفون: الأذكار بالعدّاد، ومواقيت الصلاة بالأذان، والمصحف، من غير إعلانات وبيشتغل من غير إنترنت.",body});
+}
 function catSitePage(slug,origin){
   const t=TITLE[slug]||ROUTES[slug],items=ADHKAR.filter(x=>x.cat===slug),n=items.length,url=origin+enc(catPath(slug));
   const total=items.reduce((a,x)=>a+(x.repeat||1),0);
@@ -497,7 +514,7 @@ export default{
     {let dp0="";try{dp0=decodeURIComponent(p)}catch(e){}const SP={"الأذكار":azkarIndex,"التقويم-الهجري":hijriPage,"اتجاه-القبلة":qiblaPage,"عداد-التسبيح":tasbihPage,"ما-الجديد":changelogPage}[dp0];if(SP)return new Response(SP(url.origin),{headers:{...headers,...SITE_H(dp0==="التقويم-الهجري"?900:3600)}})}
     /* صفحة تعريف وِرد وتنزيله (للبحث والمشاركة)، و"/" بيفتح التطبيق على طول */
     if(/^(about|privacy|contact)\.html$/.test(p)&&FILES[p])return new Response(infoPage(p,url.origin),{headers:{...headers,...SITE_H(3600)}});
-    if(p==="download"&&FILES["landing.html"])return new Response(FILES["landing.html"][1],{headers:{...headers,"content-type":"text/html; charset=utf-8","cache-control":"no-cache"}});
+    if(p==="download")return new Response(downloadPage(url.origin),{headers:{...headers,...SITE_H(3600)}});
     if(!p)p="index.html";
     let status=200;
     if(!FILES[p]){if(env&&env.ASSETS){const ar=await env.ASSETS.fetch(new Request(new URL("/"+p,url.origin),{method:"GET"}));if(ar.ok){const h=new Headers(ar.headers);for(const [k,v] of Object.entries(headers))h.set(k,v);h.set("cache-control",/\.(png|jpg|jpeg|webp|woff2|svg|ico)$/.test(p)?"public, max-age=2592000, immutable":"public, max-age=86400");if(p.endsWith(".woff2"))h.set("access-control-allow-origin","*");return new Response(ar.body,{status:200,headers:h})}}p="404.html";status=404}
