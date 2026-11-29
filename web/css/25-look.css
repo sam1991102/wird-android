@@ -227,3 +227,8 @@ html.art-wc #lib2::before{content:"";position:absolute;z-index:0;pointer-events:
 /* محطات «أذكار اليوم»: سما صغيرة للوقت مكان الأيقونة */
 .da-st .da-sky+svg{display:none}
 .da-st.is-past{opacity:.6}
+/* أفق مائي تحت سما الكارت (تلال وجامع بعيد) بيتغيّر مع الوقت */
+#homeAlerts{position:relative;isolation:isolate}
+html.art-wc #homeAlerts::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset-inline:0;bottom:0;height:46%;background:url(/art/hz-day.webp) no-repeat bottom center/100% 100%;opacity:.55}
+html.art-wc #homeAlerts:has(.sky-night)::before{background-image:url(/art/hz-night.webp);opacity:.7}
+html.art-wc #homeAlerts:has(.sky-sunset)::before{background-image:url(/art/hz-sunset.webp)}
