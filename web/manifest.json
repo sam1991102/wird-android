@@ -105,6 +105,22 @@
    "type": "image/webp"
   },
   {
+   "name": "art/da-morning.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/da-duha.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/da-evening.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/da-sleep.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/wc-tools.webp",
    "type": "image/webp"
   },

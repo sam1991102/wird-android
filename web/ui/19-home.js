@@ -53,13 +53,8 @@ function pt(t){var u=1-t;return[u*u*P0[0]+2*u*t*C[0]+t*t*P2[0],u*u*P0[1]+2*u*t*C
 function arc(a,b){var d="",n=40;for(var i=0;i<=n;i++){var p=pt(a+(b-a)*i/n);d+=(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}return d}
 function cat(rx){try{return(categories.find(function(c){return rx.test(c.name)})||{}).id}catch(e){return null}}
 function hours(){return __nowH()}
-/* محطة «أذكار اليوم» = سما صغيرة للوقت ده (شروق/شمس عالية/غروب/هلال) بدل الأيقونة */
-var SKY={morning:["#f7c9a0","#8fb7d6",.72,"sun"],duha:["#bfe0f5","#5aa0d6",.38,"sun"],evening:["#f3a35d","#7a3d5c",.75,"sun"],sleep:["#1d2c5c","#070b1e",.4,"moon"]};
-function daSky(k,cx,cy,r){var c=SKY[k],id="dag-"+k,h=cy-r+2*r*c[2],o='<defs><linearGradient id="'+id+'" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient><clipPath id="'+id+'c"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'"/></clipPath></defs><g class="da-sky" clip-path="url(#'+id+'c)"><rect x="'+(cx-r)+'" y="'+(cy-r)+'" width="'+2*r+'" height="'+2*r+'" fill="url(#'+id+')"/>';
- if(c[3]==="sun")o+='<circle cx="'+cx+'" cy="'+h.toFixed(1)+'" r="'+(r*.38).toFixed(1)+'" fill="#ffe08a"/>';
- else o+='<circle cx="'+(cx+r*.08)+'" cy="'+(cy-r*.05)+'" r="'+(r*.42).toFixed(1)+'" fill="#f3e6b8"/><circle cx="'+(cx+r*.25)+'" cy="'+(cy-r*.18)+'" r="'+(r*.38).toFixed(1)+'" fill="'+c[1]+'"/>';
- if(k!=="sleep")o+='<path d="M'+(cx-r)+' '+(cy+r*.45)+' Q'+(cx-r*.4)+' '+(cy+r*.2)+' '+cx+' '+(cy+r*.42)+' T'+(cx+r)+' '+(cy+r*.35)+' V'+(cy+r)+' H'+(cx-r)+'Z" fill="#2f5d4a" opacity=".9"/>';
- return o+'</g>'}
+/* محطة «أذكار اليوم» = رسمة دايرية للوقت (شروق/ضحى/غروب بالجامع/ليل بفانوس) بدل الأيقونة */
+function daSky(k,cx,cy,r){return '<image class="da-sky" href="/art/da-'+k+'.webp" x="'+(cx-r)+'" y="'+(cy-r)+'" width="'+2*r+'" height="'+2*r+'"/>'}
 function render(box){if(!box)return;var t=null;try{t=prayerDay(0).t}catch(e){}
  if(!t){box.innerHTML="";return}
  var span=t.isha-t.fajr,pos=function(h){return Math.max(0,Math.min(1,(h-t.fajr)/span))},now=hours();
