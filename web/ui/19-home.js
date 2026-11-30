@@ -61,17 +61,17 @@ function render(box){if(!box)return;var t=null;try{t=prayerDay(0).t}catch(e){}
   {k:"duha",n:"الضحى",at:(t.sunrise+t.dhuhr)/2,from:t.sunrise+1/3,to:t.dhuhr-1/6,ic:"duha",rx:/الضحى/},
   {k:"evening",n:"المساء",at:t.asr,from:t.asr,to:t.isha,ic:"moon",rx:/المساء/},
   {k:"sleep",n:"النوم",at:t.isha,from:t.isha,to:t.fajr+24,ic:"zz",rx:/النوم/}];
- var night=now<t.fajr||now>=t.isha,cur=night?"sleep":now>=t.asr?"evening":now>=t.sunrise+1/3&&now<t.dhuhr-1/6?"duha":"morning",sun=pos(now);
+ var night=now<t.fajr||now>=t.isha,gap=!night&&now>=t.dhuhr&&now<t.asr,/* بعد الظهر لحد العصر: الصباح خلص، والجاي المساء */cur=night?"sleep":(now>=t.asr||gap)?"evening":now>=t.sunrise+1/3&&now<t.dhuhr-1/6?"duha":"morning",sun=pos(now);
  var g='<svg class="da-svg" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="مسار اليوم">'
   +'<path class="da-track" d="'+arc(0,1)+'"/>'+(night?"":'<path class="da-done" d="'+arc(0,sun)+'"/>');
  if(!night&&now<t.maghrib){var s=pt(sun);/* بعد المغرب الشمس غربت: مفيش نقطة شمس */g+='<circle class="da-sun" cx="'+s[0].toFixed(1)+'" cy="'+s[1].toFixed(1)+'" r="5"/>'}
  st.forEach(function(x){var p=pt(pos(x.at)),on=x.k===cur,past=!on&&now>=t.fajr&&now<t.isha+24&&(x.k==="morning"?now>=t.sunrise+1/3:x.k==="duha"?now>=t.dhuhr-1/6:x.k==="evening"?now>=t.isha:false),r=on?21:16;
   g+='<g class="da-st'+(on?" is-now":"")+(past?" is-past":"")+'" data-k="'+x.k+'" tabindex="0" role="button" aria-label="أذكار '+x.n+'"><circle class="da-halo" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(r+7)+'"/><circle class="da-dot" cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'"/><svg x="'+(p[0]-r*.6)+'" y="'+(p[1]-r*.6)+'" width="'+(r*1.2)+'" height="'+(r*1.2)+'" viewBox="0 0 24 24" fill="none" class="da-ic">'+(x.ic==="duha"?DUHA:IC[x.ic])+'</svg></g>'});
  g+="</svg>";
- var labels='<div class="da-labels">'+st.map(function(x){var on=x.k===cur,left=Math.max(13,Math.min(87,pt(pos(x.at))[0]/W*100));return'<button type="button" class="da-lb'+(on?" is-now":"")+'" data-k="'+x.k+'" style="left:'+left.toFixed(1)+'%"><b>'+x.n+'</b>'+(on?'<small>الآن</small>':'')+'</button>'}).join("")+"</div>";
+ var labels='<div class="da-labels">'+st.map(function(x){var on=x.k===cur,left=Math.max(13,Math.min(87,pt(pos(x.at))[0]/W*100));return'<button type="button" class="da-lb'+(on?" is-now":"")+'" data-k="'+x.k+'" style="left:'+left.toFixed(1)+'%"><b>'+x.n+'</b>'+(on?'<small>'+(gap?'بعد العصر':'الآن')+'</small>':'')+'</button>'}).join("")+"</div>";
  var curS=st.filter(function(x){return x.k===cur})[0],fri=new Date().getDay()===5;
  var sky=night?"sky-night":now>=t.asr?"sky-sunset":"sky-dawn";
- box.innerHTML='<div class="da-card '+sky+'"><div class="da-hd"><h2>أذكار اليوم</h2>'+(fri?'<button type="button" class="da-kahf" data-sura="18"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">'+IC.book+'</svg>سورة الكهف</button>':"")+'</div>'+g+labels+'<button type="button" class="da-go" data-k="'+cur+'">'+(cur==="duha"?"حان وقت صلاة الضحى":"ابدأ أذكار "+curS.n)+'</button></div>';
+ box.innerHTML='<div class="da-card '+sky+'"><div class="da-hd"><h2>أذكار اليوم</h2>'+(fri?'<button type="button" class="da-kahf" data-sura="18"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">'+IC.book+'</svg>سورة الكهف</button>':"")+'</div>'+g+labels+'<button type="button" class="da-go" data-k="'+cur+'">'+(cur==="duha"?"حان وقت صلاة الضحى":gap?"أذكار المساء تبدأ بعد العصر":"ابدأ أذكار "+curS.n)+'</button></div>';
  box.dataset.min=Math.floor(now*60);box._st=st;
  place()}
 /* القوس جزء من مشهد السماء نفسه: نفس السماء ونفس الشمس، مش بطاقة منفصلة. كارت السماء بيتبني بعدين، فبنتأكد مع كل تغيير في الصفحة */
