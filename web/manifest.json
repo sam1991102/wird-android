@@ -133,6 +133,14 @@
    "type": "image/webp"
   },
   {
+   "name": "art/pc-city.svg",
+   "type": "image/svg+xml"
+  },
+  {
+   "name": "art/pc-mosque.svg",
+   "type": "image/svg+xml"
+  },
+  {
    "name": "robots.txt",
    "type": "text/plain; charset=utf-8"
   },

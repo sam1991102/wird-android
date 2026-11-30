@@ -13,8 +13,7 @@ function head(){return document.querySelector("#prayer .pc2 .prayer-head")}
 function build(h){if(h.querySelector(".pc-arc"))return;var L=h.querySelector(".w-skyl");if(!L)return;
  var s=document.createElementNS(NS,"svg");s.setAttribute("class","pc-arc");s.setAttribute("viewBox","0 0 "+W+" "+H);s.setAttribute("preserveAspectRatio","xMidYMax slice");s.setAttribute("aria-hidden","true");
  s.innerHTML='<defs><radialGradient id="pcSunG"><stop offset="0" stop-color="#fff6d8" stop-opacity=".85"/><stop offset=".35" stop-color="#ffd27a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>'+
-  '<path class="pc-track" d="'+arcD(1)+'"/><path class="pc-done" d=""/><g class="pc-marks"></g><g class="pc-sun"><circle r="46" fill="url(#pcSunG)"/><circle class="pc-disc" r="13"/></g>'+
-  '<path class="pc-dune pc-far" d="M0 238 C60 222 110 232 170 226 S290 214 360 230 L360 300 L0 300Z"/><path class="pc-dune pc-near" d="M0 262 C70 246 130 262 200 252 S310 246 360 258 L360 300 L0 300Z"/>';
+  '<path class="pc-track" d="'+arcD(1)+'"/><path class="pc-done" d=""/><g class="pc-marks"></g><g class="pc-sun"><circle r="46" fill="url(#pcSunG)"/><circle class="pc-disc" r="13"/></g>';
  L.insertBefore(s,L.querySelector(".sk-clouds"));h.classList.add("pc-v2");
  var t=h.querySelector("#prayerTitle");if(t&&t.parentElement!==h)t.parentElement.classList.add("pc-main");
  /* المدينة فوق على اليمين: تضغط عليها تغيّرها */

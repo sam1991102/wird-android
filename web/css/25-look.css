@@ -202,3 +202,5 @@ html.art-wc #homeAlerts:has(.da-card:not(.sky-night):not(.sky-sunset):not(.sky-d
 .qk-dl{border-color:transparent;padding-inline:var(--s4);text-decoration:underline;text-underline-offset:3px;opacity:.75}
 /* «وِردي الخاص» أول قسم لما يكون فيه أذكار محفوظة (ui/core/49-web-home.js) */
 .l2-sh .l2-shb.is-mine-on{order:-1}
+
+/*review-1*/#focus .focus-fadl{color:inherit;font-weight:600}

@@ -1,5 +1,5 @@
 /* ===== صفحة المواقيت: كارت الصلاة القادمة (ui/core/39-prayer-card.js) =====
-   السما من 17-sky-live.css، وفوقها قوس الشمس وكثبان رملية بلون النور (--dune-far / --dune-near).
+   السما من 17-sky-live.css، وفوقها قوس الشمس وأفق مدينة ومسجد بلون السما.
    المحتوى في النص: «الصلاة القادمة» ← اسم الصلاة بخط اللمسة ← الوقت ← شريحة «المتبقي». */
 .pc2 .prayer-head.pc-v2{min-height:300px;padding:92px var(--s16) 76px;text-align:center}
 .pc2 .prayer-head.pc-v2>.pc-main{display:flex;flex-direction:column;align-items:center}
@@ -25,13 +25,10 @@
 /* القوس والكثبان */
 .pc-arc{position:absolute;inset:0;width:100%;height:100%;z-index:3}
 .pc-arc .pc-track{fill:none;stroke:var(--on-dark);stroke-opacity:.3;stroke-width:1.2;stroke-dasharray:2 5}
-.pc-arc .pc-done{fill:none;stroke:var(--on-hero-acc);stroke-opacity:.85;stroke-width:2;stroke-linecap:round}
+.pc-arc .pc-done{fill:none;stroke:var(--on-hero-acc);stroke-opacity:.4;stroke-width:1.5;stroke-linecap:round}
 .pc-arc .pc-marks circle{fill:var(--on-dark);fill-opacity:.6}
 .pc-arc .pc-disc{fill:#ffe9a6}
 .pc-arc .pc-sun.low .pc-disc{fill:#ffb46b}
-.pc-arc .pc-dune{transition:fill 1.2s ease}
-.pc-arc .pc-far{fill:var(--dune-far,#d1aa78)}
-.pc-arc .pc-near{fill:var(--dune-near,#b08552)}
 .w-skyl .sk-fx{z-index:4}
 
 /* ===== القائمة ===== */
@@ -48,3 +45,11 @@
 .prayer-list.pc-other li.next{background:none}
 /* الشروق علامة وقت، مش صلاة */
 .pc2 .prayer-list li.sunrise>span:not(.pl-ic)::after{content:"علامة وقت، مش صلاة";display:block;font-size:var(--t-2xs);font-weight:500;color:var(--muted)}
+
+/* بدل الكثبان: أفق مدينة ومسجد في المنتصف، لونهم من لون السما نفسها (--sk-top) فيتماشوا مع كل وقت */
+html #prayer .pc2 .prayer-head.pc-v2::before,html #prayer .pc2 .prayer-head.pc-v2::after{content:"";position:absolute;pointer-events:none;inset-inline:0;bottom:0;z-index:2;width:auto;opacity:1;background:none}
+html #prayer .pc2 .prayer-head.pc-v2::before{height:44px;-webkit-mask:url(/art/pc-city.svg) repeat-x bottom left/176px 44px;mask:url(/art/pc-city.svg) repeat-x bottom left/176px 44px;background:color-mix(in srgb,var(--sk-top,var(--primary)) 70%,var(--ink))!important;opacity:.45}
+html #prayer .pc2 .prayer-head.pc-v2::after{height:84px;-webkit-mask:url(/art/pc-mosque.svg) no-repeat bottom center/auto 84px;mask:url(/art/pc-mosque.svg) no-repeat bottom center/auto 84px;background:color-mix(in srgb,var(--sk-top,var(--primary)) 55%,var(--ink))!important}
+.pc2 .prayer-head.pc-v2{padding-bottom:calc(var(--s48) * 2 + var(--s8))}
+/* على الكمبيوتر: القوس بعرض ثابت في النص بدل ما يتمط على عرض الكارت كله */
+@media (min-width:900px){.pc2 .prayer-head.pc-v2 .pc-arc{width:560px;left:50%;margin-left:-280px}.pc2 .prayer-head.pc-v2{min-height:320px}#prayer{padding-top:0}}
