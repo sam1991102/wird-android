@@ -73,6 +73,7 @@ window.__openMonth=open;
 })();
 /*season-home*/;(function(){var s=document.getElementById("season"),k=document.getElementById("skyCard");if(!s||!k||s.hidden||!s.innerHTML)return;
  k.parentNode.insertBefore(s,k);s.classList.add("season-home");
+ /* رمضان: الفانوس جنب الكلام */if(/رمضان/.test(s.textContent)&&!s.querySelector(".season-art")){var im=document.createElement("img");im.src="/art/wc-lantern.webp";im.alt="";im.className="season-art";s.insertBefore(im,s.firstChild)}
  var bs=s.querySelectorAll(".season-btn"),b=bs[0],fri=/الجمعة/.test(s.textContent);for(var i=1;i<bs.length;i++)bs[i].remove();
  /* الجمعة: كارت «سورة الكهف» موجود تحت، فالزرار هنا يتشال عشان ميتكررش */
  if(fri&&b)b.remove();

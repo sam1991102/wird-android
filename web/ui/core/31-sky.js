@@ -71,7 +71,10 @@ var last="",dKey="",FM={};
 function put(el,sel,v){var e=el.querySelector(sel);if(e&&e.textContent!==v)e.textContent=v}
 function fmts(z){var k=z||"";return FM[k]||(FM[k]={wd:new Intl.DateTimeFormat("ar",{weekday:"long",timeZone:z}),hj:new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric",timeZone:z}),gr:new Intl.DateTimeFormat("ar-EG",{day:"numeric",month:"long",year:"numeric",timeZone:z})})}
 /* المشهد (شمس بمكانها الحقيقي / قمر بطوره / نجوم) — بيستخدمه كارت اليوم وكارت المواقيت */
-function scene(){var st=state(),d=hDay();return{key:st.s+"|"+(st.s==="night"?d:Math.round(st.f*60)),html:(st.s==="night"||st.s==="twilight"?stars():"")+(st.s==="night"?moonSVG(((Date.now()/864e5-10962.76)%29.530589+29.530589)%29.530589):sunEl(st.f,st.s))}}
+/* بالليل القمر بيمشي على نفس القوس الصغير بتاع الشمس في الرئيسية: من بعد المغرب لحد الفجر */
+function nightF(){try{var t=prayerDay(0).t,h=cityH(),a=t.maghrib+0.6,z=t.fajr+24;if(h<t.fajr)h+=24;return Math.max(0,Math.min(1,(h-a)/(z-a)))}catch(e){return .5}}
+function scene(){var st=state(),d=hDay(),nf=st.s==="night"?nightF():0;var mh="";if(st.s==="night"){var hx=54-26*nf,hy=128-78*Math.sin(Math.PI*nf);mh=moonSVG(((Date.now()/864e5-10962.76)%29.530589+29.530589)%29.530589).replace('<svg class="sk-moon"','<svg class="sk-moon" style="--hx:'+hx.toFixed(1)+'%;--hy:'+hy.toFixed(0)+'px"')}
+ return{key:st.s+"|"+(st.s==="night"?d+"|"+Math.round(nf*40):Math.round(st.f*60)),html:(st.s==="night"||st.s==="twilight"?stars():"")+(st.s==="night"?mh:sunEl(st.f,st.s))}}
 window.__skyScene=function(){return scene()};
 var hd={k:-1,v:15};function hDay(){var k=Math.floor(Date.now()/6e4);if(hd.k!==k){hd.k=k;hd.v=hijriDay()}return hd.v}
 function paint(){var el=build();if(!el)return;var st=state(),d=hDay();if(el.dataset.sky!==st.s)el.dataset.sky=st.s;
@@ -92,9 +95,16 @@ window.__skyCard=paint;})();
 var ar=__ar;
 /* ١) العبارة داخل بطاقة السماء */
 function phrase(){var c=document.getElementById("skyCard");if(!c)return;var m=c.querySelector(".sk-meta");if(!m||m.querySelector(".sk-dhikr"))return;var lb=m.querySelector(".sk-label");var p=document.createElement("span");p.className="sk-dhikr";p.textContent="اجعل لسانك رطبًا بذكر الله";if(lb){var sc=c.querySelector(".sk-scene");lb.hidden=true;new MutationObserver(function(){sc&&sc.setAttribute("title",lb.textContent);c.setAttribute("aria-description",lb.textContent)}).observe(lb,{childList:true,characterData:true,subtree:true})}m.insertBefore(p,m.firstChild)}
+/* شاشة «تقبّل الله»: مرة واحدة في اليوم لما الصباح والمساء والنوم يكملوا */
+function tqbl(){var k="wird-tqbl",d=new Date().toDateString();try{if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d)}catch(e){return}
+ var o=document.createElement("div");o.className="tq-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-labelledby","tqT");
+ o.innerHTML='<div class="tq-card"><img src="/art/wc-mosque.webp" alt="" class="tq-art"><h2 id="tqT">أتممت وِرد اليوم</h2><p>الصباح والمساء والنوم، تقبّل الله منك</p><button type="button" class="btn tq-ok">الحمد لله</button></div>';
+ function x(){o.classList.add("tq-out");setTimeout(function(){o.remove()},250)}o.addEventListener("click",function(e){if(e.target===o||e.target.closest(".tq-ok"))x()});document.addEventListener("keydown",function f(e){if(e.key==="Escape"){x();document.removeEventListener("keydown",f)}});
+ document.body.appendChild(o);setTimeout(function(){var b=o.querySelector(".tq-ok");b&&b.focus()},50)}
 /* ٢) عنوان «وِردك اليوم»: التقدّم بدل التاريخ */
 var NM={morning:"أذكار الصباح",evening:"أذكار المساء",sleep:"أذكار النوم"};
 function today(){var h=document.getElementById("todayDate");if(!h)return;var ks=["morning","evening","sleep"],done=0,nextK=null;try{ks.forEach(function(k){if(catPct(k)>=100)done++;else if(!nextK)nextK=k});var tc=null;try{tc=timeCategory()}catch(e){}if(tc&&ks.indexOf(tc)>-1&&catPct(tc)<100)nextK=tc}catch(e){return}
+ if(done===3)tqbl();
  var t=done===3?"أتممت وِرد اليوم كاملًا، تقبّل الله":"أتممت "+ar(done)+" من ٣"+(nextK?" — التالي: "+NM[nextK]:"");if(h.textContent!==t){h.textContent=t;h.classList.add("td-prog")}}
 /* ٣) إخفاء شريط الصلاة القادمة في الرئيسية طالما بطاقة السماء ظاهرة */
 function watch(){var c=document.getElementById("skyCard"),H=document.documentElement;if(!c)return;var on=c.offsetParent!==null;var r=c.getBoundingClientRect();var tb=document.querySelector(".topbar");var top=tb?tb.getBoundingClientRect().bottom:0;H.classList.toggle("sky-vis",on&&r.bottom>top+70&&r.top<innerHeight)}addEventListener("scroll",function(){watch()},{passive:true});addEventListener("hashchange",function(){setTimeout(watch,50)});

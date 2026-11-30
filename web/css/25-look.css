@@ -276,3 +276,22 @@ html[data-view]:not([data-view="home"]) main>#homeAside{display:none}
 .mp-line.mp-sura i b{font:700 max(7px,.22em)/1.1 var(--font-ui);color:var(--gold-ink);white-space:nowrap}
 .mp-line.mp-sura .ms-t{right:0}.mp-line.mp-sura .ms-n{left:0}
 html.dark .mp-line.mp-sura{opacity:.88}
+
+/*review-home-2*/
+/* القمر في الرئيسية: بيتحرك على القوس الصغير طول الليل (مركزه على النقطة زي الشمس) */
+#skyCard:has(#homeAlerts) .sk-scene .sk-moon{left:var(--hx,30%);top:var(--hy,var(--s24));margin:-32px 0 0 -32px}
+/* قبل الشروق وبعد الغروب الشمس نفسها مش في السما: النور في الأفق بس من لون السما */
+#skyCard .sk-sun.sk-dawn,#skyCard .sk-sun.sk-twilight{opacity:0}
+/* الكمبيوتر: لو كارت الترحيب مش موجود، عمود كارت اليوم يبدأ من أول صف بدل ما يسيب فراغ فوقه */
+@media (min-width:1100px){main:not(:has(>#webWelcome)) >#homeAside{grid-row:1 / span 30}}
+.season.season-home .season-art{flex:none;height:76px;width:auto;margin-block:calc(var(--s8) * -1)}
+.tq-ov{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:var(--s24);background:color-mix(in srgb,var(--brand-deep,var(--primary)) 70%,transparent);backdrop-filter:blur(3px);animation:tqIn .3s ease both}
+.tq-ov.tq-out{animation:tqIn .25s ease reverse both}
+.tq-card{width:min(360px,100%);text-align:center;background:var(--paper);border-radius:var(--rd-xl);padding:var(--s24) var(--s24) var(--s24);box-shadow:0 20px 60px color-mix(in srgb,var(--ink) 35%,transparent);border-top:3px solid var(--gold)}
+.tq-art{width:70%;height:auto;margin:calc(var(--s8) * -1) auto var(--s8);display:block;animation:tqRise .7s .1s ease both}
+.tq-card h2{font-family:var(--font-quran);font-size:var(--t-2xl);color:var(--primary);margin:0 0 var(--s4)}
+.tq-card p{color:var(--muted);margin:0 0 var(--s16);font-size:var(--t-sm)}
+.tq-ok{background:var(--primary);color:var(--on-dark);min-width:140px}
+.tq-card{border:1px solid var(--line)}html.dark .tq-card h2{color:var(--gold-3)}
+@keyframes tqIn{from{opacity:0}}@keyframes tqRise{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.tq-ov,.tq-art{animation:none}}
