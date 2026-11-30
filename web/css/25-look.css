@@ -252,3 +252,12 @@ html.art-wc #homeAlerts:has(.sky-sunset)::before,html.art-wc #homeAlerts:has(.sk
 /* الجو: الغيم والمطر بيطفّوا ألوان المسجد شوية زي السما */
 html.art-wc #skyCard:is([data-wx="cloudy"],[data-wx="snow"]) #homeAlerts::before{filter:saturate(.75) brightness(.92) drop-shadow(0 6px 10px color-mix(in srgb,var(--ink) 25%,transparent))}
 html.art-wc #skyCard:is([data-wx="rain"],[data-wx="storm"]) #homeAlerts::before{filter:saturate(.6) brightness(.85) drop-shadow(0 6px 10px color-mix(in srgb,var(--ink) 30%,transparent))}
+
+/*sun-look*/
+/* الشمس بشكل واقعي: قرص أبيض ساطع من غير حدود مرسومة، وتوهج ناعم واسع حواليه زي الضوء في الجو، ووهج عدسة خفيف */
+#skyCard .sk-sun i{inset:18%;background:radial-gradient(circle,#fff 0%,#fffdf5 55%,#fff4cf 100%);box-shadow:0 0 18px 8px rgba(255,250,225,.95),0 0 60px 26px rgba(255,236,170,.55),0 0 140px 70px rgba(255,226,150,.28),0 0 260px 120px rgba(255,236,190,.14);filter:none}
+#skyCard .sk-sun::before{content:"";position:absolute;inset:-160%;border-radius:50%;background:radial-gradient(circle,rgba(255,250,230,.35) 0%,rgba(255,240,200,.12) 30%,transparent 62%);pointer-events:none}
+#skyCard .sk-sun::after{content:"";position:absolute;width:14px;height:14px;left:calc(50% + 70px);top:calc(50% + 46px);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(190,225,255,.10) 60%,transparent 70%);box-shadow:38px 26px 0 6px rgba(255,240,210,.06);pointer-events:none}
+/* الفجر والمغرب: الشمس أكبر وأدفى ونورها أهدى، زي ما بتبان قريبة من الأفق */
+#skyCard .sk-sun.sk-dusk i,#skyCard .sk-sun.sk-dawn i,#skyCard .sk-sun.sk-twilight i{inset:12%;background:radial-gradient(circle,#fff4dc 0%,#ffd8a0 55%,#ffb070 100%);box-shadow:0 0 22px 10px rgba(255,190,120,.75),0 0 80px 34px rgba(255,150,80,.4),0 0 180px 90px rgba(255,140,80,.18)}
+#skyCard .sk-sun.sk-dusk::after,#skyCard .sk-sun.sk-dawn::after,#skyCard .sk-sun.sk-twilight::after{display:none}

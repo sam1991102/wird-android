@@ -37,7 +37,9 @@ function hijriDay(){try{var d=+new Intl.DateTimeFormat("en-u-ca-islamic-umalqura
 function state(){try{var t=prayerDay(0).t,h=cityH();if(h>=t.fajr&&h<t.sunrise)return{s:"dawn",f:0};if(h>=t.sunrise&&h<t.maghrib){var f=(h-t.sunrise)/(t.maghrib-t.sunrise);return{s:f>0.86?"dusk":"day",f:f}}if(h>=t.maghrib&&h<t.maghrib+0.6)return{s:"twilight",f:1};return{s:"night",f:0}}catch(e){return{s:"day",f:.4}}}
 /* الشمس بمكانها الحقيقي: بتطلع من الأفق تحت، تعلى لحد الظهر، وتنزل للأفق عند المغرب (ارتفاعها = جيب زاوية النهار) */
 function sunEl(f,s){f=Math.max(0,Math.min(1,f));var x=86-74*f,y=96-74*Math.sin(Math.PI*f);if(s==="dawn"){x=86;y=125}if(s==="twilight"){x=12;y=125}
- return'<div class="sk-sun sk-'+s+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%"><i></i></div>'}
+ /* الرئيسية: نفس الحركة في قوس صغير فوق على الشمال، بعيد عن اسم اليوم وشريحة الجو */
+ var hx=54-26*f,hy=128-78*Math.sin(Math.PI*f);if(s==="dawn"){hx=54;hy=140}if(s==="twilight"){hx=30;hy=140}
+ return'<div class="sk-sun sk-'+s+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%;--hx:'+hx.toFixed(1)+'%;--hy:'+hy.toFixed(0)+'px"><i></i></div>'}
 /* القمر: صورة بدر حقيقية (Pixabay، رخصة Pixabay Content License، site/moon.jpg) والإضاءة حسب طور القمر الحقيقي.
    الجزء المضلم بيبان خافت جدًا زي ضوء الأرض الحقيقي، والخط بين النور والضلمة ناعم. */
 /* كل قمر بـ ids خاصة بيه: القمر بيترسم في كارت الرئيسية والمواقيت، ولو اتكرر الـ id المتصفح بياخد أول واحد (المخفي) والقمر يطلع مربع */
