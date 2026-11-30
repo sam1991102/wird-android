@@ -223,3 +223,22 @@ html[data-view]:not([data-view="home"]) main>#season.season-home{display:none}
 #tasbih .tasbih-copy{min-width:0;max-width:100%}
 #tasbih .phrase-chips{width:100%;min-width:0}
 main>#season.season-home{margin-inline:var(--s14);width:auto;max-width:none}
+
+/*review-home*/
+/* آية اليوم لو ماتحمّلتش (من غير نت): يظهر الحديث بدل كارت فاضي، والأزرار تختفي */
+#ayCard:has(>.ayah-day[hidden]) .ay-tabs{display:none}
+#ayCard:has(>.ayah-day[hidden]) .hadith-day.ay-hide{display:block!important}
+/* الصلاة القادمة ظاهرة في كارت اليوم، فالشريط العلوي يختفي في الرئيسية بس */
+html:not([data-view]) .tb-strip,html[data-view="home"] .tb-strip{display:none}
+/* «اجعل لسانك رطبًا» عنوان كارت التسبيح تحت، فمتتكررش في كارت اليوم */
+#skyCard .sk-dhikr{display:none!important}
+/* كارت المصحف: نفس مسافة باقي الكروت، وعنوانه زي عناوينهم */
+@media (max-width:899px){main>#quranCard{margin-inline:var(--s14);width:auto}}
+#quranCard .qk-h h2{font-family:var(--font-quran);font-weight:700;font-size:var(--t-lg);color:var(--gold-ink)}
+/* إحصائياتك: تظهر بعد أول ورد بس، مش كارت فاضي */
+#stats.fresh{display:none}
+/* التذييل: الروابط متتكسرش على سطرين */
+.footer-links{flex-wrap:wrap;row-gap:var(--s8)}.footer-links a{white-space:nowrap}
+/* سورة اليوم في كارت المصحف */
+#quranCard .qk-day{display:flex;gap:var(--s8);margin-top:var(--s10);flex-wrap:wrap}
+#quranCard .qk-day a{display:inline-flex;align-items:center;gap:var(--s6);padding:var(--s6) var(--s12);border-radius:var(--rd-pill);border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:var(--t-sm);font-weight:700;text-decoration:none}

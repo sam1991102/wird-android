@@ -7,7 +7,9 @@ function off(){try{return localStorage.getItem(K)==="1"}catch(e){return false}}
    هنا بنظبط زرار الوقت الحالي و«كمّل من حيث وقفت» ونربط الأزرار، أو نشيله في التطبيق المتثبت/لو الزائر قفله */
 function build(){
  var s=document.getElementById("webWelcome");if(!s)return;
- if(R.classList.contains("is-app")||off()){s.remove();return}
+ var used=false;try{var hh=JSON.parse(localStorage.getItem("wird-history"))||{};used=Object.keys(hh).some(function(k){return hh[k]&&hh[k].n>0})}catch(e){}
+ /* اللي استخدم وِرد قبل كده مش محتاج تعريف: الرئيسية تبدأ بأذكاره على طول */
+ if(R.classList.contains("is-app")||off()||used){s.remove();return}
  if(s.dataset.on)return;s.dataset.on="1";
  var hs=document.getElementById("heroStart"),cat=(hs&&hs.dataset.focus)||"morning",lbl=(document.getElementById("heroStartText")||{}).textContent||"ابدأ أذكار الصباح";
  var resume="";try{var its=catItems(cat),dn=its.filter(function(x){return (progress[x.id]||0)>=x.repeat}).length,st=its.some(function(x){return (progress[x.id]||0)>0});

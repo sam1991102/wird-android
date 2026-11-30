@@ -39,7 +39,7 @@ html.ios #homeAlerts{--da-bg1:#0E1A3D;--da-bg2:#1E3A8A;--da-gold:#F2CF83}
 .sky-dawn .da-dot{fill:color-mix(in srgb,var(--on-dark) 50%,transparent);stroke:rgba(42,32,51,.22)}
 .sky-dawn .da-done{stroke:#E58A3C}
 .sky-dawn .da-st.is-now .da-dot{fill:#F2A65A}.sky-dawn .da-st.is-now .da-halo{stroke:#F2A65A}
-.sky-dawn .da-go{background:#2A2033;color:#FBE7CF}
+.sky-dawn .da-go{background:var(--primary);color:var(--on-dark)}
 .sky-dawn .da-kahf{border-color:rgba(42,32,51,.3);background:rgba(255,255,255,.35);color:#2A2033}
 .sky-dawn::before{display:none}
 .da-card.sky-sunset{background:linear-gradient(180deg,#3B2A5C 0%,#B4486B 55%,#F08A4B 100%);--da-gold:#FFD9A0}
