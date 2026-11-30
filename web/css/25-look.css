@@ -261,3 +261,8 @@ html.art-wc #skyCard:is([data-wx="rain"],[data-wx="storm"]) #homeAlerts::before{
 /* الفجر والمغرب: الشمس أكبر وأدفى ونورها أهدى، زي ما بتبان قريبة من الأفق */
 #skyCard .sk-sun.sk-dusk i,#skyCard .sk-sun.sk-dawn i,#skyCard .sk-sun.sk-twilight i{inset:12%;background:radial-gradient(circle,#fff4dc 0%,#ffd8a0 55%,#ffb070 100%);box-shadow:0 0 22px 10px rgba(255,190,120,.75),0 0 80px 34px rgba(255,150,80,.4),0 0 180px 90px rgba(255,140,80,.18)}
 #skyCard .sk-sun.sk-dusk::after,#skyCard .sk-sun.sk-dawn::after,#skyCard .sk-sun.sk-twilight::after{display:none}
+/*mushaf-desktop*/
+/* فهرس السيرفر (السور، الأذكار، الإذاعة) بييجي لمحركات البحث لمحركات البحث متكرر مع كروت السور، فيستخبى لما التطبيق يشتغل */
+html[data-view] body>.seo-ix,html.home-v2 body>.seo-ix{display:none}
+/* الكمبيوتر: شريط «أكمل» الصغير بعرض عمود المصحف بس، مش على عرض الشاشة كلها وتحت الشريط الجانبي */
+@media (min-width:1100px){.mh-mini{left:calc(50% - 339px);right:auto;width:560px;border-radius:0 0 var(--rd-m) var(--rd-m)}}
