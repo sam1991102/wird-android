@@ -235,9 +235,6 @@ html:not([data-view]) .tb-strip,html[data-view="home"] .tb-strip{display:none}
 #stats.fresh{display:none}
 /* التذييل: الروابط متتكسرش على سطرين */
 .footer-links{flex-wrap:wrap;row-gap:var(--s8)}.footer-links a{white-space:nowrap}
-/* سورة اليوم في كارت المصحف */
-#quranCard .qk-day{display:flex;gap:var(--s8);margin-top:var(--s10);flex-wrap:wrap}
-#quranCard .qk-day a{display:inline-flex;align-items:center;gap:var(--s6);padding:var(--s6) var(--s12);border-radius:var(--rd-pill);border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:var(--t-sm);font-weight:700;text-decoration:none}
 
 /*da-mosque*/
 /* المسجد الملون على الأرض تحت قوس اليوم: مساحة ليه بين أسماء الأوقات والزرار، فمش بيزاحم الأيقونات */
@@ -266,3 +263,7 @@ html.art-wc #skyCard:is([data-wx="rain"],[data-wx="storm"]) #homeAlerts::before{
 html[data-view] body>.seo-ix,html.home-v2 body>.seo-ix{display:none}
 /* الكمبيوتر: شريط «أكمل» الصغير بعرض عمود المصحف بس، مش على عرض الشاشة كلها وتحت الشريط الجانبي */
 @media (min-width:1100px){.mh-mini{left:calc(50% - 339px);right:auto;width:560px;border-radius:0 0 var(--rd-m) var(--rd-m)}}
+/* لما الشاشة تصغر بعد ما كانت كبيرة: عمود الرئيسية الجانبي (كارت اليوم والمواقيت) يفضل في الرئيسية بس */
+html[data-view]:not([data-view="home"]) main>#homeAside{display:none}
+/* ولما الشاشة تصغر وانت في الرئيسية: كارت اليوم يرجع مكانه أول الصفحة (العمود الجانبي يتفك)، وجدول مواقيت الكمبيوتر يستخبى */
+@media (max-width:1099px){main>#homeAside{display:contents}#homeAside>#homePrayers{display:none}}

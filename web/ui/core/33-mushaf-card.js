@@ -37,7 +37,3 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 __wOnView(place);
 addEventListener("wird-mp-page",top);document.addEventListener("visibilitychange",function(){if(!document.hidden&&!dl.on)top()});addEventListener("storage",top);
 })();
-/*qk-day*/;(function(){function put(){var c=document.getElementById("quranCard");if(!c||c.querySelector(".qk-day"))return;var top=c.querySelector(".qk-top");if(!top)return;
- var d=new Date(),h=d.getHours(),L=[];if(h>=18||h<4)L.push(["الملك","سورة الملك قبل النوم"]);if(!L.length)return;
- var w=document.createElement("div");w.className="qk-day";w.innerHTML=L.map(function(x){return'<a href="/'+encodeURIComponent("سورة-"+x[0])+'">'+x[1]+'</a>'}).join("");top.appendChild(w)}
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(put,0)});else setTimeout(put,0);setTimeout(put,1500)})();

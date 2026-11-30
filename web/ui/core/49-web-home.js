@@ -25,8 +25,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 /*homeprayers*/(function(){
 /* الكمبيوتر: مواقيت اليوم كلها تحت السما في الرئيسية — نسخة من #prayerList (نفس الحساب ونفس المدينة)، بتتحدث كل دقيقة */
-if(!matchMedia("(min-width:1100px)").matches)return;
-function paint(){var src=document.getElementById("prayerList"),sky=document.getElementById("skyCard");if(!src||!sky)return;
+/* بتشتغل كمان لو الشاشة كبرت بعد ما الصفحة فتحت صغيرة */var MQ=matchMedia("(min-width:1100px)");
+function paint(){if(!MQ.matches)return;var src=document.getElementById("prayerList"),sky=document.getElementById("skyCard");if(!src||!sky)return;
  var box=document.getElementById("homePrayers");
  if(!box){box=document.createElement("section");box.id="homePrayers";box.className="hpr container";box.dataset.v="home";box.setAttribute("aria-labelledby","hprH");
   box.innerHTML='<div class="hpr-h"><h2 id="hprH">مواقيت اليوم</h2><a href="/مواقيت-الصلاة" data-hpr="go">كل المواقيت</a></div><ol class="hpr-l"></ol>';
@@ -37,7 +37,7 @@ function paint(){var src=document.getElementById("prayerList"),sky=document.getE
  var html=[].map.call(src.children,function(li){var n=(li.querySelector("span:not(.pl-ic)")||{}).textContent||"",t=(li.querySelector("strong")||{}).textContent||"";
   var k=(li.className.match(/^(\w+)/)||[])[1]||"";return '<li class="'+k+(/\bnext\b/.test(li.className)?" next":"")+(/\bpast\b/.test(li.className)?" past":"")+'"><span>'+n+'</span><b>'+t+'</b></li>'}).join("");
  var ol=box.querySelector(".hpr-l");if(ol.innerHTML!==html)ol.innerHTML=html}
-__wOnDom(paint);__wEvery(60,paint);
+__wOnDom(paint);__wEvery(60,paint);try{MQ.addEventListener("change",paint)}catch(e){}
 })();
 /*surahday*/(function(){
 /* سورة اليوم في الرئيسية: الكهف يوم الجمعة، والملك بعد المغرب. نص الفضل من site/quran.js نفسه (SURAHS.kahf.when وSURAHS.mulk.when) */
