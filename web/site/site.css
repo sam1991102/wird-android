@@ -235,3 +235,14 @@ a.pp-row{font-size:16px;gap:12px}a.pp-row span{white-space:nowrap}a.pp-row stron
 .sq-cta{margin:20px 0 0}.sq-err{color:var(--ink-2)}
 /* مقالات */
 .ar-it{padding:14px 16px;margin:10px 0;border:1px solid var(--line);border-radius:16px;background:var(--card)}.ar-it p{margin:0 0 6px}.ar-t{font:400 19px/2 Amiri,serif}.ar-s{color:var(--ink-2);font-size:14px}
+
+/* توحيد مع شكل التطبيق (نوفمبر ٢٠٢٦): نفس أخضر ودهبي وِرد، شريط علوي زي التطبيق، وأرقام عربية في القوائم */
+:root{--green:#0e4a3a;--green-d:#0d2a21;--green-dd:#0e4a3a;--gold:#c9a85c;--gold-ink:#7a5a16;--line:#e6eae8}
+.sh{background:var(--green);backdrop-filter:none;-webkit-backdrop-filter:none}
+.sh-logo{color:#e2c27f}
+.sh-cta .b-gold,.b-gold{background:transparent;color:#e2c27f;box-shadow:inset 0 0 0 1.5px #c9a85c}
+.sh-cta .b-gold:hover,.b-gold:hover{background:rgba(201,168,92,.14)}
+main .b-gold{background:#c9a85c;color:#0d2a21;box-shadow:none}main .b-gold:hover{background:#d5b56c}
+ol{list-style:arabic-indic}
+@media (max-width:700px){.cats{grid-template-columns:1fr}.cat{min-height:0}}
+@media (min-width:701px) and (max-width:1000px){.cats{grid-template-columns:repeat(2,1fr)}}
