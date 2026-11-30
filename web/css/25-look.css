@@ -204,3 +204,22 @@ html.art-wc #homeAlerts:has(.da-card:not(.sky-night):not(.sky-sunset):not(.sky-d
 .l2-sh .l2-shb.is-mine-on{order:-1}
 
 /*review-1*/#focus .focus-fadl{color:inherit;font-weight:600}
+
+/*review-2*/
+/* أجزاء الختمة: رقم الجزء وتحته أول سورة فيه، بدل شكل لوحة الأرقام */
+#mushafView .mh-strip>button{display:grid;align-content:center;gap:0;line-height:1.25;padding-block:var(--s4)}
+#mushafView .mh-strip .mh-js{display:block;font-size:var(--t-2xs);font-weight:500;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* التسبيح: الأذكار في شريط واحد بيتمرر بالعرض، فالعداد يفضل ظاهر */
+.phrase-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding-bottom:var(--s4);max-width:100%}
+.phrase-chips::-webkit-scrollbar{display:none}
+.phrase-chips>*{flex:none;scroll-snap-align:start}
+/* كارت المناسبة (الجمعة، رمضان، العشر، العيد) فوق كارت اليوم */
+.season.season-home{display:flex;align-items:center;gap:var(--s12);margin:0 0 var(--s12);padding:var(--s12) var(--s16);border-radius:var(--rd-m);background:var(--card);border:1px solid var(--line);border-inline-start:3px solid var(--gold)}
+.season.season-home .season-txt{flex:1;min-width:0;display:grid;gap:var(--s2)}
+.season.season-home .season-txt small{color:var(--muted);font-size:var(--t-xs)}
+.season.season-home .season-btn{flex:none}
+main>#season.season-home{order:1}
+html[data-view]:not([data-view="home"]) main>#season.season-home{display:none}
+#tasbih .tasbih-copy{min-width:0;max-width:100%}
+#tasbih .phrase-chips{width:100%;min-width:0}
+main>#season.season-home{margin-inline:var(--s14);width:auto;max-width:none}

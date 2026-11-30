@@ -71,3 +71,8 @@ function open(){
 }
 window.__openMonth=open;
 })();
+/*season-home*/;(function(){var s=document.getElementById("season"),k=document.getElementById("skyCard");if(!s||!k||s.hidden||!s.innerHTML)return;
+ k.parentNode.insertBefore(s,k);s.classList.add("season-home");
+ var bs=s.querySelectorAll(".season-btn"),b=bs[0],fri=/الجمعة/.test(s.textContent);for(var i=1;i<bs.length;i++)bs[i].remove();
+ if(fri&&b){var a=document.createElement("a");a.className=b.className;a.href="/"+encodeURIComponent("سورة-الكهف");a.textContent="اقرأ الكهف";b.replaceWith(a)}
+ else if(b)b.addEventListener("click",function(){var t=document.querySelector('.bottom-nav [data-tab="library"]');t&&t.click()},true)})();
