@@ -11,7 +11,7 @@
     ]
   },
   "android": {
-    "backgroundColor": "#0f2a22",
+    "backgroundColor": "#F5F2EC",
     "appendUserAgent": "WirdAndroid/1",
     "adjustMarginsForEdgeToEdge": "auto"
   },

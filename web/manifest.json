@@ -133,6 +133,42 @@
    "type": "image/webp"
   },
   {
+   "name": "ios/splash-1290x2796.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "ios/splash-1179x2556.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "ios/splash-1170x2532.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "ios/splash-1284x2778.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "ios/splash-1125x2436.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "ios/splash-1242x2688.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "ios/splash-828x1792.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "ios/splash-750x1334.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "ios/splash-640x1136.jpg",
+   "type": "image/jpeg"
+  },
+  {
    "name": "og/site.jpg",
    "type": "image/jpeg"
   },

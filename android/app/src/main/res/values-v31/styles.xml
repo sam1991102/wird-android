@@ -3,6 +3,6 @@
     <!-- أندرويد ١٢+: شاشة النظام فيها الأيقونة بس؛ نفس لون شاشة البداية علشان تكمّل معاها من غير قفزة -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <item name="android:windowSplashScreenBackground">#1D5E48</item>
+        <item name="android:windowSplashScreenBackground">#F5F2EC</item>
     </style>
 </resources>
