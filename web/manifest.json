@@ -173,6 +173,18 @@
    "type": "image/jpeg"
   },
   {
+   "name": "art/sura-cap-l.svg",
+   "type": "image/svg+xml"
+  },
+  {
+   "name": "art/sura-cap-r.svg",
+   "type": "image/svg+xml"
+  },
+  {
+   "name": "art/sura-mid.svg",
+   "type": "image/svg+xml"
+  },
+  {
    "name": "art/pc-city.svg",
    "type": "image/svg+xml"
   },

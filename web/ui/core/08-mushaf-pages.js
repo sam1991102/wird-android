@@ -41,7 +41,7 @@ async function pageEl(n){const [j]=await Promise.all([data(n),font(n)]);const vs
  const div=document.createElement("article");div.className="mp-page"+(n<=2?" mp-open":"");div.dataset.p=n;curSura=first[0];
  let h='<div class="mp-head"><span>'+nm(first[0])+'</span><span>الجزء '+AR(first[2])+'</span></div><div class="mp-lines" style="font-family:qcf'+n+'">';
  for(let i=1;i<=15;i++){if(L[i]){h+='<div class="mp-line">'+L[i].map(w=>'<span class="mp-w'+(w.end?' mp-e':'')+'" data-s="'+w.s+'" data-a="'+w.a+'">'+w.c+'</span>').join("")+'</div>'}
-  else if(H[i]&&H[i].t==="h"){h+='<div class="mp-line mp-sura"><span>سورة '+nm(H[i].s)+'</span></div>'}
+  else if(H[i]&&H[i].t==="h"){{const X=IDX[H[i].s-1]||[];h+='<div class="mp-line mp-sura"><i class="ms-t"><b>'+(X[1]==="d"?"مدنية":"مكية")+'</b></i><span>سُورَةُ '+nm(H[i].s)+'</span><i class="ms-n"><b>'+AR(X[2]||0)+(X[2]>=3&&X[2]<=10?' آيات':' آية')+'</b></i></div>'}}
   else if(H[i]&&H[i].t==="b"){h+='<div class="mp-line mp-basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>'}
   else if(n>2)h+='<div class="mp-line mp-empty"></div>'}
  h+='</div><div class="mp-num">'+AR(n)+'</div>';div.innerHTML=h;return div}

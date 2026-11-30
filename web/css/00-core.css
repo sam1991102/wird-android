@@ -428,9 +428,6 @@ html.dark .dhikr-number{background:url("data:image/svg+xml,%3Csvg xmlns=%22http:
 html.dark .mp-page{background:var(--paper-2);color:#efe4c8;border-color:#2d4236;box-shadow:inset -10px 0 18px -14px #0008,0 10px 26px #0006}
 .mp-head{display:flex;justify-content:space-between;font:700 .85rem var(--font-text);color:var(--gold-ink);border-bottom:1px solid color-mix(in srgb,var(--gold-2) 50%,transparent);padding-bottom:var(--s6);margin-bottom:var(--s6)}
 html.dark .mp-head{color:var(--gold-2)}
-.mp-sura{margin:var(--s6) 0 var(--s4);text-align:center;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold-2) 35%,transparent),transparent);border-block:1px solid color-mix(in srgb,var(--gold-2) 70%,transparent);padding:var(--s2) 0}
-.mp-sura span{font:700 .95em var(--font-text);color:var(--emerald-700)}
-html.dark .mp-sura span{color:var(--gold-2)}
 .mp-basm{margin:0 0 var(--s2);text-align:center;font-size:.95em}
 .mp-n{color:var(--gold-ink);white-space:nowrap}
 html.dark .mp-n{color:var(--gold-2)}
@@ -457,8 +454,6 @@ html.dark .mp-lines{color:#efe4c8}
 .mp-w{display:inline-block}
 .mp-e{color:var(--gold-ink)}
 html.dark .mp-e{color:var(--gold-2)}
-.mp-line.mp-sura{justify-content:center;font:700 .62em var(--font-text);color:var(--emerald-800);background:linear-gradient(90deg,transparent 2%,#e8d6a6 18%,#f1e3bb 50%,#e8d6a6 82%,transparent 98%);border-block:1px solid var(--gold-2);border-radius:var(--rd-2xs)}
-html.dark .mp-line.mp-sura{color:var(--gold-2);background:linear-gradient(90deg,transparent,var(--line),transparent)}
 .mp-line.mp-basm{justify-content:center;font:400 .62em var(--font-quran)}
 .mp-page.mp-open .mp-lines{justify-content:center;gap:.15em}
 .mp-page{padding:12px 14px 8px}
