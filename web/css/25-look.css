@@ -183,10 +183,6 @@ html.art-wc #prayer .prayer-head::after{content:"";position:absolute;z-index:0;p
 /* محطات «أذكار اليوم»: سما صغيرة للوقت مكان الأيقونة */
 /* الجامع تحت سما الكارت: صورة الجامع المائي كقناع، ولونه بيتبع حالة السما (ليل/غروب/فجر/نهار) */
 #homeAlerts{position:relative;isolation:isolate}
-html.art-wc #homeAlerts::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset-inline:0;bottom:calc(var(--s48) * 2 + var(--s24));height:96px;-webkit-mask:url(/art/wc-mosque.webp) no-repeat bottom center/contain;mask:url(/art/wc-mosque.webp) no-repeat bottom center/contain;background:linear-gradient(to top,color-mix(in srgb,var(--on-dark) 30%,transparent),color-mix(in srgb,var(--on-dark) 12%,transparent))}
-html.art-wc #homeAlerts:has(.sky-sunset)::before{background:linear-gradient(to top,color-mix(in srgb,var(--da-gold) 55%,transparent),color-mix(in srgb,var(--da-gold) 20%,transparent))}
-html.art-wc #homeAlerts:has(.sky-dawn)::before{background:linear-gradient(to top,color-mix(in srgb,var(--on-dark) 45%,transparent),color-mix(in srgb,var(--da-gold) 18%,transparent))}
-html.art-wc #homeAlerts:has(.da-card:not(.sky-night):not(.sky-sunset):not(.sky-dawn))::before{background:linear-gradient(to top,color-mix(in srgb,var(--on-dark) 55%,transparent),color-mix(in srgb,var(--on-dark) 25%,transparent))}
 
 /* محطات «أذكار اليوم»: نفس عيلة الأيقونات الخطية، دايرة شفافة بخط دهبي، والوقت الحالي مليان دهبي */
 .da-st:not(.is-now) .da-dot{fill:transparent;stroke:color-mix(in srgb,var(--da-gold) 55%,transparent);stroke-width:1.25}
@@ -242,3 +238,17 @@ html:not([data-view]) .tb-strip,html[data-view="home"] .tb-strip{display:none}
 /* سورة اليوم في كارت المصحف */
 #quranCard .qk-day{display:flex;gap:var(--s8);margin-top:var(--s10);flex-wrap:wrap}
 #quranCard .qk-day a{display:inline-flex;align-items:center;gap:var(--s6);padding:var(--s6) var(--s12);border-radius:var(--rd-pill);border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:var(--t-sm);font-weight:700;text-decoration:none}
+
+/*da-mosque*/
+/* المسجد الملون على الأرض تحت قوس اليوم: مساحة ليه بين أسماء الأوقات والزرار، فمش بيزاحم الأيقونات */
+html.art-wc #homeAlerts .da-go{margin-top:calc(var(--s48) * 2)}
+html.art-wc #homeAlerts::before{content:"";position:absolute;z-index:0;pointer-events:none;left:50%;transform:translateX(-50%);width:min(70%,300px);height:calc(var(--s48) * 2 - var(--s4));bottom:calc(var(--s48) + var(--s24) + var(--s4));background:url(/art/wc-mosque.webp) no-repeat center bottom/contain;filter:drop-shadow(0 6px 10px color-mix(in srgb,var(--ink) 25%,transparent));transition:filter 1.2s ease}
+html.art-wc #homeAlerts::after{content:"";position:absolute;z-index:0;pointer-events:none;left:10%;right:10%;height:var(--s24);bottom:calc(var(--s48) + var(--s24));background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--on-dark) 35%,transparent),transparent)}
+html.art-wc #homeAlerts>*{position:relative;z-index:1}
+/* الألوان بتتبع السما: بالليل أهدى وأغمق، والمغرب والفجر دافيين */
+html.art-wc #homeAlerts:has(.sky-night)::before{filter:brightness(.72) saturate(.8) drop-shadow(0 0 14px color-mix(in srgb,var(--gold-3) 30%,transparent))}
+html.art-wc #homeAlerts:has(.sky-night)::after{background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--gold-3) 22%,transparent),transparent)}
+html.art-wc #homeAlerts:has(.sky-sunset)::before,html.art-wc #homeAlerts:has(.sky-dawn)::before{filter:sepia(.25) saturate(1.1) drop-shadow(0 6px 12px color-mix(in srgb,var(--da-gold) 35%,transparent))}
+/* الجو: الغيم والمطر بيطفّوا ألوان المسجد شوية زي السما */
+html.art-wc #skyCard:is([data-wx="cloudy"],[data-wx="snow"]) #homeAlerts::before{filter:saturate(.75) brightness(.92) drop-shadow(0 6px 10px color-mix(in srgb,var(--ink) 25%,transparent))}
+html.art-wc #skyCard:is([data-wx="rain"],[data-wx="storm"]) #homeAlerts::before{filter:saturate(.6) brightness(.85) drop-shadow(0 6px 10px color-mix(in srgb,var(--ink) 30%,transparent))}
