@@ -68,13 +68,13 @@ function showOn(el,o){var m=WX[o.w]||WX[0],kind=m[0];
  var ic=kind==="clear"&&!o.d?"night":kind,html='<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[ic]+'</svg><b>'+ar(o.t)+'°</b><span>'+m[1]+'</span>';
  if(b.dataset.h!==html){b.innerHTML=html;b.dataset.h=html}b.hidden=false;b.setAttribute("aria-label","الجو الآن: "+m[1]+"، "+ar(o.t)+" درجة")}
 /* ===== السحاب الواقعي =====
- بيتولّد من ضوضاء طبيعية (fractal noise) بنفس طريقة رسم السحاب في الألعاب، ويتحوّل لصورة مرة واحدة لكل كثافة
+ بيتولّد من ضوضاء طبيعية (fractal noise) متكررة بالعرض من غير خط فاصل (تردد = ٤ دورات بالظبط في ٧٦٠) بنفس طريقة رسم السحاب في الألعاب، ويتحوّل لصورة مرة واحدة لكل كثافة
  (الرسم من الضوضاء تقيل، والصورة الجاهزة خفيفة وهي بتتحرّك). الكثافة من حالة الجو، واللون من نور الوقت (data-ph في CSS) */
 var COV={partly:.32,cloudy:.9,rain:.95,storm:.97,snow:.85},CL={};
-function cloudSVG(cov){var b=(-(2.55-cov*1.55)).toFixed(2),sh=(cov>.8?.12:.14),f="<feTurbulence type='fractalNoise' baseFrequency='0.0045 0.011' numOctaves='6' seed='7' stitchTiles='stitch'/>";
+function cloudSVG(cov){var b=(-(2.55-cov*1.55)).toFixed(2),sh=(cov>.8?.12:.14),f="<feTurbulence type='fractalNoise' baseFrequency='0.0052632 0.011' numOctaves='6' seed='7' stitchTiles='stitch'/>";
  return"<svg xmlns='http://www.w3.org/2000/svg' width='760' height='380'><defs>"+
- "<filter id='c' x='0' y='0' width='100%' height='100%'>"+f+"<feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  4 0 0 0 "+b+"'/><feGaussianBlur stdDeviation='1.2'/></filter>"+
- "<filter id='s' x='0' y='0' width='100%' height='100%'>"+f+"<feColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 0 0 "+(b-.15).toFixed(2)+"'/><feOffset dy='10'/><feGaussianBlur stdDeviation='6'/></filter>"+
+ "<filter id='c' x='0' y='0' width='100%' height='100%'>"+f+"<feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  4 0 0 0 "+b+"'/></filter>"+
+ "<filter id='s' x='0' y='0' width='100%' height='100%'>"+f+"<feColorMatrix type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 0 0 "+(b-.15).toFixed(2)+"'/><feOffset dy='10'/><feGaussianBlur stdDeviation='0 6'/></filter>"+
  "<linearGradient id='v' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='white'/><stop offset='.6' stop-color='white' stop-opacity='.85'/><stop offset='1' stop-color='white' stop-opacity='.2'/></linearGradient><mask id='m'><rect width='760' height='380' fill='url(#v)'/></mask></defs>"+
  "<g mask='url(#m)'><rect width='760' height='380' filter='url(#s)' opacity='"+sh+"'/><rect width='760' height='380' filter='url(#c)'/></g></svg>"}
 function cloudImg(kind,cb){var cov=COV[kind];if(!cov)return cb(null);if(CL[kind])return cb(CL[kind]);
