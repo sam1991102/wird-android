@@ -133,6 +133,10 @@
    "type": "image/webp"
   },
   {
+   "name": "og/site.jpg",
+   "type": "image/jpeg"
+  },
+  {
    "name": "art/pc-city.svg",
    "type": "image/svg+xml"
   },
