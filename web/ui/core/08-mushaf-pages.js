@@ -3,7 +3,7 @@
 /* ===== المصحف المدني: نفس صفحات مصحف المدينة سطرًا بسطر (خطوط مجمع الملك فهد QCF) ===== */
 const IDX=window.__MUSHAF_IDX||[];if(!IDX.length)return;
 const AR=__ar;
-const API=n=>"https://api.quran.com/api/v4/verses/by_page/"+n+"?words=true&word_fields=code_v2,line_number&fields=verse_key,juz_number&per_page=60&mushaf=1";
+const API=n=>"https://api.quran.com/api/v4/verses/by_page/"+n+"?words=true&word_fields=code_v2,line_number,page_number&fields=verse_key,juz_number&per_page=60&mushaf=1";
 const FONT=n=>"https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p"+n+".woff2";
 let META=null;const CACHE={},FONTS={};
 async function meta(){if(META)return;META=await (await fetch("/mushaf/meta.json")).json()}
@@ -33,7 +33,9 @@ function build(){ov=document.createElement("div");ov.className="mp";ov.setAttrib
  st.addEventListener("touchmove",e=>{if(e.touches.length===2&&pd){sx=null;const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);const z=Math.min(2.4,Math.max(1,pz*d/pd));if(Math.abs(z-getZ())>=.1){try{localStorage.setItem("wird-mp-zoom",Math.round(z*10)/10)}catch(_){}layout(ov.querySelector(".mp-page:not(.mp-out)"))}}},{passive:true});
  st.addEventListener("touchend",e=>{if(pd&&e.touches.length<2){pd=0;setZ(getZ())}});
  addEventListener("resize",()=>{if(!ov.hidden)layout(ov.querySelector(".mp-page:not(.mp-out)"))})}
-async function pageEl(n){const [j]=await Promise.all([data(n),font(n)]);const vs=j.verses;
+async function pageEl(n){const [j]=await Promise.all([data(n),font(n)]);
+ /* الآية اللي بتبدأ في الصفحة اللي قبلها بترجع كاملة: نسيب كلمات الصفحة دي بس، وإلا كلمات الصفحة التانية بتطلع بحروف غلط في آخر الصفحة */
+ const vs=j.verses.map(v=>({...v,words:v.words.filter(w=>w.page_number==null||+w.page_number===n)})).filter(v=>v.words.length);
  const L={};let first=null;for(const v of vs){const [s,a]=v.verse_key.split(":").map(Number);if(!first)first=[s,a,v.juz_number];
   for(const w of v.words){(L[w.line_number]=L[w.line_number]||[]).push({c:w.code_v2,s,a,end:w.char_type_name==="end"})}}
  const H={};for(const v of vs){const [s,a]=v.verse_key.split(":").map(Number);if(a!==1)continue;const ln=v.words[0].line_number;

@@ -273,7 +273,7 @@ html[data-view]:not([data-view="home"]) main>#homeAside{display:none}
 .mp-line.mp-sura{--cw:2.6em;position:relative;justify-content:center;background:url(/art/sura-cap-l.svg) left center/var(--cw) 100% no-repeat,url(/art/sura-cap-r.svg) right center/var(--cw) 100% no-repeat,url(/art/sura-mid.svg) center/calc(100% - 2 * var(--cw) + 2px) 100% no-repeat!important;border:0!important;border-radius:0;height:1.85em;min-height:1.85em;max-height:1.85em;align-items:center;padding:0 var(--cw)!important;box-sizing:border-box;overflow:visible}
 .mp-line.mp-sura span{font-family:var(--font-quran)!important;font-weight:700;font-size:.66em;padding-top:.25em;color:var(--primary)!important;line-height:1.5}
 .mp-line.mp-sura i{position:absolute;top:0;bottom:0;width:var(--cw);display:grid;place-items:center;font-style:normal}
-.mp-line.mp-sura i b{font:700 max(7px,.22em)/1.1 var(--font-ui);color:var(--gold-ink);white-space:nowrap}
+.mp-line.mp-sura i b{font:700 max(10px,.3em)/1.1 var(--font-ui);color:var(--gold-ink);white-space:nowrap}
 .mp-line.mp-sura .ms-t{right:0}.mp-line.mp-sura .ms-n{left:0}
 html.dark .mp-line.mp-sura{opacity:.88}
 
