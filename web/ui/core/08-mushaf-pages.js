@@ -33,7 +33,7 @@ function build(){ov=document.createElement("div");ov.className="mp";ov.setAttrib
  st.addEventListener("touchmove",e=>{if(e.touches.length===2&&pd){sx=null;const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);const z=Math.min(2.4,Math.max(1,pz*d/pd));if(Math.abs(z-getZ())>=.1){try{localStorage.setItem("wird-mp-zoom",Math.round(z*10)/10)}catch(_){}layout(ov.querySelector(".mp-page:not(.mp-out)"))}}},{passive:true});
  st.addEventListener("touchend",e=>{if(pd&&e.touches.length<2){pd=0;setZ(getZ())}});
  addEventListener("resize",()=>{if(!ov.hidden)layout(ov.querySelector(".mp-page:not(.mp-out)"))})}
-async function pageEl(n){const [j]=await Promise.all([data(n),font(n)]);
+async function pageEl(n){const [j]=await Promise.all([data(n),font(n),n>1?font(1):0]);
  /* الآية اللي بتبدأ في الصفحة اللي قبلها بترجع كاملة: نسيب كلمات الصفحة دي بس، وإلا كلمات الصفحة التانية بتطلع بحروف غلط في آخر الصفحة */
  const vs=j.verses.map(v=>({...v,words:v.words.filter(w=>w.page_number==null||+w.page_number===n)})).filter(v=>v.words.length);
  const L={};let first=null;for(const v of vs){const [s,a]=v.verse_key.split(":").map(Number);if(!first)first=[s,a,v.juz_number];
@@ -43,8 +43,8 @@ async function pageEl(n){const [j]=await Promise.all([data(n),font(n)]);
  const div=document.createElement("article");div.className="mp-page"+(n<=2?" mp-open":"");div.dataset.p=n;curSura=first[0];
  let h='<div class="mp-head"><span>'+nm(first[0])+'</span><span>الجزء '+AR(first[2])+'</span></div><div class="mp-lines" style="font-family:qcf'+n+'">';
  for(let i=1;i<=15;i++){if(L[i]){h+='<div class="mp-line">'+L[i].map(w=>'<span class="mp-w'+(w.end?' mp-e':'')+'" data-s="'+w.s+'" data-a="'+w.a+'">'+w.c+'</span>').join("")+'</div>'}
-  else if(H[i]&&H[i].t==="h"){{const X=IDX[H[i].s-1]||[];h+='<div class="mp-line mp-sura"><i class="ms-t"><b>'+(X[1]==="d"?"مدنية":"مكية")+'</b></i><span>سُورَةُ '+nm(H[i].s)+'</span><i class="ms-n"><b>'+AR(X[2]||0)+(X[2]>=3&&X[2]<=10?' آيات':' آية')+'</b></i></div>'}}
-  else if(H[i]&&H[i].t==="b"){h+='<div class="mp-line mp-basm">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>'}
+  else if(H[i]&&H[i].t==="h"){{const X=IDX[H[i].s-1]||[];h+='<div class="mp-line mp-sura"><i class="ms-t"><b>'+(X[1]==="d"?"مدنية":"مكية")+'</b></i><span>سُورَةُ '+nm(H[i].s)+'</span><i class="ms-n" aria-label="'+AR(X[2]||0)+(X[2]>=3&&X[2]<=10?' آيات':' آية')+'"><b>'+AR(X[2]||0)+'</b></i></div>'}}
+  else if(H[i]&&H[i].t==="b"){/* البسملة بنفس رسم مصحف المدينة: كلماتها من خط صفحة الفاتحة */h+='<div class="mp-line mp-basm" aria-label="بسم الله الرحمن الرحيم"><span style="font-family:qcf1">\ufc41 \ufc42 \ufc43 \ufc44</span></div>'}
   else if(n>2)h+='<div class="mp-line mp-empty"></div>'}
  h+='</div><div class="mp-num">'+AR(n)+'</div>';div.innerHTML=h;return div}
 function layout(p){if(!p)return;const box=p.querySelector(".mp-lines"),lines=[...box.querySelectorAll(".mp-line")];const W=box.clientWidth;

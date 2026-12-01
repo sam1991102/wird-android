@@ -454,7 +454,7 @@ html.dark .mp-lines{color:#efe4c8}
 .mp-w{display:inline-block}
 .mp-e{color:var(--gold-ink)}
 html.dark .mp-e{color:var(--gold-2)}
-.mp-line.mp-basm{justify-content:center;font:400 .9em var(--font-quran)}
+.mp-line.mp-basm{justify-content:center;gap:.12em}.mp-line.mp-basm span{font-size:1em;word-spacing:.2em}
 .mp-page.mp-open .mp-lines{justify-content:center;gap:.15em}
 .mp-page{padding:12px 14px 8px}
 .mp-page .ayah-hit{background:#f1dc9e;border-radius:4px;box-shadow:none}
