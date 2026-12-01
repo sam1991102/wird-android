@@ -295,3 +295,10 @@ html.dark .mp-line.mp-sura{opacity:.88}
 .tq-card{border:1px solid var(--line)}html.dark .tq-card h2{color:var(--gold-3)}
 @keyframes tqIn{from{opacity:0}}@keyframes tqRise{from{opacity:0;transform:translateY(12px)}}
 @media (prefers-reduced-motion:reduce){.tq-ov,.tq-art{animation:none}}
+/*mushaf-reflow*/
+/* التكبير: الكلام بيمشي ورا بعضه كفقرة واحدة، والكلمة بتنزل سطر جديد بس لما مش لاقية مكان (بدل ما كل سطر من سطور المصحف يتكسر لوحده) */
+.mp-page.mp-zoom .mp-lines{display:block!important;text-align:justify;text-align-last:right}
+.mp-page.mp-zoom .mp-line:not(.mp-sura):not(.mp-basm){display:inline!important;padding:0!important;white-space:normal}
+.mp-page.mp-zoom .mp-line.mp-sura,.mp-page.mp-zoom .mp-line.mp-basm{display:flex!important;width:100%}
+.mp-page.mp-zoom .mp-line.mp-basm{text-align:center}
+.mp-page.mp-zoom .mp-w{display:inline-block;margin-inline-end:.16em;white-space:nowrap}
