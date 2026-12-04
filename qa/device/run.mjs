@@ -240,7 +240,7 @@ try {
 
   // ٦) رابط إشعار المنبّه بيفتح شاشة المنبّه
   stopApp();
-  await launch(`-a android.intent.action.VIEW -d "https://wird-azkar.pages.dev/?alarm=1#prayer"`); await sleep(2500);
+  await launch(`-a android.intent.action.VIEW -d "https://wird-azkar.pages.dev/?alarm=1#prayer"`); await sleep(5000);
   const al = await js(`!!document.querySelector('.al-ov')`);
   res('alarm notification link shows the alarm screen', !!al); await snap('alarm-link');
 

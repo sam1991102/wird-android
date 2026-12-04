@@ -94,7 +94,7 @@ for (const S of SKINS) {
       const covered = await page.evaluate(() => [...document.querySelectorAll('.wp-page,.st:not([hidden]),.mp')].some(e => e.offsetWidth && e.getBoundingClientRect().height > innerHeight * .6));
       if (label !== 'الرئيسية' && !covered) { if (await vis(page, '#ayCard')) bad(`${k}/nav:${label}`, 'كارت الآية والحديث ظاهر برا الرئيسية'); if (await vis(page, '#homeAlerts')) bad(`${k}/nav:${label}`, 'أذكار اليوم ظاهرة برا الرئيسية') }
       if (label === 'المواقيت' && !(await vis(page, '#ptTools'))) bad(k + '/prayer', 'أدوات المواقيت مش ظاهرة');
-      if (label === 'المصحف') { const f = await page.evaluate(() => { const v = document.getElementById('mushafView'); return v ? [...v.children].filter(c => c.offsetHeight).slice(0, 2).map(c => c.textContent.trim().slice(0, 30)).join(' | ') : '' }); if (!/القراءة/.test(f)) bad(k + '/mushaf', 'زر القراءة مش في أول الصفحة: ' + f + ' ' + await page.evaluate(() => window.__wPagesDiag ? __wPagesDiag() : 'no-module')) }
+      if (label === 'المصحف') { const f = await page.evaluate(() => { const v = document.getElementById('mushafView'); return v ? [...v.children].filter(c => c.offsetHeight).slice(0, 2).map(c => c.textContent.trim().slice(0, 30)).join(' | ') : '' }); if (!/القراءة|ابدأ|تابع/.test(f)) bad(k + '/mushaf', 'زر القراءة مش في أول الصفحة: ' + f + ' ' + await page.evaluate(() => window.__wPagesDiag ? __wPagesDiag() : 'no-module')) }
       if (label === 'المواقيت') { const n = await page.evaluate(() => [...document.querySelectorAll('#prayer button,#prayer a')].filter(b => b.offsetWidth && /إعداد|ضبط/.test((b.getAttribute('aria-label') || '') + b.textContent)).length); if (n > 1) bad(k + '/prayer', `${n} أزرار إعدادات`) }
       await shot(page, `${k}-02-nav-${i}`);
       await page.evaluate(() => window.__closeOverlays && __closeOverlays()); await wait(400);
@@ -138,13 +138,13 @@ for (const S of SKINS) {
   const { ctx, page } = await open(SKINS[0].ls);
   await wait(1500);
   await page.evaluate(() => { const a = document.querySelector('.bottom-nav.nav5 [data-tab="mushaf"]'); a && a.click() }); await wait(1200);
-  await page.evaluate(() => { const b = document.querySelector('.mv-card.mv-primary'); b && b.click() }); await wait(3000);
+  await page.evaluate(() => { const b = document.querySelector('.mv-card.mv-primary,#mushafView .mh-go'); b && b.click() }); await wait(3000);
   await shot(page, 'reader-1');
   const outline = await page.evaluate(() => { const root = document.querySelector('.mp') || document.querySelector('[class*="reader"]'); if (!root) return 'no .mp'; const walk = (e, d) => d > 4 ? '' : '  '.repeat(d) + e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : '') + (e.children.length ? '' : ' «' + e.textContent.trim().slice(0, 25) + '»') + (e.getAttribute('aria-label') ? ' [' + e.getAttribute('aria-label') + ']' : '') + '\n' + [...e.children].slice(0, 12).map(c => walk(c, d + 1)).join(''); return walk(root, 0) });
   notes.push('READER:\n' + outline);
-  await page.evaluate(() => { const p = document.querySelector('.mp .mp-head'); p && p.click() }); await wait(500); await shot(page, 'reader-2-imm');
+  await page.evaluate(() => { const p = document.querySelector('.mp'); p && p.click() }); await wait(500); await shot(page, 'reader-2-imm');
   if (!(await page.evaluate(() => document.querySelector('.mp')?.classList.contains('mp-imm')))) bad('reader', 'اللمسة على المكان الفاضي ما خبّتش الشريطين');
-  await page.evaluate(() => { const p = document.querySelector('.mp .mp-head'); p && p.click() }); await wait(400);
+  await page.evaluate(() => { const p = document.querySelector('.mp'); p && p.click() }); await wait(400);
   await page.evaluate(() => { const b = document.querySelector('.mp .mp-nt'); b && b.click() }); await wait(500); await shot(page, 'reader-3-night');
   if (!(await page.evaluate(() => document.querySelector('.mp')?.classList.contains('mp-night')))) bad('reader', 'زر الوضع الليلي مش شغال');
   const ls = await page.evaluate(() => Object.keys(localStorage).join(' '));

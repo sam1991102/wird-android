@@ -86,7 +86,12 @@ public class MainActivity extends BridgeActivity {
         final String q = org.json.JSONObject.quote(path); // نص JS آمن (يمنع حقن كود عبر Intent)
         WebView wv = getBridge() != null ? getBridge().getWebView() : null;
         if (wv == null) return;
-        String js = "(function(){var p=" + q + ";var h=p.indexOf('#')>=0?p.slice(p.indexOf('#')):'';var b=p.split('#')[0]||'/';"
+        /* المنبّه: نفتح شاشته مباشرة أول ما الصفحة تجهز، من غير إعادة تحميل (كانت بتاخد ٤ ثواني أو أكتر) */
+        boolean alarm = path.matches(".*[?&]alarm=1.*");
+        if (alarm) delay = Math.min(delay, 800);
+        String js = "(function(){var p=" + q + ";"
+                + "if(/[?&]alarm=1/.test(p)){var n=0;(function t(){if(window.__showAlarm){__showAlarm();return}if(n++<50)setTimeout(t,200)})();return}"
+                + "var h=p.indexOf('#')>=0?p.slice(p.indexOf('#')):'';var b=p.split('#')[0]||'/';"
                 + "if(location.pathname===b&&h){if(location.hash===h)dispatchEvent(new HashChangeEvent('hashchange'));else location.hash=h;}"
                 + "else location.href=b+(b.indexOf('?')<0?'?app=android':'&app=android')+h;})()";
         wv.postDelayed(() -> wv.evaluateJavascript(js, null), delay);
