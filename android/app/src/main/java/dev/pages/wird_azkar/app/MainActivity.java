@@ -90,10 +90,20 @@ public class MainActivity extends BridgeActivity {
         boolean alarm = path.matches(".*[?&]alarm=1.*");
         if (alarm) delay = Math.min(delay, 800);
         String js = "(function(){var p=" + q + ";"
-                + "if(/[?&]alarm=1/.test(p)){var n=0;(function t(){if(window.__showAlarm){__showAlarm();return}if(n++<50)setTimeout(t,200)})();return}"
+                + "if(/[?&]alarm=1/.test(p)){var k=" + System.currentTimeMillis() + ";if(window.__alarmTok===k)return 1;if(!window.__showAlarm)return 0;window.__alarmTok=k;__showAlarm();return 1}"
                 + "var h=p.indexOf('#')>=0?p.slice(p.indexOf('#')):'';var b=p.split('#')[0]||'/';"
                 + "if(location.pathname===b&&h){if(location.hash===h)dispatchEvent(new HashChangeEvent('hashchange'));else location.hash=h;}"
                 + "else location.href=b+(b.indexOf('?')<0?'?app=android':'&app=android')+h;})()";
+        if (alarm) {
+            /* في التشغيل البارد الصفحة لسه بتتحمّل: كود اتنفّذ بدري بيضيع مع التحميل،
+               فنعيد المحاولة كل نص ثانية لحد ما الصفحة تجهز وشاشة المنبّه تفتح (أقصى ١٥ ثانية) */
+            final int[] tries = {0};
+            Runnable r = new Runnable() { public void run() {
+                wv.evaluateJavascript(js, v -> { if (!"1".equals(v) && ++tries[0] < 30) wv.postDelayed(this, 500); });
+            } };
+            wv.postDelayed(r, delay);
+            return;
+        }
         wv.postDelayed(() -> wv.evaluateJavascript(js, null), delay);
     }
 
