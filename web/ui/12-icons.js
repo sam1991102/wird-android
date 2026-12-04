@@ -11,6 +11,7 @@ var WL=null;function WM(){return WL||(WL=Object.assign({},L,W))}function H(){ret
 function RR(){var m=M();return m==="w"?WM():m==="l"?L:m==="f"?F:R}function FF(){var m=M();return m==="w"?WM():m==="l"?L:F}
 function svg(p){return p.lastIndexOf('<svg',0)===0?p:'<svg class="ph" viewBox="0 0 256 256" aria-hidden="true">'+p+'</svg>'}
 var pageIcons={
+ "#searchBtn":"search",
  "#mushafView .mh-ic[data-a=find]":"search",
  "#mushafView .mh-ic[data-a=bm]":"bm",
  "#prayerSettingsBtn":"settings",
@@ -28,9 +29,13 @@ function draw(){
  });
  document.querySelectorAll(".dr2 .dr-i2[data-n]").forEach(function(b){var k=b.dataset.n,ic=b.querySelector(".dr-ic");if(!ic||!F[k]||ic.dataset.ph===k+H())return;ic.innerHTML=svg(FF()[k]);ic.dataset.ph=k+H()});
  document.querySelectorAll(".l2-shb").forEach(function(b){if(b.dataset.ph)return;var t=b.textContent,k=/الحج/.test(t)?"hajj":/الرقية/.test(t)?"ruqya":/الأطفال/.test(t)?"kids":/أسماء/.test(t)?"names":/تعليم/.test(t)?"learn":/أدوات/.test(t)?"tools":/الأحاديث/.test(t)?"hadith":/ردي الخاص/.test(t)?"bm":null;var o=b.querySelector("svg,img");if(k&&F[k]){if(o)o.outerHTML=svg(FF()[k]);else{var box=b.querySelector('[class*="ic"]')||b.firstElementChild;if(box)box.innerHTML=svg(FF()[k])}}b.dataset.ph=1});
- document.querySelectorAll(".bottom-nav.nav5 .nv-radio .ni").forEach(function(ic){if(ic.dataset.ph||!F.radio)return;var on=ic.parentNode.classList.contains("rd-on");ic.innerHTML=svg(on&&M()!=="w"?F.radio:(RR().radio||F.radio));ic.dataset.ph=1});
  var s=document.querySelector(".dr2 .dr-search");if(s&&!s.dataset.ph){var o=s.querySelector("svg");if(o){o.outerHTML=svg(RR().search)}s.dataset.ph=1}
- document.querySelectorAll(".bottom-nav.nav5>[data-tab]").forEach(function(a){var k=a.dataset.tab,ni=a.querySelector(".ni");if(!ni||!RR()[k])return;var so=a.parentNode.classList.contains("st-on");var on=a.classList.contains("nv-x")?so:(!so&&(a.classList.contains("active")||a.hasAttribute("aria-current")));var w=on?"f":M()||"r";if(ni.dataset.ph===k+w)return;ni.innerHTML=svg(on&&M()!=="w"?F[k]:RR()[k]);ni.dataset.ph=k+w})}
+ document.querySelectorAll(".bottom-nav.nav5 .nv-radio .ni").forEach(function(ic){if(ic.dataset.ph||!F.radio)return;var on=ic.parentNode.classList.contains("rd-on");ic.innerHTML=svg(on&&M()!=="w"?F.radio:(RR().radio||F.radio));ic.dataset.ph=1});
+ document.querySelectorAll(".bottom-nav.nav5>[data-tab]").forEach(function(a){
+  var k=a.dataset.tab,ni=a.querySelector(".ni"),shape=RR()[k]||R[k],version=k+(M()||"r");
+  if(!ni||!shape||ni.dataset.ph===version)return;
+  ni.innerHTML=svg(shape);ni.dataset.ph=version;
+ })}
 __wOnDom(draw);__wOnView(draw);
 /* لما نمط التصميم يتغيّر (ui/09-skin-ios.js) نرسم الأيقونات من جديد بالوزن المناسب */
 /* لأي مكان تاني بيرسم أيقونات بنفسه (بلاطات المكتبة في ui/25-polish.js): أيقونة وِرد لو الشكل المختار «وِرد» */
