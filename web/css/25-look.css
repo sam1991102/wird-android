@@ -91,7 +91,7 @@ html.mo-off,html.mo-off *,html.mo-off *::before,html.mo-off *::after{animation-d
 html.mo-off :is(#skyCard .sk-moon,#skyCard .sk-stars,.topbar){animation:none!important}
 
 /* صفحة المظهر: معاينة حية فوق، وتحتها مجموعات، وكل اختيار بطاقة فيها شكله */
-:root{--lk-f-deco:"WirdNast","Amiri",serif;--lk-f-amiri:"Amiri",serif;--lk-f-taj:Tajawal,var(--font-ui);--lk-f-plex:"Plex Arabic",var(--font-ui);--lk-def:#127a4f;--lk-cream:#f5f2ec;--lk-white:#ffffff;--lk-gray:#eceef0;--lk-green:#127a4f;--lk-strip:#f8f4ef;--lk-ios:#f2f2f7;--lk-ios-ac:#007aff;--lk-shadow:0 1px 2px rgba(16,24,40,.06)}
+:root{--font-lk-deco:"WirdNast","Amiri",serif;--font-lk-amiri:"Amiri",serif;--font-lk-taj:Tajawal,var(--font-ui);--font-lk-plex:"Plex Arabic",var(--font-ui);--lk-def:#127a4f;--lk-cream:#f5f2ec;--lk-white:#ffffff;--lk-gray:#eceef0;--lk-green:#127a4f;--lk-strip:#f8f4ef;--lk-ios:#f2f2f7;--lk-ios-ac:#007aff;--lk-shadow:0 1px 2px rgba(16,24,40,.06)}
 #st-look>h2{margin-bottom:var(--s4)}
 #st-look{overflow:visible!important;contain:none!important}
 .lk{display:grid;gap:var(--s16)}
@@ -161,10 +161,10 @@ html.rd-round :is(.lk-lv-btn,.lk-lv-chip){border-radius:var(--rd-pill)}
 .lk-th-bar-color{background:linear-gradient(var(--brand) 0 46%,var(--bg) 46%)}
 .lk-th-bar-light{box-shadow:inset 0 -1px var(--line);background:linear-gradient(var(--paper) 0 46%,var(--lk-strip) 46% 62%,var(--bg) 62%)}
 .lk-th:is([class*="lk-th-font"],[class*="lk-th-deco"],[class*="lk-th-textf"]){font-size:var(--t-lg);color:var(--ink);background:var(--bg)}
-.lk-th-font-tajawal{font-family:var(--lk-f-taj)}
-.lk-th-font-plex{font-family:var(--lk-f-plex)}
-.lk-th-deco-diwani{font-family:var(--lk-f-deco);font-size:var(--t-2xl)!important}.lk-th-deco-ui{font-family:var(--font-ui)}
-.lk-th-textf-amiri{font-family:var(--lk-f-amiri)}.lk-th-textf-ui{font-family:var(--font-ui)}
+.lk-th-font-tajawal{font-family:var(--font-lk-taj)}
+.lk-th-font-plex{font-family:var(--font-lk-plex)}
+.lk-th-deco-diwani{font-family:var(--font-lk-deco);font-size:var(--t-2xl)!important}.lk-th-deco-ui{font-family:var(--font-ui)}
+.lk-th-textf-amiri{font-family:var(--font-lk-amiri)}.lk-th-textf-ui{font-family:var(--font-ui)}
 .lk-th[class*="lk-th-icons"]{color:var(--primary);background:var(--bg)}
 .lk-th[class*="lk-th-icons"] .lk-ic{width:26px;height:26px}
 

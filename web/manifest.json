@@ -213,6 +213,14 @@
    "type": "text/plain; charset=utf-8"
   },
   {
+   "name": "sitemap.xml",
+   "type": "application/xml; charset=utf-8"
+  },
+  {
+   "name": "badge-96.png",
+   "type": "image/png"
+  },
+  {
    "name": "index.html",
    "type": "text/html; charset=utf-8"
   },
