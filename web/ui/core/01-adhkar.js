@@ -84,6 +84,15 @@ if(m===10&&d<=3)S.push(["hajj","عيد مبارك","تكبير العيد وأذ
 if(m===12&&d<=13)S.push(["hajj",d===9?"يوم عرفة":d>=10?"أيام العيد والتشريق":"العشر الأوائل من ذي الحجة",d===9?"خير الدعاء دعاء يوم عرفة":"أكثِر من التكبير والتهليل"]);
 if(m===9)S.push(["ramadan","رمضان مبارك","أذكار الصيام والإفطار وليلة القدر"]);
 if(wd===5)S.push(["friday","يوم الجمعة","أكثِر من الصلاة على النبي ﷺ، واقرأ سورة الكهف"]);
+/* أيام الصيام المستحب: عاشوراء، الأيام البيض، الاثنين والخميس (مش في رمضان ولا أيام التشريق) */
+/* بعد المغرب التذكير يبقى عن بكرة (عشان النية والسحور)، ويوم الصيام نفسه يتشال بعد المغرب */
+let ev=false;try{ev=new Date().getHours()+new Date().getMinutes()/60>=prayerDay(0).t.maghrib}catch(e){}
+const F=(o)=>{let fm=m,fd=d,fw=wd;if(o){fw=(wd+1)%7;try{const q=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{day:"numeric",month:"numeric"}).formatToParts(new Date(Date.now()+864e5));fm=+q.find(x=>x.type==="month").value;fd=+q.find(x=>x.type==="day").value}catch(e){}}
+ const pre=o?"غدًا ":"";if(fm===9)return;
+ if(fm===1&&(fd===9||fd===10))return S.push(["fadail",pre+(fd===10?"يوم عاشوراء":"تاسوعاء"),"يُستحب صيامه"]);
+ if(!(fm===12&&fd===13)&&fd>=13&&fd<=15)return S.push(["fadail",pre+"من الأيام البيض","يُستحب صيام ١٣ و١٤ و١٥ من كل شهر هجري"]);
+ if(fw===1||fw===4)S.push(["fadail",pre+(fw===1?"يوم الاثنين":"يوم الخميس"),"يُستحب صيامه، وفيه تُعرض الأعمال"])};
+F(ev);
 const el=document.getElementById("season");if(!el||!S.length)return;const [cat,t,s]=S[0];
 el.innerHTML='<span class="season-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICONS[cat]||ICONS.friday)+'"/></svg></span><span class="season-txt"><strong></strong><small></small></span><button class="btn btn-ghost season-btn" type="button">افتح الأذكار</button>';
 el.querySelector("strong").textContent=t;el.querySelector("small").textContent=s;el.hidden=false;

@@ -72,7 +72,16 @@ function open(){
 window.__openMonth=open;
 })();
 /*season-home*/;(function(){/* المناسبة (الجمعة، رمضان، العشر، العيد): سطر صغير جوه كارت اليوم تحت اسم المدينة، بدل كارت لوحده فوقه */
- function put(){var s=document.getElementById("season"),k=document.getElementById("skyCard");if(!s||!k||!s.innerHTML||k.querySelector(".sk-occ"))return;var c=k.querySelector(".sk-city");if(!c)return;
+ function put(){var s=document.getElementById("season"),k=document.getElementById("skyCard");if(!s||!k||!s.innerHTML||k.querySelector(".sk-occ:not(.sk-third)"))return;var c=k.querySelector(".sk-city");if(!c)return;
   var t=s.querySelector(".season-txt b,.season-txt strong,b"),sub=s.querySelector(".season-txt small,small,p");var a=(t?t.textContent.trim():""),b=(sub?sub.textContent.trim():"");if(!a&&!b)return;
   var e=document.createElement("p");e.className="sk-occ";e.innerHTML='<b></b><span></span>';e.firstChild.textContent=a;e.lastChild.textContent=b?(a?" · ":"")+b:"";c.insertAdjacentElement("afterend",e);s.hidden=true}
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(put,0)});else setTimeout(put,0);setTimeout(put,1500)})();
+/*last-third*/;(function(){/* بالليل: سطر صغير في كارت اليوم بموعد بداية الثلث الأخير من الليل (من المغرب للفجر) */
+ var last="";function put(){var k=document.getElementById("skyCard");if(!k||typeof prayerDay!=="function")return;var c=k.querySelector(".sk-city");if(!c)return;
+  var e=k.querySelector(".sk-third"),txt="";try{var n=new Date(),h=n.getHours()+n.getMinutes()/60,a=prayerDay(0).t,b=prayerDay(1).t,y=prayerDay(-1).t;
+   /* الليلة الحالية: لو قبل الفجر فهي من مغرب امبارح، ولو بعد العشاء فهي لحد فجر بكرة */
+   var mg=null,fj=null;if(h<a.fajr){mg=y.maghrib-24;fj=a.fajr}else if(h>=a.isha){mg=a.maghrib;fj=b.fajr+24}
+   if(mg!==null){var st=fj-(fj-mg)/3;txt=h<a.fajr&&h>=st?"بدأ الثلث الأخير من الليل، وقت التهجد والدعاء":"الثلث الأخير من الليل يبدأ "+__t12(((st%24)+24)%24)}}catch(x){}
+  if(txt===last)return;last=txt;if(!txt){e&&e.remove();return}
+  if(!e){e=document.createElement("p");e.className="sk-occ sk-third";(k.querySelector(".sk-occ:not(.sk-third)")||c).insertAdjacentElement("afterend",e)}e.textContent=txt}
+ __wEverySec(function(){if(!document.hidden)put()});setTimeout(put,0)})();
