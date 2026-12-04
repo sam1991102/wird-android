@@ -49,7 +49,7 @@
  const I=p=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
  const IC={qibla:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',hijri:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',alarm:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.2 1.6M4.5 5.5 7 3.5M19.5 5.5 17 3.5"/>',khatma:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="m9.5 11 2 2 3.5-4"/>',bm:'<path d="M6 3.5h12V21l-6-4-6 4z"/>',hajj:'<path d="M4 7.5 12 4l8 3.5v10L12 21l-8-3.5z"/><path d="M4 7.5 12 11l8-3.5M12 11v10"/>',names:'<path d="M12 3.5 14.4 9l5.9.5-4.5 3.9 1.4 5.8L12 16.1l-5.2 3.1 1.4-5.8L3.7 9.5 9.6 9z"/>'};
  const openAlarm=()=>{window.__openSettingsPage&&__openSettingsPage("st-alarm")};window.__openAlarm=openAlarm;
- const goKh=()=>{__wirdGo("mushaf");setTimeout(()=>{const k=$("#mushafView .kh");k&&k.scrollIntoView({block:"start",behavior:"smooth"})},300)};
+ const goKh=()=>{__wirdGo("mushaf");setTimeout(()=>{const k=$("#mushafView .kh");k&&k.scrollIntoView({block:"start",behavior:__wScrollBehavior()})},300)};
  const chip=(k,l,fn)=>{const b=document.createElement("button");b.type="button";b.className="sc-chip";b.dataset.k=k;b.innerHTML='<span>'+I(IC[k])+'</span><b>'+l+'</b>';b.onclick=fn;return b};
  const run=()=>{
   /* ١) الرئيسية */

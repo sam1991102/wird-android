@@ -92,6 +92,8 @@ declare var __wEverySec: any;
 declare var __wOnDom: any;
 declare var __wOnView: any;
 declare var __wPage: any;
+declare function __wMotionEnabled(): boolean;
+declare function __wScrollBehavior(): ScrollBehavior;
 declare var __wWait: any;
 declare var __wakeState: any;
 declare var __wirdAdhan: any;

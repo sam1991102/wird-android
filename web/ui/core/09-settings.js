@@ -35,7 +35,7 @@ function build(){ov=document.createElement("div");ov.className="st";ov.setAttrib
  const bk=document.querySelector(".backup");if(bk){ov.querySelector(".st-backup-slot").append(bk)}
  ov.querySelector("[data-x]").onclick=close;
  ov.addEventListener("click",e=>{const b=e.target.closest("[data-seg]");if(b){const g=b.dataset.seg,v=b.dataset.v;b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b));apply(g,v)}
-  const a=e.target.closest(".st-tabs a");if(a){e.preventDefault();ov.querySelector(a.getAttribute("href")).scrollIntoView({behavior:"smooth",block:"start"})}});
+  const a=e.target.closest(".st-tabs a");if(a){e.preventDefault();ov.querySelector(a.getAttribute("href")).scrollIntoView({behavior:__wScrollBehavior(),block:"start"})}});
  ov.querySelector("#stVib").onchange=e=>{put("wird-vib",e.target.checked?"1":"0")};
  ov.querySelector(".st-add").onclick=addAll;
  ov.querySelector(".ab-share").onclick=()=>window.__shareWird();

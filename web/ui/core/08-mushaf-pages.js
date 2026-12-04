@@ -61,13 +61,13 @@ function label(){const it=CACHE[cur].verses[0];const [s]=it.verse_key.split(":")
 async function go(n,dir){if(busy||n<1||n>604||n===cur&&ov.querySelector(".mp-page"))return;busy=true;const book=ov.querySelector(".mp-book"),old=book.querySelector(".mp-page");
  ov.classList.add("mp-loading");let el;try{el=await pageEl(n)}catch(e){busy=false;ov.classList.remove("mp-loading");typeof toast==="function"&&toast("تعذّر تحميل الصفحة. المصحف يحتاج اتصالًا بالإنترنت أول مرة.");return}
  ov.classList.remove("mp-loading");cur=n;book.prepend(el);layout(el);label();setTimeout(()=>{[n+1,n+2,n-1].forEach(x=>{if(x>=1&&x<=604){data(x).catch(()=>{});font(x).catch(()=>{})}})},800);if(pl.on)startPage();
- if(old&&dir&&!matchMedia("(prefers-reduced-motion:reduce)").matches){old.classList.add("mp-out",dir>0?"mp-turn-next":"mp-turn-prev");old.style.zIndex=2;await new Promise(r=>setTimeout(r,520))}
+ if(old&&dir&&__wMotionEnabled()){old.classList.add("mp-out",dir>0?"mp-turn-next":"mp-turn-prev");old.style.zIndex=2;await new Promise(r=>setTimeout(r,520))}
  if(old)old.remove();busy=false;
  [n+1,n-1].forEach(k=>{if(k>=1&&k<=604){data(k).catch(()=>{});font(k).catch(()=>{})}})}
 let pl={on:false,list:[],i:0};const AU=id=>window.__qariUrl?__qariUrl(id):"https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+id+".mp3";
 function setBtn(on){const b=ov&&ov.querySelector(".r-play");if(!b)return;b.classList.toggle("on",on);b.querySelector("path").setAttribute("d",on?"M7 5h4v14H7zM13 5h4v14h-4z":"M8 5v14l11-7z");b.setAttribute("aria-label",on?"إيقاف التلاوة":"استماع")}
 function unmark(){ov&&ov.querySelectorAll(".ayah-play").forEach(e=>e.classList.remove("ayah-play"))}
-function mark(v){unmark();const[s,a]=v.verse_key.split(":");const ws=ov.querySelectorAll('.mp-w[data-s="'+s+'"][data-a="'+a+'"]');ws.forEach(e=>e.classList.add("ayah-play"));if(ws[0]&&ws[0].scrollIntoView)ws[0].scrollIntoView({block:"nearest",behavior:"smooth"})}
+function mark(v){unmark();const[s,a]=v.verse_key.split(":");const ws=ov.querySelectorAll('.mp-w[data-s="'+s+'"][data-a="'+a+'"]');ws.forEach(e=>e.classList.add("ayah-play"));if(ws[0]&&ws[0].scrollIntoView)ws[0].scrollIntoView({block:"nearest",behavior:__wScrollBehavior()})}
 function ensureAudio(){if(audio)return;audio=new (window.__BgAudio||Audio)();audio.preload="auto";audio.onended=()=>{if(!pl.on)return;const RP=+(localStorage.getItem("wird-mp-rep")||1);pl.c=(pl.c||1)+1;if(RP>1&&pl.c<=RP){audio.currentTime=0;audio.play().catch(()=>stopPlay());repLbl();return}pl.c=1;pl.i++;playI();repLbl()};audio.onerror=()=>{if(!pl.on)return;stopPlay();typeof toast==="function"&&toast("تعذّر تشغيل التلاوة، تأكد من الاتصال بالإنترنت")}}
 let pre;function playI(){if(!pl.on)return;const v=pl.list[pl.i];if(!v){if(cur<604)go(cur+1,1);else stopPlay();return}ensureAudio();audio.src=AU(v.id);audio.play().then(()=>setBtn(true)).catch(()=>{stopPlay()});mark(v);const nx=pl.list[pl.i+1];if(nx){pre=pre||new Audio();pre.preload="auto";pre.src=AU(nx.id)}}
 function startPage(){const c=CACHE[cur];if(!c||!c.verses){return}pl.list=c.verses;pl.i=0;playI()}

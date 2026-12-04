@@ -12,7 +12,7 @@ const main=$("main");if(!main||$(".nav5"))return;
 // الشريط السفلي: صفحات (روابط) + الإذاعة والإعدادات (أزرار تفتح صفحات فوقية). السبحة موجودة في القائمة الجانبية.
 const TABS=[["home","الرئيسية","home"],["library","الأذكار","list"],["mushaf","المصحف","quran"],["radio","الإذاعة","radio"],["prayer","المواقيت","clock"],["settings","الإعدادات","settings",1]];
 const nav=document.createElement("nav");nav.className="bottom-nav nav5";nav.setAttribute("aria-label","التنقل الرئيسي");
-nav.innerHTML=TABS.map(([v,t,i,btn])=>btn?`<button type="button" class="nv-x${v==="radio"?" nv-radio":""}" data-tab="${v}"><span class="ni" aria-hidden="true">${icon(i)}</span><span class="nt">${t}</span></button>`:`<a href="${v==="home"?"/":"/"+({library:"الأذكار",mushaf:"القرآن-الكريم",radio:"الإذاعة",prayer:"مواقيت-الصلاة"}[v]||"#"+v)}" data-tab="${v}"${v==="radio"?' class="nv-radio"':""}><span class="ni" aria-hidden="true">${icon(i)}</span><span class="nt">${t}</span></a>`).join("");
+nav.innerHTML=TABS.map(([v,t,i,btn])=>btn?`<button type="button" class="nv-x${v==="radio"?" nv-radio":""}" data-tab="${v}" aria-label="${t}"><span class="ni" aria-hidden="true">${icon(i)}</span><span class="nt">${t}</span></button>`:`<a href="${v==="home"?"/":"/"+({library:"الأذكار",mushaf:"القرآن-الكريم",radio:"الإذاعة",prayer:"مواقيت-الصلاة"}[v]||"#"+v)}" data-tab="${v}" aria-label="${t}"${v==="radio"?' class="nv-radio"':""}><span class="ni" aria-hidden="true">${icon(i)}</span><span class="nt">${t}</span></a>`).join("");
 nav.addEventListener("click",e=>{const b=e.target.closest(".nv-x");if(!b)return;e.preventDefault();
  if(b.dataset.tab==="settings"){window.__openSettings&&__openSettings();return}
 });
@@ -43,9 +43,9 @@ function go(v){
  /* زرار من الشريط = رجوع لشاشة أساسية: اقفل أي صفحة فوقية (القبلة، الهجري، ركن الأطفال…) والرابط يبقى رابط الشاشة دي */
  {let o=openOv(),g=6;while(o.length&&g--){closeOv(o[o.length-1]);o=openOv()}}
  if(v===R.dataset.view&&v!=="library"){setTimeout(()=>{try{const u=urlFor(cur());if(decodeURI(location.pathname)!==u)_rs(cur(),"",u)}catch(e){}},0)}
- if(!mq.matches){const t=v==="home"?$("#top"):v==="mushaf"?mv:document.getElementById(v);t&&t.scrollIntoView({behavior:"smooth"});return}
+ if(!mq.matches){const t=v==="home"?$("#top"):v==="mushaf"?mv:document.getElementById(v);t&&t.scrollIntoView({behavior:__wScrollBehavior()});return}
  if(v==="library"&&R.dataset.view==="library"&&R.dataset.lib==="list"){backFromList();return}
- if(R.dataset.view===v){scrollTo({top:0,behavior:"smooth"});return}
+ if(R.dataset.view===v){scrollTo({top:0,behavior:__wScrollBehavior()});return}
  window.__setView(v);scrollTo({top:0,behavior:"instant"});
 }
 window.__goTab=go;

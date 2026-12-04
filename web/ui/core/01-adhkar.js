@@ -9,7 +9,7 @@ check();document.addEventListener("click",()=>setTimeout(check,50));
 empty.querySelector("[data-focus]").addEventListener("click",()=>document.querySelector('.mini-ring[data-focus="morning"]').click());
 })();
 (()=>{"use strict";
-const root=document.documentElement,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const root=document.documentElement;
 const byName={};try{categories.forEach(c=>byName[c.name]=c.id)}catch(e){}
 const THEMED={morning:1,evening:1,sleep:1,wake:1,prayer:1,wudu:1,masjid:1,food:1,home:1,kurb:1,travel:1,quran:1,istikhara:1,sick:1,weather:1,adhan:1,daily:1,general:1,friday:1,ramadan:1,hajj:1,family:1,grief:1,market:1,mine:1};
 function setLib(){const a=document.querySelector("#categories .chip.active");const id=a&&a.dataset.cat;root.dataset.cat=THEMED[id]?id:""}
@@ -17,11 +17,11 @@ new MutationObserver(setLib).observe(document.getElementById("categories"),{chil
 const focus=document.getElementById("focus"),fCat=document.getElementById("fCat"),fPos=document.getElementById("fPos"),fText=document.getElementById("fText"),stage=document.getElementById("fStage"),done=document.getElementById("fDone");
 function setFocus(){const id=byName[fCat.textContent]||"";focus.dataset.theme=THEMED[id]?id:""}
 new MutationObserver(setFocus).observe(fCat,{childList:true,characterData:true,subtree:true});
-let last=0;new MutationObserver(()=>{const n=parseInt(fPos.textContent.replace(/[٠-٩]/g,__en))||0;if(!reduce&&last&&n!==last){fText.classList.remove("in-next","in-prev");void fText.offsetWidth;fText.classList.add(n>last?"in-next":"in-prev")}last=n}).observe(fPos,{childList:true,characterData:true,subtree:true});
-stage.addEventListener("pointerdown",e=>{if(reduce)return;const r=stage.getBoundingClientRect(),s=document.createElement("span");s.className="tap";s.style.left=(e.clientX-r.left)+"px";s.style.top=(e.clientY-r.top)+"px";stage.appendChild(s);setTimeout(()=>s.remove(),650)});
-function celebrate(){if(reduce)return;const c=document.createElement("canvas");c.className="fd-burst";done.prepend(c);const x=c.getContext("2d"),W=c.width=done.clientWidth*devicePixelRatio,H=c.height=done.clientHeight*devicePixelRatio;
+let last=0;new MutationObserver(()=>{const n=parseInt(fPos.textContent.replace(/[٠-٩]/g,__en))||0;if(__wMotionEnabled()&&last&&n!==last){fText.classList.remove("in-next","in-prev");void fText.offsetWidth;fText.classList.add(n>last?"in-next":"in-prev")}last=n}).observe(fPos,{childList:true,characterData:true,subtree:true});
+stage.addEventListener("pointerdown",e=>{if(!__wMotionEnabled())return;const r=stage.getBoundingClientRect(),s=document.createElement("span");s.className="tap";s.style.left=(e.clientX-r.left)+"px";s.style.top=(e.clientY-r.top)+"px";stage.appendChild(s);setTimeout(()=>s.remove(),650)});
+function celebrate(){if(!__wMotionEnabled())return;const c=document.createElement("canvas");c.className="fd-burst";done.prepend(c);const x=c.getContext("2d"),W=c.width=done.clientWidth*devicePixelRatio,H=c.height=done.clientHeight*devicePixelRatio;
  const P=Array.from({length:70},()=>{const a=Math.random()*Math.PI*2,v=(4+Math.random()*7)*devicePixelRatio;return{x:W/2,y:H*.36,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3*devicePixelRatio,r:(2+Math.random()*4)*devicePixelRatio,s:Math.random()<.5,rot:Math.random()*6,c:["#e2c27f","#c49a4b","#f3e2b3","#ffffff"][Math.random()*4|0]}});
- let t=0;(function f(){x.clearRect(0,0,W,H);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.18*devicePixelRatio;p.vx*=.985;p.rot+=.1;x.globalAlpha=Math.max(0,1-t/90);x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.rot);if(p.s){x.beginPath();for(let i=0;i<8;i++){const rr=i%2?p.r*.45:p.r;x.lineTo(Math.cos(i*Math.PI/4)*rr,Math.sin(i*Math.PI/4)*rr)}x.fill()}else x.fillRect(-p.r/2,-p.r/2,p.r,p.r);x.restore()});if(++t<95)requestAnimationFrame(f);else c.remove()})()}
+ let t=0;(function f(){if(!__wMotionEnabled()||done.hidden){c.remove();return}x.clearRect(0,0,W,H);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.18*devicePixelRatio;p.vx*=.985;p.rot+=.1;x.globalAlpha=Math.max(0,1-t/90);x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.rot);if(p.s){x.beginPath();for(let i=0;i<8;i++){const rr=i%2?p.r*.45:p.r;x.lineTo(Math.cos(i*Math.PI/4)*rr,Math.sin(i*Math.PI/4)*rr)}x.fill()}else x.fillRect(-p.r/2,-p.r/2,p.r,p.r);x.restore()});if(++t<95)requestAnimationFrame(f);else c.remove()})()}
 new MutationObserver(()=>{if(!done.hidden)celebrate()}).observe(done,{attributes:true,attributeFilter:["hidden"]});
 })();
 (()=>{"use strict";
@@ -65,7 +65,7 @@ categories.splice(1,0,MINE);catById.mine=MINE;
 const orig=catItems;
 // @ts-expect-error مقصود: بنلفّ دالة app.js عشان نضيف قسم «وِردي»
 catItems=function(c){return c==="mine"?mineList():orig(c)};
-document.getElementById("jumpFavorites").addEventListener("click",e=>{e.stopImmediatePropagation();setCategory("mine");document.getElementById("library").scrollIntoView({behavior:"smooth"})},true);
+document.getElementById("jumpFavorites").addEventListener("click",e=>{e.stopImmediatePropagation();setCategory("mine");document.getElementById("library").scrollIntoView({behavior:__wScrollBehavior()})},true);
 const list=document.getElementById("adhkarList"),empty=document.getElementById("emptyState");
 const UP='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',DN='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
 function decorate(){const mine=activeCategory==="mine"&&!document.getElementById("searchInput").value.trim();list.classList.toggle("is-mine",mine);
@@ -73,7 +73,7 @@ function decorate(){const mine=activeCategory==="mine"&&!document.getElementById
   if(!list.children.length){empty.querySelector("strong").textContent="وِردك الخاص فارغ";empty.querySelector("p").textContent="اضغط ♡ على أي ذكر في المكتبة ليُضاف هنا، ثم رتّبه واقرأه بالقراءة المتتابعة.";empty.querySelector("button").textContent="تصفّح كل الأذكار"}}
  else{empty.querySelector("strong").textContent="لا توجد نتائج";empty.querySelector("p").textContent="جرّب كلمة أخرى أو قسمًا مختلفًا.";empty.querySelector("button").textContent="عرض كل الأذكار"}}
 new MutationObserver(decorate).observe(list,{childList:true});
-list.addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(!b)return;e.stopPropagation();mineList();const id=+b.dataset.id,i=order.indexOf(id),j=i+(+b.dataset.mv);if(i<0||j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];saveOrder();renderList();const el=list.querySelector('[data-card="'+id+'"]');el&&el.scrollIntoView({block:"nearest",behavior:"smooth"})},true);
+list.addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(!b)return;e.stopPropagation();mineList();const id=+b.dataset.id,i=order.indexOf(id),j=i+(+b.dataset.mv);if(i<0||j<0||j>=order.length)return;[order[i],order[j]]=[order[j],order[i]];saveOrder();renderList();const el=list.querySelector('[data-card="'+id+'"]');el&&el.scrollIntoView({block:"nearest",behavior:__wScrollBehavior()})},true);
 renderChips();decorate();
 })();
 (()=>{"use strict";
@@ -87,7 +87,7 @@ if(wd===5)S.push(["friday","يوم الجمعة","أكثِر من الصلاة �
 const el=document.getElementById("season");if(!el||!S.length)return;const [cat,t,s]=S[0];
 el.innerHTML='<span class="season-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICONS[cat]||ICONS.friday)+'"/></svg></span><span class="season-txt"><strong></strong><small></small></span><button class="btn btn-ghost season-btn" type="button">افتح الأذكار</button>';
 el.querySelector("strong").textContent=t;el.querySelector("small").textContent=s;el.hidden=false;
-el.querySelector("button").addEventListener("click",()=>{setCategory(cat);document.getElementById("library").scrollIntoView({behavior:"smooth"})});
+el.querySelector("button").addEventListener("click",()=>{setCategory(cat);document.getElementById("library").scrollIntoView({behavior:__wScrollBehavior()})});
 })();
 (()=>{"use strict";
 const box=document.getElementById("remind");if(!box)return;const open=box.querySelector(".remind-open"),panel=box.querySelector(".remind-panel");

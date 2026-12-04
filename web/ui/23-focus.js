@@ -5,7 +5,7 @@ var q=0;
 function els(){var f=document.getElementById("focus");return f&&{f:f,st:document.getElementById("fStage"),acts:document.getElementById("fActs"),bot:f.querySelector(".focus-bottom")}}
 function ensure(e){
  if(!e.f.querySelector(".f-more")){var m=document.createElement("button");m.type="button";m.className="f-more";m.setAttribute("aria-label","باقي النص");m.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>باقي النص</span>';
-  m.addEventListener("click",function(ev){ev.stopPropagation();e.st.scrollBy({top:e.st.clientHeight*.7,behavior:"smooth"})});e.st.after(m);
+  m.addEventListener("click",function(ev){ev.stopPropagation();e.st.scrollBy({top:e.st.clientHeight*.7,behavior:__wScrollBehavior()})});e.st.after(m);
   e.st.addEventListener("scroll",function(){paint(e)},{passive:true})}
  if(e.bot&&!e.bot.querySelector(".f-dots")){var d=document.createElement("button");d.type="button";d.className="icon-btn lg f-dots";d.setAttribute("aria-label","المزيد");d.setAttribute("aria-expanded","false");d.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
   d.addEventListener("click",function(ev){ev.stopPropagation();var o=!e.f.classList.contains("f-acts-open");e.f.classList.toggle("f-acts-open",o);d.setAttribute("aria-expanded",String(o))});e.bot.appendChild(d);

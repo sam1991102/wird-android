@@ -185,6 +185,46 @@
    "type": "image/svg+xml"
   },
   {
+   "name": "art/bg-home.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/bg-adhkar.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/bg-mushaf.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/bg-prayer.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/prayer-daylight.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/prayer-fajr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/prayer-maghrib.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/prayer-night.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wird-adhkar.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wird-mushaf.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/pc-city.svg",
    "type": "image/svg+xml"
   },

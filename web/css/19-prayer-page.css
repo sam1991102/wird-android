@@ -69,3 +69,107 @@
 .pt-priv{margin-top:var(--s24)}
 @media (prefers-reduced-motion:reduce){.pc-more summary svg,.pt-adv summary svg{transition:none}}
 html.dark .pc2 .prayer-list li.cur .pl-st{color:var(--primary-ink)}
+
+/* صفحة المواقيت: مشهد الصلاة القادمة وجدول اليوم */
+:root{
+  --w-control-size:44px;
+  --w-control-radius:var(--rd-s);
+}
+#prayer{
+  --pt-control-size:var(--w-control-size);
+  --pt-control-radius:var(--w-control-radius);
+  width:min(960px,100% - var(--s28));padding-block:var(--s8) var(--s24);
+  font-family:var(--font-ui);
+}
+#prayerPageTitle{font-size:var(--t-4xl);line-height:1.3;margin:0 0 var(--s16);color:var(--ink)}
+#prayer .prayer-card.pc2{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s12);
+  padding:0;border:0!important;background:none!important;box-shadow:none!important;overflow:visible;
+}
+#prayer .pc2 .prayer-head.pc-v2{
+  min-height:calc(var(--s48) * 6);margin:0;padding:var(--s16);
+  display:flex;align-items:flex-end;isolation:isolate;
+  background:var(--deep)!important;border-radius:var(--rd-xl);text-align:start;
+}
+html #prayer .pc2 .prayer-head.pc-v2::before,
+html #prayer .pc2 .prayer-head.pc-v2::after,
+#prayer .prayer-head .pc-arc,
+#prayer .prayer-head .sk-scene,
+#prayer .prayer-head .sk-clouds,
+#prayer .prayer-head .sk-fx{display:none}
+#prayer .prayer-head.w-sky .sk-bg{background-position:center}
+#prayer .prayer-head.w-sky .sk-bg::after{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--deep) 65%,transparent),transparent 38%,var(--deep));
+}
+#prayer .pc2 .prayer-head.pc-v2>.pc-main{
+  position:relative;z-index:1;width:100%;display:grid;
+  grid-template-columns:minmax(0,1fr) auto;gap:var(--s4) var(--s8);align-items:end;
+}
+#prayer .pc-main .eyebrow{grid-column:1/-1;color:var(--on-hero-acc);font:700 var(--t-sm)/1.4 var(--font-ui);opacity:1}
+#prayer .pc2 .pc-main #nextName{
+  grid-column:1;grid-row:2;padding:0;
+  font:800 calc(var(--t-4xl) * 1.2)/1.25 var(--font-ui);
+}
+#prayer .pc2 .prayer-head.pc-v2 .ph-at{
+  grid-column:1;grid-row:3;color:var(--on-dark);font-size:var(--t-xl);white-space:nowrap;
+}
+#prayer .pc-v2 .countdown{
+  grid-column:2;grid-row:2/span 2;align-self:end;display:grid;justify-items:center;
+  gap:0;margin:0;padding:var(--s6) var(--s12);border-radius:var(--rd-s);
+  background:color-mix(in srgb,var(--deep) 80%,transparent);
+}
+#prayer .pc-v2 .countdown::before{font-size:var(--t-xs);opacity:1}
+#prayer .pc-v2 #prayerSettingsBtn,
+#prayer .pc2 .prayer-head.pc-v2.w-sky>.pc-city{
+  top:var(--s12);min-height:var(--pt-control-size);border-radius:var(--pt-control-radius);
+  background:var(--deep)!important;opacity:1;
+}
+#prayer .pc-v2 #prayerSettingsBtn{width:var(--pt-control-size);height:var(--pt-control-size)}
+#prayer .pc-city{max-width:calc(100% - var(--s48) * 2)}
+#prayer .pc-city span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#prayer .pc-city svg{flex:none}
+#prayer .pc2 .prayer-head.pc-v2.w-sky .sk-wx{top:calc(var(--s48) + var(--s12));left:var(--s12)}
+#prayer .pc-day,#prayer .prayer-list,#prayer .pc-more{
+  margin:0;background:var(--paper);border:1px solid var(--line);
+}
+#prayer .pc-day{border-radius:var(--rd-l) var(--rd-l) 0 0;padding:var(--s8) var(--s12);border-bottom:0}
+#prayer .pc-day>button{width:var(--pt-control-size);height:var(--pt-control-size);background:var(--paper-2);cursor:pointer}
+#prayer .pc-day .pc-dt{width:auto;height:auto;min-height:var(--pt-control-size);background:none;border:0;color:inherit;font:inherit;padding:0;min-width:0}
+#prayer .pc2 .prayer-list{
+  grid-template-columns:minmax(0,1fr);display:grid;gap:var(--s2);
+  margin-block-start:calc(-1 * var(--s12));padding:var(--s4) var(--s8) var(--s8);
+  border-radius:0 0 var(--rd-l) var(--rd-l);border-top:0;
+}
+#prayer .pc2 .prayer-list li{
+  grid-template-columns:auto minmax(0,1fr) minmax(max-content,var(--s48)) var(--s48) var(--pt-control-size);
+  min-height:48px;gap:var(--s6);padding:var(--s2) var(--s4);
+}
+#prayer :is(.ph-at,.countdown,#prayerList strong,.pc-more-g b){
+  font-family:var(--font-ui);font-variant-numeric:tabular-nums;letter-spacing:0;
+}
+#prayer .pc2 .prayer-list li>strong{white-space:nowrap;text-align:end}
+#prayer .pc2 .prayer-list li>.pl-st{min-width:0;white-space:nowrap;font:700 var(--t-2xs)/1.5 var(--font-ui)}
+#prayer .pc2 .prayer-list li.cur{background:var(--tint-2)}
+#prayer .pc2 .prayer-list li.cur .pl-st{color:var(--primary-ink)}
+#prayer .pc2 .prayer-list li.next{background:var(--gold-50)}
+#prayer .pc2 .prayer-list li.next .pl-st{background:var(--gold-2);color:var(--on-gold);padding:var(--s4)}
+#prayer .pc2 .prayer-list .pl-ic{background:var(--chip-bg);color:var(--chip-ink)}
+#prayer .pc2 .prayer-list li.sunrise>span:not(.pl-ic)::after{content:none}
+#prayer .pc2 .prayer-list li>.sl-chk{
+  margin:0;width:var(--pt-control-size);height:var(--pt-control-size);
+  display:grid;place-items:center;border:1px solid var(--line);
+  background:var(--paper-2);color:var(--primary-ink);
+}
+#prayer .pc2 .prayer-list li>.sl-chk.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+#prayer .pc2 .prayer-list.pc-other li:is(.cur,.next){background:none}
+#prayer .pc2 .prayer-list.pc-other li>.pl-st{display:none}
+#prayer .sl-week,#prayer .rdy-card,#prayer .pt-tools{margin:0}
+#prayer :is(.pc-day>button,.pt-tool,.sl-chk){border-radius:var(--pt-control-radius)}
+#prayer .pt-tool{min-width:0;white-space:normal;background:var(--paper-2)}
+#prayer :is(.pc-day>button[data-d],.pt-tool,.sl-chk):enabled:hover{border-color:var(--primary)}
+@media (min-width:850px){
+  #prayer .prayer-card.pc2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #prayer .prayer-head{grid-column:1;grid-row:1/span 2}
+  #prayer .pc-day,#prayer .prayer-list{grid-column:2}
+  #prayer .prayer-card>:is(.pc-more,.sl-week,.rdy-card,.pt-tools){grid-column:1/-1}
+}

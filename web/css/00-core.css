@@ -1187,8 +1187,14 @@ html.dark .pc2 .prayer-list li.next .pl-st{color:var(--on-gold)!important}
 html.dark{--primary-ink:#8fd3b5;--danger-ink:#ff8a80}
 /* الليلي والورقي: الخلفية الخفيفة بلون دهبي دافي (ماشية مع ألوانهم) */
 html.sepia{--tint:color-mix(in srgb,var(--gold) 10%,transparent);--tint-2:color-mix(in srgb,var(--gold) 6%,transparent);--tint-line:color-mix(in srgb,var(--gold) 32%,transparent)}html.dark{--tint:var(--paper);--tint-2:var(--paper-2);--tint-line:var(--line)}
-/* عناوين الصفحات وصفحة الترحيب بـ«خط اللمسة» (الأميري) في كل المظاهر — من هوية التطبيق. صفحة جديدة؟ ضيف عنوانها هنا */
-.wp-h h1,html.ios .wp-page .wp-h h1,.l2-t,.tasbih-copy>h2,.rd-tab .rd-top h1,html.ios .rd-tab .rd-top h1,.st-bar #stT,.su-ov h1{font-family:var(--font-accent)!important;font-weight:400!important}
+/* عناوين شاشات وِرد تتبع «خط العناوين المميزة» في كل المظاهر. */
+.wp-h h1,html.ios .wp-page .wp-h h1,
+.rd-tab .rd-top h1,html.ios .rd-tab .rd-top h1,
+#prayerPageTitle,#libTitle,.l2-t,.mh-hd h2,.reader-title>strong,
+.tasbih-copy>h2,#stats .section-head h2,#favoritesSection .section-head h2,
+.st-bar #stT,.su-ov h1,.hero h2#greetTitle,.hero h2#greetTitle span{
+  font-family:var(--font-accent)!important;font-weight:400!important;
+}
 /* ===== مكوّنات موحّدة (كل الصفحات) =====
    قاعدة واحدة لكل نوع، عشان كل الصفحات تبان من نفس التطبيق:
    - مربع الأيقونة: خلفية فاتحة من اللون الأساسي والأيقونة باللون الأساسي (--chip-bg / --chip-ink). نوع جديد؟ ضيف كلاسه هنا، ماتدّيلوش لون خاص.

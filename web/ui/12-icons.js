@@ -10,7 +10,22 @@ function M(){var c=document.documentElement.classList;return c.contains("ic-wird
 var WL=null;function WM(){return WL||(WL=Object.assign({},L,W))}function H(){return M()}
 function RR(){var m=M();return m==="w"?WM():m==="l"?L:m==="f"?F:R}function FF(){var m=M();return m==="w"?WM():m==="l"?L:F}
 function svg(p){return p.lastIndexOf('<svg',0)===0?p:'<svg class="ph" viewBox="0 0 256 256" aria-hidden="true">'+p+'</svg>'}
+var pageIcons={
+ "#mushafView .mh-ic[data-a=find]":"search",
+ "#mushafView .mh-ic[data-a=bm]":"bm",
+ "#prayerSettingsBtn":"settings",
+ ".sh-row[data-id=st-prayer] .nt-ic":"prayer",
+ ".sh-row[data-id=st-alarm] .nt-ic":"alarm",
+ ".sh-row[data-id=st-qari] .nt-ic":"mushaf"
+};
 function draw(){
+ Object.keys(pageIcons).forEach(function(selector){
+  var k=pageIcons[selector],shape=RR()[k];if(!shape)return;
+  document.querySelectorAll(selector).forEach(function(host){
+   var version=k+H();if(host.dataset.ph===version)return;
+   host.innerHTML=svg(shape);host.dataset.ph=version;
+  });
+ });
  document.querySelectorAll(".dr2 .dr-i2[data-n]").forEach(function(b){var k=b.dataset.n,ic=b.querySelector(".dr-ic");if(!ic||!F[k]||ic.dataset.ph===k+H())return;ic.innerHTML=svg(FF()[k]);ic.dataset.ph=k+H()});
  document.querySelectorAll(".l2-shb").forEach(function(b){if(b.dataset.ph)return;var t=b.textContent,k=/الحج/.test(t)?"hajj":/الرقية/.test(t)?"ruqya":/الأطفال/.test(t)?"kids":/أسماء/.test(t)?"names":/تعليم/.test(t)?"learn":/أدوات/.test(t)?"tools":/الأحاديث/.test(t)?"hadith":/ردي الخاص/.test(t)?"bm":null;var o=b.querySelector("svg,img");if(k&&F[k]){if(o)o.outerHTML=svg(FF()[k]);else{var box=b.querySelector('[class*="ic"]')||b.firstElementChild;if(box)box.innerHTML=svg(FF()[k])}}b.dataset.ph=1});
  document.querySelectorAll(".bottom-nav.nav5 .nv-radio .ni").forEach(function(ic){if(ic.dataset.ph||!F.radio)return;var on=ic.parentNode.classList.contains("rd-on");ic.innerHTML=svg(on&&M()!=="w"?F.radio:(RR().radio||F.radio));ic.dataset.ph=1});
@@ -20,7 +35,10 @@ __wOnDom(draw);__wOnView(draw);
 /* لما نمط التصميم يتغيّر (ui/09-skin-ios.js) نرسم الأيقونات من جديد بالوزن المناسب */
 /* لأي مكان تاني بيرسم أيقونات بنفسه (بلاطات المكتبة في ui/25-polish.js): أيقونة وِرد لو الشكل المختار «وِرد» */
 window.__wirdIcon=function(k){return M()==="w"&&W[k]?W[k]:null};
-window.__iconsRedraw=function(){document.querySelectorAll("[data-ph]").forEach(function(e){delete e.dataset.ph});draw()};
+window.__iconsRedraw=function(){
+ document.querySelectorAll(".dr2 .dr-ic,.dr2 .dr-search,.l2-shb,.bottom-nav.nav5 .ni").forEach(function(e){delete e.dataset.ph});
+ draw();
+};
 /* حالة أيقونات الشريط السفلي (صفحة مفتوحة/راديو شغّال) بتتغيّر بالـclass: مراقب على الشريط بس مش الصفحة كلها */
 __wWait(function(){return document.querySelector(".bottom-nav")},function(n){/* في الفريم الجاي مش فورًا: لو استبدلنا الأيقونة جوه نفس الضغطة، الضغطة بتفقد هدفها والشريط ما يفتحش الصفحة */var q=0;new MutationObserver(function(){if(!q)q=requestAnimationFrame(function(){q=0;draw()})}).observe(n,{subtree:true,attributes:true,attributeFilter:["class","aria-current"]})},15000);
 })();

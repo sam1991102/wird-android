@@ -74,3 +74,12 @@
 #skyCard .da-go{width:calc(100% - var(--s16));margin-inline:var(--s8)}
 /* الرئيسية: الشمس في نفس مكان القمر فوق على الشمال، لأن الكارت طويل وموضعها حسب الوقت كان بيقع على «اجعل لسانك رطبًا» */
 #skyCard:has(#homeAlerts) .sk-scene .sk-sun{left:var(--hx,30%)!important;top:var(--hy,var(--s32))!important;transition:left 60s linear,top 60s linear}
+
+/*prayer-art*/
+/* كارت الصلاة القادمة في صفحة المواقيت: لوحة المحراب حسب وقت اليوم (فجر، نهار، مغرب، ليل) */
+#prayer .prayer-head.w-sky{--prayer-art:url(/art/prayer-daylight.webp)}
+#prayer .prayer-head.w-sky[data-ph="dawn"]{--prayer-art:url(/art/prayer-fajr.webp)}
+#prayer .prayer-head.w-sky:is([data-ph="sunset"],[data-ph="dusk"]){--prayer-art:url(/art/prayer-maghrib.webp)}
+#prayer .prayer-head.w-sky[data-ph="night"]{--prayer-art:url(/art/prayer-night.webp)}
+#prayer .prayer-head.w-sky .sk-bg{background:var(--prayer-art) left center/cover no-repeat,var(--deep)!important}
+#prayer .prayer-head.w-sky .sk-bg::after{background:linear-gradient(90deg,color-mix(in srgb,var(--deep) 34%,transparent),color-mix(in srgb,var(--deep) 78%,transparent))!important}

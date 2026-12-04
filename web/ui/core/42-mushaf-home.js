@@ -60,7 +60,7 @@ function click(e){var b=e.target.closest("[data-a],[data-s],[data-j]");if(!b||!v
  if(b.dataset.j){__openPage(JUZ[+b.dataset.j-1],b);return}
  var a=b.dataset.a;
  if(a==="go")__openPage(page()||1,b);
- else if(a==="find"){var i=v.querySelector(".mh-find input");i.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(function(){i.focus()},250)}
+ else if(a==="find"){var i=v.querySelector(".mh-find input");i.scrollIntoView({block:"center",behavior:__wScrollBehavior()});setTimeout(function(){i.focus()},250)}
  else if(a==="bm")window.__openBookmarks&&__openBookmarks();
  else if(a==="kh")window.__openKhatma&&__openKhatma()}
 var mq=0;function mini(){if(mq||!v)return;mq=requestAnimationFrame(function(){mq=0;var st=v.querySelector(".mh-stage");if(!st)return;var on=document.documentElement.dataset.view==="mushaf"&&st.getBoundingClientRect().bottom<70;v.classList.toggle("mh-scrolled",on)})}

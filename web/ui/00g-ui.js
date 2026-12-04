@@ -5,6 +5,9 @@
    ٢) لوحة من تحت .wd-sheet (موجودة): للاختيارات السريعة، وزرار × على الشمال.
    ٣) رسالة تأكيد window.__wConfirm(msg,{ok,cancel,danger}) → Promise<boolean> بدل confirm() بتاع النظام. */
 var R=document.documentElement;
+var reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+window.__wMotionEnabled=function(){return !reducedMotion.matches&&!R.classList.contains("mo-off")};
+window.__wScrollBehavior=function(){return window.__wMotionEnabled()?"smooth":"auto"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
 window.__wPage=function(o){o=o||{};

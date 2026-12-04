@@ -24,8 +24,19 @@ html.tx-ui{--font-text:var(--font-ui)}
 html.lh-tight .dhikr-card .dhikr-text{line-height:1.85}
 html.lh-airy .dhikr-card .dhikr-text{line-height:2.6}
 
-/* ٣) اللون الأساسي (في الفاتح والورقي): رمز واحد --ac وكل درجات الأخضر بتتحسب منه */
+/* ٣) اللون الأساسي من اختيار المظهر؛ للّيل درجات منفصلة للأسطح والنصوص. */
 html.ac-on:not(.dark){--brand:var(--ac);--deep:var(--ac);--primary:var(--ac);--primary-2:var(--ac);--emerald-900:var(--ac);--emerald-800:var(--ac);--emerald-700:var(--ac);--emerald-600:color-mix(in srgb,var(--ac) 86%,white);--emerald-100:color-mix(in srgb,var(--ac) 16%,white);--emerald-50:color-mix(in srgb,var(--ac) 8%,white)}
+html.ac-on.dark{
+  --look-night-action:oklch(from var(--ac) clamp(.34,l,.52) c h);
+  --brand:var(--look-night-action);
+  --primary:var(--look-night-action);
+  --primary-2:var(--primary-ink);
+  --primary-ink:color-mix(in srgb,var(--ac) 34%,var(--on-dark));
+  --emerald-800:var(--look-night-action);
+  --emerald-700:var(--look-night-action);
+  --emerald-100:color-mix(in srgb,var(--primary-ink) 16%,var(--paper));
+  --emerald-50:color-mix(in srgb,var(--primary-ink) 8%,var(--paper));
+}
 
 /* ٤) الخلفية والبطاقات ولون الكلام (في الفاتح والورقي) */
 html.bg-white:not(.dark){--bg:#ffffff;--paper:#ffffff;--paper-2:#f6f7f8;--card:#ffffff;--line:#eceef1;--line-2:#f1f3f5}
@@ -37,7 +48,7 @@ html.ink-strong:not(.dark){--ink:#111514;--ink-2:#2b3230;--muted:#5d6462}
 
 /* ٥) الزوايا */
 html.rd-sharp{--rd-s:6px;--rd-m:8px;--rd-l:10px;--rd-xl:12px}
-html.rd-round{--rd-l:20px;--rd-xl:24px}
+html.rd-round{--rd-l:20px;--rd-xl:24px;--w-control-radius:var(--rd-pill)}
 html.rd-round :is(.card,.cat-card,.tile,.kd-tile,.qk,.wp-card,.st-sec,.rd-grp,.mine-tile,.l2-shb,.dhikr-card,.lk-g){border-radius:var(--rd-xl)!important}
 html.rd-round :is(.btn,.chip,.da-go,.qk-go,input[type="search"],.search,.dr-search){border-radius:var(--rd-pill)!important}
 html.rd-sharp :is(.card,.cat-card,.tile,.kd-tile,.qk,.wp-card,.st-sec,.rd-grp,.mine-tile,.l2-shb,.dhikr-card,.lk-g){border-radius:var(--rd-l)!important}
@@ -172,10 +183,7 @@ html.art-wc.dark #webWelcome::after{opacity:.55}
 /* رسمة الوقت في بطاقة «وقتها الآن» في الأذكار: شروق للصباح، غروب للمساء، هلال للنوم، سجادة وسبحة لبعد الصلاة */
 html.art-wc .l2-now{position:relative;overflow:hidden;isolation:isolate}
 html.art-wc .l2-now::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:no-repeat center/contain;width:120px;top:var(--s8);bottom:var(--s8);inset-inline-end:var(--s40);opacity:.9}
-html.art-wc .l2-now[data-go="morning"]::after{background-image:url(/art/wc-sunrise.webp)}
-html.art-wc .l2-now[data-go="evening"]::after{background-image:url(/art/wc-sunset.webp)}
-html.art-wc .l2-now[data-go="sleep"]::after{background-image:url(/art/wc-night.webp)}
-html.art-wc .l2-now[data-go="prayer"]::after{background-image:url(/art/wc-rug.webp)}
+html.art-wc .l2-now::after{background-image:url(/art/wird-adhkar.webp);background-size:cover;background-position:left center;border-radius:var(--rd-xs);inset-inline-end:0;top:0;bottom:0;opacity:.52;mask-image:linear-gradient(to right,var(--ink),transparent)}
 /* رسمة لكل صفحة: التسبيح (سبحة)، القبلة (بوصلة)، الهجري (هلال وتقويم)، المصحف في الرئيسية (رحل)، وصورة لكل صلاة في جدول المواقيت */
 html.art-wc #prayer .prayer-head{isolation:isolate}
 html.art-wc #prayer .prayer-head::after{content:"";position:absolute;z-index:0;pointer-events:none;background:url(/art/wc-mosque.webp) no-repeat bottom center/contain;width:150px;height:112px;inset-inline-end:var(--s12);bottom:0;opacity:.6}
@@ -191,9 +199,9 @@ html.art-wc #prayer .prayer-head::after{content:"";position:absolute;z-index:0;p
 /* مساحة لمس ٤٠ بكسل على الأقل للأزرار الصغيرة (سهولة الاستخدام) */
 #installBtn.tb-inst{min-height:40px!important;height:40px}
 .qk-dl{min-height:40px}
-/* المصحف: أرقام الأجزاء ٦ في الصف وطول لمس ٤٠ بدل ١٥ رقم صغير */
-#mushafView .mh-strip{grid-template-columns:repeat(6,1fr)}
-#mushafView .mh-strip>button{min-height:40px}
+/* المصحف: صفوف تتكيّف مع العرض وتترك مساحة لمس كافية لكل جزء. */
+#mushafView .mh-strip{grid-template-columns:repeat(auto-fit,minmax(max(var(--s48),14%),1fr));gap:var(--s6)}
+#mushafView .mh-strip>button{min-height:var(--s48);font-size:var(--t-sm)!important}
 /* بطاقة المصحف في الرئيسية: «تحميل للقراءة بدون إنترنت» رابط هادي مش زرار بارز */
 .qk-dl{border-color:transparent;padding-inline:var(--s4);text-decoration:underline;text-underline-offset:3px;opacity:.75}
 /* «وِردي الخاص» أول قسم لما يكون فيه أذكار محفوظة (ui/core/49-web-home.js) */
@@ -252,8 +260,7 @@ html.art-wc #skyCard:is([data-wx="rain"],[data-wx="storm"]) #homeAlerts::before{
 
 /*sun-look*/
 /* الشمس بشكل واقعي: قرص أبيض ساطع من غير حدود مرسومة، وتوهج ناعم واسع حواليه زي الضوء في الجو، ووهج عدسة خفيف */
-#skyCard .sk-sun i{inset:18%;background:radial-gradient(circle,#fff 0%,#fffdf5 55%,#fff4cf 100%);box-shadow:0 0 18px 8px rgba(255,250,225,.95),0 0 60px 26px rgba(255,236,170,.55),0 0 140px 70px rgba(255,226,150,.28),0 0 260px 120px rgba(255,236,190,.14);filter:none}
-#skyCard .sk-sun::before{content:"";position:absolute;inset:-160%;border-radius:50%;background:radial-gradient(circle,rgba(255,250,230,.35) 0%,rgba(255,240,200,.12) 30%,transparent 62%);pointer-events:none}
+#skyCard .sk-sun i{inset:18%;background:radial-gradient(circle,#fff 0%,#fffdf5 55%,#fff4cf 100%);box-shadow:0 0 18px 8px rgba(255,250,225,.95),0 0 60px 26px rgba(255,236,170,.55);filter:none}
 #skyCard .sk-sun::after{content:"";position:absolute;width:14px;height:14px;left:calc(50% + 70px);top:calc(50% + 46px);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(190,225,255,.10) 60%,transparent 70%);box-shadow:38px 26px 0 6px rgba(255,240,210,.06);pointer-events:none}
 /* الفجر والمغرب: الشمس أكبر وأدفى ونورها أهدى، زي ما بتبان قريبة من الأفق */
 #skyCard .sk-sun.sk-dusk i,#skyCard .sk-sun.sk-dawn i,#skyCard .sk-sun.sk-twilight i{inset:12%;background:radial-gradient(circle,#fff4dc 0%,#ffd8a0 55%,#ffb070 100%);box-shadow:0 0 22px 10px rgba(255,190,120,.75),0 0 80px 34px rgba(255,150,80,.4),0 0 180px 90px rgba(255,140,80,.18)}
@@ -302,3 +309,103 @@ html.dark .mp-line.mp-sura{opacity:.88}
 .mp-page.mp-zoom .mp-line.mp-sura,.mp-page.mp-zoom .mp-line.mp-basm{display:flex!important;width:100%}
 .mp-page.mp-zoom .mp-line.mp-basm{text-align:center}
 .mp-page.mp-zoom .mp-w{display:inline-block;margin-inline-end:.16em;white-space:nowrap}
+/* سطر المناسبة جوه كارت اليوم */
+
+/* خطوط الواجهة والتحكم تتبع رموز المظهر، مع بقاء خط النصوص التعبدية مستقلاً. */
+:is(#homeAlerts,#ayCard,#quranCard,#lib2) :is(h1,h2,button,input),
+:is(.st.hub,.sh-page) :is(.sh-g h2,.sh-row,.wp-head,.st-row,.st-seg button){
+  font-family:var(--font-ui);
+}
+
+#lib2 .l2-t{font-size:var(--t-4xl);color:var(--ink)}
+#lib2 :is(.l2-g,.l2-c,.l2-shb small),
+.sh-hub :is(.sh-g h2,.sh-tx small,.sh-ch){color:var(--muted)}
+#lib2 :is(.l2-list,.l2-shb),.sh-hub .sh-list{
+  background:var(--paper);border-color:var(--line);border-radius:var(--rd-l);
+}
+
+:is(#homeAlerts,#ayCard,#quranCard) :is(.da-go,.ay-tabs button,.btn,.qk-go),
+#lib2 :is(.l2-s,.l2-all),
+.sh-page :is(.st-seg button,.wp-head button){
+  min-block-size:var(--w-control-size);
+  border-radius:var(--w-control-radius);
+}
+#lib2 .l2-row,.sh-hub .sh-row{min-block-size:var(--w-control-size)}
+#lib2 .l2-s{background:var(--paper-2);border-color:var(--line)}
+#lib2 .l2-s:focus-within{border-color:var(--focus)}
+#lib2 .l2-all{
+  background:var(--primary);color:var(--on-primary);border-color:var(--primary);
+}
+#ayCard .ay-tabs button[aria-selected="true"],
+.sh-page .st-seg button[aria-checked="true"]{
+  background:var(--tint);color:var(--primary-ink);
+}
+#lib2 :is(.l2-row,.l2-shb):hover,.sh-hub .sh-row:hover{background:var(--paper-2)}
+
+/* اختيارات الزوايا تشمل أزرار الواجهة الجديدة. */
+html.rd-round :is(#ayCard .ay-tabs button,#lib2 .l2-all,.sh-page .st-seg button){
+  border-radius:var(--rd-pill);
+}
+html.bd-off .sh-hub .sh-list{border-color:transparent}
+html:is(.sh-none,.sh-soft,.sh-strong) .sh-hub .sh-list{box-shadow:var(--sh-1)}
+
+/* أدوات الصفحات تُشارك ألوان الإجراءات واستدارة الأزرار مع المواقيت. */
+:is(.mh-go,.rd-play,.rd-bp,.wp-back,.pt-tool,.mp-jump,.nt-entry){
+  border-radius:var(--w-control-radius);
+}
+/* زر «ابدأ» في المصحف فوق خلفية خضرا، فيفضل دهبي عشان يبان */
+:is(.rd-play,.rd-bp){
+  background:var(--primary);color:var(--on-primary);
+}
+:is(.rd-st,.rd-bar.live small){color:var(--primary-ink)}
+
+.mh-ic,.rd-bo,.rd-fav{border-radius:var(--w-control-radius)}
+:is(.wp-page,.reader,.mp,#tasbih,#stats,#favoritesSection) :is(.btn,.r-btn){
+  border-radius:var(--w-control-radius);
+}
+:is(.wp-page,.reader,.mp,#tasbih,#stats,#favoritesSection) .btn-soft{
+  background:var(--emerald-50);color:var(--primary-ink);
+}
+:is(.wp-back,.mh-ic,.rd-bo,.rd-fav,.nt-entry):focus-visible{
+  outline-color:var(--focus);outline-offset:var(--s2);
+}
+
+/* صفوف الواجهة تكبر مع النص والمسافات مع الحفاظ على مساحة ضغط الأيقونة. */
+.rd-tab .rd-card{min-block-size:var(--w-control-size);padding:var(--s10) var(--s14)}
+.rd-tab .rd-tx b,.sh-hub .sh-tx b{overflow-wrap:anywhere}
+.sh-hub .sh-tx small{white-space:normal;overflow-wrap:anywhere}
+#mushafView .mh-ic{flex:none;min-width:var(--w-control-size);min-height:var(--w-control-size)}
+#mushafView .mh-ic svg.wi{fill:none;stroke:none}
+
+@media (max-width:420px){
+  #prayer .pc2 .prayer-list li{
+    grid-template-columns:auto minmax(0,1fr) max-content max(var(--s48),3em) var(--w-control-size);
+  }
+  #prayer .pc2 .prayer-list li>span:not(.pl-ic){overflow-wrap:anywhere}
+  .sh-page .st-seg{flex-wrap:wrap}
+}
+#skyCard .sk-occ{margin:var(--s4) 0 0;font-size:var(--t-xs);line-height:1.5;color:var(--on-dark);opacity:.92;text-shadow:0 1px 3px color-mix(in srgb,var(--ink) 40%,transparent)}
+#skyCard .sk-occ b{color:var(--gold-3);font-weight:700}
+/*bg-tone*/
+/* خلفية التطبيق: تدرج من نفس لون المظهر بطبقتين — نور ناعم فوق (زي ضوء داخل من شباك)، والدرجة بتعمق بالراحة لتحت. ثابتة وانت بتمرر */
+html{background:
+ radial-gradient(120% 55% at 85% -5%,color-mix(in srgb,var(--paper) 75%,transparent) 0%,transparent 60%) fixed,
+ radial-gradient(90% 45% at 0% 105%,color-mix(in srgb,var(--gold-2) 16%,transparent) 0%,transparent 70%) fixed,
+ linear-gradient(180deg,color-mix(in srgb,var(--bg) 80%,var(--paper)) 0%,var(--bg) 40%,color-mix(in srgb,var(--bg) 84%,var(--gold-2)) 100%) fixed,
+ var(--bg)!important}
+html.dark{background:
+ radial-gradient(120% 55% at 85% -5%,color-mix(in srgb,var(--primary) 38%,transparent) 0%,transparent 62%) fixed,
+ radial-gradient(90% 45% at 0% 105%,color-mix(in srgb,var(--gold) 10%,transparent) 0%,transparent 70%) fixed,
+ linear-gradient(180deg,color-mix(in srgb,var(--bg) 90%,var(--primary)) 0%,var(--bg) 45%,color-mix(in srgb,var(--bg) 80%,var(--primary)) 100%) fixed,
+ var(--bg)!important}
+
+html body,html.dark body{background:transparent!important;background-image:none!important}
+/*bg-art*/
+/* صورة خفيفة فوق الخلفية حسب الصفحة، بتختفي بالراحة لتحت في التدرج. القارئ وصفحة المصحف المفتوحة مش بيظهر فيهم (الكروت والورق فوقها) */
+html::before{content:"";position:fixed;inset:0 0 auto 0;height:62vh;z-index:-1;pointer-events:none;background:var(--bg-art,none) center top/cover no-repeat;opacity:.6;-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 45%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 45%,transparent 100%);transition:opacity .6s ease}
+html:not([data-view]),html[data-view="home"]{--bg-art:url(/art/bg-home.webp)}
+html[data-view="library"]{--bg-art:url(/art/bg-adhkar.webp)}
+html[data-view="mushaf"]{--bg-art:url(/art/bg-mushaf.webp)}
+html[data-view="prayer"]{--bg-art:url(/art/bg-prayer.webp)}
+html.dark::before{opacity:.4;filter:brightness(.55) saturate(.7)}
+@media (max-width:420px){#prayer .pc2 .prayer-list li{grid-template-columns:auto minmax(0,1fr) max-content max(var(--s48),3em) var(--w-control-size)}#prayer .pc2 .prayer-list li>span:not(.pl-ic){overflow-wrap:anywhere}}

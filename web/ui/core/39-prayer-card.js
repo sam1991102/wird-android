@@ -35,14 +35,15 @@ var dayF=null,hijF=null;
 function fmtDay(o){try{var z=P.tz,d=new Date(Date.now()+864e5*o);dayF=dayF||new Intl.DateTimeFormat("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:z});hijF=hijF||new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric",timeZone:z});return[dayF.format(d),hijF.format(d)]}catch(e){return["",""]}}
 function nav(){var list=document.getElementById("prayerList");if(!list)return;var bar=document.getElementById("pcDay");
  if(!bar){bar=document.createElement("div");bar.id="pcDay";bar.className="pc-day";
-  bar.innerHTML='<button type="button" data-d="-1" aria-label="اليوم السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><div class="pc-dt"><b></b><small></small></div><button type="button" data-d="1" aria-label="اليوم التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>';
+  bar.innerHTML='<button type="button" data-d="-1" aria-label="اليوم السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="pc-dt"><b></b><small></small></button><button type="button" data-d="1" aria-label="اليوم التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>';
   list.parentNode.insertBefore(bar,list);
-  bar.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;off=Math.max(-30,Math.min(30,off+(+b.dataset.d)));day()});
-  bar.querySelector(".pc-dt").addEventListener("click",function(){if(off){off=0;day()}})}
+  bar.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;off=b.dataset.d?Math.max(-30,Math.min(30,off+(+b.dataset.d))):0;day();if(!b.dataset.d)bar.querySelector('[data-d="1"]').focus()})}
  day()}
 function day(){var bar=document.getElementById("pcDay"),list=document.getElementById("prayerList");if(!bar||!list)return;
  var d=fmtDay(off),b=bar.querySelector("b"),s=bar.querySelector("small");if(b.textContent!==d[0])b.textContent=d[0];if(s.textContent!==d[1])s.textContent=d[1];
- bar.querySelector(".pc-dt").setAttribute("aria-label",off?"رجوع لليوم":"");bar.classList.toggle("is-other",!!off);list.classList.toggle("pc-other",!!off);
+ var date=bar.querySelector(".pc-dt");date.disabled=!off;
+ date.setAttribute("aria-label",off?d.join("، ")+"، العودة إلى اليوم":d.join("، "));
+ bar.classList.toggle("is-other",!!off);list.classList.toggle("pc-other",!!off);
  /* يوم مرة أخرى: نكتب مواقيته في نفس الصفوف (والحالة والعلامات بتختفي)، واليوم: app.js بيكتب الأصلي */
  var t;try{t=prayerDay(off).t}catch(e){return}
  KEYS.forEach(function(k){var li=list.querySelector("li."+k),st=li&&li.querySelector("strong");if(!st)return;if(off){if(!st.dataset.o)st.dataset.o=st.textContent;var v=hm(t[k]);if(st.textContent!==v)st.textContent=v}});
