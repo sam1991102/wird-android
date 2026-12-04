@@ -92,7 +92,8 @@ html.dark .mh-kx-pages i{background:#16201b;border-color:#9d8344}
 .mh-kx-stop{border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);background:color-mix(in srgb,var(--danger) 8%,transparent);color:var(--danger-ink);border-radius:14px;padding:12px;font-weight:800;font-size:14px}
 /* بطاقة «تابع القراءة» في الرئيسية (ui/core/33-mushaf-card.js): ورقة صغيرة من الصفحة اللي وقفت عندها بنفس ورق وإطار المصحف المفتوح */
 .qk .qk-cont{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"leaf leaf leaf" "meta art go";gap:var(--s8);padding:var(--s12)}
-.qk .qk-cont::before{content:"";grid-area:art;align-self:center;width:var(--s48);aspect-ratio:1;border-radius:var(--rd-xs);background:url(/art/wird-mushaf.webp) left center/cover no-repeat}
+.qk .qk-cont::before{content:"";grid-area:art;align-self:center;width:var(--s48);aspect-ratio:1;border-radius:var(--rd-xs)}
+html.art-wc .qk .qk-cont::before{background:url(/art/wird-mushaf.webp) left center/cover no-repeat}
 .qk .qk-leaf{grid-area:leaf;display:none;background:var(--mh-paper);color:var(--mh-ink);border:1px solid var(--mh-frame);outline:1px solid var(--mh-frame);outline-offset:-5px;border-radius:var(--rd-s);padding:var(--s12) var(--s16)}
 .qk .qk-leaf.on{display:block}
 .qk .qk-ln{display:block;font-family:var(--font-text);font-size:var(--t-md);line-height:2;text-align:center}
@@ -100,3 +101,25 @@ html.dark .mh-kx-pages i{background:#16201b;border-color:#9d8344}
 .qk .qk-prog{display:block;height:4px;border-radius:var(--rd-pill);background:color-mix(in srgb,var(--on-dark) 22%,transparent);overflow:hidden;margin-top:var(--s4)}
 .qk .qk-prog i{display:block;height:100%;background:var(--gold);border-radius:inherit}
 .qk .qk-go{grid-area:go;align-self:center;font-size:var(--t-sm);font-weight:700;padding:var(--s6) var(--s14);border-radius:var(--rd-pill);background:var(--gold);color:var(--brand)}
+.qk .qk-page{color:var(--on-dark);font-size:var(--t-lg);font-weight:800;line-height:1.35;font-variant-numeric:tabular-nums}
+
+@media (max-width:760px){
+  #quranCard.qk{padding:var(--s10) var(--s12);gap:var(--s8)}
+  #quranCard .qk-h{gap:var(--s2) var(--s8)}
+  #quranCard .qk-cont{
+    grid-template-areas:"meta art go" "leaf leaf leaf";
+    gap:var(--s4) var(--s8);padding:var(--s8) var(--s10);
+  }
+  html:not(.art-wc) #quranCard .qk-cont::before{display:none}
+  #quranCard .qk-cont::before{width:var(--s32)}
+  #quranCard .qk-meta{gap:var(--s2);line-height:1.35;overflow-wrap:anywhere}
+  #quranCard .qk-meta>b{font-size:var(--t-sm)}
+  #quranCard .qk-location{font-size:var(--t-xs);color:var(--on-dark-1)}
+  #quranCard .qk-prog{margin-top:var(--s2)}
+  #quranCard .qk-go{
+    display:grid;place-items:center;min-width:var(--w-control-size);min-height:var(--w-control-size);
+    padding:var(--s4) var(--s10);background:var(--gold-2);color:var(--on-gold);
+  }
+  #quranCard .qk-leaf{padding:var(--s6) var(--s10)}
+  #quranCard .qk-ln{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.7}
+}

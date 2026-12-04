@@ -43,6 +43,7 @@ html.bg-white:not(.dark){--bg:#ffffff;--paper:#ffffff;--paper-2:#f6f7f8;--card:#
 html.bg-gray:not(.dark){--bg:#f5f5f4;--paper:#ffffff;--paper-2:#f3f4f6;--card:#ffffff;--line:#e5e7eb;--line-2:#eef0f2;--chip-bg:#f3f4f6;--chip-ink:#384250}
 html.bg-custom:not(.dark){--bg:var(--bgc);--paper-2:color-mix(in srgb,var(--bgc) 80%,black 4%);--line:color-mix(in srgb,var(--bgc) 86%,black 14%)}
 html.cd-tint:not(.dark){--paper:var(--bg);--card:var(--bg)}
+html.cd-tint.dark{--card:var(--bg)}
 html.ink-soft:not(.dark){--ink:#3d4644;--ink-2:#5a6360;--muted:#858c89}
 html.ink-strong:not(.dark){--ink:#111514;--ink-2:#2b3230;--muted:#5d6462}
 
@@ -56,31 +57,37 @@ html.rd-sharp :is(.card,.cat-card,.tile,.kd-tile,.qk,.wp-card,.st-sec,.rd-grp,.m
 html.sh-none{--sh-1:none}
 html.sh-soft{--sh-1:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03)}
 html.sh-strong{--sh-1:0 2px 4px rgba(16,24,40,.08),0 8px 20px rgba(16,24,40,.10)}
-html:is(.sh-none,.sh-soft,.sh-strong) :is(.card,.cat-card,.tile,.kd-tile,.qk,.wp-card,.st-sec,.rd-grp,.mine-tile,.l2-shb,.dhikr-card,.lk-g){box-shadow:var(--sh-1)!important}
-html.bd-off :is(.card,.cat-card,.tile,.kd-tile,.qk,.wp-card,.st-sec,.rd-grp,.mine-tile,.l2-shb,.dhikr-card,.lk-g){border-color:transparent!important}
+html.dark.sh-soft{--sh-1:0 1px 3px color-mix(in srgb,var(--shade) 40%,transparent)}
+html.dark.sh-strong{--sh-1:0 var(--s6) var(--s16) color-mix(in srgb,var(--shade) 66%,transparent)}
 
 /* ٦) شريط علوي فاتح بدل الأخضر المصمت، وشريط الصلاة تحته بيج */
-html.tb-light{--lk-bar:var(--paper);--lk-strip:#f8f4ef;--lk-btn:var(--paper-2)}
+html.tb-light{--lk-bar:var(--paper);--lk-strip:var(--paper-2);--lk-btn:var(--paper-2)}
 html.tb-light.dark{--lk-bar:var(--bg);--lk-strip:var(--paper-2);--lk-btn:var(--paper-2)}
-html.tb-light .topbar{background:var(--lk-bar)!important;color:var(--ink)!important;box-shadow:none;border-bottom:1px solid var(--line)}
+html.ac-on:not(.tb-light) .topbar.tb2{background:var(--brand)!important}
+html.tb-light .topbar.tb2{background:var(--lk-bar)!important;color:var(--ink)!important;box-shadow:none;border-bottom:1px solid var(--line)!important}
 html.tb-light .topbar .brand,html.tb-light .topbar .brand *{color:var(--primary)!important}
 html.tb-light .topbar :is(.icon-btn,#menuBtn,#searchBtn){background:var(--lk-btn)!important;border-color:transparent!important;color:var(--ink-2)!important}
 html.tb-light .topbar .tb-strip{background:var(--lk-strip)!important;color:var(--ink-2)!important;border-top:1px solid var(--line)}
 html.tb-light .tb-strip :is(.tb-np-k,.tb-np-t){color:var(--muted)!important;border-color:var(--line)!important}
-html.tb-light .tb-strip .tb-np-n{color:var(--primary)!important}
+html.tb-light .tb-strip .tb-np-n{color:var(--primary-ink)!important}
 html.tb-light .tb-strip .tb-np-r{color:var(--ink)!important}
 html.tb-light .tb-strip svg{color:var(--muted)!important}
-html.tb-light .bottom-nav.nav5{background:var(--lk-bar)!important;border-top:1px solid var(--line)!important}
+html.tb-light body .bottom-nav.nav5{background:var(--lk-bar)!important;border-top:1px solid var(--line)!important}
+html.ic-thin #menuBtn svg{stroke-width:1.25}
+html.ic-fill #menuBtn svg{stroke-width:3}
 
 /* ٧) التنقّل: لون التبويب المختار، وأسماء التبويبات (شكل الأيقونات في ui/12-icons.js) */
-html.on-gold .bottom-nav.nav5>:is(.is-lit,.active) .ni{color:var(--gold)!important}
-html.on-gold .bottom-nav.nav5>:is(.is-lit,.active) .ni::before{display:none}
-html.on-gold .bottom-nav.nav5>:is(.is-lit,.active){color:var(--ink)!important}
+html{--look-tab-ink:var(--primary-ink)}
+html.on-gold{--look-tab-ink:var(--gold-ink)}
+html body .bottom-nav.nav5.nav5>[data-tab]:is(.is-lit,[aria-current=page]),
+html body .bottom-nav.nav5.nav5>[data-tab]:is(.is-lit,[aria-current=page]) .ni{
+  color:var(--look-tab-ink)!important;
+}
 html.nl-off .bottom-nav.nav5 .nt{display:none!important}
-html.nl-off .bottom-nav.nav5 .ni svg{width:28px!important;height:28px!important}
+html.nl-off .bottom-nav.nav5>[data-tab] .ni svg{width:28px!important;height:28px!important}
 
 /* ٨) بدون حركة: نفس «تقليل الحركة» في الجهاز */
-html.mo-off *,html.mo-off *::before,html.mo-off *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+html.mo-off,html.mo-off *,html.mo-off *::before,html.mo-off *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
 html.mo-off :is(#skyCard .sk-moon,#skyCard .sk-stars,.topbar){animation:none!important}
 
 /* صفحة المظهر: معاينة حية فوق، وتحتها مجموعات، وكل اختيار بطاقة فيها شكله */
@@ -296,6 +303,8 @@ html.dark .mp-line.mp-sura{opacity:.88}
 .tq-ov.tq-out{animation:tqIn .25s ease reverse both}
 .tq-card{width:min(360px,100%);text-align:center;background:var(--paper);border-radius:var(--rd-xl);padding:var(--s24) var(--s24) var(--s24);box-shadow:0 20px 60px color-mix(in srgb,var(--ink) 35%,transparent);border-top:3px solid var(--gold)}
 .tq-art{width:70%;height:auto;margin:calc(var(--s8) * -1) auto var(--s8);display:block;animation:tqRise .7s .1s ease both}
+html:not(.art-wc) .season-art{visibility:hidden}
+html:not(.art-wc) .tq-art{display:none}
 .tq-card h2{font-family:var(--font-quran);font-size:var(--t-2xl);color:var(--primary);margin:0 0 var(--s4)}
 .tq-card p{color:var(--muted);margin:0 0 var(--s16);font-size:var(--t-sm)}
 .tq-ok{background:var(--primary);color:var(--on-dark);min-width:140px}
@@ -346,8 +355,30 @@ html.dark .mp-line.mp-sura{opacity:.88}
 html.rd-round :is(#ayCard .ay-tabs button,#lib2 .l2-all,.sh-page .st-seg button){
   border-radius:var(--rd-pill);
 }
-html.bd-off .sh-hub .sh-list{border-color:transparent}
-html:is(.sh-none,.sh-soft,.sh-strong) .sh-hub .sh-list{box-shadow:var(--sh-1)}
+
+/* خصائص سطح البطاقة تتبع المظهر من دون تغيير أبعاد الحدود أو ترتيب الصفحة. */
+html.cd-tint :is(
+  .card,.cat-card,.tile,.kd-tile,.qk,.wp-card,.st-sec,.rd-grp,.mine-tile,.l2-shb,
+  .dhikr-card,.lk-g,.l2-list,.sh-list,.pt-box,.pc-day,#prayerList,.pc-more,.sl-week,
+  .mh-sc,.mh-khc,.rdy-card,#ayCard,.ay-card,.hpr,.tasbih-card,.stat,.daily-card
+){
+  background-color:var(--card)!important;
+}
+html:is(.sh-none,.sh-soft,.sh-strong) :is(
+  .card,.cat-card,.tile,.kd-tile,.qk,.wp-card,.st-sec,.rd-grp,.mine-tile,.l2-shb,
+  .dhikr-card,.lk-g,.l2-list,.sh-list,.pt-box,.pc-more,.sl-week,.mh-sc,.mh-khc,
+  .rdy-card,#ayCard,.ay-card,.hpr,.tasbih-card,.stat,.daily-card,#ratbCard,
+  #prayer .prayer-head,#prayerList
+){
+  box-shadow:var(--sh-1)!important;
+}
+html.bd-off :is(
+  .card,.cat-card,.tile,.kd-tile,.qk,.wp-card,.st-sec,.rd-grp,.mine-tile,.l2-shb,
+  .dhikr-card,.lk-g,.l2-list,.sh-list,.pt-box,.pc-day,#prayerList,.pc-more,.sl-week,
+  .mh-sc,.mh-khc,.rdy-card,#ayCard,.ay-card,.hpr,.tasbih-card,.stat,.daily-card,#ratbCard
+){
+  border-color:transparent!important;
+}
 
 /* أدوات الصفحات تُشارك ألوان الإجراءات واستدارة الأزرار مع المواقيت. */
 :is(.mh-go,.rd-play,.rd-bp,.wp-back,.pt-tool,.mp-jump,.nt-entry){
@@ -383,29 +414,31 @@ html:is(.sh-none,.sh-soft,.sh-strong) .sh-hub .sh-list{box-shadow:var(--sh-1)}
   }
   #prayer .pc2 .prayer-list li>span:not(.pl-ic){overflow-wrap:anywhere}
   .sh-page .st-seg{flex-wrap:wrap}
+
+@media (max-width:760px){
+  #ayCard .ay-tabs{
+    gap:var(--s4);margin-block-end:var(--s6);
+    background:var(--paper-2);border:1px solid var(--line);
+  }
+  #ayCard .ay-tabs button{
+    min-width:0;padding:var(--s4) var(--s6);
+    font-size:var(--t-base);font-weight:700;color:var(--ink-2);
+  }
+  #ayCard .ay-tabs button[aria-selected="true"]{
+    background:var(--primary);color:var(--on-primary);box-shadow:none;
+  }
+  #ayCard>.ayah-day{margin-block:0;padding-block:0}
+  #ayCard .dy-card{padding:var(--s12) var(--s14)}
+  #ayCard .dy-head{margin-block-end:var(--s4);flex-wrap:wrap}
+  #ayCard:has(>.ay-tabs):not(:has(>.ayah-day[hidden])) .dy-k{display:none}
+  #ayCard .dy-ref{color:var(--primary-ink);font-size:var(--t-sm);font-weight:700}
+  #ayCard .dy-text{margin-block-end:var(--s6);color:var(--ink);text-align:start;line-height:1.8!important}
+  #ayCard :is(.dy-tf,.hd-day-src){margin:var(--s6) 0 0;color:var(--ink-2);line-height:1.65}
+  #ayCard .dy-tf{padding-inline-start:var(--s8)}
+  #ayCard .dy-act{margin-block-start:var(--s10);gap:var(--s6);justify-content:flex-start}
+  #ayCard .dy-act button{padding:var(--s4) var(--s8);font-size:var(--t-sm);white-space:normal}
+}
 }
 #skyCard .sk-occ{margin:var(--s4) 0 0;font-size:var(--t-xs);line-height:1.5;color:var(--on-dark);opacity:.92;text-shadow:0 1px 3px color-mix(in srgb,var(--ink) 40%,transparent)}
 #skyCard .sk-occ b{color:var(--gold-3);font-weight:700}
-/*bg-tone*/
-/* خلفية التطبيق: تدرج من نفس لون المظهر بطبقتين — نور ناعم فوق (زي ضوء داخل من شباك)، والدرجة بتعمق بالراحة لتحت. ثابتة وانت بتمرر */
-html{background:
- radial-gradient(120% 55% at 85% -5%,color-mix(in srgb,var(--paper) 75%,transparent) 0%,transparent 60%) fixed,
- radial-gradient(90% 45% at 0% 105%,color-mix(in srgb,var(--gold-2) 16%,transparent) 0%,transparent 70%) fixed,
- linear-gradient(180deg,color-mix(in srgb,var(--bg) 80%,var(--paper)) 0%,var(--bg) 40%,color-mix(in srgb,var(--bg) 84%,var(--gold-2)) 100%) fixed,
- var(--bg)!important}
-html.dark{background:
- radial-gradient(120% 55% at 85% -5%,color-mix(in srgb,var(--primary) 38%,transparent) 0%,transparent 62%) fixed,
- radial-gradient(90% 45% at 0% 105%,color-mix(in srgb,var(--gold) 10%,transparent) 0%,transparent 70%) fixed,
- linear-gradient(180deg,color-mix(in srgb,var(--bg) 90%,var(--primary)) 0%,var(--bg) 45%,color-mix(in srgb,var(--bg) 80%,var(--primary)) 100%) fixed,
- var(--bg)!important}
-
-html body,html.dark body{background:transparent!important;background-image:none!important}
-/*bg-art*/
-/* صورة خفيفة فوق الخلفية حسب الصفحة، بتختفي بالراحة لتحت في التدرج. القارئ وصفحة المصحف المفتوحة مش بيظهر فيهم (الكروت والورق فوقها) */
-html::before{content:"";position:fixed;inset:0 0 auto 0;height:62vh;z-index:-1;pointer-events:none;background:var(--bg-art,none) center top/cover no-repeat;opacity:.6;-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 45%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.55) 45%,transparent 100%);transition:opacity .6s ease}
-html:not([data-view]),html[data-view="home"]{--bg-art:url(/art/bg-home.webp)}
-html[data-view="library"]{--bg-art:url(/art/bg-adhkar.webp)}
-html[data-view="mushaf"]{--bg-art:url(/art/bg-mushaf.webp)}
-html[data-view="prayer"]{--bg-art:url(/art/bg-prayer.webp)}
-html.dark::before{opacity:.4;filter:brightness(.55) saturate(.7)}
 @media (max-width:420px){#prayer .pc2 .prayer-list li{grid-template-columns:auto minmax(0,1fr) max-content max(var(--s48),3em) var(--w-control-size)}#prayer .pc2 .prayer-list li>span:not(.pl-ic){overflow-wrap:anywhere}}

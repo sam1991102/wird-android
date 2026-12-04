@@ -185,22 +185,6 @@
    "type": "image/svg+xml"
   },
   {
-   "name": "art/bg-home.webp",
-   "type": "image/webp"
-  },
-  {
-   "name": "art/bg-adhkar.webp",
-   "type": "image/webp"
-  },
-  {
-   "name": "art/bg-mushaf.webp",
-   "type": "image/webp"
-  },
-  {
-   "name": "art/bg-prayer.webp",
-   "type": "image/webp"
-  },
-  {
    "name": "art/prayer-daylight.webp",
    "type": "image/webp"
   },
