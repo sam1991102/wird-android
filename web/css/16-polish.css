@@ -55,6 +55,24 @@ html.rt-on .sk-dhikr{display:none}
 .rt-dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
 .rt-dots i.on{background:var(--gold);width:16px;border-radius:var(--rd-2xs)}
 .rt-src{margin:var(--s2) 0 0;font:400 .8rem/1.6 var(--font-text);color:var(--ink-2);opacity:.8}
+.rt-action{display:none}
+@media (max-width:760px){
+  .rt{padding:var(--s10) var(--s12);gap:var(--s4)}
+  .rt-k{font-size:var(--t-lg)}
+  .rt-t{min-height:0;margin:0;font-size:var(--t-read);line-height:1.75}
+  .rt-f{font-size:var(--t-sm);line-height:1.45}
+  .rt-row{
+    width:100%;grid-template-columns:var(--w-control-size) minmax(104px,1fr) var(--w-control-size);
+    justify-items:center;gap:var(--s8);margin-top:var(--s4);
+  }
+  .rt-nav{border-radius:var(--w-control-radius);background:var(--paper-2)}
+  .rt-tap{background:var(--emerald-50);color:var(--ink)}
+  .rt-action{display:block;color:var(--primary-ink);font-size:var(--t-sm);font-weight:800;line-height:1.2}
+  .rt-n{font-size:var(--t-4xl);line-height:1.1;font-variant-numeric:tabular-nums}
+  .rt-tap small{margin-top:0;line-height:1.2}
+  .rt-dots{margin-top:0}
+  .rt-src{margin:0;font-size:var(--t-xs);line-height:1.45}
+}
 @media (prefers-reduced-motion:reduce){.rt-tap{transition:none}}
 /* رسالة التأكيد الموحّدة (بدل confirm بتاع النظام) */
 .w-dlg{position:fixed;inset:0;z-index:2147483640;display:flex;align-items:center;justify-content:center;padding:var(--s24);background:color-mix(in srgb,var(--shade) 50%,transparent);animation:wDlgIn .16s ease-out}

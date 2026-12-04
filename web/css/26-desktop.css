@@ -47,6 +47,21 @@
 .ww-resume{margin:var(--s8) 0 0;color:var(--primary);font-weight:700}
 .sd{display:flex;align-items:center;justify-content:space-between;gap:var(--s12);background:var(--paper);border:1px solid var(--line);border-radius:var(--rd-l);padding:var(--s16) var(--s20)}
 .sd h2{margin:0;font-size:var(--t-lg)}.sd p{margin:var(--s4) 0 0;color:var(--muted);font-size:var(--t-sm)}
-@media (max-width:760px){main>#surahDay{order:4}}
+@media (max-width:760px){
+  main>#surahDay{order:4}
+  #surahDay{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    gap:var(--s8);padding:var(--s8) var(--s12);background:var(--card);
+  }
+  #surahDay h2{
+    color:var(--ink);font-family:var(--font-ui);font-size:var(--t-xl);
+    font-weight:800;line-height:1.35;
+  }
+  #surahDay p{margin-top:var(--s2);color:var(--ink-2);line-height:1.45}
+  #surahDay [data-sd]{
+    min-height:var(--w-control-size);padding:var(--s6) var(--s10);
+    border-radius:var(--w-control-radius);font-size:var(--t-sm);
+  }
+}
 /* التطبيق المتثبت: الشريط مش بيظهر حتى قبل ما الـ JS يشيله */
 @media (display-mode:standalone){#webWelcome{display:none!important}}

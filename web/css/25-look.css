@@ -318,6 +318,17 @@ html:not(.art-wc) .tq-art{display:none}
 .mp-page.mp-zoom .mp-line.mp-sura,.mp-page.mp-zoom .mp-line.mp-basm{display:flex!important;width:100%}
 .mp-page.mp-zoom .mp-line.mp-basm{text-align:center}
 .mp-page.mp-zoom .mp-w{display:inline-block;margin-inline-end:.16em;white-space:nowrap}
+@media (max-width:760px){
+  #skyCard .sk-info{padding:var(--s12) var(--s16) var(--s6);gap:var(--s6)}
+  #skyCard .sk-wd{font-size:var(--t-4xl);line-height:1.3}
+  #skyCard .sk-dates{padding-top:var(--s6);line-height:1.4}
+  #skyCard .sk-dates b{font-size:var(--t-lg)}
+  #skyCard .sk-dates small{font-size:var(--t-sm)}
+  #skyCard .sk-next{padding-block:var(--s8);min-block-size:var(--w-control-size)}
+  #skyCard #homeAlerts{padding-bottom:var(--s12)}
+  #skyCard #homeAlerts .da-go{margin-top:calc(var(--t-md) * 3 + var(--s8))}
+}
+
 /* سطر المناسبة جوه كارت اليوم */
 
 /* خطوط الواجهة والتحكم تتبع رموز المظهر، مع بقاء خط النصوص التعبدية مستقلاً. */
@@ -438,6 +449,30 @@ html.bd-off :is(
   #ayCard .dy-act{margin-block-start:var(--s10);gap:var(--s6);justify-content:flex-start}
   #ayCard .dy-act button{padding:var(--s4) var(--s8);font-size:var(--t-sm);white-space:normal}
 }
+  .daily-card{padding:var(--s10) var(--s12) var(--s12)}
+  .daily-card .daily-mark{display:none}
+  .daily-card .eyebrow{
+    margin:0;color:var(--primary-ink);font:700 var(--t-sm)/1.4 var(--font-ui);
+  }
+  .daily-card .daily-text{
+    margin:var(--s4) 0;font-size:var(--t-2xl);line-height:1.65;color:var(--ink);
+  }
+  .daily-card .daily-source{margin:0 0 var(--s10);font-size:var(--t-sm);line-height:1.55;color:var(--ink-2)}
+  .daily-card .card-actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s6)}
+  .daily-card .card-actions>.btn{
+    grid-column:span 2;min-width:0;min-height:var(--w-control-size);
+    padding:var(--s4);gap:var(--s4);border-radius:var(--w-control-radius);
+    font:700 var(--t-sm)/1.3 var(--font-ui);white-space:normal;
+  }
+  .daily-card .card-actions>.btn .ic{width:1em;height:1em}
+  .daily-card .card-actions>:is(#imgDaily,#nextDaily){grid-column:span 3}
+  .daily-card .card-actions>.btn{
+    background:var(--paper-2);color:var(--primary-ink);border:1px solid var(--line);
+  }
+  .daily-card #saveDaily[aria-pressed=true]{
+    background:var(--primary);color:var(--on-primary);border-color:var(--primary);
+  }
+
 }
 #skyCard .sk-occ{margin:var(--s4) 0 0;font-size:var(--t-xs);line-height:1.5;color:var(--on-dark);opacity:.92;text-shadow:0 1px 3px color-mix(in srgb,var(--ink) 40%,transparent)}
 #skyCard .sk-occ b{color:var(--gold-3);font-weight:700}

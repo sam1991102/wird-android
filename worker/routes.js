@@ -184,7 +184,7 @@ function appHtml(origin,o){let html=FILES["index.html"][1].split(OLD_ORIGIN).joi
   if((html.match(/<h1[\s>]/g)||[]).length>1)html=html.replace(/<h1 id="pageH1"([^>]*)>([\s\S]*?)<\/h1>/,'<p id="pageH1"$1>$2</p>');
   const boot={slugs:CAT_SLUG,views:VIEW_PATH,...(o.cat?{cat:o.cat}:{}),...(o.boot||{})};
   return html.replace('</head>','<script>window.__wirdBoot='+JSON.stringify(boot).replace(/</g,"\\u003c")+'</script></head>')}
-async function appRoute(dp,origin,ctx){
+async function appRoute(dp,origin,ctx,assets){
   if(!dp)return appHtml(origin,{});
   const seg=dp.split("/"),k=SLUG_CAT[seg[0]];
   if(k&&seg.length===1&&ROUTES[k])return appHtml(origin,{cat:k});
@@ -197,11 +197,15 @@ async function appRoute(dp,origin,ctx){
   if(seg[0]===PRAY_ROOT){const c=seg[1]?P_CITIES.find(c=>citySlug(c)===seg[1]):null;if(seg.length>2||(seg[1]&&!c))return null;
     const cities='<ul>'+P_CITIES.map(x=>'<li><a href="'+enc("/"+PRAY_ROOT+"/"+citySlug(x))+'">مواقيت الصلاة في '+esc(x[1])+'</a></li>').join("")+'</ul>';
     if(!c)return appHtml(origin,{path:"/"+PRAY_ROOT,title:"مواقيت الصلاة اليوم | وِرد",desc:"مواقيت الصلاة اليوم لمدينتك مع الأذان واتجاه القبلة.",boot:{view:"prayer"},seo:seoBox("مواقيت الصلاة اليوم",cities)});
-    const t=cityDay(c,new Date()).t,rows='<ul>'+PK.map(q=>'<li>'+PN[q]+': '+fT(t[q])+'</li>').join("")+'</ul>';
-    return appHtml(origin,{path:"/"+PRAY_ROOT+"/"+citySlug(c),title:"مواقيت الصلاة في "+c[1]+" اليوم | وِرد",desc:"مواقيت الصلاة اليوم في "+c[1]+": الفجر "+fT(t.fajr)+"، المغرب "+fT(t.maghrib)+". مع الأذان واتجاه القبلة.",boot:{view:"prayer"},seo:seoBox("مواقيت الصلاة في "+esc(c[1])+" اليوم",rows+cities)})}
+    const now=new Date(),t=cityDay(c,now).t,title="مواقيت الصلاة في "+c[1]+" اليوم";
+    const route="/"+PRAY_ROOT+"/"+citySlug(c),date=new Intl.DateTimeFormat("ar",{dateStyle:"full",timeZone:c[4]}).format(now);
+    const rows=PK.map(q=>'<div class="ev-r"><b>'+PN[q]+'</b><span dir="rtl">'+fT(t[q])+'</span></div>').join("");
+    return siteShell({origin,path:route,url:origin+enc(route),title:title+" | وِرد",
+      desc:title+": الفجر "+fT(t.fajr)+"، المغرب "+fT(t.maghrib)+".",
+      body:'<div class="w pg"><h1>'+esc(title)+'</h1><p class="pg-lead">'+esc(date)+' · '+esc(P_METHOD_NAMES[c[5]]||"")+'</p><div class="evs">'+rows+'</div><p><a class="b b-line" href="'+enc("/"+PRAY_ROOT)+'">افتح مواقيت موقعك في وِرد</a></p><h2>مواقيت مدن أخرى</h2>'+cities+'</div>'})}
   if(dp===QROOT)return appHtml(origin,{path:"/"+QROOT,title:"القرآن الكريم مكتوبًا كاملًا بالرسم العثماني | وِرد",desc:"المصحف كامل بالرسم العثماني مع التفسير والتلاوة.",boot:{view:"mushaf"},
     seo:seoBox("القرآن الكريم",'<ol>'+SUR_N.map((n,i)=>'<li><a href="'+enc("/"+surSlug(i))+'">سورة '+esc(n)+'</a></li>').join("")+'</ol>')});
-  if(dp.startsWith("سورة-")){const i=SUR_N.findIndex((n,j)=>surSlug(j)===dp);if(i<0)return null;const vs=await surahText(i,ctx);
+  if(dp.startsWith("سورة-")){const i=SUR_N.findIndex((n,j)=>surSlug(j)===dp);if(i<0)return null;const vs=await surahText(i,ctx,assets,origin);
     return appHtml(origin,{path:"/"+surSlug(i),title:"سورة "+SUR_N[i]+" مكتوبة كاملة بالرسم العثماني | وِرد",desc:"سورة "+SUR_N[i]+" مكتوبة كاملة بالتشكيل، "+AR(SUR_C[i])+" آية، مع التفسير والتلاوة في مصحف وِرد.",boot:{view:"mushaf",surah:i+1},
       ld:{"@context":"https://schema.org","@type":"Chapter","name":"سورة "+SUR_N[i],"position":i+1,"inLanguage":"ar","url":origin+enc("/"+surSlug(i)),"isPartOf":{"@type":"Book","name":"القرآن الكريم","inLanguage":"ar","url":origin+enc("/"+QROOT)}},
       seo:seoBox("سورة "+esc(SUR_N[i]),vs?'<p>'+vs.map((v,j)=>esc(v)+" ﴿"+AR(j+1)+"﴾").join(" ")+'</p>':"")})}
@@ -211,7 +215,11 @@ async function appRoute(dp,origin,ctx){
     "الإذاعة":["إذاعة القرآن الكريم | وِرد","استمع لإذاعة القرآن الكريم مباشرة.",{view:"radio"}]}[dp];
   if(T)return appHtml(origin,{path:"/"+dp,title:T[0],desc:T[1],boot:T[2],seo:seoBox(esc(T[0].split(" | ")[0]),"<p>"+esc(T[1])+"</p>")});
   return null}
-async function surahText(i,ctx){const key=new Request("https://wird-cache/quran/"+(i+1));
+async function surahText(i,ctx,assets,origin){const key=new Request("https://wird-cache/quran/"+(i+1));
+  if(assets)try{
+    const response=await assets.fetch(new Request(origin+"/mushaf/"+(i+1)+".json"));
+    if(response.ok){const verses=await response.json();if(Array.isArray(verses)&&verses.length===SUR_C[i]&&verses.every(v=>typeof v==="string"&&v.trim()))return verses}
+  }catch(e){}
   try{const c=await caches.default.match(key);if(c)return await c.json()}catch(e){}
   try{const r=await fetch("https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number="+(i+1),{headers:{accept:"application/json"}});
     if(r.ok){const j=await r.json(),vs=(j.verses||[]).map(v=>v.text_uthmani.trim());if(vs.length===SUR_C[i]){try{ctx&&ctx.waitUntil(caches.default.put(key,new Response(JSON.stringify(vs),{headers:{"cache-control":"public, max-age=2592000","content-type":"application/json"}})))}catch(e){}return vs}}}catch(e){}
@@ -387,7 +395,7 @@ export default{
     {const om=p.match(/^d\/(\d+)$/);if(om){const d=ADHKAR.find(x=>x.id===+om[1]);if(d)return Response.redirect(url.origin+enc(dPath(d)),301)}}
     if(p==="llms.txt")return new Response(llms(url.origin),{headers:{...headers,"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=86400"}});
     if(p==="sitemap.xml")return new Response(sitemap(url.origin),{headers:{...headers,"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=3600"}});
-    {const r=await appRoute(dp,url.origin,ctx);if(r)return new Response(r,{headers:{...headers,"content-type":"text/html; charset=utf-8","cache-control":"no-cache"}})}
+    {const r=await appRoute(dp,url.origin,ctx,env?.ASSETS);if(r)return new Response(r,{headers:{...headers,"content-type":"text/html; charset=utf-8","cache-control":"no-cache"}})}
     if(dp===ART_ROOT)return new Response(articlesIndex(url.origin),{headers:{...headers,...SITE_H(3600)}});
     if(dp.startsWith(ART_ROOT+"/")){const a=ARTS.find(a=>ART_ROOT+"/"+a.slug===dp);if(a)return new Response(articlePage(a,url.origin),{headers:{...headers,...SITE_H(3600)}})}
     if(p==="en")return new Response(enPage(url.origin),{headers:{...headers,...SITE_H(3600)}});

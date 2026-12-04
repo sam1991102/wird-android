@@ -66,7 +66,7 @@ function apply(){var c=R.classList;
  if(S.bg==="custom"&&S.bgc)R.style.setProperty("--bgc",S.bgc);else R.style.removeProperty("--bgc");
  scale(T,S.size/100);scale(SP,S.density==="compact"?.82:S.density==="comfy"?1.18:1);
  window.__iconsRedraw&&__iconsRedraw();sync()}
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}apply()}
+function save(){try{localStorage.setItem("wird-look-a2","1");localStorage.setItem(K,JSON.stringify(S))}catch(e){}apply()}
 function skin(){try{return localStorage.getItem("wird-skin")||"classic"}catch(e){return"classic"}}
 function setSkin(v){try{localStorage.setItem("wird-skin",v)}catch(e){}R.classList.toggle("ios",v==="ios")}
 function preset(){if(skin()==="ios")return"ios";for(var p in PRE){var o=Object.assign({},DEF,PRE[p]),ok=true;for(var q in DEF)if(o[q]!==S[q]){ok=false;break}if(ok)return p}return""}

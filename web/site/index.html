@@ -102,16 +102,16 @@
   </section>
 
   <!-- DAILY -->
-  <section class="container section">
+  <section class="container section" id="dailyCardSection" data-v="home" aria-labelledby="dailyCardTitle">
     <div class="daily-card">
       <span class="daily-mark" aria-hidden="true">❝</span>
-      <p class="eyebrow">ذكر اليوم</p>
+      <p class="eyebrow" id="dailyCardTitle">ذكر اليوم</p>
       <p id="dailyText" class="daily-text"></p>
       <p id="dailySource" class="daily-source"></p>
       <div class="card-actions">
         <button id="copyDaily" class="btn btn-soft btn-sm"><i data-ic="copy"></i> نسخ</button>
         <button id="shareDaily" class="btn btn-soft btn-sm"><i data-ic="share"></i> مشاركة</button>
-        <button id="saveDaily" class="btn btn-soft btn-sm">♡ حفظ</button>
+        <button id="saveDaily" class="btn btn-soft btn-sm" aria-pressed="false">♡ حفظ</button>
       </div>
     </div>
   </section>

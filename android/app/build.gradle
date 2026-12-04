@@ -28,10 +28,19 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // نفس توقيع نسخة التطوير مع إمكانية فحص WebView على المحاكي.
+            if (providers.gradleProperty('compactApk').isPresent()) {
+                minifyEnabled true
+                shrinkResources true
+                proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            }
+        }
         release {
             if (System.getenv("KEYSTORE_FILE")) signingConfig signingConfigs.release
             // ضغط الكود (R8): أصغر حجمًا، وبيقلّل إنذارات برامج الحماية الكاذبة (Evo-gen) — القواعد في proguard-rules.pro
             minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
