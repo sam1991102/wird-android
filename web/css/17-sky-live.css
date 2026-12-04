@@ -17,9 +17,11 @@
 
 /* الجو: صافي من غير سحاب خالص (زي الحقيقة) / سحاب / ضباب / مطر / ثلج / عاصفة */
 /* السحاب: صورة واقعية بتتولّد مرة واحدة من ضوضاء طبيعية (fractal noise) في 38-sky-live.js، وبتتحرّك ببطء شديد */
-.w-sky .sk-clouds{position:absolute;inset:0;z-index:-2;pointer-events:none;background-repeat:repeat-x;background-size:760px 100%;opacity:0;transition:opacity 1.2s,filter 1.2s;animation:skDrift 300s linear infinite}
+.w-sky .sk-clouds{position:absolute;inset:0;z-index:-2;pointer-events:none;background-repeat:repeat-x;background-size:760px 100%;opacity:0;transition:opacity 1.2s,filter 1.2s;animation:skCloudDrift 300s linear infinite}
+/* اسم حركة خاص بالسحاب: «skDrift» متعرّف تاني في 23-motion.css كحركة لتحت (للقمر)، فكان بينزّل طبقة السحاب ويسيب شريط فاضي فوق */
+@keyframes skCloudDrift{to{background-position:-760px 0}}
 .w-sky .sk-clouds.on{opacity:1}
-@keyframes skDrift{to{background-position-x:-760px}}
+
 /* لون السحاب بياخد من نور الوقت: أبيض بالنهار، دهبي مع الشروق، وردي مع المغرب، رمادي باهت بالليل */
 .w-sky[data-ph="dawn"] .sk-clouds{filter:sepia(.35) saturate(1.6) hue-rotate(-10deg)}
 .w-sky[data-ph="sunset"] .sk-clouds{filter:sepia(.5) saturate(2.2) hue-rotate(-25deg) brightness(.95)}
@@ -82,4 +84,3 @@
 #prayer .prayer-head.w-sky:is([data-ph="sunset"],[data-ph="dusk"]){--prayer-art:url(/art/prayer-maghrib.webp)}
 #prayer .prayer-head.w-sky[data-ph="night"]{--prayer-art:url(/art/prayer-night.webp)}
 #prayer .prayer-head.w-sky .sk-bg{background:var(--prayer-art) left center/cover no-repeat,var(--deep)!important}
-#prayer .prayer-head.w-sky .sk-bg::after{background:linear-gradient(90deg,color-mix(in srgb,var(--deep) 34%,transparent),color-mix(in srgb,var(--deep) 78%,transparent))!important}

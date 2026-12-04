@@ -46,10 +46,3 @@
 /* الشروق علامة وقت، مش صلاة */
 .pc2 .prayer-list li.sunrise>span:not(.pl-ic)::after{content:"علامة وقت، مش صلاة";display:block;font-size:var(--t-2xs);font-weight:500;color:var(--muted)}
 
-/* بدل الكثبان: أفق مدينة ومسجد في المنتصف، لونهم من لون السما نفسها (--sk-top) فيتماشوا مع كل وقت */
-html #prayer .pc2 .prayer-head.pc-v2::before,html #prayer .pc2 .prayer-head.pc-v2::after{content:"";position:absolute;pointer-events:none;inset-inline:0;bottom:0;z-index:2;width:auto;opacity:1;background:none}
-html #prayer .pc2 .prayer-head.pc-v2::before{height:44px;-webkit-mask:url(/art/pc-city.svg) repeat-x bottom left/176px 44px;mask:url(/art/pc-city.svg) repeat-x bottom left/176px 44px;background:color-mix(in srgb,var(--sk-top,var(--primary)) 70%,var(--ink))!important;opacity:.45}
-html #prayer .pc2 .prayer-head.pc-v2::after{height:84px;-webkit-mask:url(/art/pc-mosque.svg) no-repeat bottom center/auto 84px;mask:url(/art/pc-mosque.svg) no-repeat bottom center/auto 84px;background:color-mix(in srgb,var(--sk-top,var(--primary)) 55%,var(--ink))!important}
-.pc2 .prayer-head.pc-v2{padding-bottom:calc(var(--s48) * 2 + var(--s8))}
-/* على الكمبيوتر: القوس بعرض ثابت في النص بدل ما يتمط على عرض الكارت كله */
-@media (min-width:900px){.pc2 .prayer-head.pc-v2 .pc-arc{height:100%;width:auto;aspect-ratio:6/5;left:50%;transform:translateX(-50%)}.pc2 .prayer-head.pc-v2{min-height:320px}#prayer{padding-top:0}}
