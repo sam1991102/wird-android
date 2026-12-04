@@ -9,7 +9,7 @@
 // لما تنقل قيم قديمة للرموز، شغّل: node theme-lint.mjs --update  علشان العدد الجديد (الأقل) يتسجّل.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BASE = path.join(HERE, 'theme-baseline.json');
 const RAW = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(/g;
@@ -52,7 +52,7 @@ export function check({ update = false } = {}) {
   return { ok: !bad.length, now, bad, msg: bad.length ? 'فيه قيم جديدة مكتوبة بإيدها — استخدم الرموز (الألوان var(--ink)…، الخط var(--t-md)…، الاستدارة var(--rd-s)…، المسافات var(--s12)…):\n  ' + bad.join('\n  ') : 'مفيش قيم جديدة مكتوبة بإيدها' };
 }
 
-if (import.meta.url === 'file://' + process.argv[1]) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const r = check({ update: process.argv.includes('--update') });
   const t = k => Object.values(r.now).reduce((a, b) => a + b[k], 0);
   console.log(r.msg, `| ألوان ${t('color')} · أحجام خط ${t('font')} · استدارة ${t('radius')} · مسافات ${t('space')} · أنواع خط ${t('family')} · مربعات أيقونات بلون خاص ${t('chip')}`);

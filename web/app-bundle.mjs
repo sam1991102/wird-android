@@ -1,14 +1,15 @@
 // يجهّز نسخة الموقع اللي بتتحط جوه تطبيق الأندرويد (مجلد www/) عشان يفتح من غير إنترنت.
-// - ملفات الموقع من build() (نفس اللي بيتنشر بالظبط).
+// - ملفات الموقع من build()، مع استبعاد صور بدء تشغيل Safari من أندرويد.
 // - صفحات المصحف وصور og والأيقونات من ملفات Cloudflare Pages الثابتة (web-deploy/assets.json)،
 //   بتتنزّل من الموقع الحي، وكل ملف بيتأكد إنه سليم (JSON أو صورة).
 // - www/app-files.json: قائمة كل اللي جوه التطبيق، كود الأندرويد بيستخدمها عشان يعرف إيه يتخدم من الجهاز.
 // الاستخدام: node web/app-bundle.mjs   (من جذر المستودع، محتاج إنترنت للملفات الثابتة)
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { build } from './build.mjs';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const OUT = path.join(ROOT, 'www');
 const SITE = 'https://wird-azkar.pages.dev';
 
@@ -19,8 +20,12 @@ const files = new Set();
 
 // ١) ملفات الموقع
 const site = build();
+// صور بدء تشغيل Safari مش مطلوبة في WebView أندرويد.
+const iosSplash = /^ios\/splash-\d+x\d+\.jpg$/;
 for (const [name, [, body, bin]] of Object.entries(site)) {
-  put(name, bin ? Buffer.from(body, 'base64') : Buffer.from(body, 'utf8'));
+  if (iosSplash.test(name)) continue;
+  const content = name === 'index.html' ? body.replace(/<link\b[^>]*\brel="apple-touch-startup-image"[^>]*>/g, '') : body;
+  put(name, bin ? Buffer.from(content, 'base64') : Buffer.from(content, 'utf8'));
   files.add('/' + name);
 }
 
@@ -31,12 +36,37 @@ files.add('/app-version.json');
 // ١ب) المصحف المدني (صفحات + خطوط) والتفسير الميسر من المستودع نفسه: app-data/qdata (tools/fetch-quran-data.mjs)
 const QD = path.join(ROOT, 'app-data/qdata');
 if (!process.env.SKIP_STATIC) {
-  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
-  const q = fs.existsSync(QD) ? walk(QD) : [];
-  const nP = q.filter(f => /\/p\/\d+\.json$/.test(f)).length, nF = q.filter(f => /\.woff2$/.test(f)).length, nT = q.filter(f => /\/t\/\d+\.json$/.test(f)).length;
-  if (nP !== 604 || nF !== 604 || nT !== 114) { console.error(`app-data/qdata ناقص: صفحات ${nP}/604، خطوط ${nF}/604، تفسير ${nT}/114`); process.exit(1) }
-  for (const f of q) { const rel = '/qdata/' + path.relative(QD, f).split(path.sep).join('/'); put(rel.slice(1), fs.readFileSync(f)); files.add(rel) }
-  console.log('qdata:', q.length, 'files');
+  const pages = Array.from({ length: 604 }, (_, i) => i + 1);
+  const surahs = Array.from({ length: 114 }, (_, i) => i + 1);
+  const verseKeys = new Set();
+  const tafsirKeys = new Set();
+  const qFiles = [...pages.flatMap(n => [`p/${n}.json`, `f/p${n}.woff2`]), ...surahs.map(n => `t/${n}.json`)];
+  for (const f of qFiles) {
+    const data = fs.readFileSync(path.join(QD, f));
+    if (f.startsWith('p/')) {
+      const { verses } = JSON.parse(data);
+      if (!Array.isArray(verses) || !verses.length) throw new Error(`صفحة مصحف فارغة: qdata/${f}`);
+      for (const { verse_key } of verses) {
+        if (!verse_key || verseKeys.has(verse_key)) throw new Error(`آية ناقصة أو مكررة في qdata/${f}: ${verse_key}`);
+        verseKeys.add(verse_key);
+      }
+    } else if (f.startsWith('t/')) {
+      const surah = path.basename(f, '.json');
+      for (const [ayah, text] of Object.entries(JSON.parse(data))) {
+        if (typeof text !== 'string' || !text.trim()) throw new Error(`تفسير ناقص للآية ${surah}:${ayah}`);
+        tafsirKeys.add(`${surah}:${ayah}`);
+      }
+    } else if (data.toString('ascii', 0, 4) !== 'wOF2') {
+      throw new Error(`خط مصحف غير صالح: qdata/${f}`);
+    }
+    const rel = 'qdata/' + f;
+    put(rel, data);
+    files.add('/' + rel);
+  }
+  if (verseKeys.size !== 6236 || tafsirKeys.size !== 6236 || [...verseKeys].some(key => !tafsirKeys.has(key))) {
+    throw new Error(`بيانات المصحف أو التفسير ناقصة: ${verseKeys.size} آية و${tafsirKeys.size} تفسير من 6236`);
+  }
+  console.log('qdata:', qFiles.length, 'files,', verseKeys.size, 'verses and tafsir entries');
 }
 
 // ٢) الملفات الثابتة (المصحف وغيره) — بنحاول كل ملف ٣ مرات، ونتأكد إنه سليم
@@ -78,4 +108,4 @@ if (failed.length) console.warn('static files skipped (served from the network a
 
 put('app-files.json', Buffer.from(JSON.stringify([...files].sort())));
 let bytes = 0; for (const p of files) bytes += fs.statSync(path.join(OUT, p.slice(1))).size;
-console.log(`www ready: ${Object.keys(site).length} site files + ${ok}/${want.length} static files, ${(bytes / 1048576).toFixed(1)} MB`);
+console.log(`www ready: ${Object.keys(site).filter(name => !iosSplash.test(name)).length} site files + ${ok}/${want.length} static files, ${(bytes / 1048576).toFixed(1)} MiB`);

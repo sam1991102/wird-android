@@ -89,7 +89,7 @@ body::before,body::after,main::before,main::after{background-image:none!importan
 main{display:flex;flex-direction:column}
 main>*{order:40}
 main>#webWelcome{order:0}
-main>#skyCard{order:1}
+main>#skyCard,main>#homeAside>#skyCard{order:1}
 main>section.to{order:2}
 main>#homeAlerts{order:3}
 main>#ayCard{order:4}

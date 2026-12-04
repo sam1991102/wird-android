@@ -2,6 +2,37 @@
 
 المستودع هو مصدر الموقع. النشر (`web-deploy/deploy.mjs`) يبني الملفات من هنا ويرفعها على Cloudflare؛ لا يوجد أي تعديل على الموقع المنشور خارج هذا الفولدر.
 
+## التشغيل المحلي
+
+من المجلد اللي فيه `package.json`، استخدم Node.js 22 (نفس نسخة البناء في GitHub Actions):
+
+```sh
+npm ci
+npm run lint:types
+npm test
+node web/serve.mjs
+```
+
+`npm test` يبني ملفات الواجهة ويشغّل فحصَي الأداء والتنسيق. افتح `http://localhost:8787` لتجربة الواجهة. الخادم المحلي يخدم ملفات الواجهة فقط، ووظائف الخادم مثل `/api/` تحتاج البيئة المنشورة.
+
+لتجهيز ملفات الواجهة والبيانات لأندرويد قبل المزامنة مع Capacitor، شغّل `node web/app-bundle.mjs`. التحزيم الكامل يحتاج اتصالًا لتنزيل الأصول المذكورة في `web-deploy/assets.json`.
+
+### بناء APK تجريبي على ويندوز
+
+جهّز JDK 21 وAndroid SDK Platform 36 مع Build Tools 35.0.0. اضبط `JAVA_HOME` و`ANDROID_HOME` على مسارات التثبيت، ثم نفّذ من جذر المشروع في PowerShell.
+
+```powershell
+npm.cmd ci
+npm.cmd run lint:types
+node web/app-bundle.mjs
+npx.cmd cap sync android
+Set-Location android
+.\gradlew.bat assembleDebug testDebugUnitTest
+```
+
+ملف APK التجريبي يظهر في `android/app/build/outputs/apk/debug/app-debug.apk`.
+استخدم `.\gradlew.bat -PcompactApk :app:clean :app:assembleDebug` من مجلد `android` لبناء نسخة تجريبية أصغر بنفس التوقيع، مع تقليص الكود والموارد غير المستخدمة. `:app:clean` يمنع احتساب المساحة المتبقية من تجميع APK سابق عند مقارنة الأحجام. بناء الإصدار يستخدم التقليص تلقائيًا.
+
 ## البنية
 - `site/` — كل ملفات الموقع كما تُخدَم (صفحات، بيانات، خطوط، صور مخزنة نصًا base64 كما في الـ Worker).
 - `ui/` — أجزاء `ui.js` بالترتيب المكتوب في `manifest.json`:

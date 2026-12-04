@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto';
 import { check as themeCheck } from './theme-lint.mjs';
 import { check as uiCheck } from './ui-lint.mjs';
 
-const W = new URL('.', import.meta.url).pathname;
-const read = p => fs.readFileSync(W + p, 'utf8');
+const W = new URL('.', import.meta.url);
+const read = p => fs.readFileSync(new URL(p, W), 'utf8');
 
 export const isBin = t => /^(image\/(png|jpe?g|webp|gif|x-icon|vnd\.microsoft\.icon)|font\/|application\/(octet-stream|font|x-font))/.test(t);
 

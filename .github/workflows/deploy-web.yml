@@ -19,8 +19,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: TypeScript lock (real bugs only)
-        run: npm i -g typescript@5.9.3 >/dev/null && node web/ts-lint.mjs
+      - name: Install dependencies and check TypeScript
+        run: |
+          npm ci
+          npm run lint:types
       - name: Hashing lib for static files (same as wrangler)
         run: npm i --no-save --prefix web-deploy blake3-wasm@2.1.5 >/dev/null
       - name: Deploy wird-azkar

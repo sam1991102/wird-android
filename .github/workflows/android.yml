@@ -25,8 +25,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: TypeScript lock (real bugs only)
-        run: npm i -g typescript@5.9.3 >/dev/null && node web/ts-lint.mjs
+      - name: Install dependencies and check TypeScript
+        run: |
+          npm ci
+          npm run lint:types
 
       - name: Release or test build?
         env:
@@ -43,9 +45,8 @@ jobs:
       - name: Bundle the website inside the app (works offline)
         run: node web/app-bundle.mjs
 
-      - name: Install & sync Capacitor
+      - name: Sync Capacitor
         run: |
-          npm ci || npm install
           npx cap sync android
           test -s android/app/src/main/assets/public/app-files.json
 

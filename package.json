@@ -4,14 +4,23 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "lint:types": "node web/ts-lint.mjs",
+    "test": "node --input-type=module -e \"import { build } from './web/build.mjs'; console.log('Built', Object.keys(build()).length, 'site files');\""
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@capacitor/android": "^7.6.10",
-    "@capacitor/cli": "^7.6.10",
-    "@capacitor/core": "^7.6.10"
+    "@capacitor/android": "7.6.11",
+    "@capacitor/cli": "7.6.11",
+    "@capacitor/core": "7.6.11"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "8.1.0"
+    }
   }
 }

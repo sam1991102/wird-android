@@ -41,11 +41,11 @@ host.after(ay);
 /* نص الآية من ملفات المصحف اللي جوّه الموقع، والتفسير مرة واحدة في اليوم ويتحفظ — عشان مليون مستخدم مايضربوش quran.com كل فتحة */
 let txt="";const TK="wird-ayd-tf",tfKey=s+":"+a;
 const showTf=t=>{if(!t)return;const e=$("#ayTf");e.querySelector("span").textContent=t;e.hidden=false};
-fetch("/mushaf/"+s+".json").then(r=>r.json()).then(j=>{txt=(j[a-1]||"").replace(/^۞\s*/,"");if(!txt)throw 0;$("#ayText").textContent="﴿"+txt+"﴾";
+fetch("/mushaf/"+s+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{txt=(j[a-1]||"").replace(/^۞\s*/,"");if(!txt)throw 0;$("#ayText").textContent="﴿"+txt+"﴾";
  let c=null;try{c=JSON.parse(localStorage.getItem(TK)||"null")}catch(e){}
  if(c&&c.k===tfKey){showTf(c.t);return}
  if(!navigator.onLine)return;
- fetch("https://api.quran.com/api/v4/tafsirs/16/by_ayah/"+tfKey).then(r=>r.ok?r.json():null).then(j=>{const t=((j&&j.tafsir&&j.tafsir.text)||"").replace(/<[^>]+>/g,"").trim();if(!t)return;try{localStorage.setItem(TK,JSON.stringify({k:tfKey,t:t}))}catch(e){}showTf(t)}).catch(()=>{})}).catch(()=>{ay.hidden=true});
+ fetch("https://api.quran.com/api/v4/tafsirs/16/by_ayah/"+tfKey).then(r=>r.ok?r.json():null).then(j=>{const t=((j&&j.tafsir&&j.tafsir.text)||"").replace(/<[^>]+>/g,"").trim();if(!t)return;try{localStorage.setItem(TK,JSON.stringify({k:tfKey,t:t}))}catch(e){}showTf(t)}).catch(()=>{})}).catch(()=>{ay.querySelector("#ayText").textContent="تعذّر تحميل آية اليوم.";ay.querySelector(".dy-act").hidden=true});
 ay.addEventListener("click",e=>{const b=e.target.closest("[data-ay]");if(!b||!txt)return;const full="﴿"+txt+"﴾ ["+sn+": "+ar(a)+"]";
  if(b.dataset.ay==="read")window.__openSurahN&&__openSurahN(s);
  else if(b.dataset.ay==="copy"){try{copyText(full)}catch(x){navigator.clipboard&&navigator.clipboard.writeText(full);toast("تم النسخ")}}
