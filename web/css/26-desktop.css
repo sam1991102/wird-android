@@ -65,3 +65,11 @@
 }
 /* التطبيق المتثبت: الشريط مش بيظهر حتى قبل ما الـ JS يشيله */
 @media (display-mode:standalone){#webWelcome{display:none!important}}
+
+/* الأذكار على الكمبيوتر: المجموعات في عمودين بدل عمود ضيق، والعنوان والبحث والقسم المقترح بعرض الصفحة */
+@media (min-width:1100px){
+  html.lib2-on #lib2{max-width:1040px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--s24);align-items:start}
+  #lib2>:not(.l2-grp,.l2-sh){grid-column:1/-1}
+  #lib2>.l2-sh{margin-top:calc(var(--s16) * 2 + var(--t-sm))}
+  #lib2>.l2-grp>.l2-g:first-child{margin-top:var(--s16)}
+}
