@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://wird-azkar.pages.dev/sitemap.xml

@@ -1,0 +1,746 @@
+{
+ "manifest.webmanifest": {
+  "type": "application/manifest+json",
+  "bytes": 1972
+ },
+ "icon.svg": {
+  "type": "image/svg+xml",
+  "bytes": 33955
+ },
+ "art/wc-moon.webp": {
+  "type": "image/webp",
+  "bytes": 16744
+ },
+ "art/wc-lantern.webp": {
+  "type": "image/webp",
+  "bytes": 25512
+ },
+ "art/wc-sunrise.webp": {
+  "type": "image/webp",
+  "bytes": 35584
+ },
+ "art/wc-sunset.webp": {
+  "type": "image/webp",
+  "bytes": 29632
+ },
+ "art/wc-night.webp": {
+  "type": "image/webp",
+  "bytes": 42904
+ },
+ "art/wc-rug.webp": {
+  "type": "image/webp",
+  "bytes": 24320
+ },
+ "art/wc-mushaf.webp": {
+  "type": "image/webp",
+  "bytes": 45776
+ },
+ "art/wc-tasbih.webp": {
+  "type": "image/webp",
+  "bytes": 35520
+ },
+ "art/wc-qibla.webp": {
+  "type": "image/webp",
+  "bytes": 37168
+ },
+ "art/wc-hijri.webp": {
+  "type": "image/webp",
+  "bytes": 27888
+ },
+ "art/wc-fajr.webp": {
+  "type": "image/webp",
+  "bytes": 42168
+ },
+ "art/wc-dhuhr.webp": {
+  "type": "image/webp",
+  "bytes": 45260
+ },
+ "art/wc-asr.webp": {
+  "type": "image/webp",
+  "bytes": 50772
+ },
+ "art/wc-isha.webp": {
+  "type": "image/webp",
+  "bytes": 28724
+ },
+ "art/wc-kaaba.webp": {
+  "type": "image/webp",
+  "bytes": 7196
+ },
+ "art/wc-ruqya2.webp": {
+  "type": "image/webp",
+  "bytes": 12520
+ },
+ "art/wc-names.webp": {
+  "type": "image/webp",
+  "bytes": 13784
+ },
+ "art/wc-kids.webp": {
+  "type": "image/webp",
+  "bytes": 13552
+ },
+ "art/wc-ibrik.webp": {
+  "type": "image/webp",
+  "bytes": 7408
+ },
+ "art/wc-book.webp": {
+  "type": "image/webp",
+  "bytes": 8368
+ },
+ "art/wc-radio.webp": {
+  "type": "image/webp",
+  "bytes": 11232
+ },
+ "art/wc-gears.webp": {
+  "type": "image/webp",
+  "bytes": 12136
+ },
+ "art/wc-hourglass.webp": {
+  "type": "image/webp",
+  "bytes": 11976
+ },
+ "art/wc-olive.webp": {
+  "type": "image/webp",
+  "bytes": 8352
+ },
+ "art/da-morning.webp": {
+  "type": "image/webp",
+  "bytes": 5100
+ },
+ "art/da-duha.webp": {
+  "type": "image/webp",
+  "bytes": 5540
+ },
+ "art/da-evening.webp": {
+  "type": "image/webp",
+  "bytes": 5548
+ },
+ "art/da-sleep.webp": {
+  "type": "image/webp",
+  "bytes": 5784
+ },
+ "art/wc-tools.webp": {
+  "type": "image/webp",
+  "bytes": 33664
+ },
+ "art/wc-hadith.webp": {
+  "type": "image/webp",
+  "bytes": 30072
+ },
+ "art/wc-mosque.webp": {
+  "type": "image/webp",
+  "bytes": 44608
+ },
+ "ios/splash-1290x2796.jpg": {
+  "type": "image/jpeg",
+  "bytes": 151064
+ },
+ "ios/splash-1179x2556.jpg": {
+  "type": "image/jpeg",
+  "bytes": 130564
+ },
+ "ios/splash-1170x2532.jpg": {
+  "type": "image/jpeg",
+  "bytes": 129852
+ },
+ "ios/splash-1284x2778.jpg": {
+  "type": "image/jpeg",
+  "bytes": 150756
+ },
+ "ios/splash-1125x2436.jpg": {
+  "type": "image/jpeg",
+  "bytes": 121432
+ },
+ "ios/splash-1242x2688.jpg": {
+  "type": "image/jpeg",
+  "bytes": 141536
+ },
+ "ios/splash-828x1792.jpg": {
+  "type": "image/jpeg",
+  "bytes": 74604
+ },
+ "ios/splash-750x1334.jpg": {
+  "type": "image/jpeg",
+  "bytes": 59712
+ },
+ "ios/splash-640x1136.jpg": {
+  "type": "image/jpeg",
+  "bytes": 46624
+ },
+ "og/site.jpg": {
+  "type": "image/jpeg",
+  "bytes": 98100
+ },
+ "art/sura-cap-l.svg": {
+  "type": "image/svg+xml",
+  "bytes": 1632
+ },
+ "art/sura-cap-r.svg": {
+  "type": "image/svg+xml",
+  "bytes": 1680
+ },
+ "art/sura-mid.svg": {
+  "type": "image/svg+xml",
+  "bytes": 502
+ },
+ "art/prayer-daylight.webp": {
+  "type": "image/webp",
+  "bytes": 46472
+ },
+ "art/prayer-fajr.webp": {
+  "type": "image/webp",
+  "bytes": 32460
+ },
+ "art/prayer-maghrib.webp": {
+  "type": "image/webp",
+  "bytes": 33372
+ },
+ "art/prayer-night.webp": {
+  "type": "image/webp",
+  "bytes": 29940
+ },
+ "art/wird-adhkar.webp": {
+  "type": "image/webp",
+  "bytes": 19920
+ },
+ "art/wird-mushaf.webp": {
+  "type": "image/webp",
+  "bytes": 23908
+ },
+ "robots.txt": {
+  "type": "text/plain; charset=utf-8",
+  "bytes": 73
+ },
+ "sitemap.xml": {
+  "type": "application/xml; charset=utf-8",
+  "bytes": 352
+ },
+ "badge-96.png": {
+  "type": "image/png",
+  "bytes": 2592
+ },
+ "index.html": {
+  "type": "text/html; charset=utf-8",
+  "bytes": 25703
+ },
+ "about.html": {
+  "type": "text/html; charset=utf-8",
+  "bytes": 2326
+ },
+ "contact.html": {
+  "type": "text/html; charset=utf-8",
+  "bytes": 2077
+ },
+ "privacy.html": {
+  "type": "text/html; charset=utf-8",
+  "bytes": 5699
+ },
+ "404.html": {
+  "type": "text/html; charset=utf-8",
+  "bytes": 1840
+ },
+ "styles.css": {
+  "type": "text/css; charset=utf-8",
+  "bytes": 349661
+ },
+ "app.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 32060
+ },
+ "sw.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 4685
+ },
+ "data.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 47629
+ },
+ "icon-192.png": {
+  "type": "image/png",
+  "bytes": 9608
+ },
+ "icon-512.png": {
+  "type": "image/png",
+  "bytes": 33824
+ },
+ "moon.jpg": {
+  "type": "image/jpeg",
+  "bytes": 16900
+ },
+ "icon-maskable-512.png": {
+  "type": "image/png",
+  "bytes": 24004
+ },
+ "apple-touch-icon.png": {
+  "type": "image/png",
+  "bytes": 5996
+ },
+ "fonts/plex-arabic-300.woff2": {
+  "type": "font/woff2",
+  "bytes": 60064
+ },
+ "fonts/plex-arabic-400.woff2": {
+  "type": "font/woff2",
+  "bytes": 57132
+ },
+ "fonts/plex-arabic-500.woff2": {
+  "type": "font/woff2",
+  "bytes": 60396
+ },
+ "landing/home.jpg": {
+  "type": "image/jpeg",
+  "bytes": 105448
+ },
+ "landing/library.jpg": {
+  "type": "image/jpeg",
+  "bytes": 115492
+ },
+ "landing/prayer.jpg": {
+  "type": "image/jpeg",
+  "bytes": 103836
+ },
+ "site.css": {
+  "type": "text/css; charset=utf-8",
+  "bytes": 22356
+ },
+ "landing.html": {
+  "type": "text/html; charset=utf-8",
+  "bytes": 11500
+ },
+ "fonts/amiri-arabic-400-normal.woff2": {
+  "type": "font/woff2",
+  "bytes": 144748
+ },
+ "fonts/amiri-arabic-700-normal.woff2": {
+  "type": "font/woff2",
+  "bytes": 133292
+ },
+ "fonts/tajawal-arabic-400-normal.woff2": {
+  "type": "font/woff2",
+  "bytes": 11912
+ },
+ "fonts/tajawal-arabic-700-normal.woff2": {
+  "type": "font/woff2",
+  "bytes": 12032
+ },
+ "fonts/tajawal-arabic-800-normal.woff2": {
+  "type": "font/woff2",
+  "bytes": 12600
+ },
+ "fonts/tajawal-latin-400-normal.woff2": {
+  "type": "font/woff2",
+  "bytes": 13676
+ },
+ "fonts/tajawal-latin-700-normal.woff2": {
+  "type": "font/woff2",
+  "bytes": 13328
+ },
+ "fonts/tajawal-latin-800-normal.woff2": {
+  "type": "font/woff2",
+  "bytes": 14112
+ },
+ "ui.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 203164
+ },
+ "ui2.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 209820
+ },
+ "ui3.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 219149
+ },
+ "kids-data.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 155315
+ },
+ "quran.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 21229
+ },
+ "googlef3721f9d7a3c9b82.html": {
+  "type": "text/html; charset=utf-8",
+  "bytes": 53
+ },
+ "fonts/amiri-quran-arabic-400-normal.woff2": {
+  "type": "font/woff2",
+  "bytes": 60908
+ },
+ ".well-known/assetlinks.json": {
+  "type": "application/json",
+  "bytes": 343
+ },
+ "b7e4c1a9d2f84e6a9c3b5d7e1f2a4c6e.txt": {
+  "type": "text/plain; charset=utf-8",
+  "bytes": 32
+ },
+ "logo-word.png": {
+  "type": "image/png",
+  "bytes": 6108
+ },
+ "gulzar.woff2": {
+  "type": "font/woff2",
+  "bytes": 235664
+ },
+ "nawawi.json": {
+  "type": "application/json; charset=utf-8",
+  "bytes": 25546
+ },
+ "qudsi.json": {
+  "type": "application/json; charset=utf-8",
+  "bytes": 29057
+ },
+ "kids/kaaba.png": {
+  "type": "image/webp",
+  "bytes": 29420
+ },
+ "kids/fil.png": {
+  "type": "image/png",
+  "bytes": 199324
+ },
+ "kids/p-book.jpg": {
+  "type": "image/jpeg",
+  "bytes": 22808
+ },
+ "kids/p-cave.jpg": {
+  "type": "image/jpeg",
+  "bytes": 29524
+ },
+ "kids/p-water.jpg": {
+  "type": "image/jpeg",
+  "bytes": 38984
+ },
+ "kids/p-cloud.jpg": {
+  "type": "image/jpeg",
+  "bytes": 16868
+ },
+ "kids/p-coins.jpg": {
+  "type": "image/jpeg",
+  "bytes": 38528
+ },
+ "kids/p-earth.jpg": {
+  "type": "image/jpeg",
+  "bytes": 22636
+ },
+ "kids/p-fire.jpg": {
+  "type": "image/jpeg",
+  "bytes": 18328
+ },
+ "kids/p-flood.jpg": {
+  "type": "image/jpeg",
+  "bytes": 12852
+ },
+ "kids/p-garden.jpg": {
+  "type": "image/jpeg",
+  "bytes": 28216
+ },
+ "kids/p-hills2.jpg": {
+  "type": "image/jpeg",
+  "bytes": 7396
+ },
+ "kids/p-lamp.jpg": {
+  "type": "image/jpeg",
+  "bytes": 43904
+ },
+ "kids/p-light.jpg": {
+  "type": "image/jpeg",
+  "bytes": 10504
+ },
+ "kids/p-mbirds.jpg": {
+  "type": "image/jpeg",
+  "bytes": 5604
+ },
+ "kids/p-mihrab.jpg": {
+  "type": "image/jpeg",
+  "bytes": 12872
+ },
+ "kids/p-palace.jpg": {
+  "type": "image/jpeg",
+  "bytes": 22096
+ },
+ "kids/p-palm.jpg": {
+  "type": "image/jpeg",
+  "bytes": 38308
+ },
+ "kids/p-rock.jpg": {
+  "type": "image/jpeg",
+  "bytes": 16324
+ },
+ "kids/p-sheep.jpg": {
+  "type": "image/jpeg",
+  "bytes": 17268
+ },
+ "kids/p-spring.jpg": {
+  "type": "image/jpeg",
+  "bytes": 33748
+ },
+ "kids/p-stars.jpg": {
+  "type": "image/jpeg",
+  "bytes": 11728
+ },
+ "kids/p-storm.jpg": {
+  "type": "image/jpeg",
+  "bytes": 26284
+ },
+ "kids/p-sunrise.jpg": {
+  "type": "image/jpeg",
+  "bytes": 10100
+ },
+ "kids/p-town.jpg": {
+  "type": "image/jpeg",
+  "bytes": 28272
+ },
+ "kids/p-tree.jpg": {
+  "type": "image/jpeg",
+  "bytes": 20240
+ },
+ "kids/p-well.jpg": {
+  "type": "image/jpeg",
+  "bytes": 18892
+ },
+ "kids/p-whale.jpg": {
+  "type": "image/jpeg",
+  "bytes": 28036
+ },
+ "kids/p-wheat.jpg": {
+  "type": "image/jpeg",
+  "bytes": 17272
+ },
+ "kids/p-wind.jpg": {
+  "type": "image/jpeg",
+  "bytes": 16752
+ },
+ "kids/desert.png": {
+  "type": "image/webp",
+  "bytes": 21256
+ },
+ "kids/rug.png": {
+  "type": "image/webp",
+  "bytes": 182840
+ },
+ "kids/water.png": {
+  "type": "image/png",
+  "bytes": 104292
+ },
+ "kids/mosque.png": {
+  "type": "image/webp",
+  "bytes": 17688
+ },
+ "kids/f2.png": {
+  "type": "image/webp",
+  "bytes": 68464
+ },
+ "kids/f3.png": {
+  "type": "image/webp",
+  "bytes": 21696
+ },
+ "kids/f4.png": {
+  "type": "image/webp",
+  "bytes": 51408
+ },
+ "kids/f5.png": {
+  "type": "image/webp",
+  "bytes": 10688
+ },
+ "kids/y1.png": {
+  "type": "image/webp",
+  "bytes": 28408
+ },
+ "kids/y4.png": {
+  "type": "image/webp",
+  "bytes": 49536
+ },
+ "kids/w8.png": {
+  "type": "image/webp",
+  "bytes": 29116
+ },
+ "art/drawer-quran.webp": {
+  "type": "image/webp",
+  "bytes": 5248
+ },
+ "art/drawer-kids.webp": {
+  "type": "image/webp",
+  "bytes": 5984
+ },
+ "art/drawer-ruqya.webp": {
+  "type": "image/webp",
+  "bytes": 6600
+ },
+ "art/drawer-names.webp": {
+  "type": "image/webp",
+  "bytes": 6060
+ },
+ "art/settings-adhan.webp": {
+  "type": "image/webp",
+  "bytes": 3252
+ },
+ "art/settings-dhikr.webp": {
+  "type": "image/webp",
+  "bytes": 7600
+ },
+ "art/settings-fasting.webp": {
+  "type": "image/webp",
+  "bytes": 8500
+ },
+ "art/settings-appearance.webp": {
+  "type": "image/webp",
+  "bytes": 5176
+ },
+ "art/settings-recitation.webp": {
+  "type": "image/webp",
+  "bytes": 8592
+ },
+ "art/settings-backup.webp": {
+  "type": "image/webp",
+  "bytes": 6416
+ },
+ "art/settings-setup.webp": {
+  "type": "image/webp",
+  "bytes": 5784
+ },
+ "art/settings-about.webp": {
+  "type": "image/webp",
+  "bytes": 6768
+ },
+ "art/drawer-home.webp": {
+  "type": "image/webp",
+  "bytes": 5824
+ },
+ "art/drawer-library.webp": {
+  "type": "image/webp",
+  "bytes": 7604
+ },
+ "art/drawer-tasbih.webp": {
+  "type": "image/webp",
+  "bytes": 4624
+ },
+ "art/drawer-prayer.webp": {
+  "type": "image/webp",
+  "bytes": 8292
+ },
+ "art/drawer-qibla.webp": {
+  "type": "image/webp",
+  "bytes": 5076
+ },
+ "art/drawer-hijri.webp": {
+  "type": "image/webp",
+  "bytes": 7048
+ },
+ "art/drawer-alarm.webp": {
+  "type": "image/webp",
+  "bytes": 7368
+ },
+ "art/drawer-khatma.webp": {
+  "type": "image/webp",
+  "bytes": 7220
+ },
+ "art/drawer-bm.webp": {
+  "type": "image/webp",
+  "bytes": 3564
+ },
+ "art/drawer-tools.webp": {
+  "type": "image/webp",
+  "bytes": 6808
+ },
+ "art/drawer-radio.webp": {
+  "type": "image/webp",
+  "bytes": 6880
+ },
+ "art/drawer-learn.webp": {
+  "type": "image/webp",
+  "bytes": 8320
+ },
+ "art/drawer-hadith.webp": {
+  "type": "image/webp",
+  "bytes": 6304
+ },
+ "art/drawer-hajj.webp": {
+  "type": "image/webp",
+  "bytes": 7364
+ },
+ "art/drawer-adhan.webp": {
+  "type": "image/webp",
+  "bytes": 2600
+ },
+ "art/drawer-set.webp": {
+  "type": "image/webp",
+  "bytes": 3104
+ },
+ "art/drawer-update.webp": {
+  "type": "image/webp",
+  "bytes": 5424
+ },
+ "art/drawer-install.webp": {
+  "type": "image/webp",
+  "bytes": 6552
+ },
+ "art/drawer-share.webp": {
+  "type": "image/webp",
+  "bytes": 6320
+ },
+ "art/pc-city.svg": {
+  "type": "image/svg+xml",
+  "bytes": 219
+ },
+ "art/pc-mosque.svg": {
+  "type": "image/svg+xml",
+  "bytes": 332
+ },
+ "art/wird-fajr.webp": {
+  "type": "image/webp",
+  "bytes": 67088
+ },
+ "art/wird-daylight.webp": {
+  "type": "image/webp",
+  "bytes": 68296
+ },
+ "art/wird-maghrib.webp": {
+  "type": "image/webp",
+  "bytes": 131532
+ },
+ "art/wird-night.webp": {
+  "type": "image/webp",
+  "bytes": 67404
+ },
+ "art/wird-tasbih.webp": {
+  "type": "image/webp",
+  "bytes": 53044
+ },
+ "art/makkah-dawn.webp": {
+  "type": "image/webp",
+  "bytes": 37676
+ },
+ "art/makkah-day.webp": {
+  "type": "image/webp",
+  "bytes": 39380
+ },
+ "art/makkah-night.webp": {
+  "type": "image/webp",
+  "bytes": 37644
+ },
+ "art/madinah-dawn.webp": {
+  "type": "image/webp",
+  "bytes": 34192
+ },
+ "art/madinah-day.webp": {
+  "type": "image/webp",
+  "bytes": 37052
+ },
+ "art/madinah-night.webp": {
+  "type": "image/webp",
+  "bytes": 35972
+ },
+ "art/cairo-dawn.webp": {
+  "type": "image/webp",
+  "bytes": 38216
+ },
+ "art/cairo-day.webp": {
+  "type": "image/webp",
+  "bytes": 41328
+ },
+ "art/cairo-night.webp": {
+  "type": "image/webp",
+  "bytes": 38696
+ }
+}

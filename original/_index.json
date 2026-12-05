@@ -1,0 +1,122 @@
+{
+ "manifest.webmanifest": {
+  "type": "application/manifest+json",
+  "bytes": 1972
+ },
+ "icon.svg": {
+  "type": "image/svg+xml",
+  "bytes": 33955
+ },
+ "art/sura-cap-l.svg": {
+  "type": "image/svg+xml",
+  "bytes": 1632
+ },
+ "art/sura-cap-r.svg": {
+  "type": "image/svg+xml",
+  "bytes": 1680
+ },
+ "art/sura-mid.svg": {
+  "type": "image/svg+xml",
+  "bytes": 502
+ },
+ "robots.txt": {
+  "type": "text/plain; charset=utf-8",
+  "bytes": 73
+ },
+ "sitemap.xml": {
+  "type": "application/xml; charset=utf-8",
+  "bytes": 352
+ },
+ "index.html": {
+  "type": "text/html; charset=utf-8",
+  "bytes": 25703
+ },
+ "about.html": {
+  "type": "text/html; charset=utf-8",
+  "bytes": 2326
+ },
+ "contact.html": {
+  "type": "text/html; charset=utf-8",
+  "bytes": 2077
+ },
+ "privacy.html": {
+  "type": "text/html; charset=utf-8",
+  "bytes": 5699
+ },
+ "404.html": {
+  "type": "text/html; charset=utf-8",
+  "bytes": 1840
+ },
+ "styles.css": {
+  "type": "text/css; charset=utf-8",
+  "bytes": 349661
+ },
+ "app.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 32060
+ },
+ "sw.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 5490
+ },
+ "data.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 47629
+ },
+ "site.css": {
+  "type": "text/css; charset=utf-8",
+  "bytes": 22356
+ },
+ "landing.html": {
+  "type": "text/html; charset=utf-8",
+  "bytes": 11500
+ },
+ "ui.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 202663
+ },
+ "ui2.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 209820
+ },
+ "ui3.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 219149
+ },
+ "kids-data.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 155315
+ },
+ "quran.js": {
+  "type": "application/javascript; charset=utf-8",
+  "bytes": 21229
+ },
+ "googlef3721f9d7a3c9b82.html": {
+  "type": "text/html; charset=utf-8",
+  "bytes": 53
+ },
+ ".well-known/assetlinks.json": {
+  "type": "application/json",
+  "bytes": 343
+ },
+ "b7e4c1a9d2f84e6a9c3b5d7e1f2a4c6e.txt": {
+  "type": "text/plain; charset=utf-8",
+  "bytes": 32
+ },
+ "nawawi.json": {
+  "type": "application/json; charset=utf-8",
+  "bytes": 25546
+ },
+ "qudsi.json": {
+  "type": "application/json; charset=utf-8",
+  "bytes": 29057
+ },
+ "art/pc-city.svg": {
+  "type": "image/svg+xml",
+  "bytes": 219
+ },
+ "art/pc-mosque.svg": {
+  "type": "image/svg+xml",
+  "bytes": 332
+ }
+}
