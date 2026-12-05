@@ -1,0 +1,62 @@
+# اختبار التطبيق على محاكي أندرويد
+
+55 من 58 نجحوا
+
+- ✅ emulator has internet
+- ✅ fresh: wizard opens for a new user — `أين تصلّي؟ نحسب مواقيت الصلاة والقبلة من مدينتك. مكة المكرمة الفجر ٥:٢٤ ص · الظهر ١٢:١١ م · العصر ٣:١٧ م تغيير المدينة متابعة بمدينة مكة المكرمة تحديد موقعي تلق`
+- ✅ fresh: no other sheet on top of the wizard
+- ✅ fresh: Android asks for location only after the button — `While using the app`
+- ✅ fresh: a hint while locating takes long — `أين تصلّي؟ نحسب مواقيت الصلاة والقبلة من مدينتك. مكة المكرمة الفجر ٥:٢٤ ص · الظهر ١٢:١١ م · العصر ٣:١٧ م تغيير المدينة تعذّر تحديد موقعك. اختر مدينتك من زر «تغي`
+- ✅ fresh: location found or a clear message — `أين تصلّي؟ نحسب مواقيت الصلاة والقبلة من مدينتك. مكة المكرمة الفجر ٥:٢٤ ص · الظهر ١٢:١١ م · العصر ٣:١٧ م تغيير المدينة تعذّر تحديد موقعك. اختر مدينتك من زر «تغي`
+- ✅ fresh: adhan screen — `رجوع الأذان في وقته اختر صوت الأذان، ثم اسمح بالإشعارات عند ظهور طلب الإذن. صوت الأذان بدون صوت ناصر القطامي تكبير فقط — ناصر القطامي مصطفى إسماعيل تكبير فقط —`
+- ✅ fresh: Android asks for notifications after «تفعيل الأذان» — `Allow`
+- ❌ fresh: ready-steps screen lists only what is missing — `رجوع أذونات الأذان أكمل الخطوات المطلوبة على جهازك للمساعدة في وصول الأذان في وقته. ١ المواعيد الدقيقة ليؤذَّن في الدقيقة نفسها، لا متأخرًا. ستُفتح صفحة في الإع`
+- ✅ fresh: «exact» opens the right Android settings page — `topResumedActivity=ActivityRecord{8aaa632 u0 com.android.settings/.spa.SpaActivity t9}`
+- ✅ fresh: step «exact» ticks ✓ by itself after coming back
+- ✅ fresh: «battery» opens the right Android settings page — `topResumedActivity=ActivityRecord{38cb8df u0 com.android.settings/.spa.SpaActivity t10}`
+- ✅ fresh: step «battery» ticks ✓ by itself after coming back
+- ❌ fresh: done screen — `رجوع أذونات الأذان أكمل الخطوات المطلوبة على جهازك للمساعدة في وصول الأذان في وقته. اكتملت أذونات الأذان. متابعة`
+- ❌ fresh: wizard closes to home
+- ✅ fresh: adhan fully ready after the wizard — `on:ok exact:ok battery:ok`
+- ✅ fresh: reading Al-Kahf on Friday does not lose your place — `saved page 300`
+- ✅ fresh: adhan settings page shows «الأذان جاهز»
+- ✅ fresh: adhkar library opens — `TOTAL PSS:   108208            TOTAL RSS:   238748       TOTAL SWAP PSS:      156`
+- ✅ fresh: morning adhkar opens (app still alive) — `TOTAL PSS:   108951            TOTAL RSS:   239392       TOTAL SWAP PSS:       73`
+- ✅ fresh: morning adhkar is on screen
+- ✅ fresh: morning adhkar screen is steady (no shaking) — `class changes in 2s: 0`
+- ✅ device still connected — `device`
+- ✅ old app opens the live site — `https://wird-azkar.pages.dev/?app=android`
+- ✅ old app keeps data after reopen (control) — `keep-me-123`
+- ✅ upgrade keeps user data (localStorage) — `before {"m":"keep-me-123","n":18} after {"m":"keep-me-123","n":19,"fav":"[\"m1\",\"e3\"]","n2":19}`
+- ✅ new app runs on the same origin — `https://wird-azkar.pages.dev/`
+- ✅ native flag + UA
+- ✅ online: library opens — `library|18`
+- ✅ online: mushaf opens — `mushaf|18`
+- ✅ online: prayer opens — `prayer|18`
+- ✅ online: settings opens — `prayer|18`
+- ✅ online: radio opens — `radio|18`
+- ✅ airplane mode on
+- ✅ offline: app opens with content — `{"title":"وِرد | أذكار الصباح والمساء ومواقيت الصلاة","today":true,"txt":1186,"ui":"function"}`
+- ✅ offline: library — `text 1065`
+- ✅ offline: list — `text 1065`
+- ✅ offline: prayer — `text 463`
+- ✅ offline: tasbih — `text 456`
+- ✅ offline: qibla — `text 677`
+- ✅ offline: settings — `text 942`
+- ✅ offline: bundled surah file readable — `["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ","ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ`
+- ✅ offline: /api answers 503 instead of hanging — `503`
+- ✅ alarm starts the service and plays — `uid 10193, players before 0, after alarm 1`
+- ✅ second adhan never plays on top of the first — `players after alarm 1, after adhan 0`
+- ✅ stop really stops everything — `players 0`
+- ✅ radio plays through the native service — `players 1`
+- ✅ radio keeps playing 30s after Home + screen off — `players 1, service true`
+- ✅ lock-screen media controls exist — `state=PlaybackState {state=PLAYING(3)`
+- ✅ radio stop really stops — `players 0`
+- ✅ page radio plays: stream.radiojar.com — `play,waiting,playing,pause`
+- ✅ page radio plays: backup.qurango.net — `play,playing,pause`
+- ✅ native media log
+- ✅ page uses native background audio (after site deploy) — `window.__BgAudio: function`
+- ✅ alarm notification link shows the alarm screen
+- ✅ no JavaScript errors in the app
+- ✅ no blocking confirm/alert dialogs
+- ✅ no native crashes (logcat crash buffer)
