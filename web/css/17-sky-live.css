@@ -122,3 +122,5 @@ html.art-wc :is(#skyCard,#prayer .prayer-head).w-sky:is([data-landmark],[data-re
 #skyCard.w-sky .sk-wx{background:color-mix(in srgb,var(--deep) 76%,transparent)}
 #skyCard .da-card{--da-mute:color-mix(in srgb,var(--on-dark) 86%,transparent)}
 
+/* لما الكارت عليه صورة مدينة أو منطقة، المسجد الصغير العام اللي تحت بيختفي (كان بيتكرر فوق الصورة) */
+html.art-wc #skyCard.w-sky:is([data-landmark],[data-region]) #homeAlerts::before{display:none}
