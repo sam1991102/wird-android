@@ -128,5 +128,7 @@ html.ic-wird .sh-row:has(.w-settings-art) .nt-ic{--chip-bg:var(--tint-2)}
 html.ic-wird :is(.st-sec h2,.sh-row .nt-ic) svg.w-settings-art{width:22px;height:22px;flex:none}
 html.ic-wird .w-action-icon .w-nav-gold{fill:var(--gold-ink)}
 .w-bookmark-solid{display:none}
+/* علامة الحفظ مفرغة لحد ما تتحفظ */
+.w-action-save .w-save-idle{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;opacity:1}
 html.ic-wird :is([aria-pressed=true],.saved) .w-action-save .w-bookmark-solid{display:inline}
 html.ic-wird :is([aria-pressed=true],.saved) .w-action-save .w-nav-gold{fill:var(--gold-2)}
