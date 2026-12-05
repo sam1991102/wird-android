@@ -19,12 +19,12 @@ function build(){ov=document.createElement("div");ov.className="st";ov.setAttrib
  ov.innerHTML='<header class="st-bar"><button type="button" class="r-btn" data-x aria-label="إغلاق"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><strong id="stT">الإعدادات</strong><span style="width:42px"></span></header>'+
  '<nav class="st-tabs" aria-label="أقسام الإعدادات"><a href="#st-look">المظهر</a><a href="#st-remind">التذكيرات</a><a href="#st-data">البيانات</a><a href="#st-about">عن وِرد</a></nav><div class="st-body">'+
  sec("look",I.sun,"المظهر",row("الوضع",seg("theme",[["light","فاتح"],["sepia","ورقي"],["dark","ليلي"]],themeNow()))+row("حجم خط الأذكار",seg("size",[["0","صغير"],["1","عادي"],["2","كبير"],["3","أكبر"],["4","الأكبر"]],get("wird-fs","1")))+row("الأرقام",seg("digits",[["ar","١٢٣"],["latin","123"]],get("wird-digits","ar")),"يُطبَّق بعد إعادة تحميل الصفحة")+row("الاهتزاز عند العدّ",sw("stVib",get("wird-vib","1")!=="0"),"على الهواتف التي تدعمه"))+
- sec("remind",I.bell,"التذكيرات",'<p class="st-note">تُضاف التذكيرات إلى تقويم هاتفك فتصلك حتى لو لم تفتح الموقع. اختر ما تريد ثم اضغط «أضف إلى التقويم» وافتح الملف.</p>'+
+ sec("remind",I.bell,"التذكيرات",'<p class="st-note">هتصدّر ملف تضيفه إلى تطبيق التقويم. لو نفس التذكير مفعّل في وِرد، ممكن يوصلك إشعار من التطبيق وإشعار من التقويم.</p>'+
   '<h3>الأذكار اليومية</h3>'+row("أذكار الصباح",sw("rm_m",r("m",1))+tm("rt_m",r("tm","06:30")))+row("أذكار المساء",sw("rm_e",r("e",1))+tm("rt_e",r("te","17:30")))+row("أذكار النوم",sw("rm_s",r("s",0))+tm("rt_s",r("ts","22:30")))+
   '<h3>الصلاة</h3>'+row("تنبيه عند كل صلاة",sw("rm_p",r("p",0)),"الفجر والظهر والعصر والمغرب والعشاء لمدة ٣٠ يومًا حسب مدينتك")+row("قبل الأذان بـ",'<select id="rt_pb" class="st-sel"><option value="0">عند الأذان</option><option value="5">٥ دقائق</option><option value="10">١٠ دقائق</option><option value="15">١٥ دقيقة</option></select>')+
   '<h3>السنن</h3>'+row("صيام الاثنين والخميس",sw("rm_mt",r("mt",0)),"تذكير مساء الأحد والأربعاء")+row("الأيام البيض",sw("rm_w",r("w",0)),"١٣ و١٤ و١٥ من كل شهر هجري")+row("سورة الكهف يوم الجمعة",sw("rm_k",r("k",1)))+row("سورة الملك قبل النوم",sw("rm_mu",r("mu",0)))+row("الثلث الأخير من الليل",sw("rm_q",r("q",0)),"يُحسب يوميًا من المغرب إلى الفجر")+
   '<button type="button" class="btn btn-primary st-add">أضف إلى التقويم</button>')+
- sec("data",I.db,"البيانات",'<div class="st-backup-slot"></div>'+row("مسح التقدّم",'<button type="button" class="btn btn-ghost st-reset">مسح</button>',"يحذف العدّ والإحصائيات من هذا الجهاز"))+
+ sec("data",I.db,"البيانات",''+row("مسح التقدّم",'<button type="button" class="btn btn-ghost st-reset">مسح</button>',"يحذف العدّ والإحصائيات من هذا الجهاز"))+
  sec("about",I.info,"عن وِرد",'<div class="ab-hero"><img class="ab-ic" src="/icon-512.png" alt="" width="84" height="84"><h3 class="ab-nm">وِرد</h3><p class="ab-tg">أذكارك ووِردك من القرآن ومواقيت الصلاة</p><p class="st-ver ab-ver">الإصدار '+AR(41)+'</p></div>'+
   '<blockquote class="ab-hd"><p>«لا يزالُ لسانُك رطبًا من ذكرِ الله»</p><cite>رواه الترمذي وابن ماجه</cite></blockquote>'+
   '<h3 class="ab-h">مبادئ وِرد</h3><ul class="ab-pr"><li><b>مجاني بالكامل</b><span>بلا إعلانات ولا اشتراكات</span></li><li><b>بلا حساب</b><span>تبدأ مباشرة دون تسجيل</span></li><li><b>تقدّمك على جهازك</b><span>العدّ والختمة والإعدادات ما بتتبعتش لأي سيرفر</span></li><li><b>المصادر موثّقة</b><span>كل ذكر وحديث مكتوب مصدره</span></li></ul>'+
@@ -32,7 +32,6 @@ function build(){ov=document.createElement("div");ov.className="st";ov.setAttrib
   '<div class="ab-act"><button type="button" class="btn btn-primary ab-share">شارك وِرد</button><div class="st-links"><a href="/privacy.html">سياسة الخصوصية</a><a href="/contact.html">تواصل معنا</a><a href="/about.html">عن الموقع</a></div></div>'+
   '<p class="ab-dua">لا تنسونا من صالح دعائكم</p>')+'</div>';
  document.body.append(ov);
- const bk=document.querySelector(".backup");if(bk){ov.querySelector(".st-backup-slot").append(bk)}
  ov.querySelector("[data-x]").onclick=close;
  ov.addEventListener("click",e=>{const b=e.target.closest("[data-seg]");if(b){const g=b.dataset.seg,v=b.dataset.v;b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b));apply(g,v)}
   const a=e.target.closest(".st-tabs a");if(a){e.preventDefault();ov.querySelector(a.getAttribute("href")).scrollIntoView({behavior:__wScrollBehavior(),block:"start"})}});
@@ -69,8 +68,8 @@ function addAll(){const $=s=>ov.querySelector(s)||document.querySelector(s),on=i
  typeof toast==="function"&&toast("افتح الملف لإضافة "+AR(E.length)+" تذكيرًا إلى تقويمك")}
 let lf;function open(sectionId){lf=document.activeElement;if(!ov)build();ov.hidden=false;R.classList.add("reader-open");
  ov.querySelectorAll('[data-seg="theme"]').forEach(b=>b.setAttribute("aria-checked",b.dataset.v===themeNow()));
- if(sectionId){const s=ov.querySelector("#st-"+sectionId);s&&setTimeout(()=>s.scrollIntoView({block:"start"}),30)}else ov.querySelector(".st-body").scrollTop=0;ov.querySelector("[data-x]").focus()}
-function close(){ov.hidden=true;if(!document.querySelector(".reader:not([hidden]),.mp:not([hidden])"))R.classList.remove("reader-open");lf&&lf.focus&&lf.focus()}
+ if(sectionId){const s=ov.querySelector("#st-"+sectionId);s&&setTimeout(()=>s.scrollIntoView({block:"start"}),30)}else ov.querySelector(".st-body").scrollTop=0;if(window.__wSettingsFocus)window.__wSettingsFocus(ov,lf);else ov.querySelector("[data-x]").focus()}
+function close(){ov.hidden=true;window.__wSettingsClose?.(ov);if(!document.querySelector(".reader:not([hidden]),.mp:not([hidden])"))R.classList.remove("reader-open");lf&&lf.focus&&lf.focus()}
 window.__openSettings=open;
 if(navigator.vibrate){const v0=navigator.vibrate.bind(navigator);navigator.vibrate=(...a)=>get("wird-vib","1")!=="0"&&v0(...a)}gb.onclick=()=>open();
 if(location.hash==="#settings")setTimeout(()=>open(),300);
@@ -94,7 +93,8 @@ function tile(id){const c=categories.find(x=>x.id===id);if(!c)return"";const n=c
 function renderGrid(){const fav=typeof favorites!=="undefined"?favorites.size:0;
  let h='<div class="cg-top"><button type="button" class="cat-tile wide" data-tile="mine"><span class="ct-ic">'+ic("mine")+'</span><span class="ct-tx"><strong>وِردي الخاص</strong><small>'+fav+' ذكرًا اخترته</small></span></button><button type="button" class="cat-tile wide" data-tile="all"><span class="ct-ic">'+ic("all")+'</span><span class="ct-tx"><strong>كل الأذكار</strong><small>'+adhkar.length+' ذكرًا</small></span></button></div>';
  const used=new Set(GROUPS.flatMap(g=>g[1]));const rest=categories.filter(c=>c.id!=="all"&&c.id!=="mine"&&!used.has(c.id)).map(c=>c.id);
- GROUPS.concat(rest.length?[["أقسام أخرى",rest]]:[]).forEach(([t,ids])=>{const tl=ids.map(tile).join("");if(tl)h+='<h3 class="cg-h">'+t+'</h3><div class="cg-list">'+tl+'</div>'});grid.innerHTML=h}
+ GROUPS.concat(rest.length?[["أقسام أخرى",rest]]:[]).forEach(([t,ids])=>{const tl=ids.map(tile).join("");if(tl)h+='<h3 class="cg-h">'+t+'</h3><div class="cg-list">'+tl+'</div>'});if(gridMarkup!==h){gridMarkup=h;grid.innerHTML=h}}
+let gridMarkup;
 const lt=document.getElementById("libTitle");function mode(m){R.dataset.lib=m;if(m==="grid"){renderGrid();lt.textContent="أقسام الأذكار"}else if(lt.textContent==="أقسام الأذكار"&&typeof activeCategory!=="undefined")lt.textContent=activeCategory==="all"?"كل الأذكار":catName(activeCategory)}
 grid.addEventListener("click",e=>{const t=e.target.closest("[data-tile]");if(!t)return;setCategory(t.dataset.tile);mode("list");scrollTo({top:0,behavior:"instant"})});
 back.addEventListener("click",()=>{search.value="";search.dispatchEvent(new Event("input"));mode("grid");scrollTo({top:0,behavior:"instant"})});

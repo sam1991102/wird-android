@@ -189,8 +189,12 @@ html.art-wc #webWelcome::after{background-image:url(/art/wc-mosque.webp);width:2
 html.art-wc.dark #webWelcome::after{opacity:.55}
 /* رسمة الوقت في بطاقة «وقتها الآن» في الأذكار: شروق للصباح، غروب للمساء، هلال للنوم، سجادة وسبحة لبعد الصلاة */
 html.art-wc .l2-now{position:relative;overflow:hidden;isolation:isolate}
-html.art-wc .l2-now::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:no-repeat center/contain;width:120px;top:var(--s8);bottom:var(--s8);inset-inline-end:var(--s40);opacity:.9}
-html.art-wc .l2-now::after{background-image:url(/art/wird-adhkar.webp);background-size:cover;background-position:left center;border-radius:var(--rd-xs);inset-inline-end:0;top:0;bottom:0;opacity:.52;mask-image:linear-gradient(to right,var(--ink),transparent)}
+html.art-wc .l2-now::after{content:"";position:absolute;z-index:-1;pointer-events:none;inset-block:0;inset-inline-end:0;width:min(50%,220px);background:var(--dhikr-art,url(/art/wird-adhkar.webp)) center/cover no-repeat;mask-image:linear-gradient(to right,var(--shade) 46%,transparent)}
+html.art-wc .l2-now[data-go="morning"]{--dhikr-art:url(/art/dhikr-morning.webp)}
+html.art-wc .l2-now[data-go="evening"]{--dhikr-art:url(/art/dhikr-evening.webp)}
+html.art-wc .l2-now[data-go="prayer"]{--dhikr-art:url(/art/dhikr-prayer.webp)}
+html.art-wc .l2-now[data-go="sleep"]::after{background-size:contain;opacity:.82}
+html.art-wc[dir="ltr"] .l2-now::after{mask-image:linear-gradient(to left,var(--shade) 46%,transparent)}
 /* رسمة لكل صفحة: التسبيح (سبحة)، القبلة (بوصلة)، الهجري (هلال وتقويم)، المصحف في الرئيسية (رحل)، وصورة لكل صلاة في جدول المواقيت */
 html.art-wc #prayer .prayer-head{isolation:isolate}
 html.art-wc #prayer .prayer-head::after{content:"";position:absolute;z-index:0;pointer-events:none;background:url(/art/wc-mosque.webp) no-repeat bottom center/contain;width:150px;height:112px;inset-inline-end:var(--s12);bottom:0;opacity:.6}

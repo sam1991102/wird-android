@@ -124,11 +124,13 @@ public class AdhanService extends Service {
                     .build());
 
             File f = AdhanStore.soundFile(this, AdhanStore.absolute(current.optString("sound", "")));
-            if (f != null && f.exists() && f.length() > 10_000) {
+            boolean custom = (AdhanStore.BASE + AdhanStore.CUSTOM_SOUND).equals(
+                    AdhanStore.absolute(current.optString("sound", "")));
+            if (f != null && f.exists() && f.length() > (custom ? 0 : 10_000)) {
                 player.setDataSource(f.getAbsolutePath());
             } else {
                 String s = current.optString("sound", "");
-                if (!s.isEmpty()) {
+                if (!s.isEmpty() && !custom) {
                     player.setDataSource(this, Uri.parse(AdhanStore.absolute(s))); // stream if not cached yet
                 } else {
                     Uri def = RingtoneManager.getDefaultUri(isAlarm ? RingtoneManager.TYPE_ALARM : RingtoneManager.TYPE_NOTIFICATION);

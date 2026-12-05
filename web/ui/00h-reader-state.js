@@ -90,9 +90,9 @@ window.__wReaderState={
  savePage:function(page,sura){
   var state=local();state.page=page;state.sura=sura;state.readAt=Date.now();persist(state);
  },
- saveNight:function(on){var state=local();state.night=on;persist(state)},
+ saveNight:function(on){var state=local();state.night=on;persist(state);dispatchEvent(new CustomEvent("wird-reader-night",{detail:on}))},
  getBookmarks:function(){return (nativeBookmarks?bookmarks:localBookmarks()||[]).map(function(item){return Object.assign({},item)})},
  saveBookmarks:writeBookmarks,
- syncBackup:function(){persist(local());if(!writeBookmarks(localBookmarks()||[]))throw Error("Bookmark restore failed")}
+ syncBackup:function(){var state=local();if(window.__WIRD_NATIVE&&(!nativeReady||!nativeBookmarks))throw Error("Native reader storage unavailable");if(nativeReady)request(state);if(!writeBookmarks(localBookmarks()||[]))throw Error("Bookmark restore failed");mirror(state)}
 };
 })();

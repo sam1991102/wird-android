@@ -46,12 +46,22 @@ function cityLandmark(){
  }
  return "";
 }
+/* المدن اللي ملهاش صورة خاصة: رسمة بطراز عمارة المنطقة (حسب المنطقة الزمنية للمدينة) */
+var REGION={
+ maghreb:/^Africa\/(Algiers|Casablanca|El_Aaiun|Tunis|Tripoli|Nouakchott)$/,
+ levant:/^Asia\/(Damascus|Beirut|Amman|Jerusalem|Gaza|Hebron|Baghdad)$/,
+ turkey:/^(Europe\/(Istanbul|Sarajevo|Tirane|Skopje|Belgrade|Sofia|Podgorica)|Asia\/(Baku|Nicosia))$/,
+ gulf:/^Asia\/(Riyadh|Dubai|Muscat|Qatar|Bahrain|Kuwait|Aden)$/,
+ southasia:/^Asia\/(Karachi|Kolkata|Calcutta|Dhaka|Kabul|Colombo|Kathmandu|Thimphu)$/,
+ seasia:/^Asia\/(Kuala_Lumpur|Kuching|Jakarta|Pontianak|Makassar|Jayapura|Brunei|Singapore|Manila)$/};
+function cityRegion(){if(typeof P==="undefined"||!P||!P.tz)return "";for(var k in REGION)if(REGION[k].test(P.tz))return k;return ""}
 var lastSky=-1;
 function paintSky(force){var h;try{h=__nowH()}catch(e){return}
  var k=Math.round(h*30);if(k===lastSky&&!force)return;lastSky=k;/* كل دقيقتين كفاية: التغيير بطيء */
  var c;try{c=colors(h)}catch(e){return}var g=glowAt(h),ph=phase(h),landmark=cityLandmark();
  cards().forEach(function(el){var st=el.style;st.setProperty("--sk-top",c[0]);st.setProperty("--sk-mid",c[1]);st.setProperty("--sk-low",c[2]);st.setProperty("--sk-glow",c[3]);st.setProperty("--sk-gx",g[0]);st.setProperty("--sk-gy",g[1]);st.setProperty("--dune-far",c[4]);st.setProperty("--dune-near",c[5]);if(el.dataset.ph!==ph)el.dataset.ph=ph;
   if(landmark)el.dataset.landmark=landmark;else delete el.dataset.landmark;
+  var region=landmark?"":cityRegion();if(region)el.dataset.region=region;else delete el.dataset.region;
   /* كارت اليوم بيرسم مشهده بنفسه (31-sky.js)؛ كارت المواقيت بياخد القمر والنجوم بالليل بس — الشمس عنده على القوس (39-prayer-card.js) */
   if(el.id!=="skyCard"&&window.__skyScene){var sc=el.querySelector(".w-skyl .sk-scene"),sn=__skyScene(),night=/^(night|twilight)/.test(sn.key),k2=night?sn.key:"day";if(sc&&sc.dataset.k!==k2){sc.dataset.k=k2;sc.innerHTML=night?sn.html:""}}})}
 

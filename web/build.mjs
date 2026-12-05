@@ -31,7 +31,7 @@ export function build() {
   /* رقم نسخة في روابط السكريبتات والستايل (index.html وقائمة الكاش في sw.js): المتصفح بيجيب كل الملفات من نفس النسخة،
      فمستحيل الكاش القديم يدّي ملف قديم مع ملفات جديدة في نفس الفتحة */
   const V = ['styles.css', 'data.js', 'app.js', 'ui.js', 'ui2.js', 'ui3.js'];
-  const h = createHash('sha256'); for (const k of V) h.update(F[k][1]); const ver = h.digest('hex').slice(0, 10);
+  const h = createHash('sha256'); for (const k of [...V, 'learn-data.js']) h.update(F[k][1]); const ver = h.digest('hex').slice(0, 10);
   for (const k of V) {
     const a = 'src="/' + k + '"', b = 'href="/' + k + '"', q = '"/' + k + '"';
     const html = F['index.html'][1], sw = F['sw.js'][1];
@@ -40,5 +40,6 @@ export function build() {
     F['index.html'][1] = html.replace(t, t.slice(0, -1) + '?v=' + ver + '"');
     F['sw.js'][1] = sw.replace(q, '"/' + k + '?v=' + ver + '"');
   }
+  F['sw.js'][1] = F['sw.js'][1].replace('"/learn-data.js"', '"/learn-data.js?v=' + ver + '"');
   return F;
 }

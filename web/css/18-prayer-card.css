@@ -55,5 +55,5 @@ html #prayer .pc2 .prayer-head.pc-v2::after{height:84px;-webkit-mask:url(/art/pc
 @media (min-width:900px){.pc2 .prayer-head.pc-v2 .pc-arc{height:100%;width:auto;aspect-ratio:6/5;left:50%;transform:translateX(-50%)}.pc2 .prayer-head.pc-v2{min-height:320px}#prayer{padding-top:0}}
 
 /* رسم المعلم هو مشهد المدينة؛ إخفاء الأفق الزخرفي العام عند عرضه. */
-html.art-wc #prayer .pc2 .prayer-head.pc-v2[data-landmark]::before,
-html.art-wc #prayer .pc2 .prayer-head.pc-v2[data-landmark]::after{content:none}
+html.art-wc #prayer .pc2 .prayer-head.pc-v2:is([data-landmark],[data-region])::before,
+html.art-wc #prayer .pc2 .prayer-head.pc-v2:is([data-landmark],[data-region])::after{content:none}

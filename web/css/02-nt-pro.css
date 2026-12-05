@@ -18,6 +18,10 @@
 .nt-sw i{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:var(--knob);box-shadow:0 1px 3px color-mix(in srgb,var(--shade) 25%,transparent);transition:right .2s}
 .nt-sw.on{background:var(--primary)}.nt-sw.on i{right:21px}
 html.dark .nt-sw:not(.on){background:var(--switch-off)}
+[data-settings-layer] .nt-sw,[data-settings-layer] .nt-sw.on{min-width:48px;min-height:48px;background:transparent}
+[data-settings-layer] .nt-sw::before{content:"";position:absolute;inset-inline:0;top:10px;height:28px;border-radius:var(--rd-pill);background:var(--switch-off)}
+[data-settings-layer] .nt-sw.on::before{background:var(--primary)}
+[data-settings-layer] .nt-sw i{top:13px}
 .nt-note{margin:var(--s20) var(--s4) 0;font-size:var(--t-sm);line-height:1.8;color:var(--muted)}
 .nt-entry{display:flex;align-items:center;gap:var(--s12);width:100%;text-align:start;margin:var(--s10) 0 var(--s6);padding:var(--s14);border-radius:var(--rd-l);background:var(--paper);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);cursor:pointer;font:inherit;color:inherit}
 .nt-entry .nt-tx{display:flex;flex-direction:column;flex:1;gap:var(--s2)}.nt-entry b{color:var(--ink)}.nt-entry small{font-size:var(--t-xs);color:var(--muted)}

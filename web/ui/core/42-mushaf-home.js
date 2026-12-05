@@ -14,7 +14,7 @@ var ayt=function(n){return ar(n)+(n>=3&&n<=10?" آيات":" آية")};
 var G=function(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
 var juzOf=function(p){var j=1;for(var i=0;i<30;i++)if(p>=JUZ[i])j=i+1;return j};
 var page=function(){var v=parseInt(String(G("wird-mushaf-page","")).replace(/\D/g,""),10);return v>=1&&v<=TOT?v:0};
-var META=null;function meta(){return META?Promise.resolve(META):fetch("/mushaf/meta.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(m){return META=m})}
+var meta=window.__loadMushafMeta;
 var TXT={};function sura(s){return TXT[s]?Promise.resolve(TXT[s]):fetch("/mushaf/"+s+".json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){return TXT[s]=d})}
 /* آيات صفحة: [[سورة، آية]...] من meta.p */
 function onPage(m,p){var out=[];for(var s=0;s<114;s++){var P=m.p[s];if(!P||P[0]>p||P[P.length-1]<p)continue;for(var a=0;a<P.length;a++)if(P[a]===p)out.push([s+1,a+1])}return out}
@@ -48,7 +48,8 @@ function build(){v=document.getElementById("mushafView");if(!v||built)return;bui
  var strip=v.querySelector(".mh-strip");strip.innerHTML=JUZ.map(function(p,i){return'<button type="button" data-j="'+(i+1)+'" aria-label="الجزء '+ar(i+1)+'"><b>'+ar(i+1)+'</b><small class="mh-js"></small></button>'}).join("");var JS="الفاتحة البقرة البقرة آل_عمران النساء النساء المائدة الأنعام الأعراف الأنفال التوبة هود يوسف الحجر الإسراء الكهف الأنبياء المؤمنون الفرقان النمل العنكبوت الأحزاب يس الزمر فصلت الأحقاف الذاريات المجادلة الملك النبأ".split(" ");[].forEach.call(strip.children,function(b,i){var n=JS[i].replace("_"," ");b.querySelector(".mh-js").textContent=n;b.setAttribute("aria-label","الجزء "+ar(i+1)+"، يبدأ في سورة "+n)});
  v.addEventListener("click",click);
  var inp=v.querySelector(".mh-find input"),msg=v.querySelector(".mh-msg");
- inp.addEventListener("input",function(){var q=searchName(inp.value);v.querySelectorAll('[data-k="all"] .mh-sc').forEach(function(b){b.hidden=!!q&&!searchName(nm(+b.dataset.s-1)).includes(q)});msg.textContent=""});
+ var surahTiles=Array.from(v.querySelectorAll('[data-k="all"] .mh-sc'),function(b){return [b,searchName(nm(+b.dataset.s-1))]});
+ inp.addEventListener("input",function(){var q=searchName(inp.value);surahTiles.forEach(function(row){var hidden=!!q&&!row[1].includes(q);if(row[0].hidden!==hidden)row[0].hidden=hidden});msg.textContent=""});
  inp.form||inp.addEventListener("keydown",function(e){if(e.key!=="Enter")return;e.preventDefault();var q=inp.value.trim();if(!q)return;
   (window.__mvResolve?__mvResolve(q):Promise.resolve(null)).then(function(r){
    if(inp.value.trim()!==q)return;

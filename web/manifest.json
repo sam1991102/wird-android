@@ -753,6 +753,94 @@
   {
    "name": "mushaf/97.json",
    "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "art/region-maghreb-dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-maghreb-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-maghreb-night.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-levant-dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-levant-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-levant-night.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-turkey-dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-turkey-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-turkey-night.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-gulf-dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-gulf-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-gulf-night.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-southasia-dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-southasia-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-southasia-night.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-seasia-dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-seasia-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/region-seasia-night.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/dhikr-morning.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/dhikr-evening.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/dhikr-prayer.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "learn-data.js",
+   "type": "application/javascript; charset=utf-8"
   }
  ],
  "ui": [
@@ -762,6 +850,7 @@
   "00c-bg-audio.js",
   "00d-qlocal.js",
   "00e-geo.js",
+  "00f-city-data.js",
   "00f-city.js",
   "core/00-boot.js",
   "core/01-adhkar.js",

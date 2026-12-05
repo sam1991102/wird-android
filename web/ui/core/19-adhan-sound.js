@@ -19,16 +19,54 @@
  const get=k=>db().then(d=>new Promise(res=>{const q=d.transaction("f").objectStore("f").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}));
  const put=(k,v)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction("f","readwrite");v==null?t.objectStore("f").delete(k):t.objectStore("f").put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)}));
  let url=null;const apply=b=>{const A=window.__ADHANS;if(!A)return;if(url){URL.revokeObjectURL(url);url=null}if(b){url=URL.createObjectURL(b.blob);A.custom={n:"صوتي: "+(b.name||"ملف من جهازي").replace(/\.[a-z0-9]+$/i,"").slice(0,28),u:url}}else delete A.custom;window.dispatchEvent(new Event("wird-adhan-sounds"))};
- get("adhan").then(b=>{apply(b);try{const S=JSON.parse(localStorage.getItem("wird-push")||"{}");if(S.sound==="custom"&&!b){S.sound="none";localStorage.setItem("wird-push",JSON.stringify(S))}}catch(e){}}).catch(()=>{});
+ const native=()=>window.__WIRD_NATIVE&&window.Capacitor?.Plugins?.WirdAdhan;
+ const encode=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(blob)});
+ async function upload(b){
+  const plugin=native();if(!plugin)return;
+  const before=await plugin.customAdhanStatus();if(before.id===b.nativeId){window.__wirdCustomAdhanReady=true;return}
+  const size=256*1024;
+  for(let offset=0;offset<b.blob.size;offset+=size){
+   const end=Math.min(offset+size,b.blob.size);
+   await plugin.saveCustomAdhanChunk({id:b.nativeId,offset,data:await encode(b.blob.slice(offset,end)),complete:end===b.blob.size});
+  }
+  window.__wirdCustomAdhanReady=true;
+ }
+ const soundId=()=>Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+ const rearm=()=>{if(native())window.__wirdPush?.sync(true).catch(function(){})};
+ let busy=false;
+ get("adhan").then(async b=>{
+  if(b&&native()){
+   if(!b.nativeId){b.nativeId=soundId();await put("adhan",b)}
+   try{await upload(b);rearm()}catch(error){window.__wirdCustomAdhanReady=false}
+  }
+  apply(b);try{const S=JSON.parse(localStorage.getItem("wird-push")||"{}");if(S.sound==="custom"&&!b){S.sound="none";var live=window.__wirdPush?.state();if(live)live.sound="none";localStorage.setItem("wird-push",JSON.stringify(S))}}catch(e){}}).catch(()=>{});
  const row=()=>{const ad=document.querySelector("#st-adhan");if(!ad||ad.querySelector(".cu-row"))return;const sel=ad.querySelector("#azSound");if(!sel)return;
   const has=()=>!!(window.__ADHANS&&__ADHANS.custom);const syncOpt=()=>{let o=sel.querySelector('option[value="custom"]');if(has()){if(!o){o=document.createElement("option");o.value="custom";sel.appendChild(o)}o.textContent=__ADHANS.custom.n}else if(o)o.remove()};syncOpt();
   try{const S=JSON.parse(localStorage.getItem("wird-push")||"{}");if(S.sound==="custom"&&has())sel.value="custom"}catch(e){}
   const r=document.createElement("div");r.className="st-row cu-row";r.innerHTML='<div class="st-l"><strong>صوت أذان من جهازك</strong><small class="cu-s">'+(has()?"تم إضافة: "+esc(__ADHANS.custom.n.replace(/^صوتي: /,"")):"اختر ملفًا صوتيًا من هاتفك (حتى ١٥ ميجا) ليُستخدم عند الأذان")+'</small></div><div class="st-c"><button type="button" class="btn btn-ghost btn-sm" data-cu="pick">'+(has()?"تغيير":"اختيار ملف")+'</button>'+(has()?'<button type="button" class="btn btn-ghost btn-sm" data-cu="del">حذف</button>':'')+'<input type="file" hidden></div>';
   const host=sel.closest(".st-row")||sel.parentElement;host.after(r);const inp=r.querySelector("input");
-  r.addEventListener("click",async e=>{const b=e.target.closest("[data-cu]");if(!b)return;if(b.dataset.cu==="pick")inp.click();else{const wc=sel.value==="custom";await put("adhan",null);apply(null);syncOpt();if(wc){sel.value="none";sel.dispatchEvent(new Event("change",{bubbles:true}))}r.remove();row();T("تم حذف الصوت")}});
-  inp.addEventListener("change",async()=>{const f=inp.files&&inp.files[0];if(!f)return;if(f.size>15*1024*1024){T("الملف أكبر من ١٥ ميجا");return}if(!/\.(mp3|m4a|aac|wav|ogg|oga|opus|mp4)$/i.test(f.name)&&!/^audio\//.test(f.type||"")){T("اختر ملفًا صوتيًا (MP3 أو M4A)");inp.value="";return}
+  r.addEventListener("click",async e=>{const b=e.target.closest("[data-cu]");if(!b||busy)return;
+   if(b.dataset.cu==="pick"){inp.click();return}
+   busy=true;b.disabled=true;
+   try{
+    if(native()){await native().removeCustomAdhan();window.__wirdCustomAdhanReady=false}
+    const wc=sel.value==="custom";await put("adhan",null);apply(null);syncOpt();
+    const live=window.__wirdPush?.state();if(live){Object.values(live.cfg||{}).forEach(config=>{if(config.sound==="custom")delete config.sound});try{localStorage.setItem("wird-push",JSON.stringify(live))}catch(error){}}
+    if(wc){sel.value="none";sel.dispatchEvent(new Event("change",{bubbles:true}))}else rearm();
+    r.remove();row();T("تم حذف الصوت");
+   }catch(error){T("تعذّر حذف الصوت")}finally{busy=false;b.disabled=false}});
+  inp.addEventListener("change",async()=>{const f=inp.files&&inp.files[0];if(!f||busy)return;if(f.size>15*1024*1024){T("الملف أكبر من ١٥ ميجا");return}if(!/\.(mp3|m4a|aac|wav|ogg|oga|opus|mp4)$/i.test(f.name)&&!/^audio\//.test(f.type||"")){T("اختر ملفًا صوتيًا (MP3 أو M4A)");inp.value="";return}
    const ok=await new Promise(res=>{const a=new Audio();const u2=URL.createObjectURL(f);a.preload="metadata";a.onloadedmetadata=()=>{URL.revokeObjectURL(u2);res(true)};a.onerror=()=>{URL.revokeObjectURL(u2);res(false)};a.src=u2});if(!ok){T("تعذّر تشغيل هذا الملف، جرّب ملف MP3");return}
-   try{const b={blob:f,name:f.name};await put("adhan",b);apply(b);syncOpt();sel.value="custom";sel.dispatchEvent(new Event("change",{bubbles:true}));r.remove();row();T("تم إضافة الصوت واختياره للأذان")}catch(x){T("تعذّر حفظ الملف")}})};
+   busy=true;r.querySelectorAll("button").forEach(button=>button.disabled=true);
+   let previous;
+   try{
+    previous=await get("adhan");
+    const b={blob:f,name:f.name,nativeId:soundId()};
+    await put("adhan",b);
+    try{await upload(b)}catch(error){await put("adhan",previous||null);throw error}
+    apply(b);syncOpt();sel.value="custom";sel.dispatchEvent(new Event("change",{bubbles:true}));
+    r.remove();row();T("تم حفظ الصوت واختياره للأذان");
+   }catch(error){T("تعذّر حفظ الصوت للأذان")}finally{busy=false;r.querySelectorAll("button").forEach(button=>button.disabled=false)}})};
  const esc=t=>String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[m]);
  row();__wOnDom(()=>{clearTimeout(row.t);row.t=setTimeout(row,150)});
 })();

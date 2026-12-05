@@ -10,7 +10,7 @@ window.__MUSHAF_IDX=[["سُورَةُ ٱلْفَاتِحَةِ","m",7],["سُو�
 const AR=__ar;
 const IDX=window.__MUSHAF_IDX||[];
 const norm=t=>t.replace(/[ً-ٰٟۖ-ۭـ]/g,"").replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/^سوره\s*/,"");
-const meta=()=>window.__qMeta||(window.__qMeta=fetch("/mushaf/meta.json").then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{window.__qMeta=null;throw e}));
+const meta=window.__loadMushafMeta;
 async function openSurahN(n,from,opt){
  let pg=0;try{const m=await meta();pg=m.p&&m.p[n-1]&&m.p[n-1][0]}catch(e){}
  if(!pg){typeof toast==="function"&&toast("تعذّر فتح السورة، تحقّق من الاتصال وأعد المحاولة");return}

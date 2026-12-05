@@ -5,14 +5,18 @@ const IDX=window.__MUSHAF_IDX||[];if(!IDX.length)return;
 const AR=__ar;
 const API=n=>"https://api.quran.com/api/v4/verses/by_page/"+n+"?words=true&word_fields=code_v2,line_number,page_number&fields=verse_key,juz_number&per_page=60&mushaf=1";
 const FONT=n=>"https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p"+n+".woff2";
-let META=null;const CACHE={},FONTS={};
-async function meta(){if(META)return;const r=await fetch("/mushaf/meta.json");if(!r.ok)throw Error("Quran index unavailable");META=await r.json()}
-async function data(n){if(CACHE[n])return CACHE[n];let j=null;
+const CACHE={},FONTS={},PENDING={};
+const meta=window.__loadMushafMeta;
+function data(n){
+ if(CACHE[n])return Promise.resolve(CACHE[n]);
+ return PENDING[n]||(PENDING[n]=fetchPage(n).finally(()=>{delete PENDING[n]}));
+}
+async function fetchPage(n){let j=null;
  /* داخل التطبيق: الصفحة من الملفات المضمّنة أولًا */
  if(window.__WIRD_NATIVE)try{const r=await fetch("/qdata/p/"+n+".json");if(r.ok){j=await r.json();if(j&&j.verses&&j.verses.length)return CACHE[n]=j}}catch(e){}
  try{const c=await caches.open("wird-mushaf-v1"),hit=await c.match(API(n));if(hit)j=await hit.json();else{const r=await fetch(API(n));if(!r.ok)throw 0;c.put(API(n),r.clone());j=await r.json()}}catch(e){const r=await fetch(API(n));j=await r.json()}
  return CACHE[n]=j}
-async function font(n){if(FONTS[n])return FONTS[n];const f=new FontFace("qcf"+n,(window.__WIRD_NATIVE?"url(/qdata/f/p"+n+".woff2) format(\"woff2\"),":"")+"url("+FONT(n)+")",{display:"block"});FONTS[n]=f.load().then(x=>{document.fonts.add(x);return x});return FONTS[n]}
+async function font(n){if(FONTS[n])return FONTS[n];const f=new FontFace("qcf"+n,(window.__WIRD_NATIVE?"url(/qdata/f/p"+n+".woff2) format(\"woff2\"),":"")+"url("+FONT(n)+")",{display:"block"});FONTS[n]=f.load().then(x=>{document.fonts.add(x);return x}).catch(e=>{delete FONTS[n];throw e});return FONTS[n]}
 const LAST="wird-mushaf-page";let cur=1,ov,busy=false,audio,curSura=1;
 const nm=s=>IDX[s-1][0].replace(/^سُورَةُ\s*/,"");
 function build(){ov=document.createElement("div");ov.className="mp";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","المصحف");ov.hidden=true;
@@ -39,13 +43,14 @@ function build(){ov=document.createElement("div");ov.className="mp";ov.setAttrib
  st.addEventListener("touchmove",e=>{if(e.touches.length===2&&pd){sx=null;const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);const z=Math.min(2.4,Math.max(1,pz*d/pd));if(Math.abs(z-getZ())>=.1){try{localStorage.setItem("wird-mp-zoom",Math.round(z*10)/10)}catch(_){}layout(ov.querySelector(".mp-page:not(.mp-out)"))}}},{passive:true});
  st.addEventListener("touchend",e=>{if(pd&&e.touches.length<2){pd=0;setZ(getZ())}});
  addEventListener("resize",()=>{if(!ov.hidden)layout(ov.querySelector(".mp-page:not(.mp-out)"))})}
-async function pageEl(n){const [j]=await Promise.all([data(n),font(n),n>1?font(1):0]);
+async function pageEl(n){const [j]=await Promise.all([data(n),font(n)]);
  /* الآية اللي بتبدأ في الصفحة اللي قبلها بترجع كاملة: نسيب كلمات الصفحة دي بس، وإلا كلمات الصفحة التانية بتطلع بحروف غلط في آخر الصفحة */
  const vs=j.verses.map(v=>({...v,words:v.words.filter(w=>w.page_number==null||+w.page_number===n)})).filter(v=>v.words.length);
  const L={};let first=null;for(const v of vs){const [s,a]=v.verse_key.split(":").map(Number);if(!first)first=[s,a,v.juz_number];
   for(const w of v.words){(L[w.line_number]=L[w.line_number]||[]).push({c:w.code_v2,s,a,end:w.char_type_name==="end"})}}
  const H={};for(const v of vs){const [s,a]=v.verse_key.split(":").map(Number);if(a!==1)continue;const ln=v.words[0].line_number;
   if(s===1||s===9){H[ln-1]={t:"h",s}}else{H[ln-1]={t:"b",s};H[ln-2]={t:"h",s}}}
+ if(n>1&&Object.values(H).some(x=>x.t==="b"))await font(1);
  const div=document.createElement("article");div.className="mp-page"+(n<=2?" mp-open":"");div.dataset.p=n;curSura=first[0];
  let h='<div class="mp-head"><span>'+nm(first[0])+'</span><span>الجزء '+AR(first[2])+'</span></div><div class="mp-lines" style="font-family:qcf'+n+'">';
  for(let i=1;i<=15;i++){if(L[i]){h+='<div class="mp-line">'+L[i].map(w=>'<span class="mp-w'+(w.end?' mp-e':'')+'" data-s="'+w.s+'" data-a="'+w.a+'">'+w.c+'</span>').join("")+'</div>'}
@@ -54,7 +59,10 @@ async function pageEl(n){const [j]=await Promise.all([data(n),font(n),n>1?font(1
   else if(n>2)h+='<div class="mp-line mp-empty"></div>'}
  h+='</div><div class="mp-num">'+AR(n)+'</div>';div.innerHTML=h;return div}
 function layout(p){if(!p)return;const box=p.querySelector(".mp-lines"),lines=[...box.querySelectorAll(".mp-line")];const W=box.clientWidth;
- const test=18;box.style.fontSize=test+"px";let maxw=1;lines.forEach(l=>{if(l.classList.contains("mp-sura")||l.classList.contains("mp-basm")||l.classList.contains("mp-empty"))return;l.style.justifyContent="center";const w=[...l.children].reduce((a,c)=>a+c.getBoundingClientRect().width,0);l._w=w;maxw=Math.max(maxw,w)});
+ const test=18;box.style.fontSize=test+"px";let maxw=1;
+ const wordLines=lines.filter(l=>!l.matches(".mp-sura,.mp-basm,.mp-empty"));
+ wordLines.forEach(l=>{l.style.justifyContent="center";l.style.gap="0"});
+ wordLines.forEach(l=>{const w=[...l.children].reduce((a,c)=>a+c.getBoundingClientRect().width,0);l._w=w;maxw=Math.max(maxw,w)});
  const head=p.querySelector(".mp-head").offsetHeight+p.querySelector(".mp-num").offsetHeight;const H=(p.classList.contains("mp-zoom")?ov.querySelector(".mp-stage").clientHeight-20:p.clientHeight)-head-26;const LH=1.85,rows=p.classList.contains("mp-open")?lines.length:15;
  let fs=Math.min(test*W*.985/maxw,H/(rows*LH));fs=Math.max(12,fs);box.style.fontSize=fs+"px";box.style.lineHeight=LH;
  lines.forEach(l=>{if(l._w==null)return;const natural=l._w*fs/test;l.style.justifyContent=(p.classList.contains("mp-open")||natural<W*.82)?"center":"space-between";l.style.gap=natural<W*.82?(fs*.25)+"px":"0"});mpZoom(p,fs)}
@@ -66,7 +74,7 @@ function label(){const it=CACHE[cur].verses[0];const [s]=it.verse_key.split(":")
  ov.querySelectorAll(".mp-edge.mp-prev,[data-m=prev]").forEach(b=>b.disabled=cur<=1);ov.querySelectorAll("[data-m=next]").forEach(b=>b.disabled=cur>=604)}
 async function go(n,dir){if(busy||n<1||n>604||n===cur&&ov.querySelector(".mp-page"))return;busy=true;const book=ov.querySelector(".mp-book"),old=book.querySelector(".mp-page");
  ov.classList.add("mp-loading");let el;try{el=await pageEl(n)}catch(e){busy=false;ov.classList.remove("mp-loading");typeof toast==="function"&&toast("تعذّر تحميل الصفحة. المصحف يحتاج اتصالًا بالإنترنت أول مرة.");return}
- ov.classList.remove("mp-loading");cur=n;book.prepend(el);layout(el);label();setTimeout(()=>{[n+1,n+2,n-1].forEach(x=>{if(x>=1&&x<=604){data(x).catch(()=>{});font(x).catch(()=>{})}})},800);if(pl.on)startPage();
+ ov.classList.remove("mp-loading");cur=n;book.prepend(el);layout(el);label();if(pl.on)startPage();
  if(old&&dir&&__wMotionEnabled()){old.classList.add("mp-out",dir>0?"mp-turn-next":"mp-turn-prev");old.style.zIndex=2;await new Promise(r=>setTimeout(r,520))}
  if(old)old.remove();busy=false;
  [n+1,n-1].forEach(k=>{if(k>=1&&k<=604){data(k).catch(()=>{});font(k).catch(()=>{})}})}
@@ -88,7 +96,7 @@ window.__openPage=open;
 async function openAyah(s,a,from){
  try{
   if(!Number.isInteger(s)||!Number.isInteger(a)||s<1||a<1)return false;
-  await meta();const n=META.p?.[s-1]?.[a-1];
+  const m=await meta(),n=m.p?.[s-1]?.[a-1];
   if(!n)return false;
   await open(n,from);
   const words=ov.querySelectorAll('.mp-page:not(.mp-out) .mp-w[data-s="'+s+'"][data-a="'+a+'"]');
@@ -99,7 +107,7 @@ async function openAyah(s,a,from){
 }
 window.__openAyah=openAyah;
 document.addEventListener("click",async e=>{const ix=e.target.closest(".mushaf-index");if(!ix)return;const b=e.target.closest(".mi-list [data-n],.mi-last");if(!b)return;e.preventDefault();e.stopImmediatePropagation();
- await meta();const n=b.classList.contains("mi-last")?(+localStorage.getItem(LAST)||META.p[+b.dataset.n-1][0]):META.p[+b.dataset.n-1][0];ix.hidden=true;open(n,b)},true);
+ const m=await meta(),n=b.classList.contains("mi-last")?(+localStorage.getItem(LAST)||m.p[+b.dataset.n-1][0]):m.p[+b.dataset.n-1][0];ix.hidden=true;open(n,b)},true);
 document.addEventListener("click",async e=>{const r=e.target.closest(".mi-hits [data-s]");if(!r)return;e.preventDefault();e.stopImmediatePropagation();
  const index=r.closest(".mushaf-index");
  if(await openAyah(+r.dataset.s,+r.dataset.a,r)){if(index)index.hidden=true}

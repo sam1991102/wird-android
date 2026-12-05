@@ -11,11 +11,11 @@ function plan(k){const d=Math.max(0,dayIdx()-k.d0),span=TOT-k.sp+1;
  const endFor=i=>Math.min(TOT,k.sp-1+Math.ceil(span*(i+1)/k.days));
  const target=endFor(Math.min(d,k.days-1));const from=k.pos+1,to=Math.max(from,target);
  return {d,dayNo:Math.min(d+1,k.days),left:Math.max(0,k.days-d),target,from:Math.min(from,TOT),to:Math.min(to,TOT),pct:Math.round((k.pos-k.sp+1)/span*100),ahead:k.pos>=target,endFor,done:k.pos>=TOT}}
-window.__khatmaEvents=days=>{const k=load();if(!k||k.pos>=TOT)return[];const out=[],p=plan(k);
+window.__khatmaEvents=days=>{const k=load();if(!k||k.pos>=TOT)return[];const out=[],p=plan(k),reminderPlan={d0:k.d0,sp:k.sp,days:k.days,pos:k.pos};
  for(let i=0;i<days;i++){let d;try{d=prayerDay(i)}catch(e){break}const {t,L}=d,base=Date.UTC(L.y,L.m-1,L.d);const di=Math.floor(base/864e5)-k.d0;if(di<0||di>=k.days)continue;
   const prevEnd=di===0?k.sp-1:p.endFor(di-1),end=p.endFor(di),from=Math.max(prevEnd+1,i===0?k.pos+1:prevEnd+1);if(from>TOT||from>end)continue;
-  out.push({t:Math.round(base+(t.fajr+0.75-L.off)*3600e3),title:"وِرد الختمة اليوم",body:"من صفحة "+ar(from)+" إلى "+ar(Math.max(from,end)),tag:"khatma",url:"/#mushaf"});
-  if(t.isha)out.push({t:Math.round(base+(t.isha+0.5-L.off)*3600e3),title:"باقي من وِرد الختمة",body:"لم تُتم وِرد اليوم بعد: "+ar(end-from+1)+" صفحة، من صفحة "+ar(from)+" إلى "+ar(Math.max(from,end)),tag:"khatma-eve",url:"/#mushaf"})}
+  out.push({t:Math.round(base+(t.fajr+0.75-L.off)*3600e3),title:"وِرد الختمة اليوم",body:"من صفحة "+ar(from)+" إلى "+ar(Math.max(from,end)),tag:"khatma",plan:reminderPlan,url:"/#mushaf"});
+  if(t.isha)out.push({t:Math.round(base+(t.isha+0.5-L.off)*3600e3),title:"باقي من وِرد الختمة",body:"لم تُتم وِرد اليوم بعد: "+ar(end-from+1)+" صفحة، من صفحة "+ar(from)+" إلى "+ar(Math.max(from,end)),tag:"khatma-eve",plan:reminderPlan,url:"/#mushaf"})}
  return out};
 const resync=()=>{try{window.__wirdPush&&__wirdPush.sync(true)}catch(e){}};
 /* واجهة */

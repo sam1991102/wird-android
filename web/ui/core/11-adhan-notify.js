@@ -106,17 +106,29 @@ navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{
 const html=()=>`<section class="st-sec" id="st-adhan"><h2>الأذان</h2>
 <div id="azReady"></div>
 <div class="az-more" id="azMore">
-<div class="st-row"><div class="st-l"><strong>الصوت الافتراضي</strong><small>يُشغَّل عند دخول الوقت والتطبيق مفتوح، أو عند فتح الإشعار</small></div><div class="st-c az-snd"><select id="azSound">${Object.entries(ADHANS).map(([k,v])=>`<option value="${k}" ${S.sound===k?"selected":""}>${v.n}</option>`).join("")}</select><button type="button" class="btn btn-ghost btn-sm" id="azPrev">استماع</button></div></div>
+<div class="st-row az-sound-row"><div class="st-l"><label for="azSound"><strong>صوت الأذان</strong></label><small id="azSoundHelp">${window.__WIRD_NATIVE?"يستخدم وِرد الصوت المختار عند دخول وقت الصلاة، حتى والتطبيق في الخلفية إذا سمح أندرويد.":"يُشغَّل الصوت داخل وِرد أو عند فتح التنبيه."}</small></div><div class="st-c az-snd"><select id="azSound" aria-describedby="azSoundHelp">${Object.entries(ADHANS).map(([k,v])=>`<option value="${k}" ${S.sound===k?"selected":""}>${v.n}</option>`).join("")}</select><button type="button" class="btn btn-ghost btn-sm" id="azPrev">استمع</button></div></div>
 <div class="st-row"><div class="st-l"><strong>الأذان داخل التطبيق</strong></div><div class="st-c"><label class="az-chip"><input type="checkbox" data-o="inapp" ${S.inapp?"checked":""}><span>شاشة الأذان عند دخول الوقت</span></label></div></div>
-<div class="st-row"><div class="st-l"><strong>تجربة</strong></div><div class="st-c"><button type="button" class="btn btn-ghost btn-sm" id="azTest">إرسال تنبيه تجريبي</button></div></div>
-<p class="az-note">صوت الإشعار نفسه هو صوت تنبيهات جهازك؛ أما الأذان الكامل فيُشغَّل داخل وِرد. </p>
+<div class="st-row"><div class="st-l"><strong>اختبار الإشعار</strong><small id="azTestHelp">${window.__WIRD_NATIVE?"جرّب ظهور الإشعار على جهازك من غير تشغيل صوت الأذان.":"أرسل إشعارًا لتجرّب ظهوره على جهازك."}</small></div><div class="st-c"><button type="button" class="btn btn-ghost btn-sm" id="azTest" aria-describedby="azTestHelp">إرسال إشعار تجريبي</button></div></div>
 </div></section>`;
 function paint(sec){
   /* الحالة والتفعيل والخطوات الناقصة كلها في بطاقة «جاهزية الأذان» (43-ready.js) — نفس قائمة معالج الإعداد */
-  const rd=sec.querySelector("#azReady");if(rd&&window.__wirdReady&&!rd.dataset.rdyOn)__wirdReady.card(rd,{off:true});
-  const ok=S.on&&supported&&Notification.permission==="granted";
+  const rd=sec.querySelector("#azReady");
+  if(rd&&window.__wirdReady&&!rd.dataset.rdyOn)__wirdReady.card(rd,{off:true,onUpdate:()=>updateTest(sec)});
+  updateTest(sec);
+}
+function updateTest(sec){
+  const ok=window.__WIRD_NATIVE?window.__wirdReady?.canNotify():S.on&&supported&&Notification.permission==="granted";
   sec.querySelector("#azTest").disabled=!ok;
 }
+function updateSound(sec){
+  const select=sec.querySelector("#azSound");
+  if(ADHANS[S.sound]&&Array.from(select.options).some(option=>option.value===S.sound))select.value=S.sound;
+  sec.querySelector("#azPrev").disabled=!ADHANS[select.value]?.u;
+}
+window.addEventListener("wird-adhan-sounds",()=>{
+  const sec=document.getElementById("st-adhan");
+  if(sec)updateSound(sec);
+});
 const repaint=()=>{const sec=document.getElementById("st-adhan");sec&&paint(sec)};
 window.__wirdReady&&__wirdReady.on(repaint);
 function inject(){
@@ -124,14 +136,14 @@ function inject(){
   const body=ov.querySelector(".st-body");if(!body)return;
   body.insertAdjacentHTML("afterbegin",html());
   const tabs=ov.querySelector(".st-tabs");tabs&&tabs.insertAdjacentHTML("afterbegin",'<a href="#st-adhan">الأذان</a>');
-  const sec=body.querySelector("#st-adhan");paint(sec);
+  const sec=body.querySelector("#st-adhan");paint(sec);updateSound(sec);
   const changed=()=>{save(S);if(S.on)sync(true).catch(()=>{})};
   sec.addEventListener("change",e=>{const el=e.target;
     if(el.dataset.o){S[el.dataset.o]=el.checked?1:0;changed()}
-    else if(el.id==="azSound"){S.sound=el.value;save(S)}});
+    else if(el.id==="azSound"){S.sound=el.value;changed();updateSound(sec)}});
   sec.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
-    if(b.id==="azTest"){b.disabled=true;try{await sync(true);const sub=await getSub(false);const r=await fetch("/api/push/test",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:sub&&sub.endpoint})}).then(r=>r.json());toast(r.ok?"أُرسل التنبيه — سيصلك خلال ثوانٍ":"تعذّر الإرسال")}catch(err){toast("تعذّر الإرسال")}b.disabled=false}
-    if(b.id==="azPrev"){const k=(document.getElementById("azSound")||{}).value||S.sound,src=(ADHANS[k]||{}).u;if(!src){toast("اختر صوتًا أولًا");return}if(!window.__pv){const p=window.__pv=new Audio();p.preload="auto";p.addEventListener("playing",()=>{const x=document.getElementById("azPrev");if(x){x.textContent="إيقاف";x.disabled=false}});p.addEventListener("waiting",()=>{const x=document.getElementById("azPrev");if(x&&!p.paused)x.textContent="جارٍ التحميل…"});const rs=()=>{const x=document.getElementById("azPrev");if(x){x.textContent="استماع";x.disabled=false}};p.addEventListener("pause",rs);p.addEventListener("ended",rs);p.addEventListener("error",()=>{rs();toast("تعذّر التشغيل، تأكد من الاتصال بالإنترنت")})}const p=window.__pv;if(!p.paused&&p.dataset.k===k){p.pause();return}p.pause();p.dataset.k=k;p.src=src;b.textContent="جارٍ التحميل…";p.play().catch(e=>{if(e&&e.name!=="AbortError"){b.textContent="استماع";toast("تعذّر التشغيل")}})}
+    if(b.id==="azTest"){b.disabled=true;try{if(window.__WIRD_NATIVE){await window.Capacitor.Plugins.WirdAdhan.testNotification();toast("أُرسل الإشعار التجريبي");return}await sync(true);const sub=await getSub(false);const r=await fetch("/api/push/test",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:sub&&sub.endpoint})}).then(r=>r.json());toast(r.ok?"أُرسل التنبيه — سيصلك خلال ثوانٍ":"تعذّر الإرسال")}catch(err){toast("تعذّر إرسال الإشعار")}finally{updateTest(sec)}}
+    if(b.id==="azPrev"){const k=(document.getElementById("azSound")||{}).value||S.sound,src=(ADHANS[k]||{}).u;if(!src){toast("اختر صوتًا أولًا");return}if(!window.__pv){const p=window.__pv=new Audio();p.preload="auto";p.addEventListener("playing",()=>{const x=document.getElementById("azPrev");if(x){x.textContent="إيقاف";x.disabled=false}});p.addEventListener("waiting",()=>{const x=document.getElementById("azPrev");if(x&&!p.paused)x.textContent="جارٍ التحميل…"});const rs=()=>{const x=document.getElementById("azPrev");if(x){x.textContent="استمع";x.disabled=false}};p.addEventListener("pause",rs);p.addEventListener("ended",rs);p.addEventListener("error",()=>{rs();toast("تعذّر التشغيل، تأكد من الاتصال بالإنترنت")})}const p=window.__pv;if(!p.paused&&p.dataset.k===k){p.pause();return}p.pause();p.dataset.k=k;p.src=src;b.textContent="جارٍ التحميل…";p.play().catch(e=>{if(e&&e.name!=="AbortError"){b.textContent="استمع";toast("تعذّر التشغيل")}})}
   });
 }
 new MutationObserver(()=>inject()).observe(document.body,{childList:true,subtree:false});

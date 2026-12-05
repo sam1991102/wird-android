@@ -37,16 +37,4 @@ if(ib&&!standalone){let native=false;window.addEventListener("beforeinstallpromp
  ib.addEventListener("click",e=>{if(!native){e.stopImmediatePropagation();guide()}},true);
  if(ios||matchMedia("(max-width:760px)").matches)ib.hidden=false}
 
-/* ===== نسخة احتياطية ===== */
-const st=document.getElementById("stats");
-if(st){const w=document.createElement("div");w.className="backup";w.innerHTML='<div><strong>نسخة احتياطية</strong><p class="muted small">احفظ وِردك وتقدّمك وإعداداتك في ملف، واسترجعها على أي جهاز. لا يُرفع شيء إلى أي خادم.</p></div><div class="backup-btns"><button type="button" class="btn btn-ghost" id="bkOut">تنزيل النسخة</button><button type="button" class="btn btn-ghost" id="bkIn">استرجاع من ملف</button><input type="file" accept="application/json,.json" id="bkFile" hidden></div>';st.append(w);
- const msg=m=>typeof toast==="function"?toast(m):alert(m);
- document.getElementById("bkOut").onclick=()=>{const data={app:"wird",v:1,date:new Date().toISOString(),data:{}};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("wird-"))data.data[k]=localStorage.getItem(k)}
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download="wird-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.append(a);a.click();a.remove();msg("تم تنزيل النسخة الاحتياطية")};
- const fi=document.getElementById("bkFile");document.getElementById("bkIn").onclick=()=>fi.click();
- fi.onchange=async()=>{const f=fi.files[0];fi.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=="wird"||!j.data)throw 0;
-  if(!(await (window.__wConfirm?__wConfirm:function(m){return Promise.resolve(confirm(m))})("استرجاع النسخة الاحتياطية؟\nسيُستبدل تقدّمك الحالي بما في الملف.",{ok:"استرجاع",danger:true})))return;
-  Object.keys(localStorage).filter(k=>k.startsWith("wird-")).forEach(k=>localStorage.removeItem(k));for(const k in j.data)if(k.startsWith("wird-"))localStorage.setItem(k,j.data[k]);
-  window.__wReaderState.syncBackup();
-  msg("تم الاسترجاع، جارٍ إعادة التحميل…");setTimeout(()=>location.reload(),900)}catch(e){msg("الملف غير صالح. اختر ملف نسخة وِرد الاحتياطية.")}}}
 })();

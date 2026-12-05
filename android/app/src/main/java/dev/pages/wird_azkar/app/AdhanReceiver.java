@@ -49,11 +49,13 @@ public class AdhanReceiver extends BroadcastReceiver {
         JSONObject ev;
         try { ev = new JSONObject(raw); } catch (Exception e) { return; }
         String kind = ev.optString("kind", "notif");
-        WirdWidget.refreshAll(c);
+        try { WirdWidget.refreshAll(c); } catch (IllegalStateException ignored) { /* Before unlock. */ }
         AdhanStore.extendIfNeeded(c);
         if (kind.equals("dhikr")) { WNotify.dhikr(c, ev, raw); return; }
-        boolean quiet = kind.equals("adhan") && AdhanStore.respectSilent(c) && AdhanStore.phoneSilent(c);
-        if (!quiet && (kind.equals("adhan") || kind.equals("alarm"))) {
+        boolean alarm = kind.equals("alarm");
+        boolean adhan = kind.equals("adhan") || ev.optString("tag").startsWith("adhan-");
+        boolean quiet = adhan && AdhanStore.respectSilent(c) && AdhanStore.phoneSilent(c);
+        if (!quiet && (alarm || kind.equals("adhan"))) {
             Intent svc = new Intent(c, AdhanService.class);
             svc.putExtra("ev", raw);
             try {
@@ -70,7 +72,8 @@ public class AdhanReceiver extends BroadcastReceiver {
         open.setData(Uri.parse(AdhanStore.absolute(ev.optString("url", "/"))));
         PendingIntent pi = PendingIntent.getActivity(c, ev.optInt("id", 1), open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        NotificationCompat.Builder b = new NotificationCompat.Builder(c, AdhanStore.CH_GENERAL)
+        String channel = alarm ? AdhanStore.CH_ALARM : adhan ? AdhanStore.CH_ADHAN : AdhanStore.CH_GENERAL;
+        NotificationCompat.Builder b = new NotificationCompat.Builder(c, channel)
                 .setSmallIcon(R.drawable.ic_stat_wird)
                 .setContentTitle(ev.optString("title", "وِرد"))
                 .setContentText(ev.optString("body", ""))
@@ -78,10 +81,11 @@ public class AdhanReceiver extends BroadcastReceiver {
                 .setColor(0xFFC49A4B)
                 .setLargeIcon(WNotify.largeIcon(c, ev))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setCategory(alarm ? NotificationCompat.CATEGORY_ALARM : NotificationCompat.CATEGORY_REMINDER)
                 .setAutoCancel(true)
                 .setContentIntent(pi)
                 .addAction(0, "ذكّرني بعد ١٥ دقيقة", WNotify.laterIntent(c, raw, ev.optInt("id", 1)));
+        if (adhan || alarm) b.setSilent(true);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         nm.notify(ev.optInt("id", 1), b.build());
     }

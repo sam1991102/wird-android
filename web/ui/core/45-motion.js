@@ -3,6 +3,8 @@
   بيتقفل لوحده مع «تقليل الحركة» أو لو المتصفح مش بيدعمه، فيرجع للتبديل العادي. */
 var R=document.documentElement;
 var orig=window.__setView;if(typeof orig!=="function"||!document.startViewTransition)return;
+/* على WebView التنقل مباشر، وحركة الأيقونات بتفضل حسب إعداد المظهر. */
+if(window.__WIRD_NATIVE)return;
 function idx(v){var a=[].slice.call(document.querySelectorAll(".bottom-nav [data-tab]")).map(function(x){return x.dataset.tab});var i=a.indexOf(v);return i<0?0:i}
 window.__setView=function(v,top){
  if(R.dataset.view===v||!__wMotionEnabled()||document.hidden)return orig.apply(this,arguments);

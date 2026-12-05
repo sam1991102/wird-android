@@ -27,7 +27,7 @@ function page(){tools();gear();order()}
 
 /* ===== صفحة الإعدادات ===== */
 var pg=null;
-function methodOpts(){var auto=__nearMethod(P.lat,P.lng);
+function methodOpts(){var auto=__prayerAutoMethod();
  return'<option value="auto"'+(P.mUser?"":" selected")+'>تلقائي حسب موقعك — '+(METHOD_NAMES[auto]||"")+'</option>'+Object.keys(METHOD_NAMES).map(function(k){return'<option value="'+k+'"'+(P.mUser&&P.method===k?" selected":"")+'>'+METHOD_NAMES[k]+'</option>'}).join("")}
 function iqOpts(v){return[0,5,10,15,20,25,30,35,40].map(function(m){return'<option value="'+m+'"'+(m===v?" selected":"")+'>'+(m?ar(m)+" د":"بدون")+'</option>'}).join("")}
 function adjV(k){var v=+((P.adj||{})[k])||0;return(v>0?"+":v<0?"−":"")+ar(Math.abs(v))}
@@ -51,7 +51,7 @@ function onClick(e){var b=e.target.closest("[data-a]");if(!b||b.tagName==="SELEC
  else if(a==="reset"){P.adj={};save()}
  else if(a==="notif")window.__openNotif&&__openNotif()}
 function onChange(e){var t=e.target,a=t.dataset.a;
- if(a==="method"){if(t.value==="auto"){P.mUser=0;P.method=__nearMethod(P.lat,P.lng)}else{P.mUser=1;P.method=t.value}save()}
+ if(a==="method"){if(t.value==="auto"){P.mUser=0;P.method=__prayerAutoMethod()}else{P.mUser=1;P.method=t.value}save()}
  else if(a==="iq"&&window.__iqama){var o=__iqama.get();o[t.dataset.p]=+t.value;__iqama.set(o)}}
 window.__openPrayerSettings=function(){if(pg&&pg.el.isConnected)return pg;
  pg=__wPage({title:"إعدادات المواقيت",sub:"الموقع وطريقة الحساب والإقامة",cls:"sh-page pt-set",onClose:function(){pg=null}});
@@ -61,7 +61,7 @@ window.addEventListener("wird-prayer",draw);
 /* الشروق مش صلاة: نشيل أي تعديل قديم عليه */
 if(P.adj&&+P.adj.sunrise){P.adj=Object.assign({},P.adj);delete P.adj.sunrise;savePrayer()}
 /* التلقائي: لو المستخدم ما اختارش طريقة بنفسه، الطريقة تمشي مع الموقع */
-window.addEventListener("wird-prayer",function(){if(!P.mUser&&typeof P.lat==="number"){var m=__nearMethod(P.lat,P.lng);if(m!==P.method){P.method=m;savePrayer()}}});
+window.addEventListener("wird-prayer",function(){if(!P.mUser&&typeof P.lat==="number"){var m=__prayerAutoMethod();if(m!==P.method){P.method=m;savePrayer()}}});
 
 page();__wOnDom(page);
 })();

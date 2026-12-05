@@ -50,6 +50,7 @@ public final class AdhanStore {
     static final String CH_DHIKR = "wird_dhikr_v1";
     static final String CH_DHIKR_QUIET = "wird_dhikr_quiet_v1";
     static final String BASE = "https://wird-azkar.pages.dev";
+    static final String CUSTOM_SOUND = "/__wird_custom_adhan";
 
     private AdhanStore() {}
 
@@ -166,20 +167,22 @@ public final class AdhanStore {
         } catch (Exception ignored) {}
 
         JSONArray events = load(c);
+        java.util.List<JSONObject> upcoming = new java.util.ArrayList<>();
         JSONArray armed = new JSONArray();
         long now = System.currentTimeMillis();
-        int count = 0;
         for (int k = 0; k < events.length(); k++) {
-            JSONObject ev = events.optJSONObject(k);
-            if (ev == null) continue;
+            JSONObject event = events.optJSONObject(k);
+            if (event != null && event.optLong("t", 0) > now) upcoming.add(event);
+        }
+        upcoming.sort(java.util.Comparator.comparing((JSONObject event) -> !isAlarmClock(event))
+                .thenComparingLong(event -> event.optLong("t")));
+        int count = 0;
+        for (JSONObject ev : upcoming) {
+            if (count >= MAX_ARMED) break;
             long t = ev.optLong("t", 0);
-            if (t <= now) continue;
-            int req = ev.optInt("id", k + 1);
+            int req = ev.optInt("id", count + 1);
             PendingIntent pi = fireIntent(c, req, ev);
-            String kind = ev.optString("kind", "notif");
-            boolean loud = kind.equals("adhan") || kind.equals("alarm");
-            /* أندرويد بيقفل التطبيق لو عدّى ٥٠٠ منبّه: بعد ٤٠٠ نسيب التذكيرات ونكمّل الأذان والمنبّه بس */
-            if (count >= MAX_ARMED && !loud) continue;
+            boolean loud = isAlarmClock(ev);
             try {
                 if (loud && canExact(c)) {
                     Intent open = new Intent(c, MainActivity.class);
@@ -206,6 +209,11 @@ public final class AdhanStore {
         return count;
     }
 
+    private static boolean isAlarmClock(JSONObject event) {
+        String kind = event.optString("kind");
+        return "adhan".equals(kind) || "alarm".equals(kind);
+    }
+
     static void snooze(Context c, JSONObject ev, int minutes) {
         try {
             JSONObject copy = new JSONObject(ev.toString());
@@ -230,9 +238,15 @@ public final class AdhanStore {
 
     static File soundFile(Context c, String url) {
         if (url == null || url.isEmpty()) return null;
+        if ((BASE + CUSTOM_SOUND).equals(url)) return customSound(c);
         File dir = new File(c.getFilesDir(), "adhan");
         if (!dir.exists()) dir.mkdirs();
         return new File(dir, sha1(url) + ".mp3");
+    }
+
+    static File customSound(Context c) {
+        Context storage = Build.VERSION.SDK_INT >= 24 ? c.createDeviceProtectedStorageContext() : c;
+        return new File(storage.getFilesDir(), "custom-adhan.audio");
     }
 
     /** Downloads every distinct sound used by the schedule (runs on a background thread). */
@@ -242,7 +256,7 @@ public final class AdhanStore {
             JSONObject ev = events.optJSONObject(k);
             if (ev == null) continue;
             String s = ev.optString("sound", "");
-            if (s.isEmpty() || !seen.add(s)) continue;
+            if (s.isEmpty() || (BASE + CUSTOM_SOUND).equals(absolute(s)) || !seen.add(s)) continue;
             File f = soundFile(c, absolute(s));
             if (f != null && f.exists() && f.length() > 10_000) continue;
             download(absolute(s), f);
@@ -295,19 +309,23 @@ public final class AdhanStore {
     /** لو قاربت مواعيد الأذان/المنبه المخزّنة على الانتهاء، يولّد ١٤ يومًا إضافية بنفس نمط آخر أسبوع ومن حساب المواقيت المحلي. */
     static synchronized void extendIfNeeded(Context c) {
         try {
+            if (Build.VERSION.SDK_INT >= 24 && !c.getSystemService(android.os.UserManager.class).isUserUnlocked()) return;
             JSONArray events = load(c);
             JSONObject P = WidgetData.prayer(c);
             java.util.TimeZone tz = java.util.TimeZone.getTimeZone(P.optString("tz", "Asia/Riyadh"));
             long now = System.currentTimeMillis(), maxT = 0;
+            boolean remindersAdded = ReminderSchedule.extend(events, P, now);
             for (int k = 0; k < events.length(); k++) {
                 JSONObject ev = events.optJSONObject(k);
                 if (ev == null) continue;
                 String kind = ev.optString("kind");
                 if (kind.equals("adhan") || kind.equals("alarm")) maxT = Math.max(maxT, ev.optLong("t", 0));
             }
-            if (maxT == 0 || maxT - now > 5L * 86400000L) return; // لا يوجد أذان مفعّل، أو ما زال الرصيد كافيًا
             long today = dayNum(now, tz), last = dayNum(maxT, tz);
-            if (last < today - 30) return; // بيانات قديمة جدًا: ننتظر فتح التطبيق
+            if (maxT == 0 || maxT - now > 5L * 86400000L || last < today - 30) {
+                if (remindersAdded) persistExtension(c, events, today, tz);
+                return;
+            }
             JSONArray out = new JSONArray();
             for (int k = 0; k < events.length(); k++) { // نحتفظ بآخر ٨ أيام فقط كقالب + القادم
                 JSONObject ev = events.optJSONObject(k);
@@ -338,9 +356,18 @@ public final class AdhanStore {
                     out.put(cp);
                 }
             }
-            save(c, out);
-            armAll(c);
+            persistExtension(c, out, today, tz);
         } catch (Exception ignored) {}
+    }
+
+    private static void persistExtension(Context c, JSONArray events, long today, java.util.TimeZone zone) {
+        JSONArray kept = new JSONArray();
+        for (int i = 0; i < events.length(); i++) {
+            JSONObject event = events.optJSONObject(i);
+            if (event != null && dayNum(event.optLong("t"), zone) >= today - 8) kept.put(event);
+        }
+        save(c, kept);
+        armAll(c);
     }
 
     static boolean respectSilent(Context c) { return prefs(c).getBoolean("respectSilent", false); }

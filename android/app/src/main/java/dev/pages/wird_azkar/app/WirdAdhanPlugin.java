@@ -1,6 +1,8 @@
 package dev.pages.wird_azkar.app;
 
 import android.Manifest;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -10,6 +12,7 @@ import android.os.PowerManager;
 import android.provider.Settings;
 
 import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
@@ -21,6 +24,8 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import org.json.JSONArray;
+import java.io.File;
+import java.io.FileOutputStream;
 
 /**
  * JS API (window.Capacitor.Plugins.WirdAdhan):
@@ -31,10 +36,78 @@ import org.json.JSONArray;
  */
 @CapacitorPlugin(name = "WirdAdhan")
 public class WirdAdhanPlugin extends Plugin {
+    private static final long MAX_CUSTOM_SOUND = 15L * 1024 * 1024;
+    private String customUpload;
 
     @Override
     public void load() {
         AdhanStore.ensureChannels(getContext());
+    }
+
+    @PluginMethod
+    public void customAdhanStatus(PluginCall call) {
+        JSObject result = new JSObject();
+        String id = AdhanStore.customSound(getContext()).isFile()
+                ? AdhanStore.prefs(getContext()).getString("customSoundId", "") : "";
+        result.put("id", id);
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public synchronized void saveCustomAdhanChunk(PluginCall call) {
+        String id = call.getString("id", "");
+        int offset = call.getInt("offset", -1);
+        String encoded = call.getString("data", "");
+        if (!id.matches("[a-zA-Z0-9_-]{1,80}") || offset < 0 || offset >= MAX_CUSTOM_SOUND
+                || encoded.isEmpty() || encoded.length() > 350_000) {
+            call.reject("Invalid custom audio chunk");
+            return;
+        }
+        File active = AdhanStore.customSound(getContext());
+        File staged = new File(active.getParentFile(), "custom-adhan.upload");
+        try {
+            byte[] bytes = android.util.Base64.decode(encoded, android.util.Base64.DEFAULT);
+            if (offset + bytes.length > MAX_CUSTOM_SOUND || bytes.length == 0) throw new java.io.IOException("Audio size");
+            if (offset == 0) customUpload = id;
+            else if (!id.equals(customUpload) || staged.length() != offset) throw new java.io.IOException("Audio upload order");
+            boolean complete = Boolean.TRUE.equals(call.getBoolean("complete", false));
+            try (FileOutputStream out = new FileOutputStream(staged, offset > 0)) {
+                out.write(bytes);
+                if (complete) out.getFD().sync();
+            }
+            if (complete) {
+                android.media.MediaMetadataRetriever reader = new android.media.MediaMetadataRetriever();
+                try {
+                    reader.setDataSource(staged.getAbsolutePath());
+                    if (!"yes".equals(reader.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO)))
+                        throw new java.io.IOException("File has no audio");
+                } finally {
+                    reader.release();
+                }
+                if (!staged.renameTo(active)) throw new java.io.IOException("Audio file could not be saved");
+                if (!AdhanStore.prefs(getContext()).edit().putString("customSoundId", id).commit())
+                    throw new java.io.IOException("Audio identity could not be saved");
+                customUpload = null;
+            }
+            call.resolve();
+        } catch (Exception error) {
+            if (id.equals(customUpload)) {
+                staged.delete();
+                customUpload = null;
+            }
+            call.reject("Could not save custom audio", error);
+        }
+    }
+
+    @PluginMethod
+    public synchronized void removeCustomAdhan(PluginCall call) {
+        File file = AdhanStore.customSound(getContext());
+        if (file.exists() && !file.delete()) {
+            call.reject("Could not remove custom audio");
+            return;
+        }
+        AdhanStore.prefs(getContext()).edit().remove("customSoundId").apply();
+        call.resolve();
     }
 
     @PluginMethod
@@ -61,6 +134,7 @@ public class WirdAdhanPlugin extends Plugin {
         Context c = getContext();
         JSObject r = new JSObject();
         r.put("notifications", NotificationManagerCompat.from(c).areNotificationsEnabled());
+        r.put("adhanChannel", adhanChannelEnabled(c));
         r.put("exact", AdhanStore.canExact(c));
         PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
         r.put("battery", Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(c.getPackageName()));
@@ -71,6 +145,13 @@ public class WirdAdhanPlugin extends Plugin {
         r.put("sdk", Build.VERSION.SDK_INT);
         try { r.put("version", c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName); } catch (Exception ignored) {}
         call.resolve(r);
+    }
+
+    private static boolean adhanChannelEnabled(Context c) {
+        if (Build.VERSION.SDK_INT < 26) return true;
+        NotificationManager manager = c.getSystemService(NotificationManager.class);
+        NotificationChannel channel = manager.getNotificationChannel(AdhanStore.CH_ADHAN);
+        return channel != null && channel.getImportance() != NotificationManager.IMPORTANCE_NONE;
     }
 
     /** أندرويد ١٤+: صفحة السماح بعرض منبّه الفجر على الشاشة كلها. */
@@ -163,11 +244,46 @@ public class WirdAdhanPlugin extends Plugin {
 
     @PluginMethod
     public void openChannelSettings(PluginCall call) {
-        Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
-        i.putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName());
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        getContext().startActivity(i);
-        call.resolve();
+        Context c = getContext();
+        Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + c.getPackageName()));
+        if (Build.VERSION.SDK_INT >= 26) {
+            boolean adhan = Boolean.TRUE.equals(call.getBoolean("adhan", false));
+            i.setAction(adhan ? Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS : Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            i.setData(null);
+            i.putExtra(Settings.EXTRA_APP_PACKAGE, c.getPackageName());
+            if (adhan) i.putExtra(Settings.EXTRA_CHANNEL_ID, AdhanStore.CH_ADHAN);
+        }
+        try {
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Could not open notification settings", e);
+        }
+    }
+
+    @PluginMethod
+    public void testNotification(PluginCall call) {
+        Context c = getContext();
+        NotificationManagerCompat manager = NotificationManagerCompat.from(c);
+        if (!manager.areNotificationsEnabled() || !adhanChannelEnabled(c)) {
+            call.reject("Adhan notifications are disabled");
+            return;
+        }
+        try {
+            manager.notify("adhan-test", 1, new NotificationCompat.Builder(c, AdhanStore.CH_ADHAN)
+                    .setSmallIcon(R.drawable.ic_stat_wird)
+                    .setContentTitle("إشعار أذان تجريبي")
+                    .setContentText("تجربة ظهور إشعار الأذان على جهازك")
+                    .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setSilent(true)
+                    .setTimeoutAfter(30_000)
+                    .build());
+            call.resolve();
+        } catch (SecurityException e) {
+            call.reject("Adhan notifications are disabled", e);
+        }
     }
 
     @PluginMethod
