@@ -34,3 +34,8 @@ window.__wEvery=function(s,fn){slow.push({ms:s*1000,due:Date.now()+s*1000,fn:fn}
 window.__wWait=function(test,fn,ms){var done=0,v;function chk(){if(done)return;try{v=test()}catch(e){v=null}if(!v)return;done=1;var i=fns.indexOf(chk);if(i>-1)fns.splice(i,1);fn(v)}
  chk();if(done)return;fns.push(chk);setTimeout(function(){if(done)return;done=1;var i=fns.indexOf(chk);if(i>-1)fns.splice(i,1)},ms||6000)};
 })();
+/*fetch-once*/;(function(){/* ملفات البيانات الثابتة (المصحف والأحاديث) بتتطلب من كذا مكان في نفس اللحظة: نجيبها مرة واحدة ونوزّع نسخة على الكل */
+ var F=window.fetch,C={},RX=/^\/(mushaf\/\w+\.json|nawawi\.json|qudsi\.json)$/;
+ window.fetch=function(u,o){if(typeof u==="string"&&!o&&RX.test(u)){
+  var p=C[u]||(C[u]=F.call(window,u).then(function(r){if(!r.ok)delete C[u];return r},function(e){delete C[u];throw e}));
+  return p.then(function(r){return r.clone()})}return F.apply(this,arguments)}})();
