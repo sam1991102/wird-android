@@ -18,10 +18,9 @@
 /* الجو: صافي من غير سحاب خالص (زي الحقيقة) / سحاب / ضباب / مطر / ثلج / عاصفة */
 /* السحاب: صورة واقعية بتتولّد مرة واحدة من ضوضاء طبيعية (fractal noise) في 38-sky-live.js، وبتتحرّك ببطء شديد */
 .w-sky .sk-clouds{position:absolute;inset:0;z-index:-2;pointer-events:none;background-repeat:repeat-x;background-size:760px 100%;opacity:0;transition:opacity 1.2s,filter 1.2s;animation:skCloudDrift 300s linear infinite}
-/* اسم حركة خاص بالسحاب: «skDrift» متعرّف تاني في 23-motion.css كحركة لتحت (للقمر)، فكان بينزّل طبقة السحاب ويسيب شريط فاضي فوق */
-@keyframes skCloudDrift{to{background-position:-760px 0}}
 .w-sky .sk-clouds.on{opacity:1}
-
+/* اسم حركة خاص بالسحاب: «skDrift» متعرّف تاني في 23-motion.css كحركة لتحت (للقمر) */
+@keyframes skCloudDrift{to{background-position:-760px 0}}
 /* لون السحاب بياخد من نور الوقت: أبيض بالنهار، دهبي مع الشروق، وردي مع المغرب، رمادي باهت بالليل */
 .w-sky[data-ph="dawn"] .sk-clouds{filter:sepia(.35) saturate(1.6) hue-rotate(-10deg)}
 .w-sky[data-ph="sunset"] .sk-clouds{filter:sepia(.5) saturate(2.2) hue-rotate(-25deg) brightness(.95)}
@@ -77,10 +76,42 @@
 /* الرئيسية: الشمس في نفس مكان القمر فوق على الشمال، لأن الكارت طويل وموضعها حسب الوقت كان بيقع على «اجعل لسانك رطبًا» */
 #skyCard:has(#homeAlerts) .sk-scene .sk-sun{left:var(--hx,30%)!important;top:var(--hy,var(--s32))!important;transition:left 60s linear,top 60s linear}
 
-/*prayer-art*/
-/* كارت الصلاة القادمة في صفحة المواقيت: لوحة المحراب حسب وقت اليوم (فجر، نهار، مغرب، ليل) */
-#prayer .prayer-head.w-sky{--prayer-art:url(/art/prayer-daylight.webp)}
-#prayer .prayer-head.w-sky[data-ph="dawn"]{--prayer-art:url(/art/prayer-fajr.webp)}
-#prayer .prayer-head.w-sky:is([data-ph="sunset"],[data-ph="dusk"]){--prayer-art:url(/art/prayer-maghrib.webp)}
-#prayer .prayer-head.w-sky[data-ph="night"]{--prayer-art:url(/art/prayer-night.webp)}
-#prayer .prayer-head.w-sky .sk-bg{background:var(--prayer-art) left center/cover no-repeat,var(--deep)!important}
+.w-sky[data-landmark="riyadh"]{
+  --landmark-dawn:url(/art/wird-fajr.webp);
+  --landmark-day:url(/art/wird-daylight.webp);
+  --landmark-night:url(/art/wird-night.webp);
+}
+.w-sky[data-landmark="makkah"]{
+  --landmark-dawn:url(/art/makkah-dawn.webp);
+  --landmark-day:url(/art/makkah-day.webp);
+  --landmark-night:url(/art/makkah-night.webp);
+}
+.w-sky[data-landmark="madinah"]{
+  --landmark-dawn:url(/art/madinah-dawn.webp);
+  --landmark-day:url(/art/madinah-day.webp);
+  --landmark-night:url(/art/madinah-night.webp);
+}
+.w-sky[data-landmark="cairo"]{
+  --landmark-dawn:url(/art/cairo-dawn.webp);
+  --landmark-day:url(/art/cairo-day.webp);
+  --landmark-night:url(/art/cairo-night.webp);
+}
+.w-sky[data-landmark]{--prayer-art:var(--landmark-day)}
+.w-sky[data-landmark]:is([data-ph="dawn"],[data-ph="sunset"]){--prayer-art:var(--landmark-dawn)}
+.w-sky[data-landmark]:is([data-ph="night"],[data-ph="dusk"]){--prayer-art:var(--landmark-night)}
+html.art-wc :is(#skyCard,#prayer .prayer-head).w-sky[data-landmark] .sk-bg{background:var(--prayer-art) center/cover no-repeat,var(--deep)}
+#prayer .prayer-head.w-sky .sk-bg::after{background:linear-gradient(90deg,color-mix(in srgb,var(--deep) 34%,transparent),color-mix(in srgb,var(--deep) 78%,transparent))}
+
+/* الكارت الطويل في الرئيسية: تبقى تفاصيل الطقس خفيفة وراء النص ومسار الأذكار. */
+#skyCard.w-sky .sk-bg::after{
+  background:linear-gradient(180deg,
+    color-mix(in srgb,var(--deep) 58%,transparent),
+    color-mix(in srgb,var(--deep) 72%,transparent) 50%,
+    color-mix(in srgb,var(--deep) 83%,transparent));
+}
+#skyCard.w-sky .sk-clouds.on{opacity:.16}
+#skyCard.w-sky:is([data-wx="rain"],[data-wx="storm"],[data-wx="snow"],[data-wx="fog"]) .sk-fx{opacity:.18}
+#skyCard.w-sky .sk-next{background:color-mix(in srgb,var(--deep) 68%,transparent)}
+#skyCard.w-sky .sk-wx{background:color-mix(in srgb,var(--deep) 76%,transparent)}
+#skyCard .da-card{--da-mute:color-mix(in srgb,var(--on-dark) 86%,transparent)}
+

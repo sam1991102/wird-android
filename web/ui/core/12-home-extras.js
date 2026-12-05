@@ -71,11 +71,13 @@ function open(){
 }
 window.__openMonth=open;
 })();
-/*season-home*/;(function(){/* المناسبة (الجمعة، رمضان، العشر، العيد): سطر صغير جوه كارت اليوم تحت اسم المدينة، بدل كارت لوحده فوقه */
- function put(){var s=document.getElementById("season"),k=document.getElementById("skyCard");if(!s||!k||!s.innerHTML||k.querySelector(".sk-occ:not(.sk-third)"))return;var c=k.querySelector(".sk-city");if(!c)return;
-  var t=s.querySelector(".season-txt b,.season-txt strong,b"),sub=s.querySelector(".season-txt small,small,p");var a=(t?t.textContent.trim():""),b=(sub?sub.textContent.trim():"");if(!a&&!b)return;
-  var e=document.createElement("p");e.className="sk-occ";e.innerHTML='<b></b><span></span>';e.firstChild.textContent=a;e.lastChild.textContent=b?(a?" · ":"")+b:"";c.insertAdjacentElement("afterend",e);s.hidden=true}
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(put,0)});else setTimeout(put,0);setTimeout(put,1500)})();
+/*season-home*/;(function(){var s=document.getElementById("season"),k=document.getElementById("skyCard");if(!s||!k||s.hidden||!s.innerHTML)return;
+ k.after(s);/* تحت كارت اليوم */s.classList.add("season-home","container");
+ /* رمضان: الفانوس جنب الكلام */if(/رمضان/.test(s.textContent)&&!s.querySelector(".season-art")){var im=document.createElement("img");im.src="/art/wc-lantern.webp";im.alt="";im.className="season-art";s.insertBefore(im,s.firstChild)}
+ var bs=s.querySelectorAll(".season-btn"),b=bs[0],fri=/الجمعة/.test(s.textContent);for(var i=1;i<bs.length;i++)bs[i].remove();
+ /* الجمعة: كارت «سورة الكهف» موجود تحت، فالزرار هنا يتشال عشان ميتكررش */
+ if(fri&&b)b.remove();
+ else if(b)b.addEventListener("click",function(){var t=document.querySelector('.bottom-nav [data-tab="library"]');t&&t.click()},true)})();
 /*last-third*/;(function(){/* بالليل: سطر صغير في كارت اليوم بموعد بداية الثلث الأخير من الليل (من المغرب للفجر) */
  var last="";function put(){var k=document.getElementById("skyCard");if(!k||typeof prayerDay!=="function")return;var c=k.querySelector(".sk-city");if(!c)return;
   var e=k.querySelector(".sk-third"),txt="";try{var n=new Date(),h=n.getHours()+n.getMinutes()/60,a=prayerDay(0).t,b=prayerDay(1).t,y=prayerDay(-1).t;

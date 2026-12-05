@@ -557,6 +557,194 @@
   {
    "name": "kids/w8.png",
    "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-quran.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-kids.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-ruqya.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-names.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/settings-adhan.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/settings-dhikr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/settings-fasting.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/settings-appearance.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/settings-recitation.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/settings-backup.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/settings-setup.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/settings-about.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-home.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-library.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-tasbih.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-prayer.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-qibla.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-hijri.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-alarm.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-khatma.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-bm.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-tools.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-radio.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-learn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-hadith.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-hajj.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-adhan.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-set.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-update.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-install.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/drawer-share.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/pc-city.svg",
+   "type": "image/svg+xml"
+  },
+  {
+   "name": "art/pc-mosque.svg",
+   "type": "image/svg+xml"
+  },
+  {
+   "name": "art/wird-fajr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wird-daylight.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wird-maghrib.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wird-night.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/wird-tasbih.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/makkah-dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/makkah-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/makkah-night.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/madinah-dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/madinah-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/madinah-night.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/cairo-dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/cairo-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/cairo-night.webp",
+   "type": "image/webp"
   }
  ],
  "ui": [
@@ -671,7 +859,8 @@
   "23-motion.css",
   "24-sage.css",
   "25-look.css",
-  "26-desktop.css"
+  "26-desktop.css",
+  "27-home-daily.css"
  ],
  "kids": [
   "core/34a-kids-art.js",

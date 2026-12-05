@@ -38,7 +38,7 @@ html.dark .nt-sw:not(.on){background:var(--switch-off)}
 .nt-opt.on .nt-rd{border-color:var(--gold-2,var(--gold))}.nt-opt.on .nt-rd::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--gold-2,var(--gold))}
 .nt-play{width:36px;height:36px;border-radius:50%;border:0;background:var(--paper-2,var(--tint));display:grid;place-items:center;cursor:pointer;flex:none;color:var(--ink)}
 .nt-play svg{width:16px;height:16px;fill:currentColor}
-.nt-play.on{background:var(--gold-2,var(--gold));color:var(--on-gold)}.nt-play.on svg path{d:path("M7 5h4v14H7zM13 5h4v14h-4z")}
+.nt-play.on{background:var(--gold-2,var(--gold));color:var(--on-gold)}
 html.dark .nt-play:not(.on){background:var(--switch-off)}
 .nt-all{width:100%;margin-top:var(--s24)}
 

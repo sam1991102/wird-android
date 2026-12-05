@@ -34,7 +34,7 @@
 /* ===== القائمة ===== */
 .pc-day{display:flex;align-items:center;justify-content:space-between;gap:var(--s8);padding:var(--s12) var(--s16) var(--s8)}
 .pc-day button{width:36px;height:36px;border-radius:var(--rd-pill);border:1px solid var(--line);background:var(--paper);color:var(--primary-ink);display:grid;place-items:center;flex:none}
-.pc-day button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pc-day button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .pc-day .pc-dt{text-align:center;line-height:1.5}
 .pc-day .pc-dt b{display:block;font-size:var(--t-md);color:var(--ink)}
 .pc-day .pc-dt small{font-size:var(--t-xs);color:var(--muted)}
@@ -46,3 +46,14 @@
 /* الشروق علامة وقت، مش صلاة */
 .pc2 .prayer-list li.sunrise>span:not(.pl-ic)::after{content:"علامة وقت، مش صلاة";display:block;font-size:var(--t-2xs);font-weight:500;color:var(--muted)}
 
+/* بدل الكثبان: أفق مدينة ومسجد في المنتصف، لونهم من لون السما نفسها (--sk-top) فيتماشوا مع كل وقت */
+html #prayer .pc2 .prayer-head.pc-v2::before,html #prayer .pc2 .prayer-head.pc-v2::after{content:"";position:absolute;pointer-events:none;inset-inline:0;bottom:0;z-index:2;width:auto;opacity:1;background:none}
+html #prayer .pc2 .prayer-head.pc-v2::before{height:44px;-webkit-mask:url(/art/pc-city.svg) repeat-x bottom left/176px 44px;mask:url(/art/pc-city.svg) repeat-x bottom left/176px 44px;background:color-mix(in srgb,var(--sk-top,var(--primary)) 70%,var(--ink))!important;opacity:.45}
+html #prayer .pc2 .prayer-head.pc-v2::after{height:84px;-webkit-mask:url(/art/pc-mosque.svg) no-repeat bottom center/auto 84px;mask:url(/art/pc-mosque.svg) no-repeat bottom center/auto 84px;background:color-mix(in srgb,var(--sk-top,var(--primary)) 55%,var(--ink))!important}
+.pc2 .prayer-head.pc-v2{padding-bottom:calc(var(--s48) * 2 + var(--s8))}
+/* على الكمبيوتر: القوس بعرض ثابت في النص بدل ما يتمط على عرض الكارت كله */
+@media (min-width:900px){.pc2 .prayer-head.pc-v2 .pc-arc{height:100%;width:auto;aspect-ratio:6/5;left:50%;transform:translateX(-50%)}.pc2 .prayer-head.pc-v2{min-height:320px}#prayer{padding-top:0}}
+
+/* رسم المعلم هو مشهد المدينة؛ إخفاء الأفق الزخرفي العام عند عرضه. */
+html.art-wc #prayer .pc2 .prayer-head.pc-v2[data-landmark]::before,
+html.art-wc #prayer .pc2 .prayer-head.pc-v2[data-landmark]::after{content:none}

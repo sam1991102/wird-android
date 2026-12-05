@@ -12,6 +12,20 @@
 :is(.btn,.chip,.cat-card,.tile,.bottom-nav a,.bottom-nav button,.da-go,.qk-go){transition:transform var(--dur-spring) var(--ease-spring),background-color .2s,color .2s,opacity .2s}
 :is(.btn,.chip,.cat-card,.tile,.bottom-nav a,.bottom-nav button,.da-go,.qk-go):active{transform:scale(.96);transition-duration:var(--dur-press);transition-timing-function:ease-out}
 
+html:not(.mo-off,[data-vt-dir]) .bottom-nav.nav5>.w-tab-enter .ni>svg{animation:wTabSettle .28s var(--ease-out-ios)}
+@keyframes wTabSettle{
+ 0%{transform:translateY(2px) scale(.91)}
+ 44%{transform:translateY(-2px) scale(1.07)}
+ 100%{transform:none}
+}
+
+@media (prefers-reduced-motion:no-preference){
+ /* Show the press before a close handler can hide or remove its icon. */
+ html:not(.mo-off) :is(button,a,[role=button]):active :is(.w-action-back,.w-action-close){
+  transform:translateY(1px) scale(.84);
+ }
+}
+
 /* الصفحات الكاملة: دخول من الجنب بمنحنى iOS بدل الزحلقة الخطية الصغيرة */
 .wp-page{transform:translateX(-28%);transition:transform var(--dur-page) var(--ease-out-ios),opacity .26s ease-out}
 .wp-page.in{transform:none}

@@ -6,4 +6,5 @@ html body .bottom-nav.nav5.nav5>.is-lit{color:var(--primary-ink)!important}
 html.dark:not(.ios) body .bottom-nav.nav5>.is-lit{color:var(--gold-2,var(--primary))!important}
 html body .bottom-nav.nav5.nav5>.is-lit .nt{font-weight:700}
 html body .bottom-nav.nav5.nav5>.is-lit .ni svg{stroke-width:2.1}
-html.nav-fast *,html.nav-fast *::before,html.nav-fast *::after{transition:none!important;animation:none!important}
+html.nav-fast *,html.nav-fast *::before,html.nav-fast *::after{transition:none!important}
+html.nav-fast *:not(.bottom-nav.nav5>.w-tab-enter .ni>svg),html.nav-fast *::before,html.nav-fast *::after{animation:none!important}

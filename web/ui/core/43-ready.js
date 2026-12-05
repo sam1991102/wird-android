@@ -35,10 +35,13 @@ function act(id){var p=plug();
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&(pending||subs.length)){pending=0;refresh()}});
 
 /* القائمة المرقّمة: الخطوة الحالية فقط عليها زرار، واللي بعدها باهتة */
-function list(el){var L=steps(),cur=-1;L.forEach(function(x,i){if(cur<0&&!x.ok)cur=i});
- el.innerHTML=L.map(function(x,i){var now=i===cur,later=cur>=0&&i>cur;
-  return'<div class="rdy-st'+(x.ok?" ok":"")+(now?" now":"")+(later?" later":"")+'"><span class="rdy-n" aria-hidden="true">'+(x.ok?"✓":ar(i+1))+'</span><div class="rdy-b"><b>'+x.t+'</b>'+
-   (x.ok?'<small>تم</small>':'<small>'+(now&&x.block?x.block:x.d)+'</small>')+(now&&!x.block?'<button type="button" class="rdy-go" data-rdy="'+x.id+'">'+x.act+'</button>':"")+'</div></div>'}).join("")}
+function list(el,missingOnly){var L=steps(),cur=-1;
+ if(missingOnly)L=L.filter(function(x){return !x.ok});L.forEach(function(x,i){if(cur<0&&!x.ok)cur=i});
+ el.innerHTML=L.map(function(x,i){var now=i===cur,later=!missingOnly&&cur>=0&&i>cur;
+  return'<div '+(missingOnly?'role="listitem" ':'')+'class="rdy-st'+(x.ok?" ok":"")+(now?" now":"")+(later?" later":"")+'"><span class="rdy-n" aria-hidden="true">'+(x.ok?"✓":ar(i+1))+'</span><div class="rdy-b"><b>'+x.t+'</b>'+
+   (x.ok?'<small>تم</small>':'<small>'+(x.block&&(missingOnly||now)?x.block:x.d)+'</small>')+((missingOnly||now)&&!x.block?'<button type="button" class="rdy-go" data-rdy="'+x.id+'">'+x.act+'</button>':"")+'</div></div>'}).join("");
+ return L.length;
+}
 function bindList(el,after){el.addEventListener("click",function(e){var b=e.target.closest("[data-rdy]");if(!b)return;b.disabled=true;act(b.dataset.rdy).then(function(){b.disabled=false;after&&after()})})}
 
 /* بطاقة الحالة (صفحة الأذان وصفحة الإشعارات وصفحة المواقيت) */

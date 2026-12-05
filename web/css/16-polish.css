@@ -41,7 +41,7 @@ html.rt-on .sk-dhikr{display:none}
 .rt-f span{opacity:.75;white-space:nowrap}
 .rt-row{display:grid;grid-template-columns:44px auto 44px;align-items:center;gap:var(--s28);margin-top:var(--s6)}
 .rt-nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink-2);display:grid;place-items:center;cursor:pointer}
-.rt-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rt-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .rt-tap{position:relative;width:104px;height:104px;border-radius:50%;border:0;background:var(--chip-bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
 .rt-tap:active{transform:scale(.95)}
 
@@ -128,7 +128,8 @@ html.rt-on .sk-dhikr{display:none}
 .rt-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .rt-b{fill:color-mix(in srgb,var(--ink) 16%,transparent);transition:fill .2s}
 .rt-b.on{fill:var(--gold-ink)}
-.rt-b.now{fill:var(--gold);transform-box:fill-box;transform-origin:center;animation:rtBead .45s ease-out}
+.rt-b.now{fill:var(--gold)}
+html:not(.mo-off) .rt-b.step{transform-box:fill-box;transform-origin:center;animation:rtBead .22s ease-out}
 .rt-imam{fill:var(--gold-ink)}
-@keyframes rtBead{0%{transform:scale(1.9)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.rt-b.now{animation:none}}
+@keyframes rtBead{0%{transform:translateY(3px) scale(.9)}65%{transform:translateY(-1px) scale(1.2)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.rt-b.step{animation:none!important}}

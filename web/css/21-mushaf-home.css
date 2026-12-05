@@ -1,5 +1,6 @@
 /* ===== صفحة المصحف: «المصحف المفتوح» — نفس التصوّر المعتمد بالظبط (ui/core/42-mushaf-home.js) ===== */
-#mushafView.mh,.qk{--mh-paper:#fbf8f0;--mh-frame:#c9a85c;--mh-ink:#3b311f;--mh-done:var(--primary);padding:0;width:100%;max-width:560px;margin:calc(var(--s14) * -1) auto 0}
+#mushafView.mh,.qk{--mh-paper:#fbf8f0;--mh-frame:#c9a85c;--mh-ink:#3b311f;--mh-done:var(--primary);padding:0}
+#mushafView.mh{width:100%;max-width:560px;margin:calc(var(--s14) * -1) auto 0}
 html.dark #mushafView.mh,html.dark .qk{--mh-paper:#16201b;--mh-frame:#9d8344;--mh-ink:#d9cfb6}
 #mushafView.mh button{font:inherit;cursor:pointer}
 /* المسرح الغامق والمصحف المفتوح */

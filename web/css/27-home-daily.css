@@ -1,0 +1,56 @@
+/* «يومي» — زر المتابعة وبيانات آخر صفحة في الرئيسية على الويب. */
+html:not(.is-app)[data-view="home"] #quranCard .qk-go {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+html:not(.is-app)[data-view="home"] #quranCard .qk-cont {
+  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-areas: "meta go";
+  align-items: center;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+html:not(.is-app)[data-view="home"] #quranCard .qk-cont::before,
+html:not(.is-app)[data-view="home"] #quranCard .qk-leaf {
+  display: none;
+}
+html:not(.is-app)[data-view="home"] #quranCard :is(.qk-location,.qk-page) {
+  color: var(--muted);
+}
+
+/* الصور تُعرض داخل بطاقاتها الحالية وتظهر فقط مع الرسومات المائية. */
+html.art-wc:not(.is-app)[data-view="home"] #quranCard .qk-cont {
+  grid-template-columns:minmax(0,1fr) auto auto;
+  grid-template-areas:"meta art go";
+}
+html.art-wc:not(.is-app)[data-view="home"] #quranCard .qk-cont::before {
+  display:block;
+  width:var(--s40);
+}
+html.art-wc #ratbCard::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  inset-inline-end:0;
+  inset-block-end:0;
+  width:clamp(70px,26%,140px);
+  height:78%;
+  background:url(/art/wird-tasbih.webp) center / cover no-repeat;
+  opacity:.28;
+  mask-image:linear-gradient(to var(--wird-art-side,left),var(--ink),transparent);
+}
+html[dir="rtl"]{--wird-art-side:right}
+html[dir="ltr"]{--wird-art-side:left}
+html.art-wc #dailyCardSection .daily-card::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  inset-inline-end:0;
+  inset-block:0;
+  width:clamp(82px,28%,168px);
+  background:url(/art/wird-adhkar.webp) center / cover no-repeat;
+  opacity:.25;
+  mask-image:linear-gradient(to var(--wird-art-side,left),var(--ink),transparent);
+}

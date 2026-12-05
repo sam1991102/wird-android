@@ -5,12 +5,78 @@ svg.ph{fill:currentColor!important;stroke:none!important}
 .bottom-nav.nav5 .ni svg.ph{width:26px!important;height:26px!important}
 .dr2 .dr-search svg.ph{width:18px!important;height:18px!important;flex:none;fill:var(--muted)!important}
 
-/* أيقونات وِرد (ui/12-icons.js → W): الخط بلون النص، واللمسة بالدهبي */
-.wi{overflow:visible}.wi .a{fill:var(--gold)}.wi .as{stroke:var(--gold)}
-.bottom-nav [aria-current] .wi,.bottom-nav .active .wi{filter:none}
-/* مع أيقونات وِرد: مربعات القائمة الجانبية بلون واحد هادي (أخضر فاتح والأيقونة خضرا) بدل ألوان قوس قزح */
-html.ic-wird .dr2 .dr-i2[data-n]{--c:color-mix(in srgb,var(--primary) 12%,var(--paper))}
-html.ic-wird .dr2 .dr-p .dr-i2 .dr-ic svg.wi{color:var(--primary)!important;stroke:none!important;fill:none!important;width:20px!important;height:20px!important}
-html.ic-wird.dark .dr2 .dr-i2[data-n]{--c:color-mix(in srgb,var(--primary) 28%,var(--paper))}
-html.ic-wird.dark .dr2 .dr-p .dr-i2 .dr-ic svg.wi{color:var(--on-dark)!important}
-.l2-si svg.wi{width:22px;height:22px;color:var(--primary)}
+/* نمط وِرد: لون واضح للرمز، وطبقة ظل داخلية بدل مربعات ملونة في كل صف. */
+html.ic-wird .dr2 .dr-p .dr-i2 .dr-ic{background:transparent!important}
+html.ic-wird .dr2 .dr-p .dr-i2 .dr-ic svg.w-duotone{
+  color:var(--ink-2)!important;
+  fill:currentColor!important;stroke:none!important;
+  width:24px!important;height:24px!important;
+}
+html.ic-wird .dr2 .dr-p .dr-i2.on .dr-ic svg.w-duotone{color:var(--primary-ink)!important}
+.l2-si svg.w-duotone{width:22px;height:22px;color:var(--primary-ink)}
+
+/* Shared controls keep their labels and follow the active Appearance icon style. */
+svg.w-action-icon{display:inline-block;vertical-align:middle;flex:none;width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg.w-action-icon>*{fill:none;stroke:currentColor}
+html.ic-thin svg.w-action-icon{stroke-width:1.25}
+html.ic-wird svg.w-action-icon{stroke-width:1.5}
+html.ic-fill svg.w-action-icon{stroke-width:2.9}
+html.ic-fill :is(.w-action-play,.w-action-pause,.w-action-stop)>*{fill:currentColor}
+html[dir=ltr] .w-action-back{transform:scaleX(-1)}
+.dr-search .w-action-icon{width:18px;height:18px;color:var(--muted)}
+#searchBtn .w-action-icon{width:20px;height:20px}
+.su-back{display:inline-flex;align-items:center;gap:var(--s4)}
+.su-play .w-action-playing,.nt-play .w-action-playing,.r-play .w-action-playing,
+.su-play.on .w-action-idle,.nt-play.on .w-action-idle,.r-play.on .w-action-idle{display:none}
+.su-play.on .w-action-playing,.nt-play.on .w-action-playing,.r-play.on .w-action-playing{display:inline-block}
+
+html[dir=ltr] :is(.w-action-previous,.w-action-next){transform:scaleX(-1)}
+html.ic-fill .w-action-share>circle,
+:is(#saveDaily[aria-pressed=true],.favorite-button.saved,.rd-fav[aria-pressed=true]) .w-action-save>path{fill:currentColor}
+
+/* طبقة الظل تميّز عائلة وِرد وتظل مرئية في النمط النشط. */
+.w-duotone .w-tone,.w-action-duotone .w-tone{fill:currentColor;opacity:.23}
+html.ic-wird :is(.bottom-nav .active,.bottom-nav [aria-current="page"],.dr-i2.on) .w-tone{opacity:.44}
+.w-action-icon>.w-action-duotone{display:none}
+html.ic-wird .w-action-icon.w-has-duotone>:not(.w-action-duotone){display:none}
+html.ic-wird .w-action-icon>.w-action-duotone{display:inline;fill:currentColor;stroke:none}
+html.ic-wird :is([aria-pressed=true],.saved) .w-action-save .w-action-duotone{color:var(--primary-ink)}
+html.ic-wird :is([aria-pressed=true],.saved) .w-action-save .w-tone{opacity:1}
+
+/* أخضر وذهبي من تصميم Canva، مع تباين مستقل في النهاري والليلي. */
+html.ic-wird svg.w-nav-art{color:var(--primary-ink);fill:currentColor!important}
+html.ic-wird svg.w-nav-art .w-nav-gold{fill:var(--gold-ink)}
+html.ic-wird .dr2 .dr-p .dr-i2 .dr-ic svg.w-nav-art{
+  color:var(--primary-ink)!important;fill:currentColor!important;stroke:none!important;
+  width:24px!important;height:24px!important;
+}
+html.ic-wird .bottom-nav [aria-current="page"] svg.w-nav-art .w-nav-gold,
+html.ic-wird .bottom-nav .active svg.w-nav-art .w-nav-gold{fill:var(--gold-2)}
+
+html.ic-wird .bottom-nav.nav5 .ni svg.w-nav-art{color:var(--primary-ink)!important;stroke:none!important}
+
+:is(.dr2 .dr-i2 .dr-ic,.sh-row .nt-ic):has(.w-row-photo){
+ width:44px!important;height:44px!important;flex:none;
+ border-radius:var(--rd-s)!important;overflow:hidden;
+}
+.w-row-photo{display:none}
+:not(.sh-row.st-upd.is-busy) > .nt-ic .w-row-photo.is-ready,
+.dr-ic .w-row-photo.is-ready{display:block;width:100%;height:100%;object-fit:cover}
+:not(.sh-row.st-upd.is-busy) > .nt-ic .w-row-photo.is-ready+svg,
+.dr-ic .w-row-photo.is-ready+svg{display:none}
+
+/* نفس معالجة التنقل للقائمة والإعدادات وأوامر حفظ المحتوى. */
+html.ic-wird .dr2 .dr-p .dr-i2 .dr-ic svg.w-duotone,
+html.ic-wird .w-settings-art,
+html.ic-wird .w-action-icon>.w-nav-action{
+  color:var(--primary-ink)!important;
+  fill:currentColor!important;
+  stroke:none!important;
+}
+html.ic-wird :is(.dr-ic,.w-settings-art) .w-tone{fill:var(--gold-ink);opacity:.75}
+html.ic-wird .sh-row:has(.w-settings-art) .nt-ic{--chip-bg:var(--tint-2)}
+html.ic-wird :is(.st-sec h2,.sh-row .nt-ic) svg.w-settings-art{width:22px;height:22px;flex:none}
+html.ic-wird .w-action-icon .w-nav-gold{fill:var(--gold-ink)}
+.w-bookmark-solid{display:none}
+html.ic-wird :is([aria-pressed=true],.saved) .w-action-save .w-bookmark-solid{display:inline}
+html.ic-wird :is([aria-pressed=true],.saved) .w-action-save .w-nav-gold{fill:var(--gold-2)}

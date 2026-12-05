@@ -65,7 +65,7 @@ async function go(n,dir){if(busy||n<1||n>604||n===cur&&ov.querySelector(".mp-pag
  if(old)old.remove();busy=false;
  [n+1,n-1].forEach(k=>{if(k>=1&&k<=604){data(k).catch(()=>{});font(k).catch(()=>{})}})}
 let pl={on:false,list:[],i:0};const AU=id=>window.__qariUrl?__qariUrl(id):"https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+id+".mp3";
-function setBtn(on){const b=ov&&ov.querySelector(".r-play");if(!b)return;b.classList.toggle("on",on);b.querySelector("path").setAttribute("d",on?"M7 5h4v14H7zM13 5h4v14h-4z":"M8 5v14l11-7z");b.setAttribute("aria-label",on?"إيقاف التلاوة":"استماع")}
+function setBtn(on){const b=ov&&ov.querySelector(".r-play");if(!b)return;b.classList.toggle("on",on);b.setAttribute("aria-label",on?"إيقاف التلاوة":"استماع")}
 function unmark(){ov&&ov.querySelectorAll(".ayah-play").forEach(e=>e.classList.remove("ayah-play"))}
 function mark(v){unmark();const[s,a]=v.verse_key.split(":");const ws=ov.querySelectorAll('.mp-w[data-s="'+s+'"][data-a="'+a+'"]');ws.forEach(e=>e.classList.add("ayah-play"));if(ws[0]&&ws[0].scrollIntoView)ws[0].scrollIntoView({block:"nearest",behavior:__wScrollBehavior()})}
 function ensureAudio(){if(audio)return;audio=new (window.__BgAudio||Audio)();audio.preload="auto";audio.onended=()=>{if(!pl.on)return;const RP=+(localStorage.getItem("wird-mp-rep")||1);pl.c=(pl.c||1)+1;if(RP>1&&pl.c<=RP){audio.currentTime=0;audio.play().catch(()=>stopPlay());repLbl();return}pl.c=1;pl.i++;playI();repLbl()};audio.onerror=()=>{if(!pl.on)return;stopPlay();typeof toast==="function"&&toast("تعذّر تشغيل التلاوة، تأكد من الاتصال بالإنترنت")}}

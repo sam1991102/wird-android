@@ -3,7 +3,7 @@
 .su-ov{position:fixed;inset:0;z-index:2147483500;display:flex;flex-direction:column;align-items:stretch;gap:var(--s12);overflow-y:auto;padding:calc(56px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--ink);text-align:center}
 .su-ov h1{margin:0;font-family:var(--font-accent);font-size:var(--t-3xl);line-height:1.35;color:var(--gold-2,var(--gold));outline:0}
 .su-ov>p{margin:0 auto;max-width:340px;font-size:var(--t-md);line-height:1.8;color:var(--muted)}
-.su-dots{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;gap:var(--s6);justify-content:center}
+.su-dots{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;gap:var(--s6);justify-content:center;pointer-events:none}
 .su-dots i{width:26px;height:5px;border-radius:var(--rd-pill);background:var(--line)}
 .su-dots i.on{background:var(--primary)}
 .su-ic{width:76px;height:76px;margin:var(--s8) auto var(--s4);border-radius:var(--rd-xl);display:grid;place-items:center;background:var(--paper-2);border:1px solid var(--line)}
@@ -60,3 +60,65 @@ html.su-on .cp-ov{z-index:2147483600}
 .rdy-tx small{display:block;margin-top:var(--s2);font-size:var(--t-sm);color:var(--muted)}
 .rdy-card .rdy-go{margin:0;flex:none}
 .rdy-off{flex:none;padding:var(--s6) var(--s12);border:1px solid var(--line);border-radius:var(--rd-pill);background:transparent;color:var(--muted);font:inherit;font-size:var(--t-sm);cursor:pointer}
+
+/* خطوة المدينة: الأزرار قريبة من معلومات المدينة على كل المقاسات. */
+.su-geo{gap:var(--s8);padding-block-start:calc(44px + env(safe-area-inset-top,0px))}
+.su-geo .su-ic{width:var(--s48);height:var(--s48);margin-block:var(--s4)}
+.su-geo .su-ic svg{width:var(--s28);height:var(--s28)}
+.su-geo h1{color:var(--ink)}
+.su-geo .su-cr{flex-wrap:wrap;gap:var(--s8)}
+.su-geo .su-cr>div{flex-basis:9rem}
+.su-geo .su-city{overflow-wrap:anywhere}
+.su-geo .su-chip{min-height:var(--w-control-size);border-radius:var(--w-control-radius)}
+.su-geo .su-msg{min-height:0;color:var(--ink-2)}
+.su-geo .su-msg:empty{display:none}
+.su-geo .su-foot{margin-top:0;padding-top:var(--s4);gap:var(--s8)}
+.su-geo .su-main{color:var(--on-primary);overflow-wrap:anywhere}
+.su-geo .su-locate{width:100%;max-width:380px;display:flex;align-items:center;justify-content:center;gap:var(--s6);font-size:var(--t-md)}
+.su-geo .su-locate svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.8}
+.su-geo .su-locate:disabled{opacity:.65}
+
+/* خطوة الأذان: اختيار الصوت والمعاينة ضمن بطاقة واحدة. */
+.su-adhan{gap:var(--s8);padding-block-start:calc(44px + env(safe-area-inset-top,0px))}
+.su-adhan .su-ic{width:var(--s48);height:var(--s48);margin-block:var(--s4)}
+.su-adhan .su-ic svg{width:var(--s28);height:var(--s28)}
+.su-adhan h1{color:var(--ink)}
+.su-sound{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--s8)}
+.su-sound label{grid-column:1 / -1;font-weight:700}
+.su-sound .su-sel,.su-sound .su-play{min-height:var(--w-control-size);border-radius:var(--w-control-radius)}
+.su-sound .su-sel{margin:0;font-size:var(--t-md)}
+.su-sound .su-play{display:flex;align-items:center;justify-content:center;gap:var(--s4);width:auto;height:auto;background:var(--paper-2);font-size:var(--t-md)}
+.su-sound .su-play svg{width:1em;height:1em;flex:none;fill:currentColor}
+.su-sound .su-play:disabled{opacity:.65}
+.su-adhan .su-msg{min-height:0;color:var(--ink-2)}
+.su-adhan .su-msg:empty{margin-top:calc(-1 * var(--s8))}
+.su-adhan .su-foot{margin-top:0;padding-top:var(--s4);gap:var(--s8)}
+.su-adhan .su-main{color:var(--on-primary)}
+.su-adhan .su-link{min-height:var(--w-control-size)}
+
+/* خطوة الأذونات: كل إجراء ناقص ظاهر بوضوح، ويمكن إكماله لاحقًا. */
+.su-permissions{gap:var(--s8);padding-block-start:calc(56px + env(safe-area-inset-top,0px))}
+.su-permissions h1{color:var(--ink)}
+.su-permissions .su-foot{margin-top:0;padding-top:var(--s4);gap:var(--s6)}
+.su-permissions .rdy-st{gap:var(--s8)}
+.su-permissions .rdy-n{background:var(--tint-2);color:var(--primary-ink);border-color:var(--line)}
+.su-permissions .rdy-go,.su-permissions .su-skip{min-height:var(--w-control-size);border-radius:var(--w-control-radius)}
+.su-permissions .rdy-go,.su-permissions .su-main{background:var(--primary);color:var(--on-primary)}
+.su-permissions .su-skip{padding-inline:var(--s24);background:var(--paper);color:var(--primary-ink);border:1px solid var(--line)}
+.su-permissions .su-permissions-hint{color:var(--muted);font-size:var(--t-sm)}
+.su-permissions .su-permissions-done{color:var(--primary-ink)}
+
+/* خطوة النهاية: ملخص الإعدادات وزر الدخول للرئيسية. */
+.su-finish{gap:var(--s8);padding-block-start:calc(44px + env(safe-area-inset-top,0px))}
+.su-finish .su-ic{width:var(--s48);height:var(--s48);margin-block:var(--s4)}
+.su-finish .su-ic svg{width:var(--s28);height:var(--s28);stroke:var(--on-primary)}
+.su-finish h1{color:var(--ink)}
+.su-summary{padding-block:0}
+.su-summary>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:baseline;gap:var(--s8);padding-block:var(--s12)}
+.su-summary>div+div{border-block-start:1px solid var(--line)}
+.su-summary dt{color:var(--muted);font-size:var(--t-md)}
+.su-summary dd{margin:0;text-align:end;font-weight:700;overflow-wrap:anywhere}
+.su-finish .su-foot{margin-top:0;padding-top:var(--s4)}
+.su-finish .su-main{min-height:var(--w-control-size);color:var(--on-primary)}
+
+.su-back{position:absolute;inset-block-start:calc(var(--s4) + env(safe-area-inset-top,0px));inset-inline-start:max(var(--s16),calc((100% - 520px)/2 + var(--s16)));min-height:var(--w-control-size);border-radius:var(--w-control-radius)}

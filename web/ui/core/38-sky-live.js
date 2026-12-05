@@ -32,11 +32,26 @@ function glowAt(h){try{var t=prayerDay(0).t;if(h>=t.sunrise-.5&&h<=t.maghrib+.5)
 function cards(){var a=[],k=document.getElementById("skyCard"),p=document.querySelector("#prayer .pc2 .prayer-head");if(k)a.push(k);if(p)a.push(p);return a}
 /* كارت المواقيت: طبقة سما ورا المحتوى (نفس طبقات كارت اليوم) */
 function layer(el){if(el.id==="skyCard"||el.querySelector(".w-skyl"))return;var l=document.createElement("div");l.className="w-skyl";l.setAttribute("aria-hidden","true");l.innerHTML='<div class="sk-bg"></div><div class="sk-scene"></div><div class="sk-clouds"></div>';el.insertBefore(l,el.firstChild)}
+// الإحداثيات تُستخدم محليًا فقط حين يحفظ منتقي المدن المدينة بوضع geo.
+var landmarks=[
+ ["makkah",21.4225,39.8262,0.22],["madinah",24.4672,39.6111,0.25],
+ ["cairo",30.0320,31.2560,0.25],["riyadh",24.7136,46.6753,0.30]
+];
+function cityLandmark(){
+ if(typeof P==="undefined"||!P)return "";
+ var lat=Number(P.lat),lng=Number(P.lng);
+ for(var i=0;i<landmarks.length;i++){
+  var l=landmarks[i];
+  if(P.city===l[0]||(P.city==="geo"&&Math.hypot(lat-l[1],(lng-l[2])*Math.cos(l[1]*Math.PI/180))<=l[3]))return l[0];
+ }
+ return "";
+}
 var lastSky=-1;
 function paintSky(force){var h;try{h=__nowH()}catch(e){return}
  var k=Math.round(h*30);if(k===lastSky&&!force)return;lastSky=k;/* كل دقيقتين كفاية: التغيير بطيء */
- var c;try{c=colors(h)}catch(e){return}var g=glowAt(h),ph=phase(h);
+ var c;try{c=colors(h)}catch(e){return}var g=glowAt(h),ph=phase(h),landmark=cityLandmark();
  cards().forEach(function(el){var st=el.style;st.setProperty("--sk-top",c[0]);st.setProperty("--sk-mid",c[1]);st.setProperty("--sk-low",c[2]);st.setProperty("--sk-glow",c[3]);st.setProperty("--sk-gx",g[0]);st.setProperty("--sk-gy",g[1]);st.setProperty("--dune-far",c[4]);st.setProperty("--dune-near",c[5]);if(el.dataset.ph!==ph)el.dataset.ph=ph;
+  if(landmark)el.dataset.landmark=landmark;else delete el.dataset.landmark;
   /* كارت اليوم بيرسم مشهده بنفسه (31-sky.js)؛ كارت المواقيت بياخد القمر والنجوم بالليل بس — الشمس عنده على القوس (39-prayer-card.js) */
   if(el.id!=="skyCard"&&window.__skyScene){var sc=el.querySelector(".w-skyl .sk-scene"),sn=__skyScene(),night=/^(night|twilight)/.test(sn.key),k2=night?sn.key:"day";if(sc&&sc.dataset.k!==k2){sc.dataset.k=k2;sc.innerHTML=night?sn.html:""}}})}
 
@@ -95,6 +110,7 @@ __wOnDom(function(){if(cards().some(function(el){return!el.dataset.wsky}))run()}
 var n=0;__wEverySec(function(){var v=document.documentElement.dataset.view||"home";if(v!=="home"&&v!=="prayer")return;paintSky();if(++n%60===0)load()});
 document.addEventListener("visibilitychange",function(){if(!document.hidden)load()});
 /* لما المستخدم يغيّر مدينته */
-window.addEventListener("storage",function(e){if(e.key==="wird-prayer")load()});
+window.addEventListener("wird-prayer",function(){paintSky(true);load()});
+window.addEventListener("storage",function(e){if(e.key==="wird-prayer"){paintSky(true);load()}});
 run();
 })();

@@ -78,7 +78,7 @@ html,html.dark,html.sepia,html.ios{--mihrab:none!important;--orn:none!important}
 body::before,body::after,main::before,main::after{background-image:none!important;-webkit-mask-image:none!important;mask-image:none!important}
 /* الرئيسية */
 .ay-hide{display:none}
-#ayCard{margin:var(--s14) var(--s16) 0}
+#ayCard{margin-block:var(--s14) 0}
 #ayCard>:not(.ay-tabs){margin-left:0;margin-right:0}
 .ay-tabs{display:flex;gap:var(--s4);margin:0 0 var(--s8);padding:var(--s4);border-radius:var(--rd-m);background:var(--line-2)}
 .ay-tabs button{flex:1;border:0;background:transparent;padding:var(--s10) var(--s6);border-radius:var(--rd-s);font:inherit;font-size:var(--t-md);color:var(--muted);cursor:pointer}
