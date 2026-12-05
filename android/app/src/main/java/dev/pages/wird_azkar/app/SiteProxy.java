@@ -61,6 +61,7 @@ final class SiteProxy {
     static WebResourceResponse intercept(Context c, WebResourceRequest req) {
         Uri u = req.getUrl();
         if (u == null || !HOST.equalsIgnoreCase(u.getHost())) return null;
+        if (ReaderState.PATH.equals(u.getPath())) return ReaderState.handle(c, req);
         if (!"GET".equalsIgnoreCase(req.getMethod())) return null;
         String path = u.getPath() == null ? "/" : u.getPath();
         boolean api = path.startsWith("/api/");

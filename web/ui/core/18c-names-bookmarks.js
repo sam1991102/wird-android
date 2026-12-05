@@ -1,6 +1,5 @@
 (function(NAMES,RUM){
  const T=m=>typeof toast==="function"&&toast(m);const ar=__ar;const esc=t=>String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[m]);
- const J=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
  const PG={"hj-sheet":"تقويم أم القرى وأيامه المميزة","nm-sheet":"تسعة وتسعون اسمًا ومعانيها","bm-sheet":"الآيات التي حفظتها من المصحف"};
  /* المحتوى اللي بيتقري بيفتح صفحة كاملة بنفس شكل باقي الصفحات؛ البحث يفضل لوحة سريعة */
  const open=(cls,html)=>{if(PG[cls]&&window.__wPage){document.querySelectorAll(".wp-page."+cls).forEach(x=>x.remove());
@@ -15,11 +14,20 @@
   const g=s.querySelector(".nm-grid"),draw=q=>{g.innerHTML=N.map((x,i)=>[x,i]).filter(([x])=>!q||x[0].includes(q)).map(([x,i])=>'<div class="nm-c"><span class="nm-i">'+ar(i+1)+'</span><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></div>').join("")};draw("");s.querySelector(".se-in").addEventListener("input",e=>draw(e.target.value.trim().replace(/^ال/,"")))};
  window.__openNames=namesSheet;
  /* ===== الآيات المحفوظة + الملاحظات ===== */
- const BM=()=>J("wird-bm")||[];const saveBM=l=>J("wird-bm",l);
+ const BM=()=>window.__wReaderState.getBookmarks();
+ const saveBM=l=>{const ok=window.__wReaderState.saveBookmarks(l);if(!ok)T("تعذّر حفظ المحفوظات، حاول مرة أخرى");return ok};
  const sname=s=>{try{const x=window.__MUSHAF_IDX[s-1];return String(x[0]||"").replace(/^سُ?و?رَ?ةُ?\s*/,"")}catch(e){return String(s)}};
  const bmSheet=()=>{const s=open("bm-sheet",'<div class="tl-h">آياتي المحفوظة</div><div class="bm-list"></div>');const L=s.querySelector(".bm-list");
-  const draw=()=>{const l=BM();L.innerHTML=l.length?l.map((b,i)=>'<div class="du-item" data-i="'+i+'"><p class="du-t">﴿'+esc(b.t)+'﴾</p><div class="du-f"><span class="wd-meta">'+esc(sname(b.s))+' — '+ar(b.a)+'</span><span><button type="button" class="btn btn-ghost btn-sm" data-b="go">افتح</button><button type="button" class="btn btn-ghost btn-sm" data-b="del">حذف</button></span></div><textarea class="bm-n" placeholder="أضف ملاحظة أو تدبّرًا…" rows="2">'+esc(b.n||"")+'</textarea></div>').join(""):'<p class="wd-meta" style="text-align:center;padding:1.5rem 0">لا توجد آيات محفوظة بعد.<br>اضغط على أي كلمة في المصحف، ثم «حفظ الآية».</p>'};
-  draw();L.addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(!b)return;const i=+b.closest("[data-i]").dataset.i,l=BM(),x=l[i];if(b.dataset.b==="del"){l.splice(i,1);saveBM(l);draw();T("تم الحذف")}else{s.hidden=true;s.remove();window.__openMushaf&&__openMushaf();setTimeout(()=>{try{fetch("/mushaf/meta.json").then(r=>r.json()).then(m=>{const p=m.p&&m.p[x.s-1]&&m.p[x.s-1][x.a-1];if(p&&window.__openPage)__openPage(p)})}catch(e){}},200)}});
+  const draw=()=>{const l=BM();L.innerHTML=l.length?l.map((b,i)=>'<div class="du-item" data-i="'+i+'"><button type="button" class="du-t bm-go" data-b="go">﴿'+esc(b.t)+'﴾</button><div class="du-f"><span class="wd-meta">'+esc(sname(b.s))+' — '+ar(b.a)+'</span><span><button type="button" class="btn btn-ghost btn-sm" data-b="go">افتح</button><button type="button" class="btn btn-ghost btn-sm" data-b="del">حذف</button></span></div><textarea class="bm-n" placeholder="أضف ملاحظة أو تدبّرًا…" rows="2">'+esc(b.n||"")+'</textarea></div>').join(""):'<p class="wd-meta" style="text-align:center;padding:1.5rem 0">لا توجد آيات محفوظة بعد.<br>اضغط على أي كلمة في المصحف، ثم «حفظ الآية».</p>'};
+  draw();L.addEventListener("click",async e=>{
+   const b=e.target.closest("[data-b]");if(!b)return;
+   const i=+b.closest("[data-i]").dataset.i,l=BM(),x=l[i];if(!x)return;
+   if(b.dataset.b==="del"){l.splice(i,1);if(saveBM(l)){draw();T("تم الحذف")}return}
+   b.disabled=true;
+   const opened=window.__openAyah&&await window.__openAyah(x.s,x.a);
+   if(opened){const close=s.querySelector(".wp-back,.wd-x");if(close)close.click();else s.remove()}
+   else{b.disabled=false;T("تعذّر فتح الآية المحفوظة، حاول مرة أخرى")}
+  });
   L.addEventListener("input",e=>{if(!e.target.classList.contains("bm-n"))return;const i=+e.target.closest("[data-i]").dataset.i,l=BM();l[i].n=e.target.value;saveBM(l)})};
  window.__openBookmarks=bmSheet;
  /* ===== تكرار الآية للحفظ + حفظ الآية في نافذة الكلمة ===== */
@@ -27,7 +35,11 @@
  const addWd=()=>{const card=document.querySelector(".wd-sheet:not([hidden]) .wd-card"),act=card&&card.querySelector(".wd-act");if(!act||act.querySelector(".wd-bm"))return;const ay=card.querySelector(".wd-ayah"),meta=card.querySelector(".wd-meta"),aud=act.querySelector('[data-wd="a"]');if(!ay||!aud)return;
   const m=aud.dataset.u.match(/\/(\d+)\.mp3/);const gid=m&&+m[1];const ref=(meta.textContent.match(/الآية\s*([٠-٩\d]+)/)||[])[1];const a=ref?+String(ref).replace(/[٠-٩]/g,__en):0;const sEl=document.querySelector(".mp-w.wd-on");const s=sEl?+sEl.dataset.s:0;
   const txt=ay.textContent.replace(/[﴿﴾]/g,"").trim();const has=()=>BM().some(b=>b.s===s&&b.a===a);
-  const b1=document.createElement("button");b1.type="button";b1.className="btn btn-ghost btn-sm wd-bm";b1.textContent=has()?"✓ محفوظة":"حفظ الآية";b1.onclick=()=>{const l=BM();const k=l.findIndex(b=>b.s===s&&b.a===a);if(k>=0){l.splice(k,1);b1.textContent="حفظ الآية";T("أُزيلت من المحفوظات")}else{l.unshift({s,a,t:txt.slice(0,400),n:"",at:Date.now()});b1.textContent="✓ محفوظة";T("تم حفظ الآية")}saveBM(l)};
+  const b1=document.createElement("button");b1.type="button";b1.className="btn btn-ghost btn-sm wd-bm";
+  const mark=on=>{b1.textContent=on?"✓ محفوظة":"حفظ الآية";b1.setAttribute("aria-pressed",String(on))};mark(has());
+  b1.onclick=()=>{const l=BM(),k=l.findIndex(b=>b.s===s&&b.a===a),on=k<0;
+   if(on)l.unshift({s,a,t:txt.slice(0,400),n:"",at:Date.now()});else l.splice(k,1);
+   if(saveBM(l)){mark(on);T(on?"تم حفظ الآية":"أُزيلت من المحفوظات")}};
   const b2=document.createElement("button");b2.type="button";b2.className="btn btn-ghost btn-sm wd-rep";b2.textContent="تكرار للحفظ";const startRep=n=>{const au=new Audio(window.__qariUrl?__qariUrl(gid):aud.dataset.u);rp={a:au,left:Math.min(n,100)};b2.textContent="إيقاف ("+ar(rp.left)+")";au.onended=()=>{if(!rp)return;rp.left--;if(rp.left<=0){stopRep();T("انتهى التكرار");return}b2.textContent="إيقاف ("+ar(rp.left)+")";setTimeout(()=>{if(rp){au.currentTime=0;au.play().catch(stopRep)}},600)};au.play().catch(()=>{stopRep();T("تعذّر التشغيل")})};b2.onclick=()=>{if(rp){stopRep();return}let ch=act.querySelector(".rep-ch");if(ch){ch.remove();return}ch=document.createElement("div");ch.className="rep-ch";ch.innerHTML='<span>عدد مرات التكرار:</span>'+[3,5,7,10,20].map(n=>'<button type="button" data-n="'+n+'">'+ar(n)+'</button>').join("");ch.onclick=e=>{const x=e.target.closest("[data-n]");if(!x)return;ch.remove();startRep(+x.dataset.n)};act.after(ch)};
   if(s&&a)act.appendChild(b1);if(gid)act.appendChild(b2)};
  document.addEventListener("click",e=>{if(e.target.closest(".wd-sheet")&&(e.target.classList.contains("wd-sheet")||e.target.closest("[data-x]")))stopRep()},true);

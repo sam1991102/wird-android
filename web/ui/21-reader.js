@@ -7,7 +7,7 @@ var MOON='<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><pat
 function setup(mp){if(mp.dataset.wRd)return;mp.dataset.wRd=1;mp.classList.toggle("mp-night",night());
  var bar=mp.querySelector(".mp-foot"),rep=bar&&bar.querySelector(".mp-z");
  if(bar&&!bar.querySelector(".mp-nt")){var b=document.createElement("button");b.type="button";b.className="r-btn mp-nt";b.innerHTML=MOON;b.setAttribute("aria-pressed",String(night()));b.setAttribute("aria-label","الوضع الليلي للقراءة");
-  b.onclick=function(e){e.stopPropagation();var on=!mp.classList.contains("mp-night");mp.classList.toggle("mp-night",on);b.setAttribute("aria-pressed",String(on));try{localStorage.setItem(K,on?"1":"0")}catch(x){}};
+  b.onclick=function(e){e.stopPropagation();var on=!mp.classList.contains("mp-night");window.__wReaderState.saveNight(on);mp.classList.toggle("mp-night",on);b.setAttribute("aria-pressed",String(on))};
   rep?bar.insertBefore(b,rep):bar.appendChild(b)}
  mp.addEventListener("click",function(e){var t=e.target;if(t.closest("button,input,label,a,.mp-bar,.mp-foot,[role=button]"))return;var line=t.closest(".mp-lines");if(line&&t!==line&&t.textContent.trim())return;mp.classList.toggle("mp-imm")});}
 function scan(){var mp=document.querySelector(".mp");if(mp)setup(mp)}

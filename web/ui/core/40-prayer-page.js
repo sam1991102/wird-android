@@ -16,7 +16,7 @@ function tools(){var card=document.querySelector("#prayer .prayer-card");if(!car
  /* منبّه الفجر في تطبيق أندرويد بس */
  if(window.__WIRD_NATIVE)T.push(["alarm","منبّه الفجر",function(){__openAlarm()}]);
  var w=document.createElement("div");w.id="ptTools";w.className="pt-tools";w.style.setProperty("--n",T.length);
- T.forEach(function(t){var b=document.createElement("button");b.type="button";b.className="pt-tool";b.innerHTML='<span class="pt-tool-ic">'+I(IC[t[0]])+'</span>'+t[1];b.onclick=t[2];w.appendChild(b)});
+ T.forEach(function(t){var b=document.createElement("button");b.type="button";b.className="pt-tool";b.dataset.icon=t[0]==="month"?"calendar":t[0];b.innerHTML='<span class="pt-tool-ic">'+I(IC[t[0]])+'</span>'+t[1];b.onclick=t[2];w.appendChild(b)});
  card.appendChild(w)}
 /* ترتيب ثابت للأقسام اللي بتتبني من ملفات مختلفة */
 var ORDER=["#pcDay","#prayerList","#pcMore","#slWeek",".rdy-card","#ptTools"];

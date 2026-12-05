@@ -9,6 +9,7 @@ var ar=__ar,TOT=604;
 var JUZ=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
 var IDX=window.__MUSHAF_IDX||[];
 var nm=function(i){return String((IDX[i]||[""])[0]).replace(/^سُورَةُ\s*/,"").replace(/[ً-ْٰ]/g,"")};
+var searchName=function(text){return text.trim().replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/^سوره\s+/,"").replace(/\s+/g," ")};
 var ayt=function(n){return ar(n)+(n>=3&&n<=10?" آيات":" آية")};
 var G=function(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
 var juzOf=function(p){var j=1;for(var i=0;i<30;i++)if(p>=JUZ[i])j=i+1;return j};
@@ -47,12 +48,15 @@ function build(){v=document.getElementById("mushafView");if(!v||built)return;bui
  var strip=v.querySelector(".mh-strip");strip.innerHTML=JUZ.map(function(p,i){return'<button type="button" data-j="'+(i+1)+'" aria-label="الجزء '+ar(i+1)+'"><b>'+ar(i+1)+'</b><small class="mh-js"></small></button>'}).join("");var JS="الفاتحة البقرة البقرة آل_عمران النساء النساء المائدة الأنعام الأعراف الأنفال التوبة هود يوسف الحجر الإسراء الكهف الأنبياء المؤمنون الفرقان النمل العنكبوت الأحزاب يس الزمر فصلت الأحقاف الذاريات المجادلة الملك النبأ".split(" ");[].forEach.call(strip.children,function(b,i){var n=JS[i].replace("_"," ");b.querySelector(".mh-js").textContent=n;b.setAttribute("aria-label","الجزء "+ar(i+1)+"، يبدأ في سورة "+n)});
  v.addEventListener("click",click);
  var inp=v.querySelector(".mh-find input"),msg=v.querySelector(".mh-msg");
- inp.addEventListener("input",function(){var q=inp.value.trim().replace(/[ً-ْ]/g,"");v.querySelectorAll('[data-k="all"] .mh-sc').forEach(function(b){b.hidden=!!q&&b.textContent.indexOf(q)<0});msg.textContent=""});
+ inp.addEventListener("input",function(){var q=searchName(inp.value);v.querySelectorAll('[data-k="all"] .mh-sc').forEach(function(b){b.hidden=!!q&&!searchName(nm(+b.dataset.s-1)).includes(q)});msg.textContent=""});
  inp.form||inp.addEventListener("keydown",function(e){if(e.key!=="Enter")return;e.preventDefault();var q=inp.value.trim();if(!q)return;
-  (window.__mvResolve?__mvResolve(q):Promise.resolve(null)).then(function(r){if(r&&r.p){inp.blur();__openPage(r.p);return}
-   /* مش سورة/صفحة/آية: نبحث بالكلمة في الآيات */
-   if(window.__openSearch){__openSearch();setTimeout(function(){var s=document.querySelector(".tl-sheet input[type=search],.se-in input,.tl-sheet input");if(s){s.value=q;s.dispatchEvent(new Event("input",{bubbles:true}))}},250)}
-   else msg.textContent=r&&r.err||"لا توجد نتائج"})});
+  (window.__mvResolve?__mvResolve(q):Promise.resolve(null)).then(function(r){
+   if(inp.value.trim()!==q)return;
+   if(r&&r.p){inp.blur();__openPage(r.p,inp);return}
+   if(r&&r.err){msg.textContent=r.err;return}
+   if(window.__openMushaf)window.__openMushaf(inp,q);
+   else msg.textContent="لا توجد نتائج";
+  }).catch(function(){msg.textContent="تعذّر تحميل فهرس المصحف. حاول مرة أخرى."})});
  addEventListener("scroll",mini,{passive:true});
  draw()}
 function click(e){var b=e.target.closest("[data-a],[data-s],[data-j]");if(!b||!v.contains(b))return;
@@ -91,7 +95,7 @@ function draw(){if(!v)return;var p=page(),start=!p,P=p||1,R=P%2===0?P-1:P,Lp=Mat
  /* سور اليوم */
  var td=today();put("tl",td.label);var g=v.querySelector('[data-k="today"]'),h=td.list.map(function(x){return tile(x.n,x.sub,x.hl)}).join("");if(g.dataset.h!==h){g.innerHTML=h;g.dataset.h=h}}
 /* وقت آخر قراءة */
-addEventListener("wird-mp-page",function(){try{localStorage.setItem("wird-mushaf-at",Date.now())}catch(e){}if(v)draw()});
+addEventListener("wird-mp-page",function(){if(v)draw()});
 __wWait(function(){return document.getElementById("mushafView")},build,15000);
 __wOnView(function(){if(document.documentElement.dataset.view==="mushaf"){build();draw();mini()}});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&v)draw()});

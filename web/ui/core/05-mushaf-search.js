@@ -5,7 +5,9 @@ const IDX=window.__MUSHAF_IDX||[];let ALL=null,loading=null;
 const nq=t=>t.replace(/\u0648\u0670/g,"ا").replace(/\u06E5|\u06E6/g,"").replace(/\u06E7/g,"ي").replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g,"").replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/\s+/g," ").trim().replace(/[اء\s]/g,"");
 const AR=__ar;
 function loadAll(){if(ALL)return Promise.resolve(ALL);if(loading)return loading;
- loading=Promise.all(IDX.map((_,i)=>fetch("/mushaf/"+(i+1)+".json").then(r=>r.json()))).then(arr=>{ALL=arr.map((a,i)=>a.map((t,j)=>({s:i+1,a:j+1,t,n:nq(t)})));return ALL});return loading}
+ loading=Promise.all(IDX.map((_,i)=>fetch("/mushaf/"+(i+1)+".json").then(r=>{if(!r.ok)throw Error("Quran text unavailable");return r.json()})))
+  .then(arr=>{ALL=arr.map((a,i)=>a.map((t,j)=>({s:i+1,a:j+1,t,n:nq(t)})));return ALL})
+  .catch(e=>{loading=null;throw e});return loading}
 function setup(){const ix=document.querySelector(".mushaf-index");if(!ix||ix.dataset.q)return;ix.dataset.q=1;
  const inp=ix.querySelector(".mi-search input"),body=ix.querySelector(".mi-body");inp.placeholder="ابحث باسم السورة أو بكلمة من آية";
  const res=document.createElement("div");res.className="mi-ayat";res.hidden=true;body.prepend(res);let tm;
@@ -19,7 +21,7 @@ function setup(){const ix=document.querySelector(".mushaf-index");if(!ix||ix.dat
     const m=document.createElement("span");m.className="mi-hm";m.textContent=IDX[v.s-1][0].replace(/^سُورَةُ\s*/,"")+" · آية "+v.a;const t=document.createElement("span");t.className="mi-ht";t.textContent=v.t;b.append(m,t);li.append(b);ol.append(li)})},300)});
  res.addEventListener("click",async e=>{const b=e.target.closest("[data-s]");if(!b)return;e.stopPropagation();await window.__openSurahN(+b.dataset.s,b);
   const ay=document.querySelectorAll(".reader:not(.mushaf-index) .ayah")[+b.dataset.a-1];if(ay){ay.scrollIntoView({block:"center"});ay.classList.add("ayah-hit");setTimeout(()=>ay.classList.remove("ayah-hit"),2600)}})}
-document.addEventListener("click",e=>{if(e.target.closest("[data-mushaf]"))setTimeout(setup,50)});
+window.__initMushafVerseSearch=setup;
 
 /* ===== تثبيت التطبيق ===== */
 const ib=document.getElementById("installBtn"),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
@@ -45,5 +47,6 @@ if(st){const w=document.createElement("div");w.className="backup";w.innerHTML='<
  fi.onchange=async()=>{const f=fi.files[0];fi.value="";if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=="wird"||!j.data)throw 0;
   if(!(await (window.__wConfirm?__wConfirm:function(m){return Promise.resolve(confirm(m))})("استرجاع النسخة الاحتياطية؟\nسيُستبدل تقدّمك الحالي بما في الملف.",{ok:"استرجاع",danger:true})))return;
   Object.keys(localStorage).filter(k=>k.startsWith("wird-")).forEach(k=>localStorage.removeItem(k));for(const k in j.data)if(k.startsWith("wird-"))localStorage.setItem(k,j.data[k]);
+  window.__wReaderState.syncBackup();
   msg("تم الاسترجاع، جارٍ إعادة التحميل…");setTimeout(()=>location.reload(),900)}catch(e){msg("الملف غير صالح. اختر ملف نسخة وِرد الاحتياطية.")}}}
 })();

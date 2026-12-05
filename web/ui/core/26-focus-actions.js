@@ -9,7 +9,7 @@ var L=[["fav","وِردي"],["img","صورة"],["copy","نسخ"],["share","مش�
 bar.innerHTML=L.map(function(x){return'<button type="button" data-a="'+x[0]+'"><svg viewBox="0 0 24 24">'+I[x[0]]+'</svg><span>'+x[1]+'</span></button>'}).join("");
 bot.parentElement.insertBefore(bar,bot);
 function cur(){try{return F.list[F.i]}catch(e){return null}}
-function paint(){var t=cur();if(!t)return;var on=favorites.has(t.id);var b=bar.querySelector('[data-a="fav"]');b.classList.toggle("on",on);b.querySelector("span").textContent=on?"في وِردي":"وِردي"}
+function paint(){var t=cur();if(!t)return;var on=favorites.has(t.id);var b=bar.querySelector('[data-a="fav"]');b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));b.querySelector("span").textContent=on?"في وِردي":"وِردي"}
 bar.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;e.stopPropagation();var t=cur();if(!t)return;var k=b.dataset.a;
 if(k==="fav"){favorites.has(t.id)?favorites.delete(t.id):favorites.add(t.id);try{store.set("wird-favorites",[...favorites]);updateFav()}catch(x){}paint();window.toast&&toast(favorites.has(t.id)?"اتضاف لوِردي ✓":"أُزيل من وِردي")}
 else if(k==="img"){window.__shareImg&&__shareImg(t.text,[t.fadl,t.source].filter(Boolean).join(" — "))}

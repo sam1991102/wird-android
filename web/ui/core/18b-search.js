@@ -33,7 +33,7 @@
    if(b.dataset.sura){closeAll();window.__openSurahN&&__openSurahN(+b.dataset.sura)}
    else if(b.dataset.dh){const id=+b.dataset.dh,d=adhkar.find(x=>x.id===id);closeAll();if(d)setTimeout(()=>{try{openFocus(d.cat);const k=F.list.findIndex(x=>x.id===id);if(k>=0){F.i=k;renderFocus()}}catch(x){}},80)}
    else if(b.dataset.go){closeAll();setTimeout(()=>openSection(b.dataset.go),80)}
-   else if(b.dataset.quran){const q=inp.value.trim();closeAll();setTimeout(()=>{window.__openMushaf&&__openMushaf();__wWait(()=>{const i=document.querySelector(".mi-search input");return i&&i.offsetParent!==null&&i},i=>{i.value=q;i.dispatchEvent(new Event("input",{bubbles:true}))})},80)}})};
+   else if(b.dataset.quran){const q=inp.value.trim();closeAll();setTimeout(()=>{window.__openMushaf&&__openMushaf(undefined,q)},80)}})};
  window.__openSearch=searchSheet;
  /* ===== القائمة الجانبية ===== */
  

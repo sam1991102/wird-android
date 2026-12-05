@@ -379,6 +379,7 @@ export default{
  if(__p.pathname==="/697fdf0010e539a98af74280271d7069.txt")return new Response("697fdf0010e539a98af74280271d7069",{headers:{"content-type":"text/plain; charset=utf-8"}});
  if(__p.pathname==="/api/ping"&&req.method==="POST"){if(!rl("ping"+(req.headers.get("cf-connecting-ip")||"x"),20))return new Response(null,{status:204});try{const b=await req.json();const id=String(b.id||"");if(/^[a-z0-9]{16,40}$/.test(id)&&env&&env.DB){const os=["android","ios","windows","mac","linux","other"].includes(b.os)?b.os:"other";const day=new Date(Date.now()+3*3600e3).toISOString().slice(0,10);await env.DB.prepare("insert or ignore into pings(id,day,sa,os) values(?,?,?,?)").bind(id,day,b.sa?1:0,os).run()}}catch(e){}return new Response(null,{status:204,headers:{"cache-control":"no-store"}})}}{const __h=new URL(req.url);if(__h.pathname==="/sw.js"&&!/wird-azkar\.pages\.dev$/.test(__h.hostname)&&!/^[0-9a-f]{8}\.wird-azkar/.test(__h.hostname)&&/workers\.dev$/.test(__h.hostname))return new Response("self.addEventListener('install',function(){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){return self.registration.unregister()}).then(function(){return self.clients.matchAll({type:'window'})}).then(function(cs){cs.forEach(function(c){try{c.navigate(c.url)}catch(e){}})}))});self.addEventListener('fetch',function(){});",{headers:{"content-type":"application/javascript; charset=utf-8","cache-control":"no-store","service-worker-allowed":"/"}})}
     const url=new URL(req.url);
+    if(url.pathname.startsWith("/api/radio/"))return radioRedirect(req,url.pathname.slice(11));
     if(url.pathname.startsWith("/api/push/"))return pushApi(req,env,url);
     if(url.hostname.endsWith(".workers.dev")){const ua=req.headers.get("user-agent")||"";const isHtml=(req.headers.get("accept")||"").includes("text/html");const isBot=/bot|crawl|spider|slurp|google|bing|yandex|facebookexternalhit|whatsapp|twitter|telegram/i.test(ua);
  /* محركات البحث: تحويل دائم للنطاق الجديد عشان جوجل يدمج الصفحتين في وحدة بدل ما يعتبرهم نسخ مكرّرة */
@@ -413,3 +414,28 @@ export default{
     return new Response(out,{status,headers:{...headers,"content-type":type,"cache-control":longCache?"public, max-age=2592000":"no-cache"}});
   }
 };
+
+/* الإذاعة: المحطة بتتطلب من التطبيق على https، والخادم بيحوّلها لرابط البث (بيرقّيه لـ https لو متاح) */
+const RADIOJAR_STATIONS=new Map([
+ ["makkah","4wqre23fytzuv"],["cairo","8s5u5tpdtwzuv"]
+]);
+async function radioRedirect(request,station){
+ const stream=RADIOJAR_STATIONS.get(station),headers={"cache-control":"no-store"};
+ if(!stream)return new Response(null,{status:404,headers});
+ if(!["GET","HEAD"].includes(request.method))return new Response(null,{status:405,headers:{...headers,allow:"GET, HEAD"}});
+ const source=new URL("/"+stream,"https://stream.radiojar.com");
+ try{
+  const upstream=await fetch(source,{redirect:"manual",signal:AbortSignal.timeout(8000)});
+  const next=upstream.headers.get("location");
+  if(upstream.body)await upstream.body.cancel();
+  const destination=next&&upstream.status>=300&&upstream.status<400?new URL(next,source):
+    upstream.ok&&/^audio\//i.test(upstream.headers.get("content-type")||"")?source:null;
+  if(destination&&["http:","https:"].includes(destination.protocol)&&
+     (destination.hostname==="stream.radiojar.com"||/^n[0-9a-f]+\.radiojar\.com$/i.test(destination.hostname))&&
+     !destination.username&&!destination.password&&!destination.port&&destination.pathname===source.pathname){
+   destination.protocol="https:";
+   return new Response(null,{status:307,headers:{...headers,location:destination.href}});
+  }
+ }catch(e){}
+ return new Response(null,{status:502,headers});
+}

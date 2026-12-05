@@ -66,7 +66,6 @@ var W={
 function M(){var c=document.documentElement.classList;return c.contains("ic-wird")?"w":c.contains("ic-thin")?"l":c.contains("ic-fill")?"f":""}
 L.tasbih='<svg class="ph" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="3.5" r="1.6"/><circle cx="17.8" cy="5.9" r="1.6"/><circle cx="20" cy="11.6" r="1.6"/><circle cx="17.7" cy="17.1" r="1.6"/><circle cx="12" cy="19.1" r="1.6"/><circle cx="6.3" cy="17.1" r="1.6"/><circle cx="4" cy="11.6" r="1.6"/><circle cx="6.2" cy="5.9" r="1.6"/><path d="M12 20.7v2"/></g></svg>';
 var own=Object.prototype.hasOwnProperty;
-function H(){return M()}
 /* تبسيط الأشكال الخضراء والذهبية من معاينة Canva لشبكة ٢٤ بكسل. */
 var navArt={
  home:'<path fill-rule="evenodd" d="M3 9.5 12 3l9 6.5V19a2 2 0 0 1-2 2h-4v-5.5a3 3 0 0 0-6 0V21H5a2 2 0 0 1-2-2z"/><path class="w-nav-gold" d="m2.2 9.1 9.2-6.8a1 1 0 0 1 1.2 0l9.2 6.8-1.1 1.5L12 4.2l-8.7 6.4z"/>',
@@ -84,9 +83,7 @@ navArt.appearance='<path d="M20.8 15.4a8.9 8.9 0 0 1-12-12A9 9 0 1 0 20.8 15.4z"
 navArt.data='<path d="M4 7v10c0 2.2 3.6 4 8 4s8-1.8 8-4V7l-1.7-.1V17c0 1-2.6 2.3-6.3 2.3S5.7 18 5.7 17V6.9zM5.4 12c0 1 2.9 2.3 6.6 2.3s6.6-1.3 6.6-2.3v2.1c-1.3 1.2-3.8 1.9-6.6 1.9s-5.3-.7-6.6-1.9z"/><path class="w-nav-gold" fill-rule="evenodd" d="M12 3c4.4 0 8 1.8 8 4s-3.6 4-8 4-8-1.8-8-4 3.6-4 8-4zm0 1.7C8.2 4.7 5.7 6 5.7 7s2.5 2.3 6.3 2.3S18.3 8 18.3 7 15.8 4.7 12 4.7z"/>';
 navArt.about='<path fill-rule="evenodd" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 1.8a7.2 7.2 0 1 0 0 14.4 7.2 7.2 0 0 0 0-14.4z"/><path class="w-nav-gold" d="M11.1 10.8h1.8v6h-1.8z"/><circle class="w-nav-gold" cx="12" cy="8" r="1.1"/>';
 function wirdIcon(k){
- if(own.call(navArt,k))return '<svg class="ph wi w-nav-art" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+navArt[k]+'</svg>';
- if(!own.call(W,k))return "";
- return '<svg class="ph wi w-duotone" viewBox="0 0 256 256" aria-hidden="true" focusable="false">'+W[k]+'</svg>';
+ return own.call(F,k)||own.call(drawerArt,k)?solidNavIcon(k):"";
 }
 function shape(k){
  var mode=M();
@@ -97,6 +94,7 @@ function shape(k){
 function svg(p){return !p?"":p.startsWith("<svg")?p:'<svg class="ph" viewBox="0 0 256 256" aria-hidden="true">'+p+'</svg>'}
 var actionPaths={
  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.2 15.2 5 5"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
  close:'<path d="m6 6 12 12M18 6 6 18"/>',
  back:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
  play:'<path d="M8 5.5 19 12 8 18.5Z"/>',
@@ -108,21 +106,43 @@ var actionPaths={
  next:'<path d="m15 6-6 6 6 6"/>',
  stop:'<rect x="6" y="6" width="12" height="12" rx="1"/>'
 };
+var topActionArt={
+ search:'<path fill-rule="evenodd" d="M10.4 2.8a7.6 7.6 0 0 1 5.9 12.4l4.4 4.5a1.2 1.2 0 0 1-1.7 1.7l-4.5-4.5a7.6 7.6 0 1 1-4.1-14.1Zm0 2.3a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6Z"/>',
+ menu:'<rect x="3" y="4.5" width="18" height="2.6" rx="1.3"/><rect x="3" y="10.7" width="18" height="2.6" rx="1.3"/><rect x="3" y="16.9" width="18" height="2.6" rx="1.3"/>'
+};
+var stepArrow='M8 4.9a1.4 1.4 0 0 1 1.98 0l6.11 6.11a1.4 1.4 0 0 1 0 1.98L9.98 19.1A1.4 1.4 0 1 1 8 17.12L13.12 12 8 6.88a1.4 1.4 0 0 1 0-1.98Z';
+var pageActionArt={
+ search:topActionArt.search,
+ back:'<path d="M13 4.45a1.3 1.3 0 0 1 1.84 0l6.63 6.63a1.3 1.3 0 0 1 0 1.84l-6.63 6.63a1.3 1.3 0 1 1-1.84-1.84l4.4-4.41H3.6a1.3 1.3 0 0 1 0-2.6h13.8L13 6.29a1.3 1.3 0 0 1 0-1.84Z"/>',
+ close:'<path d="M5.2 5.2a1.3 1.3 0 0 1 1.84 0L12 10.16l4.96-4.96a1.3 1.3 0 1 1 1.84 1.84L13.84 12l4.96 4.96a1.3 1.3 0 0 1-1.84 1.84L12 13.84 7.04 18.8a1.3 1.3 0 0 1-1.84-1.84L10.16 12 5.2 7.04a1.3 1.3 0 0 1 0-1.84Z"/>',
+ play:'<path d="M7 5.1a1.5 1.5 0 0 1 2.3-1.3l12 7a1.45 1.45 0 0 1 0 2.4l-12 7A1.5 1.5 0 0 1 7 18.9z"/>',
+ pause:'<rect x="6" y="4.5" width="4.4" height="15" rx="1.3"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="1.3"/>',
+ stop:'<rect x="5" y="5" width="14" height="14" rx="2.6"/>',
+ save:'<path class="w-save-idle" opacity=".72" d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.8L6 21Z"/><path class="w-save-checked" fill-rule="evenodd" d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-3.8L6 21Zm3.2 5-1.1 1.1 2.8 2.8 5-5-1.1-1.1-3.9 3.9Z"/>',
+ copy:'<path opacity=".72" d="M5 3h10a1.8 1.8 0 0 1 1.8 1.8v1.3H10a3.9 3.9 0 0 0-3.9 3.9v6.8H5A2 2 0 0 1 3 14.8V5a2 2 0 0 1 2-2Z"/><rect x="8" y="8" width="13" height="13" rx="2.3"/>',
+ share:'<path d="M8.2 9.3h-2A2.5 2.5 0 0 0 3.7 12v7a2.5 2.5 0 0 0 2.5 2.5h11.6a2.5 2.5 0 0 0 2.5-2.5v-7a2.5 2.5 0 0 0-2.5-2.7h-2v2h2.1V19H6.1v-7.7h2.1Z"/><path d="M12 2.2a1 1 0 0 1 .7.3l4 4a1 1 0 0 1-1.4 1.4l-2.2-2.2v9a1.1 1.1 0 0 1-2.2 0v-9L8.7 7.9a1 1 0 0 1-1.4-1.4l4-4a1 1 0 0 1 .7-.3Z"/>',
+ previous:'<path d="'+stepArrow+'"/>',
+ next:'<path d="'+stepArrow+'" transform="translate(24 0) scale(-1 1)"/>'
+};
 function actionIcon(name,cls){
  var key=name==="save"?"bm":name;
  var artwork=own.call(navArt,key)?'<g class="w-action-duotone w-nav-action">'+navArt[key]+'</g>':
   own.call(W,key)?'<g class="w-action-duotone" transform="scale(.09375)">'+W[key]+'</g>':"";
- return '<svg class="w-action-icon w-action-'+name+(cls?" "+cls:"")+(artwork?" w-has-duotone":"")+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+actionPaths[name]+artwork+'</svg>';
+ if(cls==="w-top-action")artwork='<g class="w-top-gold">'+topActionArt[name]+'</g>';
+ var pageAction=cls!=="w-top-action"&&own.call(pageActionArt,name);
+ if(pageAction)artwork='<g class="w-page-gold">'+pageActionArt[name]+'</g>';
+ return '<svg class="w-action-icon w-action-'+name+(cls?" "+cls:"")+(artwork&&cls!=="w-top-action"&&!pageAction?" w-has-duotone":"")+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+actionPaths[name]+artwork+'</svg>';
 }
 var actionSlots={
  search:'#searchBtn, .dr-search, .l2-s, .mh-find, #mushafView [data-a=find], .search:has(>#searchInput)>span, #emptyState>span',
- back:'.wp-back, .su-back, .sb-back>span, .lib-back',
- close:'.wd-x, .cp-x, .dr-x, .lp-x, .ww-x, .upd-x, #fClose, #clearSearch, .r-btn[aria-label="إغلاق"], .icon-btn[data-x][aria-label="إغلاق"]',
- play:'#focusCatBtn, .rd-pl',
- stop:'.rd-bp',
- save:'#saveDaily, button.favorite-button, button.rd-fav',
- copy:'#copyDaily, button[data-copy], button[data-ay=copy], button[data-hd=copy], button[data-a=copy]',
- share:'#shareDaily, #fDoneShare, button[data-share], button[data-ay=share], button[data-hd=share], button[data-a=share]',
+ menu:'#menuBtn',
+ back:'.wp-back, .su-back, .sb-back>span, .lib-back, .kd-up, button:is([aria-label="رجوع"],[aria-label="الرجوع"]):not(.sb-back)',
+ close:'.wd-x, .cp-x, .dr-x, .lp-x, .ww-x, .upd-x, #fClose, #clearSearch, button:is([aria-label="إغلاق"],[aria-label="إغلاق النافذة"])',
+ play:'#focusCatBtn, .rd-pl, button[data-ad="play"]',
+ stop:'.rd-bp, button[data-ad="stop"]',
+ save:'#saveDaily, button.favorite-button, button.rd-fav, #fActs [data-a=fav], #mushafView .mh-ic[data-a=bm], button[aria-label="حفظ"]',
+ copy:'#copyDaily, button[data-copy], button[data-ay=copy], button[data-hd=copy], button[data-a=copy], button[aria-label="نسخ"]',
+ share:'#shareDaily, #fDoneShare, button[data-share], button[data-ay=share], button[data-hd=share], button[data-a=share], button[aria-label="مشاركة"]',
  previous:'#fPrev, .rt-nav[data-r=prev], .mp-foot [data-m=prev], .pc-day button[data-d="-1"]',
  next:'#fNext, .rt-nav[data-r=next], .mp-foot [data-m=next], .pc-day button[data-d="1"]'
 };
@@ -130,13 +150,17 @@ function renderActions(){
  Object.keys(actionSlots).forEach(function(name){
   document.querySelectorAll(actionSlots[name]).forEach(function(host){
    if(host.querySelector(':scope > .w-action-'+name))return;
+   var cls=host.id==="searchBtn"||host.id==="menuBtn"?"w-top-action":"";
    var existing=host.querySelector(':scope > svg,:scope > i[data-ic]');
-   if(existing){existing.outerHTML=actionIcon(name);return}
+   if(existing){existing.outerHTML=actionIcon(name,cls);return}
    if(/^[×✕✖→←▶■›‹★☆♡♥]$/.test(host.textContent.trim()))host.replaceChildren();
+   else if(name==="back"&&host.firstChild&&host.firstChild.nodeType===3){
+    host.firstChild.textContent=host.firstChild.textContent.replace(/^\s*[→←]\s*/," ");
+   }
    else if(name==="save"&&host.firstChild&&host.firstChild.nodeType===3){
     host.firstChild.textContent=host.firstChild.textContent.replace(/^\s*[♡♥]\s*/," ");
    }
-   host.insertAdjacentHTML("afterbegin",actionIcon(name));
+   host.insertAdjacentHTML("afterbegin",actionIcon(name,cls));
   });
  });
  document.querySelectorAll(".su-play,.nt-play,.mp .r-play").forEach(function(host){
@@ -147,39 +171,17 @@ function renderActions(){
   else host.insertAdjacentHTML("afterbegin",icons);
  });
 }
-var pageIcons={
- "#mushafView .mh-ic[data-a=bm]":"bm",
- "#prayerSettingsBtn":"settings"
-};
 var settingsArt={
  "st-prayer":"prayer","st-adhan":"adhan",notif:"adhan","st-alarm":"alarm","st-dr":"tasbih",
  "st-fast":"hijri","st-remind":"hijri","st-look":"appearance","st-qari":"mushaf","st-data":"data",
  "x-setup":"settings","st-about":"about",updChk:"update",ongoing:"prayer",silent:"adhan"
 };
-var settingsPhotos={
- "st-prayer":"drawer-prayer","st-adhan":"settings-adhan",notif:"drawer-adhan",
- "st-alarm":"drawer-alarm","st-dr":"settings-dhikr","st-fast":"settings-fasting",
- "st-remind":"drawer-hijri","st-look":"settings-appearance","st-qari":"settings-recitation",
- "st-data":"settings-backup","x-setup":"settings-setup","st-about":"settings-about",updChk:"drawer-update"
-};
-function addRowPhoto(host,name){
- if(host.dataset.photo===name)return;
- host.dataset.photo=name;
- var image=new Image(44,44);
- image.className="w-row-photo";
- image.alt="";
- image.decoding="async";
- image.addEventListener("error",function(){image.remove()},{once:true});
- image.addEventListener("load",function(){image.classList.add("is-ready")},{once:true});
- image.src="/art/"+name+".webp";
- host.prepend(image);
-}
 var originalSettingsIcons=new WeakMap();
 function drawSettingsArt(){
  var enabled=M()==="w";
  document.querySelectorAll(".sh-row .nt-ic,.st-sec h2").forEach(function(host){
   var row=host.closest(".sh-row"),key=row?(row.dataset.icon||row.dataset.id||row.id):host.closest(".st-sec").id;
-  if(row&&own.call(settingsPhotos,key))addRowPhoto(host,settingsPhotos[key]);
+  if(row&&row.closest(".sh-hub"))return;
   var name=settingsArt[key],icon=host.querySelector(":scope > svg");
   if(!name||!icon)return;
   var original=originalSettingsIcons.get(host);
@@ -191,54 +193,135 @@ function drawSettingsArt(){
   icon.outerHTML=markup.replace('class="','class="w-settings-art ');
  });
 }
-var drawerPhotos={
- home:"home",library:"library",mushaf:"quran",tasbih:"tasbih",prayer:"prayer",
- qibla:"qibla",hijri:"hijri",alarm:"alarm",khatma:"khatma",bm:"bm",tools:"tools",
- radio:"radio",kids:"kids",learn:"learn",hadith:"hadith",hajj:"hajj",ruqya:"ruqya",
- names:"names",adhan:"adhan",set:"set",update:"update",install:"install",share:"share"
+var drawerArt={
+ library:'<path fill-rule="evenodd" d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2Zm5 2v1.6h8V8Zm0 4v1.6h5V12Z"/>',
+ mushaf:'<path d="M2 4a10 10 0 0 1 9 2.2v8a12 12 0 0 0-9-1.7Zm20 0a10 10 0 0 0-9 2.2v8a12 12 0 0 1 9-1.7Z"/><path opacity=".72" d="m5.5 14.7 6.5 3.4 6.5-3.4 1.1 1.8-5.5 3 3.5 1.8-1 1.6-4.6-2.4-4.6 2.4-1-1.6 3.5-1.8-5.5-3z"/>',
+ tasbih:'<circle cx="12" cy="4.4" r="1.65"/><circle cx="17.2" cy="6.6" r="1.65"/><circle cx="19" cy="11.9" r="1.65"/><circle cx="16.8" cy="16.8" r="1.65"/><circle cx="12" cy="18.6" r="1.65"/><circle cx="7.2" cy="16.8" r="1.65"/><circle cx="5" cy="11.9" r="1.65"/><circle cx="6.8" cy="6.6" r="1.65"/><path d="M11 20h2v2.5h-2z"/>',
+ khatma:'<path fill-rule="evenodd" d="M4 4.5A2.5 2.5 0 0 1 6.5 2H18a2 2 0 0 1 2 2v7a6.4 6.4 0 0 0-8.8 6.5H7a1 1 0 0 0 0 2h4.9l.8 1.5H7a3 3 0 0 1-3-3ZM8 6v1.5h8V6Zm0 4v1.5h5V10Z"/><path fill-rule="evenodd" opacity=".8" d="M17.7 12a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm-2.6 4.5-1 1 2.6 2.6 4.4-4.4-1-1-3.4 3.4Z"/>',
+ kids:'<path fill-rule="evenodd" d="M9 3h6a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 2-2.3 4h4.6ZM4 13h5.5a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Zm2.7 2.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Zm7.8-2.2H20a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-5.5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2Zm1 2.5v3h3.5v-3Z"/>',
+ hadith:'<path fill-rule="evenodd" d="M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H9l-4 3v-3.2A3 3 0 0 1 3 15Zm5.4 6.6a1.7 1.7 0 1 0-.8-3.2c.1-.5.4-.8.9-1.2l-.6-.7C6 8.5 5.8 12.6 8.4 12.6Zm5.9 0a1.7 1.7 0 1 0-.8-3.2c.1-.5.4-.8.9-1.2l-.6-.7c-1.9 1-2.1 5.1.5 5.1Z"/>',
+ hajj:'<path d="m3 6 9-3 9 3-9 3.2Zm0 1.7 8.2 2.9v2.2L3 10zm9.8 2.9L21 7.7V10l-8.2 2.8Z"/><path opacity=".8" d="m3 11.7 8.2 2.8V21L3 18.1Zm9.8 2.8 8.2-2.8v6.4L12.8 21Z"/>',
+ ruqya:'<path fill-rule="evenodd" d="M12 2 3.8 5.2v5.6c0 5.2 3.5 8.8 8.2 11.1 4.7-2.3 8.2-5.9 8.2-11.1V5.2zm-4 8.2a.8.8 0 0 1 .8.8v2.6a.8.8 0 1 1-1.6 0V11a.8.8 0 0 1 .8-.8zm4-2.5a.8.8 0 0 1 .8.8v7.6a.8.8 0 1 1-1.6 0V8.5a.8.8 0 0 1 .8-.8zm4 2.5a.8.8 0 0 1 .8.8v2.6a.8.8 0 1 1-1.6 0V11a.8.8 0 0 1 .8-.8z"/>',
+ names:'<rect x="1.5" y="4" width="21" height="16" rx="4"/><text x="12" y="12.4" text-anchor="middle" dominant-baseline="middle" font-family="Tahoma,sans-serif" font-size="14" font-weight="700" fill="var(--paper)">&#1641;&#1641;</text>'
 };
+function solidNavIcon(key){
+ var custom=own.call(drawerArt,key),glyph=custom?drawerArt[key]:F[key]||F.tools;
+ return '<svg class="w-gold-nav" viewBox="0 0 '+(custom?"24 24":"256 256")+'" aria-hidden="true" focusable="false">'+glyph+'</svg>';
+}
+var featureArt={
+ pin:'<path fill-rule="evenodd" d="M12 2a7.5 7.5 0 0 0-7.5 7.5c0 4.4 4.4 9.5 6.9 12a.85.85 0 0 0 1.2 0c2.5-2.5 6.9-7.6 6.9-12A7.5 7.5 0 0 0 12 2Zm0 4.3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>',
+ calendar:'<path opacity=".7" d="M4 6a2 2 0 0 1 2-2h1V2.5h2V4h6V2.5h2V4h1a2 2 0 0 1 2 2v2H4Z"/><path fill-rule="evenodd" d="M4 9.5h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Zm3 3V14h3v-1.5Zm7 0V14h3v-1.5ZM7 16v1.5h3V16Z"/>',
+ moon:'<path d="M20.7 14.4a8.2 8.2 0 0 1-11-11A8.8 8.8 0 1 0 20.7 14.4Z"/>',
+ sun:'<circle cx="12" cy="12" r="5"/><path opacity=".72" d="M11 2h2v3h-2zm0 17h2v3h-2zM2 11h3v2H2zm17 0h3v2h-3zM4 5.4 5.4 4l2 2-1.4 1.4Zm12.6 12.6 1.4-1.4 2 2-1.4 1.4ZM16.6 6l2-2L20 5.4l-2 2ZM4 18.6l2-2L7.4 18l-2 2Z"/>',
+ image:'<path fill-rule="evenodd" d="M4.5 4h15A2.5 2.5 0 0 1 22 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 17.5v-11A2.5 2.5 0 0 1 4.5 4ZM9 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM4 17v1h16v-3.5L16 11l-4.5 5-2.8-2.2Z"/>',
+ headphones:'<path d="M3 12a9 9 0 1 1 18 0v4h-2v-4a7 7 0 0 0-14 0v4H3Z"/><rect x="3" y="12" width="5" height="8" rx="2"/><rect x="16" y="12" width="5" height="8" rx="2"/>',
+ repeat:'<path d="M5 10a3.5 3.5 0 0 1 3.5-3.5H16V4l5 3.5-5 3.5V8.5H8.5A1.5 1.5 0 0 0 7 10v2H5Zm14 4a3.5 3.5 0 0 1-3.5 3.5H8V20l-5-3.5L8 13v2.5h7.5A1.5 1.5 0 0 0 17 14v-2h2Z"/>',
+ water:'<path d="M12 2.8c2.8 3.5 6.5 7.9 6.5 11.4a6.5 6.5 0 0 1-13 0c0-3.5 3.7-7.9 6.5-11.4Z"/>',
+ heart:'<path d="M12 21 3.8 13.1a5.3 5.3 0 0 1 7.5-7.5l.7.7.7-.7a5.3 5.3 0 0 1 7.5 7.5Z"/>',
+ mosque:'<path d="M3 10 5 7l2 3v10H3zm14 0 2-3 2 3v10h-4zM8 11c0-2 2.1-3.7 4-5 1.9 1.3 4 3 4 5zm0 1.5h8V20h-2.5v-3.5L12 15l-1.5 1.5V20H8Z"/>',
+ bag:'<path fill-rule="evenodd" d="M7.5 7V6a4.5 4.5 0 0 1 9 0v1H20l1 14H3L4 7Zm2 0h5V6a2.5 2.5 0 0 0-5 0Z"/>',
+ food:'<path d="M3 11h18c0 4.4-2.9 7.4-6.5 8H9.5C5.9 18.4 3 15.4 3 11Zm5 9.5h8V22H8Z"/><path opacity=".7" d="M6 9C4.6 7.3 7.5 6.8 6 5h1.6C9 6.8 6.2 7.3 7.6 9Zm5 0c-1.4-1.7 1.5-2.2 0-4h1.6c1.4 1.8-1.4 2.3 0 4Zm5 0c-1.4-1.7 1.5-2.2 0-4h1.6c1.4 1.8-1.4 2.3 0 4Z"/>',
+ location:'<path fill-rule="evenodd" d="M11 2h2v2.1a8 8 0 0 1 6.9 6.9H22v2h-2.1a8 8 0 0 1-6.9 6.9V22h-2v-2.1A8 8 0 0 1 4.1 13H2v-2h2.1A8 8 0 0 1 11 4.1ZM12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/><circle cx="12" cy="12" r="3.6"/>',
+ dawn:'<path d="M2 17h20v2H2Zm5-1a5 5 0 0 1 10 0Zm4-7V6L9.6 7.4 8.4 6.2 12 2.6l3.6 3.6-1.2 1.2L13 6v3Z"/>',
+ sunrise:'<path d="M2 17h20v2H2Zm5-1a5 5 0 0 1 10 0Z"/><path opacity=".72" d="M11 5h2v4h-2ZM4 10l1.4-1.4 2 2L6 12Zm12.6.6 2-2L20 10l-2 2Z"/>',
+ sunset:'<path d="M2 18h20v2H2Zm5-1a5 5 0 0 1 10 0Zm4-13h2v3.1l1.4-1.4 1.2 1.2-3.6 3.6-3.6-3.6 1.2-1.2L11 7.1Z"/>',
+ down:'<path d="'+stepArrow+'" transform="rotate(90 12 12)"/>'
+};
+featureArt.forward='<path d="'+stepArrow+'" transform="translate(24 0) scale(-1 1)"/>';
+featureArt.microphone='<rect x="8.5" y="2.5" width="7" height="13" rx="3.5"/><path d="M5 11h2v1a5 5 0 0 0 10 0v-1h2v1a7 7 0 0 1-6 6.9v1.6h3v1.7H8v-1.7h3v-1.6A7 7 0 0 1 5 12Z"/>';
+featureArt.favorite='<path d="m12 2.7 2.8 6 6.6.7-4.9 4.5 1.3 6.4-5.8-3.3-5.8 3.3 1.3-6.4L2.6 9.4l6.6-.7Z"/>';
+var libraryIcons={
+ morning:"sun",evening:"moon",sleep:"moon",wake:"sun",prayer:"mosque",adhan:"adhan",
+ wudu:"water",masjid:"mosque",friday:"calendar",istikhara:"qibla",janaza:"mosque",
+ kurb:"heart",istighfar:"tasbih",rizq:"food",family:"heart",ilm:"learn",jawami:"library",
+ quran:"mushaf",fadail:"khatma",daily:"calendar",food:"food",home:"home",travel:"qibla",
+ market:"bag",weather:"water",general:"library",ramadan:"hijri",hajj:"hajj",sick:"heart",grief:"ruqya"
+};
+var toolIcons={
+ streak:"prayer",challenge:"khatma",summary:"library",mood:"heart",plan:"calendar",sleep:"moon",
+ imsak:"food",mosque:"mosque",zakat:"bag",qada:"repeat",rahim:"heart"
+};
+var notificationIcons={
+ fajr:"dawn",dhuhr:"sun",asr:"sunrise",maghrib:"sunset",isha:"moon",sunrise:"sunrise",
+ morning:"sun",duha:"sun",evening:"moon",kahf:"mushaf",sleep:"moon",lastthird:"moon",white:"calendar"
+};
+var featureSlots={
+ "#installBtn":"install","#imgDaily, #fActs [data-a=img]":"image",
+ "#nextDaily, #fActs [data-a=reset]":"update","#prayerSettingsBtn":"settings",
+ ".pc-city":"pin",".su-locate":"location",".mp-rep":"repeat",".mp-nt":"moon",".r-qari":"headphones",
+ ".mh-go,.da-kahf":"mushaf",".pt-go[data-a=notif] .pt-ic":"adhan",".pc-more>summary":"down",
+ ".rd-home .rd-art":"radio",".rd-bo":"forward",".rd-h-ic":"favorite",".rd-sl-ic":"moon"
+};
+var originalFeatureIcons=new WeakMap();
+function paintFeatureIcon(host,key,selector){
+ if(!key)return;
+ var current=host.querySelector(selector||":scope > svg");
+ if(!current)return;
+ var previous=originalFeatureIcons.get(current);
+ if(M()!=="w"){if(previous)current.replaceWith(previous);return}
+ if(current.classList.contains("w-gold-nav"))return;
+ var art=own.call(featureArt,key)?'<svg class="w-gold-nav" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+featureArt[key]+'</svg>':solidNavIcon(key);
+ var t=document.createElement("template");t.innerHTML=art;
+ var image=t.content.firstElementChild;
+ current.classList.forEach(function(cls){image.classList.add(cls)});
+ image.classList.add("w-feature-icon");
+ originalFeatureIcons.set(image,current);
+ current.replaceWith(image);
+}
+function drawFeatureIcons(){
+ Object.keys(featureSlots).forEach(function(selector){
+  document.querySelectorAll(selector).forEach(function(host){paintFeatureIcon(host,featureSlots[selector])});
+ });
+ document.querySelectorAll(".l2-row[data-go],.tl-t[data-t],.pt-tool[data-icon]").forEach(function(button){
+  var host=button.querySelector(".l2-ic,.tl-e,.pt-tool-ic");
+  if(host)paintFeatureIcon(host,libraryIcons[button.dataset.go]||toolIcons[button.dataset.t]||button.dataset.icon);
+ });
+ document.querySelectorAll(".l2-shb .l2-si").forEach(function(host){
+  var button=host.closest(".l2-shb"),key=button.dataset.sp||({kdHome:"kids",lrTile:"learn"})[button.id];
+  if(button.classList.contains("l2-hd"))key="hadith";
+  paintFeatureIcon(host,key==="mine"?"bm":key);
+ });
+ document.querySelectorAll(".nt-ic[data-icon],.lr-num[data-icon],.pl-ic[data-icon],.rd-fl[data-icon]").forEach(function(host){
+  var key=host.dataset.icon;
+  paintFeatureIcon(host,notificationIcons[key]||key);
+ });
+ document.querySelectorAll(".pc-city").forEach(function(host){
+  paintFeatureIcon(host,"forward",":scope > svg:last-child");
+ });
+}
 function drawDrawerIcons(){
  document.querySelectorAll(".dr2 .dr-i2[data-n]").forEach(function(button){
-  var key=button.dataset.n,host=button.querySelector(".dr-ic"),version=key+H();
-  if(!host||host.dataset.ph===version)return;
-  var markup=svg(shape(key));
-  if(!markup)return;
-  host.innerHTML=markup;
-  host.dataset.ph=version;
-  delete host.dataset.photo;
-  if(own.call(drawerPhotos,key))addRowPhoto(host,"drawer-"+drawerPhotos[key]);
+  var key=button.dataset.n,host=button.querySelector(".dr-ic");
+  if(!host||host.dataset.ph===key)return;
+  host.innerHTML=solidNavIcon(key);
+  host.dataset.ph=key;
  });
 }
 function draw(){
- Object.keys(pageIcons).forEach(function(selector){
-  var k=pageIcons[selector],markup=svg(shape(k));if(!markup)return;
-  document.querySelectorAll(selector).forEach(function(host){
-   var version=k+H();if(host.dataset.ph===version)return;
-   host.innerHTML=markup;host.dataset.ph=version;
-  });
- });
  drawDrawerIcons();
- document.querySelectorAll(".l2-shb").forEach(function(b){if(b.dataset.ph)return;var t=b.textContent,k=/الحج/.test(t)?"hajj":/الرقية/.test(t)?"ruqya":/الأطفال/.test(t)?"kids":/أسماء/.test(t)?"names":/تعليم/.test(t)?"learn":/أدوات/.test(t)?"tools":/الأحاديث/.test(t)?"hadith":/ردي الخاص/.test(t)?"bm":null;var o=b.querySelector("svg,img");var markup=k&&svg(shape(k));if(markup){if(o)o.outerHTML=markup;else{var box=b.querySelector('[class*="ic"]')||b.firstElementChild;if(box)box.innerHTML=markup}}b.dataset.ph=1});
  document.querySelectorAll(".bottom-nav.nav5 .nv-radio .ni").forEach(function(ic){if(ic.dataset.ph||!F.radio)return;var on=ic.parentNode.classList.contains("rd-on");ic.innerHTML=svg(on&&M()!=="w"?F.radio:(shape("radio")||F.radio));ic.dataset.ph=1});
  document.querySelectorAll(".bottom-nav.nav5>[data-tab]").forEach(function(a){
-  var k=a.dataset.tab,ni=a.querySelector(".ni"),markup=svg(shape(k)),version=k+(M()||"r");
-  if(!ni||!markup||ni.dataset.ph===version)return;
+  var k=a.dataset.tab,ni=a.querySelector(".ni"),mode=M(),version=k+(mode||"r");
+  if(!ni||ni.dataset.ph===version)return;
+  var markup=mode==="w"?solidNavIcon(k):svg(shape(k));
+  if(!markup)return;
   ni.innerHTML=markup;ni.dataset.ph=version;
  });
  renderActions();
  drawSettingsArt();
+ drawFeatureIcons();
 }
 __wOnDom(draw);__wOnView(draw);
 var pressMotion=new WeakMap();
 var playbackPress=[actionSlots.play,actionSlots.stop,".su-play,.nt-play,.mp .r-play"].join(",");
 var compactPress=[".dr2 .dr-i2[data-n],.sh-hub button.sh-row,#searchBtn,#menuBtn,.sb-back",
- actionSlots.back,actionSlots.close,playbackPress].join(",");
+ actionSlots.back,actionSlots.close,actionSlots.previous,actionSlots.next,playbackPress].join(",");
 var pressTargets=[compactPress,actionSlots.copy,actionSlots.share].join(",");
 document.addEventListener("click",function(e){
  var button=e.target.closest&&e.target.closest(pressTargets);
  if(!button||button.matches(":disabled,[aria-disabled=true]")||!window.__wMotionEnabled())return;
  var isCompact=button.matches(compactPress);
- var icon=button.querySelector(isCompact?":scope>svg,.w-row-photo.is-ready,.dr-ic>svg,.nt-ic>svg,.w-action-back,.w-action-close":".w-action-copy,.w-action-share");
+ var icon=button.querySelector(isCompact?":scope>svg,.dr-ic>svg,.nt-ic>svg,.w-action-back,.w-action-close":".w-action-copy,.w-action-share");
  if(!icon||!icon.animate)return;
  var movement=isCompact?"translateY(1px) scale(.84)":
   icon.classList.contains("w-action-copy")?"translateY(1px) scale(.86)":"translateY(-2px) scale(1.13)";

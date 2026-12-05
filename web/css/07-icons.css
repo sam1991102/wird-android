@@ -22,15 +22,41 @@ html.ic-thin svg.w-action-icon{stroke-width:1.25}
 html.ic-wird svg.w-action-icon{stroke-width:1.5}
 html.ic-fill svg.w-action-icon{stroke-width:2.9}
 html.ic-fill :is(.w-action-play,.w-action-pause,.w-action-stop)>*{fill:currentColor}
-html[dir=ltr] .w-action-back{transform:scaleX(-1)}
+html[dir=ltr] .w-action-back{scale:-1 1}
 .dr-search .w-action-icon{width:18px;height:18px;color:var(--muted)}
 #searchBtn .w-action-icon{width:20px;height:20px}
+.topbar{--top-icon-gold:#ffcb4f}
+html.tb-light:not(.dark) .topbar{--top-icon-gold:#a57600}
+.topbar .brand-name{color:var(--top-icon-gold)}
+.topbar .brand-name small{color:var(--muted)}
+html:not(.dark) .dr-logo,
+html.tb-light:not(.dark) .tb-logo{filter:brightness(.66) saturate(1.55)}
+.w-top-gold{display:none}
+html.ic-wird .topbar .w-top-action>:not(.w-top-gold){display:none}
+html.ic-wird .topbar .w-top-action>.w-top-gold{
+ display:inline;color:var(--top-icon-gold);fill:currentColor;stroke:none;
+}
+.w-page-gold{display:none}
+html.ic-wird .w-action-icon:has(>.w-page-gold)>:not(.w-page-gold){display:none}
+html.ic-wird .w-action-icon>.w-page-gold{
+ display:inline;color:var(--section-icon-gold);fill:currentColor;stroke:none;
+}
+.w-page-gold .w-save-checked{display:none}
+html.ic-wird :is([aria-pressed=true],.saved) .w-page-gold .w-save-idle{display:none}
+html.ic-wird :is([aria-pressed=true],.saved) .w-page-gold .w-save-checked{display:inline}
+.qx-top,.mp .r-play,.rd-play,.rd-bp,.adhan-act [data-ad]:not([data-ad="x"]),.nt-play.on{
+ --section-icon-gold:#ffcb4f;
+}
+.mp.mp-night{--section-icon-gold:#ffcb4f}
+html.ic-wird .nt-play.on{background:var(--emerald-800)}
+.adhan-act :is(.w-action-play,.w-action-stop){margin-inline-end:var(--s4)}
+.kd-up .w-action-back{margin-inline-end:var(--s4)}
 .su-back{display:inline-flex;align-items:center;gap:var(--s4)}
 .su-play .w-action-playing,.nt-play .w-action-playing,.r-play .w-action-playing,
 .su-play.on .w-action-idle,.nt-play.on .w-action-idle,.r-play.on .w-action-idle{display:none}
 .su-play.on .w-action-playing,.nt-play.on .w-action-playing,.r-play.on .w-action-playing{display:inline-block}
 
-html[dir=ltr] :is(.w-action-previous,.w-action-next){transform:scaleX(-1)}
+html[dir=ltr] :is(.w-action-previous,.w-action-next){scale:-1 1}
 html.ic-fill .w-action-share>circle,
 :is(#saveDaily[aria-pressed=true],.favorite-button.saved,.rd-fav[aria-pressed=true]) .w-action-save>path{fill:currentColor}
 
@@ -55,15 +81,39 @@ html.ic-wird .bottom-nav .active svg.w-nav-art .w-nav-gold{fill:var(--gold-2)}
 
 html.ic-wird .bottom-nav.nav5 .ni svg.w-nav-art{color:var(--primary-ink)!important;stroke:none!important}
 
-:is(.dr2 .dr-i2 .dr-ic,.sh-row .nt-ic):has(.w-row-photo){
- width:44px!important;height:44px!important;flex:none;
- border-radius:var(--rd-s)!important;overflow:hidden;
+html{--section-icon-gold:#a57600}
+html.dark{--section-icon-gold:#ffcb4f}
+svg.w-gold-nav,html.ic-wird svg.w-settings-art.w-gold-nav{
+ color:var(--section-icon-gold)!important;
+ fill:currentColor!important;stroke:none!important;
 }
-.w-row-photo{display:none}
-:not(.sh-row.st-upd.is-busy) > .nt-ic .w-row-photo.is-ready,
-.dr-ic .w-row-photo.is-ready{display:block;width:100%;height:100%;object-fit:cover}
-:not(.sh-row.st-upd.is-busy) > .nt-ic .w-row-photo.is-ready+svg,
-.dr-ic .w-row-photo.is-ready+svg{display:none}
+.topbar #installBtn{--section-icon-gold:var(--top-icon-gold)}
+#installBtn svg.w-gold-nav{width:1em;height:1em}
+.l2-row .w-gold-nav,.l2-shb .w-gold-nav,.pt-tool .w-gold-nav,.tl-t .w-gold-nav{
+ width:22px;height:22px;
+}
+.dr2 .dr-p .dr-i2 .dr-ic{--chip-bg:transparent;--chip-ink:var(--section-icon-gold)}
+.dr2 .dr-p .dr-i2 .dr-ic svg.w-gold-nav,
+html.ic-wird .bottom-nav.nav5 .ni svg.w-gold-nav{
+ width:24px!important;height:24px!important;
+ color:var(--section-icon-gold)!important;fill:currentColor!important;stroke:none!important;
+}
+html.ic-wird .bottom-nav.nav5>[aria-current="page"] .ni{
+ border-radius:var(--rd-pill)!important;
+ background:color-mix(in srgb,var(--look-tab-ink) 18%,transparent)!important;
+}
+.sh-hub .sh-row>.nt-ic{
+ inline-size:28px;block-size:28px;flex:none;
+ display:grid;place-items:center;
+ --chip-bg:transparent;--chip-ink:var(--section-icon-gold);
+}
+.sh-hub .sh-row>.nt-ic>svg{
+ width:24px;height:24px;fill:none;stroke:currentColor;
+ stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;
+}
+.sh-hub .sh-row:is(:active,:focus)>.nt-ic{
+ --chip-bg:color-mix(in srgb,var(--section-icon-gold) 12%,transparent);
+}
 
 /* نفس معالجة التنقل للقائمة والإعدادات وأوامر حفظ المحتوى. */
 html.ic-wird .dr2 .dr-p .dr-i2 .dr-ic svg.w-duotone,

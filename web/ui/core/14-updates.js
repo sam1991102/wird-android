@@ -34,7 +34,7 @@
   /* «تحديث التطبيق» صف زي باقي صفوف الإعدادات (أيقونة + عنوان + حالة)، في آخر «البيانات والتطبيق» */
   const lists=[...ab.querySelectorAll(".sh-g")];const g=lists.find(x=>/البيانات/.test((x.querySelector("h2")||{}).textContent||""))||lists[lists.length-1];if(!g)return;
   const row=document.createElement("button");row.type="button";row.className="sh-row st-upd";row.id="updChk";
-  row.innerHTML='<span class="nt-ic" style="--c:#3fa7d6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></span><span class="sh-tx"><b>تحديث التطبيق</b><small class="upd-s">اضغط للتحقق من وجود إصدار أحدث</small></span><span class="sh-ch upd-k" aria-hidden="true">‹</span>';
+  row.innerHTML='<span class="nt-ic" style="--c:#3fa7d6"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor" stroke="none"><path d="M18.6 5.4V3h1.8v6.5h-6.5V7.7h3.3a6.1 6.1 0 0 0-10.9 3.2l-2-.2a8.1 8.1 0 0 1 14.3-5.3ZM5.4 18.6V21H3.6v-6.5h6.5v1.8H6.8a6.1 6.1 0 0 0 10.9-3.2l2 .2a8.1 8.1 0 0 1-14.3 5.3Z"/></g></svg></span><span class="sh-tx"><b>تحديث التطبيق</b><small class="upd-s">اضغط للتحقق من وجود إصدار أحدث</small></span><span class="sh-ch upd-k" aria-hidden="true">‹</span>';
   g.querySelector(".sh-list").appendChild(row);
   const vp=ab.querySelector(".sh-ver");
   const VT=v=>"الإصدار "+ar((1+Math.floor(Math.max(0,v-131)/10))+"."+(Math.max(0,v-131)%10));

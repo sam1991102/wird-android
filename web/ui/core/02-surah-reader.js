@@ -26,7 +26,14 @@ function buildIndex(){ix=document.createElement("div");ix.className="reader mush
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!ix.hidden&&document.querySelector(".reader:not(.mushaf-index):not([hidden])")==null)closeIdx()})}
 function updateLast(){if(!ix)return;let n=0;try{n=+localStorage.getItem("wird-last-surah")}catch(e){}const b=ix.querySelector(".mi-last");if(n&&IDX[n-1]){b.hidden=false;b.dataset.n=n;b.textContent="تابع القراءة: "+IDX[n-1][0]}}
 let lastFocus;
-function openIdx(from){lastFocus=from;if(!ix)buildIndex();updateLast();ix.hidden=false;document.documentElement.classList.add("reader-open");ix.querySelector("input").focus({preventScroll:true})}
+function openIdx(from,query){
+ lastFocus=from;if(!ix)buildIndex();updateLast();ix.hidden=false;
+ document.documentElement.classList.add("reader-open");
+ const input=ix.querySelector("input");
+ if(window.__initMushafVerseSearch)window.__initMushafVerseSearch();
+ if(typeof query==="string"){input.value=query;input.dispatchEvent(new Event("input",{bubbles:true}))}
+ input.focus({preventScroll:true});
+}
 function closeIdx(){ix.hidden=true;if(!document.querySelector(".reader:not(.mushaf-index):not([hidden])"))document.documentElement.classList.remove("reader-open");lastFocus&&lastFocus.focus&&lastFocus.focus()}
 new MutationObserver(()=>{if(ix&&!ix.hidden&&!document.documentElement.classList.contains("reader-open"))document.documentElement.classList.add("reader-open")}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-mushaf]");if(b)openIdx(b)});

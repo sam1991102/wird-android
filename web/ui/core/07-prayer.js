@@ -8,7 +8,7 @@ const eb=card.querySelector(".prayer-head .eyebrow");if(eb)eb.textContent="ال�
 const ORDER=["fajr","sunrise","dhuhr","asr","maghrib","isha"],PR=["fajr","dhuhr","asr","maghrib","isha"];
 function cur(){if(typeof prayerCache==="undefined"||!prayerCache)return null;const t=prayerCache.t,now=localParts(P.tz,new Date).h;let c=null;for(const k of PR)if(t[k]<=now)c=k;return c||"isha"}
 function decorate(){const c=cur();list.querySelectorAll("li").forEach((li,i)=>{const k=ORDER[i];if(!k)return;
- if(!li.querySelector(".pl-ic")){const s=document.createElement("span");s.className="pl-ic";s.innerHTML=svg(IC[k]);li.prepend(s);const st=document.createElement("em");st.className="pl-st";li.append(st)}
+ if(!li.querySelector(".pl-ic")){const s=document.createElement("span");s.className="pl-ic";s.dataset.icon=k;s.innerHTML=svg(IC[k]);li.prepend(s);const st=document.createElement("em");st.className="pl-st";li.append(st)}
  li.classList.toggle("cur",k===c);const st=li.querySelector(".pl-st"),v=k==="sunrise"?"علامة وقت":li.classList.contains("next")?"القادمة":k===c?"الآن":"";if(st.textContent!==v)st.textContent=v})}
 new MutationObserver(decorate).observe(list,{childList:true});decorate();__wEverySec(function(){if(!document.hidden&&document.documentElement.dataset.view==="prayer")decorate()});
 })();
