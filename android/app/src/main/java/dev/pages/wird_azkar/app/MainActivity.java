@@ -131,6 +131,48 @@ public class MainActivity extends BridgeActivity {
         super.onPause();
     }
 
+    /* البطارية: Capacitor بيسيب الصفحة شغالة في الخلفية للأبد (KeepRunning)، فمؤقتات الواجهة كانت بتصحّي المعالج كل ثانية
+       والتطبيق مقفول. لما التطبيق يختفي نوقف الصفحة ومؤقتاتها، إلا لو فيه تلاوة/إذاعة شغالة (الآية الجاية محتاجة الصفحة).
+       الأذان والمنبّه والإشعارات وذكر الساعة كلها من أندرويد نفسه ومش محتاجة الصفحة. */
+    private static java.lang.ref.WeakReference<MainActivity> stopped = new java.lang.ref.WeakReference<>(null);
+    private boolean webPaused = false;
+
+    private void pauseWeb() {
+        if (webPaused || WirdMediaPlugin.active || getBridge() == null || getBridge().getWebView() == null) return;
+        WebView wv = getBridge().getWebView();
+        wv.onPause();
+        wv.pauseTimers();
+        webPaused = true;
+    }
+
+    private void resumeWeb() {
+        if (!webPaused || getBridge() == null || getBridge().getWebView() == null) return;
+        WebView wv = getBridge().getWebView();
+        wv.resumeTimers();
+        wv.onResume();
+        webPaused = false;
+    }
+
+    /** الصوت خلص والتطبيق في الخلفية: نوقف الصفحة دلوقتي */
+    static void mediaIdle() {
+        MainActivity a = stopped.get();
+        if (a != null) a.runOnUiThread(a::pauseWeb);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        stopped = new java.lang.ref.WeakReference<>(this);
+        pauseWeb();
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        stopped = new java.lang.ref.WeakReference<>(null);
+        resumeWeb();
+    }
+
     @Override
     public void onResume() {
         super.onResume();

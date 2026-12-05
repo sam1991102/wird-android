@@ -71,9 +71,28 @@ public class WirdMediaPlugin extends Plugin {
         notifyListeners("media", o);
     }
 
+    /** في صوت شغال أو مستني التالي (تلاوة متتابعة): MainActivity ما توقفش الصفحة في الخلفية عشان الآية الجاية تشتغل */
+    static volatile boolean active = false;
+    private void updateActive() {
+        int st = ctl == null ? Player.STATE_IDLE : ctl.getPlaybackState();
+        boolean now = ctl != null && ctl.getPlayWhenReady() && (st == Player.STATE_READY || st == Player.STATE_BUFFERING);
+        if (now) { active = true; return; }
+        if (st == Player.STATE_ENDED && ctl != null && ctl.getPlayWhenReady()) {
+            /* الآية خلصت: نستنى ٥ ثواني لو الصفحة هتشغّل اللي بعدها، وبعدين نعتبر الصوت خلص */
+            main.postDelayed(() -> { if (ctl == null || ctl.getPlaybackState() == Player.STATE_ENDED || ctl.getPlaybackState() == Player.STATE_IDLE) { active = false; MainActivity.mediaIdle(); } }, 5000);
+            return;
+        }
+        active = false;
+        MainActivity.mediaIdle();
+    }
+
     private final Player.Listener listener = new Player.Listener() {
         @Override
+        public void onPlayWhenReadyChanged(boolean playWhenReady, int reason) { updateActive(); }
+
+        @Override
         public void onIsPlayingChanged(boolean playing) {
+            updateActive();
             if (playing) { lastPlaying = true; emit("playing"); return; }
             lastPlaying = false;
             if (ctl != null && !ctl.getPlayWhenReady()) emit("pause");
@@ -81,6 +100,7 @@ public class WirdMediaPlugin extends Plugin {
 
         @Override
         public void onPlaybackStateChanged(int state) {
+            updateActive();
             if (state == Player.STATE_BUFFERING && lastPlaying) emit("waiting");
             if (state == Player.STATE_ENDED) emit("ended");
         }
