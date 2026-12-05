@@ -17,13 +17,15 @@
   o.innerHTML='<nav class="dr-p"><div class="dr-top"><div class="dr-brand"><img src="/logo-word.png" alt=""><div><b>وِرد</b><small>رفيق الذكر اليومي</small></div></div><button type="button" class="dr-x" data-x aria-label="إغلاق"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'+
    '<div class="dr-info"><div><small>اليوم</small><b>'+hijriToday()+'</b></div>'+(np?'<button type="button" class="dr-np" data-n="prayer"><small>الصلاة القادمة</small><b>'+np+'</b></button>':'')+'</div>'+
    '<button type="button" class="dr-search" data-n="search">'+I("search")+'<span>ابحث في الأذكار والسور والأدعية</span></button>'+
-   G.map(([h,items])=>(h?'<div class="dr-gh">'+h+'</div>':'')+'<div class="dr-g">'+items.filter(([,k])=>!(sa&&k==="install")&&(k!=="alarm"||window.__WIRD_NATIVE)).map(([l,k])=>'<button type="button" class="dr-i2'+(k===view?" on":"")+'" data-n="'+k+'"><span class="dr-ic">'+I(k)+'</span><span class="dr-l">'+l+'</span></button>').join("")+'</div>').join("")+
+   G.map(([h,items])=>(h?'<div class="dr-gh">'+h+'</div>':'')+'<div class="dr-g">'+items.filter(([,k])=>!(sa&&k==="install")&&(k!=="alarm"||window.__WIRD_NATIVE)).map(([l,k])=>'<button type="button" class="dr-i2'+(k===view?" on":"")+'" data-n="'+k+'"><span class="dr-ic" style="--c:'+((window.__wNavColor||{})[k]||"var(--primary)")+'">'+I(k)+'</span><span class="dr-l">'+l+'</span></button>').join("")+'</div>').join("")+
    '<div class="dr-ft"><a href="/about.html">عن وِرد</a><span>·</span><a href="/privacy.html">الخصوصية</a><span>·</span><a href="/contact.html">تواصل معنا</a></div><div class="dr-ver"></div></nav>';
   try{caches.keys().then(k=>{const v=Math.max(0,...k.map(x=>+((x.match(/^wird-v(\d+)$/)||[])[1]||0)));if(v){const n=Math.max(0,v-131);o.querySelector(".dr-ver").textContent="الإصدار "+ar((1+Math.floor(n/10))+"."+(n%10)).replace(".","٫")}})}catch(e){}
   const close=cb=>{o.classList.add("closing");setTimeout(()=>{o.remove();cb&&cb()},180)};
   o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-x]")){close();return}const b=e.target.closest("[data-n]");if(b){const k=b.dataset.n;close(()=>{try{act[k]()}catch(x){}})}});
   o.addEventListener("keydown",e=>{if(e.key==="Escape")close()});document.body.appendChild(o);setTimeout(()=>{const f=o.querySelector(".dr-i2.on")||o.querySelector(".dr-i2");f&&f.focus({preventScroll:true})},60)};
  window.__openDrawer=drawer;
+ /* الشريط الجانبي على الكمبيوتر (18e) بيستخدم نفس البنود ونفس الأوامر: مصدر واحد للقائمة */
+ window.__wDrawer={G:G,act:act,I:I};
  /* مشاركة وِرد: كلام بسيط زي ما واحد بيبعت لصاحبه، من غير رموز ولا دعاية. واحدة بس للقائمة والإعدادات */
  window.__shareWird=async()=>{const u="https://wird-azkar.pages.dev",t="وِرد: أذكار الصباح والمساء، والمصحف، ومواقيت الصلاة مع الأذان.";
   try{if(navigator.share){await navigator.share({title:"وِرد",text:t,url:u});return}}catch(e){if(e&&e.name==="AbortError")return}
