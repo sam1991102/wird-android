@@ -6,8 +6,7 @@
     "hostname": "wird-azkar.pages.dev",
     "androidScheme": "https",
     "allowNavigation": [
-      "wird-azkar.pages.dev",
-      "*.wird-azkar.pages.dev"
+      "wird-azkar.pages.dev"
     ]
   },
   "android": {

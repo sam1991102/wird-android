@@ -96,6 +96,13 @@ public class WirdMediaPlugin extends Plugin {
     public void play(PluginCall call) {
         String src = call.getString("src");
         if (src == null || src.isEmpty()) { call.reject("no src"); return; }
+        /* الصوت من روابط مشفّرة بس؛ http مسموح لبث الإذاعة على radiojar (نفس network_security_config) */
+        Uri su = Uri.parse(src);
+        String sch = su.getScheme() == null ? "" : su.getScheme().toLowerCase();
+        String host = su.getHost() == null ? "" : su.getHost().toLowerCase();
+        if (!(sch.equals("https") || (sch.equals("http") && (host.equals("radiojar.com") || host.endsWith(".radiojar.com"))))) {
+            call.reject("unsupported src"); return;
+        }
         String title = call.getString("title", "وِرد");
         String artist = call.getString("artist", "");
         String who = call.getString("owner", "");

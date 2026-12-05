@@ -72,7 +72,8 @@ if (!process.env.SKIP_STATIC) {
 // ٢) الملفات الثابتة (المصحف وغيره) — بنحاول كل ملف ٣ مرات، ونتأكد إنه سليم
 const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'web-deploy/assets.json'), 'utf8'));
 // SKIP_STATIC=1 للتجربة المحلية من غير إنترنت (ملفات الموقع بس)
-const want = process.env.SKIP_STATIC ? [] : Object.entries(assets);
+// الملف اللي موجود في المستودع (web/site) هو المرجع، ومش بننزّل نسخته القديمة من الموقع فوقه (زي تصحيح /mushaf/95.json)
+const want = process.env.SKIP_STATIC ? [] : Object.entries(assets).filter(([p]) => !files.has(p));
 let ok = 0; const failed = [];
 // الأرقام في assets.json بصمات Cloudflare (مش md5)، فبنتأكد من الملف نفسه: JSON سليم، أو صورة بترويسة صحيحة
 function check(p, b) {
@@ -105,6 +106,14 @@ await Promise.all(Array.from({ length: 8 }, async () => {
 const missingMushaf = failed.filter(f => f.startsWith('/mushaf/'));
 if (missingMushaf.length) { console.error('mushaf files missing:\n' + missingMushaf.join('\n')); process.exit(1) }
 if (failed.length) console.warn('static files skipped (served from the network at runtime):\n' + failed.join('\n'));
+
+// النص القرآني لازم يطابق المرجع آية آية قبل ما يدخل التطبيق (tools/quran-check.mjs)
+if (!process.env.SKIP_STATIC) {
+  const { checkQuran } = await import('../tools/quran-check.mjs');
+  const q = checkQuran(OUT);
+  if (q.errors.length) { console.error('quran check failed:\n' + q.errors.slice(0, 50).join('\n')); process.exit(1); }
+  console.log('quran check:', q.total, 'verses match the reference');
+}
 
 put('app-files.json', Buffer.from(JSON.stringify([...files].sort())));
 let bytes = 0; for (const p of files) bytes += fs.statSync(path.join(OUT, p.slice(1))).size;

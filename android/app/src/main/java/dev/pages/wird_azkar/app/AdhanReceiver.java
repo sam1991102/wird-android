@@ -26,9 +26,19 @@ public class AdhanReceiver extends BroadcastReceiver {
                 || Intent.ACTION_TIME_CHANGED.equals(action)
                 || Intent.ACTION_TIMEZONE_CHANGED.equals(action)
                 || "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED".equals(action)) {
-            AdhanStore.armAll(c);
-            /* التمديد بيقرا بيانات الويدجت، ودي مش متاحة قبل فتح القفل: نسيبه لـBOOT_COMPLETED */
-            try { AdhanStore.extendIfNeeded(c); } catch (Exception ignored) {}
+            /* إعادة الجدولة وحساب أيام جديدة ممكن تاخد وقت على موبايل ضعيف: تتعمل في خيط خلفي
+               مع goAsync عشان الـ Receiver ما يعدّيش حد الـ ANR (١٠ ثواني) */
+            final PendingResult pr = goAsync();
+            final Context app = c.getApplicationContext();
+            new Thread(() -> {
+                try {
+                    AdhanStore.armAll(app);
+                    /* التمديد بيقرا بيانات الويدجت، ودي مش متاحة قبل فتح القفل: نسيبه لـBOOT_COMPLETED */
+                    try { AdhanStore.extendIfNeeded(app); } catch (Exception ignored) {}
+                } catch (Exception e) {
+                    android.util.Log.w("WirdAdhan", "rearm failed: " + e.getClass().getSimpleName());
+                } finally { pr.finish(); }
+            }, "wird-rearm").start();
             return;
         }
 

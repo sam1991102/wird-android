@@ -14,14 +14,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
 
@@ -94,7 +94,7 @@ jobs:
             cp android/app/build/outputs/apk/debug/*.apk out/wird-${{ github.run_number }}-test.apk
           fi
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: wird-android-${{ github.run_number }}
           path: out/*
@@ -103,7 +103,7 @@ jobs:
       # إصدار رسمي: tag فيه رقم الإصدار ورقم البناء (v1-b180)؛ رقم البناء بيقارنه التطبيق عشان يعرف فيه أحدث
       - name: Publish release
         if: env.REL != '0'
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           tag_name: v${{ env.REL }}-b${{ github.run_number }}
           name: وِرد — إصدار ${{ env.REL }}

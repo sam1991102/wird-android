@@ -85,6 +85,7 @@ public class AdhanService extends Service {
         String url = current.optString("url", "/");
         open.setData(Uri.parse(AdhanStore.absolute(url)));
         open.putExtra("wird_alarm", isAlarm);
+        if (isAlarm) open.putExtra("wird_alarm_key", AdhanStore.alarmKey(this)); // يثبت إن الطلب جاي من وِرد نفسه
         PendingIntent openPi = PendingIntent.getActivity(this, isAlarm ? 14 : 11, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 

@@ -25,11 +25,10 @@ import java.util.Set;
  * (الختمة، المفضلة، الإعدادات) فاضلة زي ما هي.
  *
  * لكل طلب على الدومين:
- *  - /api/…            ← من الإنترنت دايمًا (الخادم).
- *  - ملفات ما بتتغيّرش (صفحات المصحف، صور og، الخطوط، الصور) وموجودة جوه التطبيق ← من الجهاز.
- *  - ملفات الموقع (html/js/css/json) ← من الإنترنت الأول عشان التحديثات توصل على طول،
- *    ولو مفيش نت أو الرد فشل ← النسخة اللي جوه التطبيق (Capacitor).
- * أي حاجة مش جوه التطبيق ← من الإنترنت.
+ *  - /api/…                      ← من الإنترنت دايمًا (الخادم)، والرد بحالته الحقيقية (401/404/429/500…).
+ *  - أي ملف موجود جوه التطبيق    ← من الجهاز دايمًا. كود الواجهة (html/js/css) وبياناته بيتحدثوا مع الـ APK بس،
+ *    فمستحيل ملفات من إصدارين تتخلط في نفس الجلسة، ومفيش كود جاي من الإنترنت بيوصل للـ Native Plugins.
+ *  - أي حاجة مش جوه التطبيق (صفحات السيو، صوت الأذان المرفوع…) ← من الإنترنت.
  */
 final class SiteProxy {
     static final String HOST = "wird-azkar.pages.dev";
@@ -52,10 +51,10 @@ final class SiteProxy {
         return s;
     }
 
-    /** ملفات ثابتة بتتخدم من الجهاز من غير ما نسأل الإنترنت. */
-    private static boolean immutable(String path) {
-        return path.startsWith("/mushaf/") || path.startsWith("/qdata/") || path.startsWith("/og/") || path.startsWith("/fonts/")
-                || path.startsWith("/kids/") || path.matches(".*\\.(png|jpe?g|webp|gif|ico|woff2?|ttf|svg)$");
+    /** الملف موجود جوه التطبيق (بالمسار نفسه أو صفحة html بنفس الاسم). */
+    private static boolean isBundled(Context c, String path) {
+        Set<String> b = bundled(c);
+        return b.contains(path) || b.contains(path + ".html") || ("/".equals(path) && b.contains("/index.html"));
     }
 
     /** يرجّع null لو Capacitor يخدم الطلب من الملفات اللي جوه التطبيق. */
@@ -65,16 +64,16 @@ final class SiteProxy {
         if (!"GET".equalsIgnoreCase(req.getMethod())) return null;
         String path = u.getPath() == null ? "/" : u.getPath();
         boolean api = path.startsWith("/api/");
-        boolean have = bundled(c).contains(path);
-        if (!api && have && immutable(path)) return null;
+        if (!api && isBundled(c, path)) return null; // من الجهاز (Capacitor)
 
         WebResourceResponse net = fetch(u, req.getRequestHeaders(), api ? 15000 : 10000);
         if (net != null) return net;
         if (api) return json(503, "{\"ok\":false,\"offline\":true}");
-        return null; // مفيش نت: النسخة اللي جوه التطبيق
+        return null;
     }
 
     private static WebResourceResponse fetch(Uri u, Map<String, String> reqHeaders, int readTimeout) {
+        final boolean isApi = u.getPath() != null && u.getPath().startsWith("/api/");
         HttpURLConnection con = null;
         try {
             String q = u.getEncodedQuery();
@@ -92,7 +91,11 @@ final class SiteProxy {
                 con.setRequestProperty(k, h.getValue());
             }
             int code = con.getResponseCode();
-            if (code < 200 || code >= 400) { con.disconnect(); return null; }
+            /* ملفات الموقع: أي رد مش ناجح يرجّع null (الصفحة تتعامل كإنها مش موجودة على الجهاز).
+               الـ API: الرد يوصل للصفحة بحالته الحقيقية (401/403/404/429/500…) بدل ما يتعرض كإن مفيش نت. */
+            if (code < 200 || code >= 400) {
+                if (!isApi) { con.disconnect(); return null; }
+            }
             String type = con.getContentType();
             String mime = "application/octet-stream", enc = null;
             if (type != null) {
@@ -110,9 +113,13 @@ final class SiteProxy {
                 headers.put(k, h.getValue().get(0));
             }
             String reason = con.getResponseMessage();
-            if (reason == null || reason.isEmpty()) reason = code == 206 ? "Partial Content" : "OK";
-            return new WebResourceResponse(mime, enc, code, reason, headers, con.getInputStream());
+            if (reason == null || reason.isEmpty()) reason = code == 206 ? "Partial Content" : code >= 400 ? "Error" : "OK";
+            InputStream body = code >= 400 ? con.getErrorStream() : con.getInputStream();
+            if (body == null) body = new ByteArrayInputStream(new byte[0]);
+            return new WebResourceResponse(mime, enc, code, reason, headers, body);
         } catch (Exception e) {
+            /* سجل تشخيصي من غير بيانات المستخدم: نوع الفشل (timeout/DNS/SSL/اتصال) والمسار بس */
+            android.util.Log.w("WirdProxy", e.getClass().getSimpleName() + " " + (u.getPath() == null ? "/" : u.getPath()));
             if (con != null) con.disconnect();
             return null;
         }

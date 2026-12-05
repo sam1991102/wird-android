@@ -23,19 +23,19 @@ jobs:
         if: env.HAS_KEY != 'true'
         run: echo "::notice::Test Lab secrets not set - skipped"
 
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         if: env.HAS_KEY == 'true'
         with:
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
           path: art
 
-      - uses: google-github-actions/auth@v2
+      - uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
         if: env.HAS_KEY == 'true'
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
 
-      - uses: google-github-actions/setup-gcloud@v2
+      - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2
         if: env.HAS_KEY == 'true'
 
       - name: Robo test on real devices

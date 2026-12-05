@@ -53,13 +53,14 @@ public class MainActivity extends BridgeActivity {
     /** الظهور فوق شاشة القفل لمنبّه الفجر فقط، لا لباقي التطبيق. */
     @SuppressWarnings("deprecation") // الـ flags القديمة للأجهزة قبل أندرويد ٨.١ بس
     private void lockScreen(Intent i) {
-        boolean alarm = i != null && i.getBooleanExtra("wird_alarm", false);
+        boolean alarm = i != null && i.getBooleanExtra("wird_alarm", false)
+                && AdhanStore.alarmKey(this).equals(i.getStringExtra("wird_alarm_key"));
         try {
             if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(alarm); setTurnScreenOn(alarm); }
             else if (alarm) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
             else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         } catch (Exception ignored) {}
-        if (i != null) i.removeExtra("wird_alarm");
+        if (i != null) { i.removeExtra("wird_alarm"); i.removeExtra("wird_alarm_key"); }
     }
 
     @Override

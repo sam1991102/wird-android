@@ -26,6 +26,23 @@ public final class AdhanStore {
     static final String KEY_EVENTS = "events";
     static final String CH_ADHAN = "wird_adhan_v1";
     static final String CH_ALARM = "wird_alarm_v1";
+
+    /** مفتاح عشوائي ثابت للجهاز: بيتحط في Intent المنبّه، وMainActivity ما تظهرش فوق شاشة القفل غير لو المفتاح مطابق
+     *  (عشان أي تطبيق تاني ما يقدرش يفتح وِرد فوق القفل). */
+    private static final Object KEY_LOCK = new Object();
+    static String alarmKey(android.content.Context c) {
+      synchronized (KEY_LOCK) {
+        android.content.SharedPreferences p = c.createDeviceProtectedStorageContext().getSharedPreferences("wird_sec", android.content.Context.MODE_PRIVATE);
+        String k = p.getString("alarm_key", null);
+        if (k == null) {
+            byte[] b = new byte[16];
+            new java.security.SecureRandom().nextBytes(b);
+            k = android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP | android.util.Base64.URL_SAFE);
+            p.edit().putString("alarm_key", k).apply();
+        }
+        return k;
+      }
+    }
     static final String CH_GENERAL = "wird_general_v2";
     static final String CH_PLAYING = "wird_playing_v1";
     /** ذكر الساعة: قناة بتنزل من فوق (من غير صوت، اهتزاز قصير) وقناة هادية لو المستخدم اختار كده */
@@ -137,7 +154,7 @@ public final class AdhanStore {
     }
 
     /** Cancels previously armed alarms and arms every future event. */
-    static int armAll(Context c) {
+    static synchronized int armAll(Context c) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         SharedPreferences p = prefs(c);
         // cancel old
@@ -276,7 +293,7 @@ public final class AdhanStore {
     private static long dayNum(long t, java.util.TimeZone tz) { return (long) Math.floor((t + tz.getOffset(t)) / 86400000.0); }
 
     /** لو قاربت مواعيد الأذان/المنبه المخزّنة على الانتهاء، يولّد ١٤ يومًا إضافية بنفس نمط آخر أسبوع ومن حساب المواقيت المحلي. */
-    static void extendIfNeeded(Context c) {
+    static synchronized void extendIfNeeded(Context c) {
         try {
             JSONArray events = load(c);
             JSONObject P = WidgetData.prayer(c);
