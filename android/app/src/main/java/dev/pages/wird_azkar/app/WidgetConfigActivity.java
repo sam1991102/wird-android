@@ -44,7 +44,7 @@ public class WidgetConfigActivity extends Activity {
         type = 0;
         if (info != null) for (int i = 0; i < WidgetData.PROVIDERS.length; i++)
             if (info.provider.getClassName().equals(WidgetData.PROVIDERS[i].getName())) type = i;
-        cfg = WidgetData.cfg(this, id);
+        cfg = WidgetData.cfg(this, id, type);
         barColors();
         setContentView(ui());
         draw();
@@ -65,7 +65,7 @@ public class WidgetConfigActivity extends Activity {
         root.addView(sub);
 
         preview = new FrameLayout(this);
-        int h = type == WidgetRender.FULL ? 330 : type == WidgetRender.NEXT || type == WidgetRender.MUSHAF || type == WidgetRender.DAY ? 170 : 130;
+        int h = type == WidgetRender.FULL ? 330 : 170;
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(type == WidgetRender.NEXT || type == WidgetRender.MUSHAF ? dp(190) : ViewGroup.LayoutParams.MATCH_PARENT, dp(h));
         pl.gravity = Gravity.CENTER_HORIZONTAL;
         pl.setMargins(dp(20), dp(4), dp(20), dp(12));
@@ -87,7 +87,11 @@ public class WidgetConfigActivity extends Activity {
         LinearLayout c1 = card(box, "الخلفية");
         c1.addView(label("النمط"));
         c1.addView(chips(java.util.Arrays.copyOfRange(WidgetBg.STYLE_N, 0, 4), cfg.style < 4 ? cfg.style : -1, v -> { cfg.style = v; refreshStyle(); }));
-        c1.addView(chips(java.util.Arrays.copyOfRange(WidgetBg.STYLE_N, 4, 8), cfg.style >= 4 ? cfg.style - 4 : -1, v -> { cfg.style = v + 4; if (cfg.style == 4 && cfg.alpha > 70) cfg.alpha = 45; refreshStyle(); }));
+        c1.addView(chips(java.util.Arrays.copyOfRange(WidgetBg.STYLE_N, 4, 8), cfg.style >= 4 && cfg.style < 8 ? cfg.style - 4 : -1, v -> { cfg.style = v + 4; if (cfg.style == 4 && cfg.alpha > 70) cfg.alpha = 45; refreshStyle(); }));
+        if (type == WidgetRender.TIMES) {
+            c1.addView(chips(new String[]{"زجاج حسب وضع الجهاز"}, cfg.style == WidgetBg.GLASS_AUTO ? 0 : -1,
+                    v -> { cfg.style = WidgetBg.GLASS_AUTO; refreshStyle(); }));
+        }
         c1.addView(label("التدرّج (لنمط التدرّج)"));
         c1.addView(swatches(null, WidgetBg.GRAD_N, 2));
         c1.addView(label("اللون (لنمط اللون السادة)"));
@@ -116,7 +120,7 @@ public class WidgetConfigActivity extends Activity {
             sw(c3, "إظهار ص / م", cfg.ampm, v -> cfg.ampm = v);
         }
         if (type == WidgetRender.NEXT || type == WidgetRender.FULL) sw(c3, "العدّاد والوقت المنقضي", cfg.timer, v -> cfg.timer = v);
-        if (type == WidgetRender.DAY) sw(c3, "الوقت الباقي على الصلاة القادمة", cfg.timer, v -> cfg.timer = v);
+        if (type == WidgetRender.DAY || type == WidgetRender.TIMES) sw(c3, "الوقت الباقي على الصلاة القادمة", cfg.timer, v -> cfg.timer = v);
         if (type == WidgetRender.TIMES || type == WidgetRender.FULL) sw(c3, "وقت الشروق", cfg.sunrise, v -> cfg.sunrise = v);
         if (type == WidgetRender.FULL) {
             sw(c3, "منتصف الليل والثلث الأخير", cfg.extra, v -> cfg.extra = v);

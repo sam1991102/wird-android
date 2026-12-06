@@ -44,7 +44,7 @@ final class WidgetRender {
     };
 
     static RemoteViews build(Context c, int id, int type) {
-        return render(c, WidgetData.cfg(c, id), type, id);
+        return render(c, WidgetData.cfg(c, id, type), type, id);
     }
 
     static int layout(int type) {
@@ -58,7 +58,7 @@ final class WidgetRender {
         }
     }
 
-    static final int[][] SIZE = {{170, 170}, {320, 90}, {320, 330}, {320, 120}, {170, 170}, {320, 160}};
+    static final int[][] SIZE = {{170, 170}, {320, 165}, {320, 330}, {320, 120}, {170, 170}, {320, 160}};
 
     static int layoutFor(Context c, int type, WidgetData.Cfg g) {
         if (Build.VERSION.SDK_INT >= 26 && g.font > 0 && g.font < WidgetData.FONT_K.length) {
@@ -74,7 +74,6 @@ final class WidgetRender {
     }
 
     static RemoteViews render(Context c, WidgetData.Cfg g, int type, int id, int wDp, int hDp) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), layoutFor(c, type, g));
         if (wDp <= 0 || hDp <= 0) {
             wDp = SIZE[type][0]; hDp = SIZE[type][1];
             if (id > 0) try {
@@ -84,9 +83,11 @@ final class WidgetRender {
                 if (w > 0 && h > 0) { wDp = w; hDp = h; }
             } catch (Exception ignored) {}
         }
+        boolean tallTimes = type == TIMES && hDp >= 145;
+        RemoteViews v = new RemoteViews(c.getPackageName(), tallTimes ? R.layout.w_times_glass : layoutFor(c, type, g));
         v.setImageViewBitmap(R.id.w_bg, WidgetBg.draw(c, g, wDp, hDp));
         switch (type) {
-            case TIMES: times(c, v, g); break;
+            case TIMES: times(c, v, g, tallTimes, wDp); break;
             case FULL: full(c, v, g); break;
             case DHIKR: dhikr(c, v, g, id); break;
             case MUSHAF: mushaf(c, v, g); break;
@@ -129,14 +130,34 @@ final class WidgetRender {
         v.setTextColor(R.id.w_timer, g.accent(c));
     }
 
-    private static void times(Context c, RemoteViews v, WidgetData.Cfg g) {
+    private static void times(Context c, RemoteViews v, WidgetData.Cfg g, boolean tall, int widthDp) {
         JSONObject P = WidgetData.prayer(c);
         PrayerCalc.Day D = PrayerCalc.day(P, 0);
         Nx n = nextOf(P);
         float s = g.scale();
         tx(v, R.id.w_city, P.optString("name", ""), g.accent(c), 13 * s);
-        tx(v, R.id.w_date, (g.hijri ? hijri(P, g) + "  ·  " : "") + dayName(P, g), g.muted(c), 12 * s);
-        rows(c, v, g, P, D, n, 12 * s, 15 * s);
+        String date = greg(P, g, "d MMMM");
+        if (tall) {
+            float rail = Math.min(s, widthDp / 320f);
+            tx(v, R.id.w_date, date, g.fg(c), 11 * s);
+            String lunar = g.hijri ? hijriPart(P, g, "d MMMM") : "";
+            show(v, R.id.w_hijri, !lunar.isEmpty());
+            tx(v, R.id.w_hijri, lunar, g.muted(c), 10 * s);
+            tx(v, R.id.w_name, name(n.k, n.fri), g.light(c) ? g.fg(c) : g.accent(c), 31 * s);
+            show(v, R.id.w_countdown, g.timer);
+            tx(v, R.id.w_nlbl, "باقي", g.muted(c), 12 * s);
+            timer(v, g, c, n.t, 13 * s);
+            rows(c, v, g, P, D, n, 11 * rail, 13 * rail);
+            for (int timeId : T_IDS) v.setInt(timeId, "setBackgroundResource", 0);
+            if (n.t == D.t[n.k]) {
+                v.setInt(T_IDS[n.k], "setBackgroundResource", R.drawable.widget_prayer_highlight);
+                v.setTextColor(T_IDS[n.k], 0xFF18271E);
+            }
+        } else {
+            String lunar = g.hijri ? hijri(P, g) : "";
+            tx(v, R.id.w_date, lunar.isEmpty() ? date : date + "  ·  " + lunar, g.muted(c), 12 * s);
+            rows(c, v, g, P, D, n, 12 * s, 15 * s);
+        }
         show(v, R.id.c1, g.sunrise);
     }
 
@@ -321,7 +342,11 @@ final class WidgetRender {
     }
 
     static String greg(JSONObject P, WidgetData.Cfg g) {
-        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("d MMMM y", Locale.forLanguageTag("ar"));
+        return greg(P, g, "d MMMM y");
+    }
+
+    private static String greg(JSONObject P, WidgetData.Cfg g, String pattern) {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat(pattern, Locale.forLanguageTag("ar"));
         f.setTimeZone(TimeZone.getTimeZone(P.optString("tz", "Asia/Riyadh")));
         return dg(f.format(new java.util.Date()), g.arDigits);
     }
