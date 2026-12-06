@@ -53,7 +53,7 @@ public class AdhanReceiver extends BroadcastReceiver {
         AdhanStore.extendIfNeeded(c);
         if (kind.equals("dhikr")) { WNotify.dhikr(c, ev, raw); return; }
         boolean alarm = kind.equals("alarm");
-        boolean adhan = kind.equals("adhan") || ev.optString("tag").startsWith("adhan-");
+        boolean adhan = WNotify.isAdhan(ev);
         boolean quiet = adhan && AdhanStore.respectSilent(c) && AdhanStore.phoneSilent(c);
         if (!quiet && (alarm || kind.equals("adhan"))) {
             Intent svc = new Intent(c, AdhanService.class);
@@ -76,7 +76,7 @@ public class AdhanReceiver extends BroadcastReceiver {
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, channel)
                 .setSmallIcon(R.drawable.ic_stat_wird)
                 .setContentTitle(ev.optString("title", "وِرد"))
-                .setContentText(ev.optString("body", ""))
+                .setContentText(WNotify.summary(ev))
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(ev.optString("body", "")))
                 .setColor(0xFFC49A4B)
                 .setLargeIcon(WNotify.largeIcon(c, ev))

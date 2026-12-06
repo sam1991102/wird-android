@@ -27,10 +27,20 @@ final class WNotify {
 
     private WNotify() {}
 
+    static boolean isAdhan(JSONObject ev) {
+        return "adhan".equals(ev.optString("kind")) || ev.optString("tag").startsWith("adhan-");
+    }
+
+    static String summary(JSONObject ev) {
+        String body = ev.optString("body", "");
+        int newline = body.indexOf('\n');
+        return isAdhan(ev) && newline >= 0 ? body.substring(0, newline) : body;
+    }
+
     /** نوع الإشعار من بياناته: أذان، صباح، ضحى، مساء، نوم، كهف، عام */
     static String type(JSONObject ev) {
         String kind = ev.optString("kind", "");
-        if (kind.equals("adhan") || kind.equals("alarm")) return "adhan";
+        if (isAdhan(ev) || kind.equals("alarm")) return "adhan";
         String t = ev.optString("title", "") + " " + ev.optString("body", "") + " " + ev.optString("url", "");
         if (t.contains("الضحى")) return "duha";
         if (t.contains("الكهف")) return "kahf";

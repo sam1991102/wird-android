@@ -32,7 +32,7 @@ function setup(android){
   localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
   Notification:{permission:'granted'},PushManager(){},Event:class {constructor(type){this.type=type}},
   Response,URLSearchParams,location:{search:String()},matchMedia:()=>({matches:false}),MutationObserver:class {observe(){}},
-  Date:class extends Date {static now(){return now}},__ar:String,P:{tz:'Asia/Riyadh',lat:24,lng:46,method:'mwl',asr:1},
+  Date:class extends Date {static now(){return now}},__ar:value=>String(value).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]),P:{tz:'Asia/Riyadh',lat:24,lng:46,method:'mwl',asr:1},
   PNAMES:{fajr:'Fajr',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'},
   fmtT:String,__wEvery(){},renderPrayer(){},toast(){},__nearMethod:()=> 'mwl',WIRD_CITY_GROUPS:{},
   setTimeout(fn,delay=0){const id=++next;timers.set(id,{fn,time:expire+delay});return id},
@@ -77,6 +77,9 @@ for(const android of [false,true]){
  const second=requests[1].find(e=>e.tag==='adhan-fajr').t;
  assert.notEqual(first,second);
  assert.equal(second,scope.prayerDay(0).events.fajr);
+ const adhan=requests[1].find(e=>e.tag==='adhan-fajr');
+ assert.equal(adhan.title,'أذان Fajr');
+ assert.match(adhan.body,/^[٠-٩.]+ • Last\nالصلاة خير من النوم$/);
  scope.savePrayer();await advance(1000);assert.equal(requests.length,2);
  scope.P.adj={fajr:5};scope.savePrayer();await advance(1000);
  assert.equal(requests.length,3);
