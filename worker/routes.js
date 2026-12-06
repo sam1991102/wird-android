@@ -280,7 +280,10 @@ async function encryptPush(sub,payload){
 }
 async function sendPush(sub,msg,env){
   const body=await encryptPush(sub,JSON.stringify(msg));
-  const r=await fetch(sub.endpoint,{method:"POST",headers:{"content-encoding":"aes128gcm","content-type":"application/octet-stream","ttl":"900","urgency":"high","authorization":await vapidAuth(sub.endpoint,env)},body});
+  const ttl=msg.deliveryId?Math.max(0,Math.min(900,Math.floor((msg.t+PUSH_MAX_AGE-Date.now())/1000))):900;
+  const headers={"content-encoding":"aes128gcm","content-type":"application/octet-stream","ttl":String(ttl),"urgency":"high","authorization":await vapidAuth(sub.endpoint,env)};
+  if(msg.deliveryId)headers.topic=msg.deliveryId;
+  const r=await fetch(sub.endpoint,{method:"POST",headers,body,signal:AbortSignal.timeout(8000)});
   return r.status;
 }
 const RL=new Map();function rl(k,max){const now=Date.now();let e=RL.get(k);if(!e||now-e.t>60000){e={t:now,n:0};RL.set(k,e)}e.n++;if(RL.size>5000)RL.clear();return e.n<=max}
@@ -318,18 +321,61 @@ async function pushApi(req,env,url){
   return json({error:"route"},404);
 }
 async function cronTok(env){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("cron:"+env.VAPID_PRIVATE_JWK));return [...new Uint8Array(d)].slice(0,16).map(x=>x.toString(16).padStart(2,"0")).join("")}
-async function runCron(env,part,parts){part=part||0;parts=parts||1;
-  if(!env||!env.DB||!env.VAPID_PRIVATE_JWK)return;
-  const now=Date.now();
-  const rows=(await env.DB.prepare("SELECT ev.id,ev.title,ev.body,ev.tag,ev.url,ev.t,subs.id AS sid,subs.endpoint,subs.p256dh,subs.auth FROM ev JOIN subs ON subs.id=ev.sid WHERE ev.t<=? AND (ev.id % ?)=? ORDER BY ev.t LIMIT 40").bind(now+25000,parts,part).all()).results||[];
-  const done=[],dead=new Set();
-  await Promise.all(rows.map(async r=>{done.push(r.id);if(r.t<now-20*60000)return;try{const s=await sendPush(r,{title:r.title,body:r.body,tag:r.tag,url:r.url,t:r.t},env);if(s===404||s===410)dead.add(r.sid)}catch(e){}}));
-  const st=[];
-  if(done.length)st.push(env.DB.prepare("DELETE FROM ev WHERE id IN ("+done.map(()=>"?").join(",")+")").bind(...done));
-  for(const sid of dead)st.push(env.DB.prepare("DELETE FROM ev WHERE sid=?").bind(sid),env.DB.prepare("DELETE FROM subs WHERE id=?").bind(sid));
-  st.push(env.DB.prepare("DELETE FROM ev WHERE t<?").bind(now-3600000));
-  if(new Date(now).getUTCMinutes()===7){const old=now-45*864e5;st.push(env.DB.prepare("DELETE FROM ev WHERE sid IN (SELECT id FROM subs WHERE updated<?)").bind(old),env.DB.prepare("DELETE FROM subs WHERE updated<?").bind(old))}
-  await env.DB.batch(st);
+const PUSH_MAX_AGE=15*60000, PUSH_MAX_ATTEMPTS=3;
+async function runCron(env,part=0,parts=1){
+  if(!env?.DB||!env.VAPID_PRIVATE_JWK)return;
+  const db=env.DB,now=Date.now(),cutoff=now-PUSH_MAX_AGE;
+  // Delivery state survives a sync replacing the original queue rows.
+  await db.prepare("CREATE TABLE IF NOT EXISTS push_delivery (sid TEXT NOT NULL,t INTEGER NOT NULL,tag TEXT NOT NULL,attempts INTEGER NOT NULL,next_at INTEGER NOT NULL,token TEXT NOT NULL,finished INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(sid,t,tag))").run();
+  await db.batch([
+    db.prepare("DELETE FROM ev WHERE t<? OR EXISTS (SELECT 1 FROM push_delivery p WHERE p.sid=ev.sid AND p.t=ev.t AND p.tag=COALESCE(ev.tag,'') AND p.finished=1)").bind(cutoff),
+    db.prepare("DELETE FROM push_delivery WHERE t<?").bind(cutoff)
+  ]);
+  const rows=(await db.prepare(
+    "SELECT ev.id,ev.title,ev.body,COALESCE(ev.tag,'') AS tag,ev.url,ev.t,subs.id AS sid,subs.endpoint,subs.p256dh,subs.auth FROM ev JOIN subs ON subs.id=ev.sid " +
+    "LEFT JOIN push_delivery p ON p.sid=ev.sid AND p.t=ev.t AND p.tag=COALESCE(ev.tag,'') " +
+    "WHERE ev.t BETWEEN ? AND ? AND (ev.id % ?)=? AND COALESCE(p.finished,0)=0 AND COALESCE(p.next_at,0)<=? ORDER BY ev.t LIMIT 40"
+  ).bind(cutoff,now+25000,parts,part,now).all()).results||[];
+  await Promise.all(rows.map(async row=>{
+    const {sid,t,tag}=row,key=[sid,t,tag],token=crypto.randomUUID();
+    const claimedAt=Date.now();
+    if(claimedAt>t+PUSH_MAX_AGE)return;
+    const claim=await db.prepare(
+      "INSERT INTO push_delivery(sid,t,tag,attempts,next_at,token) SELECT ?,?,?,1,?,? WHERE EXISTS (SELECT 1 FROM ev WHERE id=?) " +
+      "ON CONFLICT(sid,t,tag) DO UPDATE SET attempts=attempts+1,next_at=excluded.next_at,token=excluded.token " +
+      "WHERE finished=0 AND attempts<? AND next_at<=? RETURNING attempts"
+    ).bind(...key,claimedAt+60000,token,row.id,PUSH_MAX_ATTEMPTS,claimedAt).first();
+    if(!claim)return;
+    const deliveryId=b64u(new Uint8Array(await crypto.subtle.digest("SHA-256",te.encode(JSON.stringify(key)))).slice(0,16));
+    let status;
+    try{status=await sendPush(row,{title:row.title,body:row.body,tag,url:row.url,t,deliveryId},env)}catch{}
+    if(status===404||status===410){
+      await db.batch([
+        db.prepare("DELETE FROM ev WHERE sid=?").bind(sid),
+        db.prepare("DELETE FROM subs WHERE id=?").bind(sid),
+        db.prepare("DELETE FROM push_delivery WHERE sid=?").bind(sid)
+      ]);
+      return;
+    }
+    const delivered=status>=200&&status<300;
+    const temporary=status==null||status===408||status===429||(status>=500&&status<=599);
+    const exhausted=temporary&&claim.attempts>=PUSH_MAX_ATTEMPTS;
+    const finished=delivered?1:(!temporary||exhausted?2:0);
+    const update=db.prepare("UPDATE push_delivery SET finished=?,next_at=? WHERE sid=? AND t=? AND tag=? AND token=?")
+      .bind(finished,Date.now()+claim.attempts*60000,...key,token);
+    if(delivered||exhausted)await db.batch([
+      update,
+      db.prepare("DELETE FROM ev WHERE sid=? AND t=? AND COALESCE(tag,'')=? AND EXISTS (SELECT 1 FROM push_delivery WHERE sid=? AND t=? AND tag=? AND token=? AND finished!=0)")
+        .bind(...key,...key,token)
+    ]);else await update.run();
+  }));
+  if(new Date(now).getUTCMinutes()===7){
+    const old=now-45*864e5;
+    await db.batch([
+      db.prepare("DELETE FROM ev WHERE sid IN (SELECT id FROM subs WHERE updated<?)").bind(old),
+      db.prepare("DELETE FROM subs WHERE updated<?").bind(old)
+    ]);
+  }
 }
 
 async function __sha(t){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
