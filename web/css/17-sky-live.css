@@ -104,7 +104,7 @@
 .w-sky[data-region="southasia"]{--landmark-dawn:url(/art/region-southasia-dawn.webp);--landmark-day:url(/art/region-southasia-day.webp);--landmark-night:url(/art/region-southasia-night.webp)}
 .w-sky[data-region="seasia"]{--landmark-dawn:url(/art/region-seasia-dawn.webp);--landmark-day:url(/art/region-seasia-day.webp);--landmark-night:url(/art/region-seasia-night.webp)}
 .w-sky:is([data-landmark],[data-region]){--prayer-art:var(--landmark-day)}
-.w-sky:is([data-landmark],[data-region]):is([data-ph="dawn"],[data-ph="sunset"]){--prayer-art:var(--landmark-dawn)}
+.w-sky:is([data-landmark],[data-region])[data-ph="dawn"]{--prayer-art:var(--landmark-dawn)}
 .w-sky:is([data-landmark],[data-region]):is([data-ph="night"],[data-ph="dusk"]){--prayer-art:var(--landmark-night)}
 html.art-wc :is(#skyCard,#prayer .prayer-head).w-sky:is([data-landmark],[data-region]) .sk-bg{background:var(--prayer-art) center/cover no-repeat,var(--deep)}
 #prayer .prayer-head.w-sky .sk-bg::after{background:linear-gradient(90deg,color-mix(in srgb,var(--deep) 34%,transparent),color-mix(in srgb,var(--deep) 78%,transparent))}
