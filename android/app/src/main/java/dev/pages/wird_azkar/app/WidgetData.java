@@ -121,6 +121,7 @@ final class WidgetData {
         if (type == WidgetRender.TIMES) {
             defaults.style = WidgetBg.GLASS_AUTO;
             defaults.sunrise = false;
+            defaults.hijri = false;
         }
         return defaults;
     }

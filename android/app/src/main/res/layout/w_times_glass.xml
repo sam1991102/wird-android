@@ -28,12 +28,16 @@
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp"
             android:layout_weight="1" android:orientation="vertical" android:gravity="center">
+            <ImageView android:id="@+id/w_calligraphy" android:layout_width="172dp"
+                android:layout_height="0dp" android:layout_weight="1"
+                android:paddingTop="3dp" android:paddingBottom="5dp" android:scaleType="fitCenter"/>
             <TextView android:id="@+id/w_name" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"
-        android:includeFontPadding="false" android:gravity="center" android:fontFamily="@font/amiri_bold"/>
+                android:layout_height="0dp" android:layout_weight="1" android:maxLines="1"
+                android:ellipsize="end" android:includeFontPadding="false"
+                android:gravity="center" android:fontFamily="@font/amiri_bold"/>
             <LinearLayout android:id="@+id/w_countdown" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:gravity="center_vertical" android:paddingBottom="8dp">
                 <TextView android:id="@+id/w_nlbl" android:layout_width="wrap_content"
                     android:layout_height="wrap_content" android:includeFontPadding="false"
                     android:paddingEnd="5dp"/>
@@ -43,7 +47,8 @@
             </LinearLayout>
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:orientation="horizontal" android:showDividers="middle"
+            android:divider="@drawable/widget_prayer_divider" android:dividerPadding="1dp">
             <LinearLayout android:id="@+id/c0" android:layout_width="0dp"
                 android:layout_height="wrap_content" android:layout_weight="1"
                 android:orientation="vertical" android:gravity="center">

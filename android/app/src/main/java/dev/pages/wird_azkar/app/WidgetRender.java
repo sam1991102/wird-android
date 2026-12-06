@@ -4,6 +4,12 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.os.Build;
 import android.os.SystemClock;
 import android.util.TypedValue;
@@ -87,7 +93,7 @@ final class WidgetRender {
         RemoteViews v = new RemoteViews(c.getPackageName(), tallTimes ? R.layout.w_times_glass : layoutFor(c, type, g));
         v.setImageViewBitmap(R.id.w_bg, WidgetBg.draw(c, g, wDp, hDp));
         switch (type) {
-            case TIMES: times(c, v, g, tallTimes, wDp, hDp); break;
+            case TIMES: times(c, v, g, tallTimes, wDp); break;
             case FULL: full(c, v, g); break;
             case DHIKR: dhikr(c, v, g, id); break;
             case MUSHAF: mushaf(c, v, g); break;
@@ -130,7 +136,7 @@ final class WidgetRender {
         v.setTextColor(R.id.w_timer, g.accent(c));
     }
 
-    private static void times(Context c, RemoteViews v, WidgetData.Cfg g, boolean tall, int widthDp, int heightDp) {
+    private static void times(Context c, RemoteViews v, WidgetData.Cfg g, boolean tall, int widthDp) {
         JSONObject P = WidgetData.prayer(c);
         PrayerCalc.Day D = PrayerCalc.day(P, 0);
         Nx n = nextOf(P);
@@ -143,8 +149,7 @@ final class WidgetRender {
             String lunar = g.hijri ? hijriPart(P, g, "d MMMM") : "";
             show(v, R.id.w_hijri, !lunar.isEmpty());
             tx(v, R.id.w_hijri, lunar, g.muted(c), 10 * s);
-            float titleSize = Math.min(56f, 35f + (heightDp - 145) * 0.45f);
-            tx(v, R.id.w_name, name(n.k, n.fri), g.light(c) ? g.fg(c) : g.accent(c), titleSize * s);
+            prayerHeading(c, v, g, n);
             show(v, R.id.w_countdown, g.timer);
             tx(v, R.id.w_nlbl, "باقي", g.muted(c), 12 * s);
             timer(v, g, c, n.t, 13 * s);
@@ -160,6 +165,31 @@ final class WidgetRender {
             rows(c, v, g, P, D, n, 12 * s, 15 * s);
         }
         show(v, R.id.c1, g.sunrise);
+    }
+
+    private static final int[] PRAYER_CALLIGRAPHY = {
+        R.drawable.widget_calligraphy_fajr, 0, R.drawable.widget_calligraphy_dhuhr,
+        R.drawable.widget_calligraphy_asr, R.drawable.widget_calligraphy_maghrib,
+        R.drawable.widget_calligraphy_isha
+    };
+
+    private static void prayerHeading(Context c, RemoteViews v, WidgetData.Cfg g, Nx next) {
+        int resource = next.k == 2 && next.fri ? 0 : PRAYER_CALLIGRAPHY[next.k];
+        String label = name(next.k, next.fri);
+        int color = g.light(c) ? 0xFF193623 : g.accent(c);
+        show(v, R.id.w_calligraphy, resource != 0);
+        show(v, R.id.w_name, resource == 0);
+        if (resource == 0) {
+            tx(v, R.id.w_name, label, color, 35 * g.scale());
+            return;
+        }
+        Bitmap mask = BitmapFactory.decodeResource(c.getResources(), resource);
+        Bitmap art = Bitmap.createBitmap(mask.getWidth(), mask.getHeight(), Bitmap.Config.ARGB_8888);
+        Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ink.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
+        new Canvas(art).drawBitmap(mask, 0, 0, ink);
+        v.setImageViewBitmap(R.id.w_calligraphy, art);
+        v.setContentDescription(R.id.w_calligraphy, label);
     }
 
     private static void full(Context c, RemoteViews v, WidgetData.Cfg g) {
