@@ -1,0 +1,31 @@
+name: PR check
+# بيشغّل البناء وأقفال الثيم والواجهة وفحص الأنواع وفحص المصحف على كل Pull Request
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: '22', cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: البناء
+        run: node web/build.mjs
+      - name: قفل الثيم والواجهة
+        working-directory: web
+        run: node theme-lint.mjs && node ui-lint.mjs
+      - name: فحص الأنواع
+        run: npm run -s lint:types
+      - name: حزمة التطبيق وفحص المصحف
+        run: node web/app-bundle.mjs
+      - name: مفيش ملفات مبنية ناقصة
+        run: git diff --exit-code -- web/site || (echo "::error::شغّل node web/build.mjs وارفع الملفات المبنية"; exit 1)
