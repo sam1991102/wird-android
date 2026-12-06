@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: '22'
+      - name: Install
+        run: npm ci --ignore-scripts
       - name: Build web files
         run: npm test
       - name: Check theme
@@ -26,3 +28,7 @@ jobs:
       - name: Check UI
         working-directory: web
         run: node ui-lint.mjs
+      - name: Check types
+        run: npm run -s lint:types
+      - name: Bundle and Quran check
+        run: node web/app-bundle.mjs
