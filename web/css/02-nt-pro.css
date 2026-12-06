@@ -17,7 +17,7 @@
 .nt-sw{width:46px;height:28px;border-radius:var(--rd-pill);border:0;background:var(--paper-2,var(--switch-off));position:relative;cursor:pointer;flex:none;transition:background .2s;padding:0}
 .nt-sw i{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:var(--knob);box-shadow:0 1px 3px color-mix(in srgb,var(--shade) 25%,transparent);transition:right .2s}
 .nt-sw.on{background:var(--primary)}.nt-sw.on i{right:21px}
-html.dark .nt-sw:not(.on){background:var(--switch-off)}
+html.dark .nt-sw:not(.on,[data-settings-layer] *){background:var(--switch-off)}
 [data-settings-layer] .nt-sw,[data-settings-layer] .nt-sw.on{min-width:48px;min-height:48px;background:transparent}
 [data-settings-layer] .nt-sw::before{content:"";position:absolute;inset-inline:0;top:10px;height:28px;border-radius:var(--rd-pill);background:var(--switch-off)}
 [data-settings-layer] .nt-sw.on::before{background:var(--primary)}
@@ -46,7 +46,8 @@ html.dark .nt-sw:not(.on){background:var(--switch-off)}
 html.dark .nt-play:not(.on){background:var(--switch-off)}
 .nt-all{width:100%;margin-top:var(--s24)}
 
-.nt-grid>.nt-card:last-child:nth-child(odd){grid-column:1/-1;min-height:auto;flex-direction:row;align-items:center}.nt-grid>.nt-card:last-child:nth-child(odd) .nt-sw{position:static;margin-inline-start:auto}
+.nt-grid>.nt-card:last-child:nth-child(odd){grid-column:1/-1;min-height:auto;flex-direction:row;align-items:center}
+.nt-grid>.nt-card:last-child:nth-child(odd) .nt-sw{position:relative;inset:auto;margin-inline-start:auto}
 /* مفتاح «الصلاة القادمة على شاشة القفل» بنفس شكل باقي المفاتيح (كان checkbox عادي) */
 input.og-sw{appearance:none;-webkit-appearance:none;margin:0;width:46px;height:28px;border-radius:var(--rd-pill);background:var(--paper-2,var(--switch-off));position:relative;cursor:pointer;flex:none;transition:background .2s}
 input.og-sw::before{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:var(--knob);box-shadow:0 1px 3px color-mix(in srgb,var(--shade) 25%,transparent);transition:right .2s}
