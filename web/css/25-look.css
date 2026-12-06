@@ -429,6 +429,7 @@ html.bd-off :is(
   }
   #prayer .pc2 .prayer-list li>span:not(.pl-ic){overflow-wrap:anywhere}
   .sh-page .st-seg{flex-wrap:wrap}
+}
 
 @media (max-width:760px){
   #ayCard .ay-tabs{
@@ -452,7 +453,6 @@ html.bd-off :is(
   #ayCard .dy-tf{padding-inline-start:var(--s8)}
   #ayCard .dy-act{margin-block-start:var(--s10);gap:var(--s6);justify-content:flex-start}
   #ayCard .dy-act button{padding:var(--s4) var(--s8);font-size:var(--t-sm);white-space:normal}
-}
   .daily-card{padding:var(--s10) var(--s12) var(--s12)}
   .daily-card .daily-mark{display:none}
   .daily-card .eyebrow{
