@@ -39,7 +39,6 @@ declare var __mvResolve: any;
 declare var __nearMethod: any;
 declare var __nextPrayer: any;
 declare var __noInt: any;
-declare var __nowH: any;
 declare var __openAdhanSettings: any;
 declare var __openAlarm: any;
 declare var __openBookmarks: any;
