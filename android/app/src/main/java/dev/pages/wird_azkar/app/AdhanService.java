@@ -97,7 +97,7 @@ public class AdhanService extends Service {
                 .setColor(0xFFC49A4B)
                 .setLargeIcon(WNotify.largeIcon(this, current))
                 .setContentTitle(current.optString("title", "حان وقت الصلاة"))
-                .setContentText(current.optString("body", ""))
+                .setContentText(WNotify.summary(current))
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(isAlarm ? NotificationCompat.CATEGORY_ALARM : NotificationCompat.CATEGORY_REMINDER)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -106,6 +106,9 @@ public class AdhanService extends Service {
                 .setDeleteIntent(stopPi)
                 .addAction(0, isAlarm ? "استيقظت" : "إيقاف الأذان", stopPi);
 
+        if (WNotify.isAdhan(current)) {
+            b.setStyle(new NotificationCompat.BigTextStyle().bigText(current.optString("body", "")));
+        }
         if (isAlarm) {
             Intent snooze = new Intent(this, AdhanService.class).setAction(ACT_SNOOZE);
             PendingIntent snoozePi = PendingIntent.getService(this, 13, snooze, PendingIntent.FLAG_IMMUTABLE);

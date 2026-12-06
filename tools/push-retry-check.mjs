@@ -116,8 +116,9 @@ function receiver(){
   events.get('push')({data:{json:()=>message},waitUntil:promise=>resolve(promise)});
  });
 }
-const receive=receiver(),message=calls[0].message;
+const receive=receiver(),message={...calls[0].message,body:'٤:٥٤ ص • نيويورك\nالصلاة خير من النوم'};
 await Promise.all([receive(message),receive(message)]);
 await receiver()(message);
 assert.equal(shown.length,1);
+assert.equal(shown[0][1].body,'٤:٥٤ ص • نيويورك');
 console.log('Web Push: D1-style retry, expiry, concurrent claim, subscription cleanup and client dedup checks passed');
