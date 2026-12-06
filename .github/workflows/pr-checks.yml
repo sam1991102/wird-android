@@ -42,3 +42,5 @@ jobs:
         run: node tools/dhikr-city-clock-check.mjs
       - name: Check high-latitude prayer estimates
         run: node tools/prayer-polar-check.mjs
+      - name: Check admin panel CSP and password handling
+        run: node tools/admin-panel-check.mjs
