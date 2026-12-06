@@ -10,11 +10,12 @@ var SH=[["hajj","الحج والعمرة","دليل خطوة بخطوة",'<path 
 function group(g,icons){var rows=g[1].map(function(c){return [c,cnt(c)]}).filter(function(row){return row[1]>0});if(!rows.length)return"";return'<section class="l2-grp"><h2 class="l2-g">'+g[0]+'</h2><div class="l2-list">'+rows.map(function(row){var c=row[0],pc=pct(c);return'<button type="button" class="l2-row" data-go="'+c+'"><span class="l2-ic">'+icon(c,icons)+'</span><span class="l2-n">'+nm(c)+'</span><span class="l2-c">'+ar(row[1])+'</span>'+(pc>0?'<span class="l2-pb"><i style="width:'+pc+'%"></i></span>':'<span class="l2-pb l2-e"></span>')+'<span class="l2-ch">‹</span></button>'}).join("")+'</div></section>'}
 var prayerKeys=["fajr","dhuhr","asr","maghrib","isha"];
 function currentDhikr(){
+ var hour=__nowH();
  try{
-  var day=prayerDay(0),hour=day.L.h;
-  if(prayerKeys.some(function(key){var minutes=(hour-day.t[key])*60;return minutes>=0&&minutes<20}))return "prayer";
+  var day=prayerDay(0);
+  if(prayerKeys.some(function(key){var elapsedMs=Math.round((hour-day.t[key])*3600000);return elapsedMs>=0&&elapsedMs<20*60000}))return "prayer";
  }catch(e){}
- try{return timeCategory()}catch(e){return "morning"}
+ return timeCategory(hour);
 }
 function build(now){var L=document.getElementById("library");if(!L)return null;var b=document.getElementById("lib2");if(!b){b=document.createElement("div");b.id="lib2";L.insertBefore(b,L.firstChild);b.addEventListener("click",click);b.addEventListener("input",search)}
  now=now||currentDhikr();var p=pct(now),n=cnt(now),done=Math.round(p*n/100);

@@ -38,3 +38,9 @@ jobs:
         run: node tools/prayer-dst-check.mjs
       - name: Check Web Push retries
         run: node tools/push-retry-check.mjs
+      - name: Check dhikr city clock
+        run: node tools/dhikr-city-clock-check.mjs
+      - name: Check high-latitude prayer estimates
+        run: node tools/prayer-polar-check.mjs
+      - name: Check admin panel CSP and password handling
+        run: node tools/admin-panel-check.mjs
