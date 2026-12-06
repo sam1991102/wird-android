@@ -75,25 +75,46 @@ final class PrayerCalc {
         double[] Y = {5, 6, 12, 13, 18, 18};
         for (int it = 0; it < 6; it++) {
             double[] n = new double[6];
-            n[0] = ha(jd, lat, M[0], Y[0] / 24, true);
-            n[1] = ha(jd, lat, .833, Y[1] / 24, true);
-            n[2] = mid(jd, Y[2] / 24);
-            n[3] = asr(jd, lat, asrF, Y[3] / 24);
-            n[4] = ha(jd, lat, .833, Y[4] / 24, false);
-            n[5] = M[1] > 0 ? ha(jd, lat, M[1], Y[5] / 24, false) : 0;
+            n[0] = ha(jd, lat, M[0], guess(Y[0], 5), true);
+            n[1] = ha(jd, lat, .833, guess(Y[1], 6), true);
+            n[2] = mid(jd, guess(Y[2], 12));
+            n[3] = asr(jd, lat, asrF, guess(Y[3], 13));
+            n[4] = ha(jd, lat, .833, guess(Y[4], 18), false);
+            n[5] = M[1] > 0 ? ha(jd, lat, M[1], guess(Y[5], 18), false) : 0;
             Y = n;
         }
         double off = tz - lng / 15;
         double[] r = new double[6];
         for (int k = 0; k < 5; k++) r[k] = Y[k] + off;
+        // Use the same date and longitude at latitude ±48.5° if the horizon has no crossing.
+        boolean horizonEstimated = !Double.isFinite(r[1]) || !Double.isFinite(r[4]);
+        if (horizonEstimated) {
+            double[] proxy = hours(y, mo, d, Math.copySign(48.5, lat), lng, tz, meth, asrF);
+            r[1] = proxy[1];
+            r[3] = proxy[3];
+            r[4] = proxy[4];
+        }
+        if (!Double.isFinite(r[3]) || r[3] > r[4] || r[3] < r[2]) r[3] = (r[2] + r[4]) / 2;
         double im = M[2];
-        if (im == 90 && isRamadan(y, mo, d)) im = 120; // أم القرى: 120 دقيقة في رمضان
+        if (im == 90 && isRamadan(y, mo, d)) im = 120;
         r[5] = im > 0 ? r[4] + im / 60 : Y[5] + off;
-        // خطوط العرض العالية: قاعدة الزاوية (نسبة من الليل) كما في أغلب التقاويم
+        // Angle-based portion of the usable night for missing twilight.
         double night = 24 - (r[4] - r[1]);
-        if (M[0] > 0) { double pf = M[0] / 60 * night; if (Double.isNaN(r[0]) || r[1] - r[0] > pf) r[0] = r[1] - pf; }
-        if (M[1] > 0) { double pi = M[1] / 60 * night; if (Double.isNaN(r[5]) || r[5] - r[4] > pi) r[5] = r[4] + pi; }
+        if (M[0] > 0) {
+            double portion = M[0] / 60 * night;
+            if (horizonEstimated || !Double.isFinite(r[0]) || r[1] - r[0] > portion || r[0] > r[1])
+                r[0] = r[1] - portion;
+        }
+        if (M[1] > 0) {
+            double portion = M[1] / 60 * night;
+            if (horizonEstimated || !Double.isFinite(r[5]) || r[5] - r[4] > portion || r[5] < r[4])
+                r[5] = r[4] + portion;
+        }
         return r;
+    }
+
+    private static double guess(double value, double fallback) {
+        return (Double.isFinite(value) ? value : fallback) / 24;
     }
 
     private static double mid(double jd, double t) { return nrm(12 - sun(jd + t)[1], 24); }
@@ -101,7 +122,7 @@ final class PrayerCalc {
     private static double ha(double jd, double lat, double ang, double t, boolean ccw) {
         double[] o = sun(jd + t);
         double x = (-sn(ang) - sn(o[0]) * sn(lat)) / (cs(o[0]) * cs(lat));
-        double d = Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, x)))) / 15;
+        double d = Math.toDegrees(Math.acos(x)) / 15;
         return mid(jd, t) + (ccw ? -d : d);
     }
 

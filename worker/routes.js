@@ -36,7 +36,34 @@ function catFaq(k){const items=ADHKAR.filter(x=>x.cat===k),t=TITLE[k]||ROUTES[k]
 /* ===== صفحات مواقيت الصلاة للمدن: /مواقيت-الصلاة و/مواقيت-الصلاة/<المدينة> =====
    الحساب هو نفس حساب التطبيق حرفيًا (PT وMETHODS وCITIES منسوخين من web/site/app.js،
    وweb-deploy/deploy.mjs بيوقف النشر لو اختلفوا)، فالصفحة والتطبيق بيقولوا نفس الوقت. */
-const PT=(()=>{const t=Math.PI/180,e=e=>Math.sin(e*t),a=e=>Math.cos(e*t),r=e=>Math.asin(e)/t,n=(t,e)=>(t-=e*Math.floor(t/e))<0?t+e:t,s=s=>{const i=s-2451545,o=n(357.529+.98560028*i,360),c=n(280.459+.98564736*i,360),d=n(c+1.915*e(o)+.02*e(2*o),360),l=23.439-36e-8*i,u=n((h=a(l)*e(d),f=a(d),Math.atan2(h,f)/t/15),24);var h,f;return{decl:r(e(l)*e(d)),eqt:c/15-u}};return(r,i,o,c,d,l,u,h)=>{const f=((t,e,a)=>{e<=2&&(t--,e+=12);const r=Math.floor(t/100),n=2-r+Math.floor(r/4);return Math.floor(365.25*(t+4716))+Math.floor(30.6001*(e+1))+a+n-1524.5})(r,i,o)-d/360,g=t=>n(12-s(f+t).eqt,24),v=(r,n,i)=>{const o=s(f+n),d=(l=(-e(r)-e(o.decl)*e(c))/(a(o.decl)*a(c)),Math.acos(Math.max(-1,Math.min(1,l)))/t/15);var l;return g(n)+(i?-d:d)},p=(e,a)=>{const r=s(f+a);return v((n=e+(e=>Math.tan(e*t))(Math.abs(c-r.decl)),-Math.atan(1/n)/t),a);var n};let y={fajr:5,sunrise:6,dhuhr:12,asr:13,maghrib:18,isha:18};for(let t=0;t<6;t++){const t=t=>t/24;y={fajr:v(u.fajr,t(y.fajr),1),sunrise:v(.833,t(y.sunrise),1),dhuhr:g(t(y.dhuhr)),asr:p(h,t(y.asr)),maghrib:v(.833,t(y.maghrib)),isha:u.isha?v(u.isha,t(y.isha)):0}}const m=t=>t+l-d/15,$={fajr:m(y.fajr),sunrise:m(y.sunrise),dhuhr:m(y.dhuhr),asr:m(y.asr),maghrib:m(y.maghrib)};var _im=u.ishaMin;try{if(_im===90&&new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(r,i-1,o,12)))==="9")_im=120}catch(_e){}$.isha=_im?$.maghrib+_im/60:m(y.isha);var _N=24-($.maghrib-$.sunrise);if(u.fajr){var _pf=u.fajr/60*_N;if(!isFinite($.fajr)||$.sunrise-$.fajr>_pf)$.fajr=$.sunrise-_pf}if(u.isha){var _pi=u.isha/60*_N;if(!isFinite($.isha)||$.isha-$.maghrib>_pi)$.isha=$.maghrib+_pi}return $}})();
+const PT=(()=>{const t=Math.PI/180,e=e=>Math.sin(e*t),a=e=>Math.cos(e*t),r=e=>Math.asin(e)/t,n=(t,e)=>(t-=e*Math.floor(t/e))<0?t+e:t,s=s=>{const i=s-2451545,o=n(357.529+.98560028*i,360),c=n(280.459+.98564736*i,360),d=n(c+1.915*e(o)+.02*e(2*o),360),l=23.439-36e-8*i,u=n((h=a(l)*e(d),f=a(d),Math.atan2(h,f)/t/15),24);var h,f;return{decl:r(e(l)*e(d)),eqt:c/15-u}};return function calculate(r,i,o,c,d,l,u,h){const f=((t,e,a)=>{e<=2&&(t--,e+=12);const r=Math.floor(t/100),n=2-r+Math.floor(r/4);return Math.floor(365.25*(t+4716))+Math.floor(30.6001*(e+1))+a+n-1524.5})(r,i,o)-d/360,g=t=>n(12-s(f+t).eqt,24),v=(r,n,i)=>{const o=s(f+n),d=(l=(-e(r)-e(o.decl)*e(c))/(a(o.decl)*a(c)),Math.acos(l)/t/15);var l;return g(n)+(i?-d:d)},p=(e,a)=>{const r=s(f+a);return v((n=e+(e=>Math.tan(e*t))(Math.abs(c-r.decl)),-Math.atan(1/n)/t),a);var n};let y={fajr:5,sunrise:6,dhuhr:12,asr:13,maghrib:18,isha:18};for(let t=0;t<6;t++){const t=(value,guess)=>Number.isFinite(value)?value/24:guess/24;y={fajr:v(u.fajr,t(y.fajr,5),1),sunrise:v(.833,t(y.sunrise,6),1),dhuhr:g(t(y.dhuhr,12)),asr:p(h,t(y.asr,13)),maghrib:v(.833,t(y.maghrib,18)),isha:u.isha?v(u.isha,t(y.isha,18)):0}}const m=t=>t+l-d/15,$={fajr:m(y.fajr),sunrise:m(y.sunrise),dhuhr:m(y.dhuhr),asr:m(y.asr),maghrib:m(y.maghrib)};var _im=u.ishaMin;try{if(_im===90&&new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(r,i-1,o,12)))==="9")_im=120}catch(_e){}
+// If there is no sunrise/sunset, estimate the horizon and Asr at latitude ±48.5°
+// for the same longitude/date. Otherwise retain the observed horizon.
+const horizonEstimated=!Number.isFinite($.sunrise)||!Number.isFinite($.maghrib);
+let estimated=horizonEstimated;
+if(horizonEstimated){
+ const proxy=calculate(r,i,o,Math.sign(c)*48.5,d,l,u,h);
+ $.sunrise=proxy.sunrise;$.asr=proxy.asr;$.maghrib=proxy.maghrib;
+}
+if(!Number.isFinite($.asr)||$.asr>$.maghrib||$.asr<$.dhuhr){
+ $.asr=($.dhuhr+$.maghrib)/2;estimated=true;
+}
+$.isha=_im?$.maghrib+_im/60:m(y.isha);
+const night=24-($.maghrib-$.sunrise);
+if(u.fajr){
+ const portion=u.fajr/60*night;
+ if(horizonEstimated||!Number.isFinite($.fajr)||$.sunrise-$.fajr>portion||$.fajr>$.sunrise){
+  $.fajr=$.sunrise-portion;estimated=true;
+ }
+}
+if(u.isha){
+ const portion=u.isha/60*night;
+ if(horizonEstimated||!Number.isFinite($.isha)||$.isha-$.maghrib>portion||$.isha<$.maghrib){
+  $.isha=$.maghrib+portion;estimated=true;
+ }
+}
+Object.defineProperty($,"estimated",{value:estimated});
+return $}})();
 const P_METHODS={uq:{fajr:18.5,ishaMin:90},egypt:{fajr:19.5,isha:17.5},mwl:{fajr:18,isha:17},gulf:{fajr:18.2,isha:18.2},kuwait:{fajr:18,isha:17.5},qatar:{fajr:18,ishaMin:90},karachi:{fajr:18,isha:18},turkey:{fajr:18,isha:17},isna:{fajr:15,isha:15}};
 const P_METHOD_NAMES={uq:"أم القرى",egypt:"الهيئة المصرية العامة للمساحة",mwl:"رابطة العالم الإسلامي",gulf:"الخليج (دبي)",kuwait:"الكويت",qatar:"قطر",karachi:"جامعة العلوم الإسلامية بكراتشي",turkey:"رئاسة الشؤون الدينية التركية",isna:"أمريكا الشمالية (ISNA)"};
 const P_CITIES=[["riyadh","الرياض",24.7136,46.6753,"Asia/Riyadh","uq"],["makkah","مكة المكرمة",21.3891,39.8579,"Asia/Riyadh","uq"],["madinah","المدينة المنورة",24.5247,39.5692,"Asia/Riyadh","uq"],["jeddah","جدة",21.4858,39.1925,"Asia/Riyadh","uq"],["dammam","الدمام",26.4207,50.0888,"Asia/Riyadh","uq"],["abha","أبها",18.2164,42.5053,"Asia/Riyadh","uq"],["cairo","القاهرة",30.0444,31.2357,"Africa/Cairo","egypt"],["alex","الإسكندرية",31.2001,29.9187,"Africa/Cairo","egypt"],["mansoura","المنصورة",31.0409,31.3785,"Africa/Cairo","egypt"],["aswan","أسوان",24.0889,32.8998,"Africa/Cairo","egypt"],["dubai","دبي",25.2048,55.2708,"Asia/Dubai","gulf"],["abudhabi","أبوظبي",24.4539,54.3773,"Asia/Dubai","gulf"],["kuwait","الكويت",29.3759,47.9774,"Asia/Kuwait","mwl"],["doha","الدوحة",25.2854,51.531,"Asia/Qatar","uq"],["manama","المنامة",26.2235,50.5876,"Asia/Bahrain","uq"],["muscat","مسقط",23.588,58.3829,"Asia/Muscat","mwl"],["amman","عمّان",31.9454,35.9284,"Asia/Amman","mwl"],["jerusalem","القدس",31.7683,35.2137,"Asia/Jerusalem","mwl"],["baghdad","بغداد",33.3152,44.3661,"Asia/Baghdad","mwl"],["damascus","دمشق",33.5138,36.2765,"Asia/Damascus","mwl"],["beirut","بيروت",33.8938,35.5018,"Asia/Beirut","mwl"],["khartoum","الخرطوم",15.5007,32.5599,"Africa/Khartoum","egypt"],["tunis","تونس",36.8065,10.1815,"Africa/Tunis","mwl"],["algiers","الجزائر",36.7538,3.0588,"Africa/Algiers","mwl"],["casablanca","الدار البيضاء",33.5731,-7.5898,"Africa/Casablanca","mwl"],["istanbul","إسطنبول",41.0082,28.9784,"Europe/Istanbul","mwl"],["london","لندن",51.5074,-.1278,"Europe/London","mwl"]];
@@ -202,7 +229,7 @@ async function appRoute(dp,origin,ctx,assets){
     const rows=PK.map(q=>'<div class="ev-r"><b>'+PN[q]+'</b><span dir="rtl">'+fT(t[q])+'</span></div>').join("");
     return siteShell({origin,path:route,url:origin+enc(route),title:title+" | وِرد",
       desc:title+": الفجر "+fT(t.fajr)+"، المغرب "+fT(t.maghrib)+".",
-      body:'<div class="w pg"><h1>'+esc(title)+'</h1><p class="pg-lead">'+esc(date)+' · '+esc(P_METHOD_NAMES[c[5]]||"")+'</p><div class="evs">'+rows+'</div><p><a class="b b-line" href="'+enc("/"+PRAY_ROOT)+'">افتح مواقيت موقعك في وِرد</a></p><h2>مواقيت مدن أخرى</h2>'+cities+'</div>'})}
+      body:'<div class="w pg"><h1>'+esc(title)+'</h1><p class="pg-lead">'+esc(date)+' · '+esc(P_METHOD_NAMES[c[5]]||"")+'</p>'+(t.estimated?'<p class="pg-lead">بعض المواقيت تقديرية. يُستخدم جزء من الليل للفجر والعشاء، وخط العرض ٤٨٫٥° عند غياب الشروق أو الغروب.</p>':'')+'<div class="evs">'+rows+'</div><p><a class="b b-line" href="'+enc("/"+PRAY_ROOT)+'">افتح مواقيت موقعك في وِرد</a></p><h2>مواقيت مدن أخرى</h2>'+cities+'</div>'})}
   if(dp===QROOT)return appHtml(origin,{path:"/"+QROOT,title:"القرآن الكريم مكتوبًا كاملًا بالرسم العثماني | وِرد",desc:"المصحف كامل بالرسم العثماني مع التفسير والتلاوة.",boot:{view:"mushaf"},
     seo:seoBox("القرآن الكريم",'<ol>'+SUR_N.map((n,i)=>'<li><a href="'+enc("/"+surSlug(i))+'">سورة '+esc(n)+'</a></li>').join("")+'</ol>')});
   if(dp.startsWith("سورة-")){const i=SUR_N.findIndex((n,j)=>surSlug(j)===dp);if(i<0)return null;const vs=await surahText(i,ctx,assets,origin);

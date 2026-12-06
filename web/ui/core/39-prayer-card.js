@@ -46,6 +46,9 @@ function day(){var bar=document.getElementById("pcDay"),list=document.getElement
  bar.classList.toggle("is-other",!!off);list.classList.toggle("pc-other",!!off);
  /* يوم مرة أخرى: نكتب مواقيته في نفس الصفوف (والحالة والعلامات بتختفي)، واليوم: app.js بيكتب الأصلي */
  var t;try{t=prayerDay(off).t}catch(e){return}
+ var note=document.getElementById("pcEstimated");
+ if(!note&&t.estimated){note=document.createElement("p");note.id="pcEstimated";note.className="muted";note.textContent="بعض المواقيت تقديرية في خطوط العرض العالية. يُستخدم جزء من الليل للفجر والعشاء، وخط العرض ٤٨٫٥° عند غياب الشروق أو الغروب.";bar.after(note)}
+ if(note)note.hidden=!t.estimated;
  KEYS.forEach(function(k){var li=list.querySelector("li."+k),st=li&&li.querySelector("strong");if(!st)return;if(off){if(!st.dataset.o)st.dataset.o=st.textContent;var v=hm(t[k]);if(st.textContent!==v)st.textContent=v}});
  if(!off&&list.querySelector("strong[data-o]")&&typeof renderPrayer==="function")try{renderPrayer()}catch(e){}
  extras(t)}

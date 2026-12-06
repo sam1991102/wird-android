@@ -40,3 +40,5 @@ jobs:
         run: node tools/push-retry-check.mjs
       - name: Check dhikr city clock
         run: node tools/dhikr-city-clock-check.mjs
+      - name: Check high-latitude prayer estimates
+        run: node tools/prayer-polar-check.mjs
