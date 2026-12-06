@@ -57,7 +57,7 @@ html.st-open .st.hub{top:var(--tb-h,64px)!important;height:auto!important}
 html.st-open .st.hub>.st-bar [data-x]{visibility:hidden;pointer-events:none}
 html.st-open .st.hub>.st-bar{justify-content:flex-start;background:transparent!important;border:0;box-shadow:none!important}
 html.st-open .st.hub>.st-bar #stT{font-size:var(--t-3xl)!important;font-weight:700!important}
-@media (min-width:761px){html.st-open .bottom-nav.nav5{z-index:240!important}html.st-open .st.hub{right:104px!important}.bottom-nav.nav5>.nv-x{min-height:68px}}
+@media (min-width:761px){html.st-open .bottom-nav.nav5{z-index:240!important}html.st-open:not(.sb-on) .st.hub{right:104px!important}.bottom-nav.nav5>.nv-x{min-height:68px}}
 /* المصحف بدون إطار: الصفحة تملأ الشاشة مثل تطبيقات المصاحف */
 html{--mp-paper:#FBF8EF}html.sepia{--mp-paper:#F6EAD0}html.dark{--mp-paper:#0E1412}html.ios:not(.dark){--mp-paper:#FDFBF5}html.ios.dark{--mp-paper:#0A1020}
 @media (max-width:760px){

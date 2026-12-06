@@ -11,7 +11,7 @@
 .sh-page .st-sub{margin-top:0!important;padding-top:0!important;border-top:0!important}
 @media (min-width:761px){.bottom-nav.nav5::after{display:none!important}.sh-page .wp-body{max-width:720px;margin-inline:auto;width:100%;box-sizing:border-box}}
 @media (min-width:761px){html body .bottom-nav.nav5::after{display:none!important}}
-@media (min-width:761px){html.st-open .wp-page.sh-page,html.st-open .wp-page.nt-page:not(.rd-tab){right:104px!important}}
+@media (min-width:761px){html.st-open:not(.sb-on) .wp-page.sh-page,html.st-open:not(.sb-on) .wp-page.nt-page:not(.rd-tab){right:104px!important}}
 /* صف فيه أزرار اختيار كتير (الوضع): العنوان فوق والأزرار تحته لو المساحة ضيقة */
 .sh-page .st-row:has(.st-seg){flex-wrap:wrap;row-gap:var(--s10)}.sh-page .st-row .st-c:has(.st-seg){max-width:100%}
 .sh-hub [hidden]{display:none!important}

@@ -3,6 +3,9 @@
    على الموبايل الشريط السفلي والقائمة ☰ بنفس الشكل والألوان. البنود والأوامر من القائمة نفسها (__wDrawer). */
 var C=window.__wNavColor={home:"#3b82f6",library:"#f59e0b",mushaf:"#10b981",tasbih:"#8b5cf6",prayer:"#14b8a6",qibla:"#0ea5e9",hijri:"#ec4899",alarm:"#f97316",
  khatma:"#06b6d4",bm:"#eab308",hajj:"#a16207",names:"#d946ef",adhan:"#f43f5e",set:"#64748b",update:"#22c55e",install:"#6366f1",share:"#0891b2",radio:"#ef4444",search:"#94a3b8",moon:"#334155"};
+function pushPages(){if(!document.documentElement.classList.contains("sb-on"))return;var W=innerWidth;
+ for(var i=0,c=document.body.children;i<c.length;i++){var n=c[i];if(n===el||n.classList.contains("sb-tip")||n.classList.contains("sb-push"))continue;
+  if(getComputedStyle(n).position!=="fixed")continue;var r=n.getBoundingClientRect();if(r.width>W*.6&&r.right>=W-2)n.classList.add("sb-push")}}
 var MQ=matchMedia("(min-width:900px)"),KEY="wird-sb",el=null;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -40,7 +43,9 @@ function mount(){
   el.addEventListener("mouseover",function(e){var b=e.target.closest("[data-tip]");if(!b||el.classList.contains("full")){hideTip();return}
    if(!tip){tip=document.createElement("div");tip.className="sb-tip";tip.setAttribute("role","tooltip");document.body.appendChild(tip)}
    var r=b.getBoundingClientRect();tip.textContent=b.dataset.tip;tip.hidden=false;tip.style.top=(r.top+r.height/2)+"px";tip.style.right=(innerWidth-r.left+10)+"px"});
-  el.addEventListener("mouseleave",hideTip);el.addEventListener("scroll",hideTip,true);el.addEventListener("click",hideTip);}
+  el.addEventListener("mouseleave",hideTip);
+  /* أي صفحة ثابتة بعرض الشاشة (إعدادات، صفحات فرعية، قبلة، قارئ…) تتزاح جنب الشريط بدل ما تغطيه — من غير قايمة أسماء تتنسي */
+  window.__wOnDom(pushPages);el.addEventListener("scroll",hideTip,true);el.addEventListener("click",hideTip);}
  document.documentElement.classList.toggle("sb-full",ls(KEY)==="full");build();
 }
 var last="";function refresh(){if(!el)return;var k=(document.documentElement.dataset.view||"")+"|"+dark()+"|"+((document.getElementById("nextPillText")||{}).textContent||"");if(k!==last){last=k;build()}}
