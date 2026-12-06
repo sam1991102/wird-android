@@ -94,11 +94,11 @@ final class WidgetRender {
         v.setImageViewBitmap(R.id.w_bg, WidgetBg.draw(c, g, wDp, hDp));
         switch (type) {
             case TIMES: times(c, v, g, tallTimes, wDp); break;
-            case FULL: full(c, v, g); break;
+            case FULL: full(c, v, g, hDp); break;
             case DHIKR: dhikr(c, v, g, id); break;
             case MUSHAF: mushaf(c, v, g); break;
             case DAY: day(c, v, g, wDp, hDp); break;
-            default: next(c, v, g);
+            default: next(c, v, g, hDp);
         }
         String path = type == DHIKR ? "/#library" : type == MUSHAF ? "/#mushaf" : "/#prayer";
         v.setOnClickPendingIntent(R.id.w_root, open(c, path, 3100 + id * 8 + type));
@@ -107,12 +107,12 @@ final class WidgetRender {
 
     /* ---------- الأنواع ---------- */
 
-    private static void next(Context c, RemoteViews v, WidgetData.Cfg g) {
+    private static void next(Context c, RemoteViews v, WidgetData.Cfg g, int heightDp) {
         JSONObject P = WidgetData.prayer(c);
         Nx n = nextOf(P);
-        float s = g.scale();
+        float s = Math.min(g.scale(), heightDp / 145f);
         tx(v, R.id.w_lbl, "الصلاة القادمة", g.muted(c), 12 * s);
-        tx(v, R.id.w_name, name(n.k, n.fri), g.accent(c), 26 * s);
+        prayerHeading(c, v, g, n, R.id.w_name, 26 * s, heightDp >= 145);
         timer(v, g, c, n.t, 18 * s);
         tx(v, R.id.w_time, "الأذان " + fmt(n.t, P, g), g.muted(c), 13 * s);
         Nx pv = prevOf(P);
@@ -149,7 +149,7 @@ final class WidgetRender {
             String lunar = g.hijri ? hijriPart(P, g, "d MMMM") : "";
             show(v, R.id.w_hijri, !lunar.isEmpty());
             tx(v, R.id.w_hijri, lunar, g.muted(c), 10 * s);
-            prayerHeading(c, v, g, n);
+            prayerHeading(c, v, g, n, R.id.w_name, 35 * s, true);
             show(v, R.id.w_countdown, g.timer);
             tx(v, R.id.w_nlbl, "باقي", g.muted(c), 12 * s);
             timer(v, g, c, n.t, 13 * s);
@@ -173,14 +173,15 @@ final class WidgetRender {
         R.drawable.widget_calligraphy_isha
     };
 
-    private static void prayerHeading(Context c, RemoteViews v, WidgetData.Cfg g, Nx next) {
-        int resource = next.k == 2 && next.fri ? 0 : PRAYER_CALLIGRAPHY[next.k];
+    private static void prayerHeading(Context c, RemoteViews v, WidgetData.Cfg g, Nx next,
+                                      int textId, float textSize, boolean useArtwork) {
+        int resource = !useArtwork || next.k == 2 && next.fri ? 0 : PRAYER_CALLIGRAPHY[next.k];
         String label = name(next.k, next.fri);
         int color = g.light(c) ? 0xFF193623 : g.accent(c);
         show(v, R.id.w_calligraphy, resource != 0);
-        show(v, R.id.w_name, resource == 0);
+        show(v, textId, resource == 0);
         if (resource == 0) {
-            tx(v, R.id.w_name, label, color, 35 * g.scale());
+            tx(v, textId, label, color, textSize);
             return;
         }
         Bitmap mask = BitmapFactory.decodeResource(c.getResources(), resource);
@@ -192,20 +193,23 @@ final class WidgetRender {
         v.setContentDescription(R.id.w_calligraphy, label);
     }
 
-    private static void full(Context c, RemoteViews v, WidgetData.Cfg g) {
+    private static void full(Context c, RemoteViews v, WidgetData.Cfg g, int heightDp) {
         JSONObject P = WidgetData.prayer(c);
         PrayerCalc.Day D = PrayerCalc.day(P, 0), T = PrayerCalc.day(P, 1);
         Nx n = nextOf(P), pv = prevOf(P);
         float s = g.scale();
         tx(v, R.id.w_day, dayName(P, g), g.accent(c), 15 * s);
-        tx(v, R.id.w_hd, hijriPart(P, g, "d"), g.fg(c), 40 * s);
-        tx(v, R.id.w_hijri, hijriPart(P, g, "MMMM y"), g.fg(c), 12 * s);
+        String hijriDay = g.hijri ? hijriPart(P, g, "d") : "";
+        show(v, R.id.w_hd, !hijriDay.isEmpty());
+        show(v, R.id.w_hijri, !hijriDay.isEmpty());
+        tx(v, R.id.w_hd, hijriDay, g.fg(c), 32 * s);
+        tx(v, R.id.w_hijri, g.hijri ? hijriPart(P, g, "MMMM y") : "", g.fg(c), 12 * s);
         tx(v, R.id.w_greg, greg(P, g), g.muted(c), 12 * s);
         tx(v, R.id.w_city, P.optString("name", ""), g.fg(c), 14 * s);
         tx(v, R.id.w_plbl, "السابقة", g.muted(c), 11 * s);
         tx(v, R.id.w_pname, name(pv.k, pv.fri), g.fg(c), 15 * s);
         tx(v, R.id.w_nlbl, "القادمة", g.muted(c), 11 * s);
-        tx(v, R.id.w_nname, name(n.k, n.fri), g.accent(c), 15 * s);
+        prayerHeading(c, v, g, n, R.id.w_nname, 15 * s, heightDp >= 325 || !g.timer);
         timer(v, g, c, n.t, 16 * s);
         elapsed(v, g, c, pv.t, 16 * s);
         show(v, R.id.w_prev, g.timer);
@@ -252,7 +256,7 @@ final class WidgetRender {
         float s = g.scale();
         int i = WidgetData.dhikrIdx(c, id);
         if (i < 0) i = dayIndex();
-        tx(v, R.id.w_lbl, "ذكر", g.accent(c), 12 * s);
+        tx(v, R.id.w_lbl, "ذكر اليوم", g.accent(c), 12 * s);
         tx(v, R.id.w_next, "التالي ‹", g.accent(c), 12 * s);
         int[] D = {R.id.d0, R.id.d1, R.id.d2, R.id.d3, R.id.d4, R.id.d5};
         for (int k = 0; k < D.length; k++) tx(v, D[k], DHIKR_LIST[(i + k) % DHIKR_LIST.length], g.fg(c), 17 * s);
@@ -267,7 +271,7 @@ final class WidgetRender {
         try { page = Integer.parseInt(String.valueOf(WidgetData.get(c, "wird-mushaf-page")).replaceAll("\\D", "")); } catch (Exception ignored) {}
         page = Math.max(1, Math.min(604, page));
         String sura = WidgetData.get(c, "wird-mushaf-sura");
-        tx(v, R.id.w_lbl, "📖  المصحف", g.accent(c), 16 * s);
+        tx(v, R.id.w_lbl, "المصحف", g.accent(c), 14 * s);
         tx(v, R.id.w_k, "آخر صفحة", g.muted(c), 12 * s);
         tx(v, R.id.w_sura, sura == null || sura.isEmpty() ? "ابدأ القراءة" : sura, g.fg(c), 19 * s);
         int juz = juzOf(page), pct; String label, right;

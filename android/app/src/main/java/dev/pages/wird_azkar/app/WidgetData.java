@@ -118,8 +118,8 @@ final class WidgetData {
     static Cfg cfg(Context c, int id, int type) {
         try { String s = p(c).getString("cfg:" + id, null); if (s != null) return Cfg.from(new JSONObject(s)); } catch (Exception ignored) {}
         Cfg defaults = new Cfg();
+        defaults.style = WidgetBg.GLASS_AUTO;
         if (type == WidgetRender.TIMES) {
-            defaults.style = WidgetBg.GLASS_AUTO;
             defaults.sunrise = false;
             defaults.hijri = false;
         }
