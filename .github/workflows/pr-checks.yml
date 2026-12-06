@@ -34,3 +34,5 @@ jobs:
         run: node web/app-bundle.mjs
       - name: Check prayer daylight-saving boundaries
         run: node tools/prayer-dst-check.mjs
+      - name: Check Web Push retries
+        run: node tools/push-retry-check.mjs
