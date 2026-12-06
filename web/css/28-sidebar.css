@@ -42,8 +42,8 @@
  .sb-glass:not(.full) .sb-list{align-items:center}
  .sb-tip{position:fixed;z-index:240;transform:translateY(-50%);white-space:nowrap;background:var(--paper);color:var(--ink);font-size:var(--t-sm);padding:var(--s4) var(--s10);border-radius:var(--rd-s);box-shadow:var(--sh-2);pointer-events:none}
  /* الصفحات اللي فوق الصفحة الرئيسية (الإعدادات، الصفحات، القارئ…) تتزاح زي الصفحة بدل ما الشريط يغطيها */
- html.sb-on :is(.st,.wp-page,.reader,.focus,.mp){right:calc(var(--sb-w) + var(--s32))!important}
- html.sb-on.sb-full :is(.st,.wp-page,.reader,.focus,.mp){right:calc(var(--sb-wf) + var(--s32))!important}
+ html.sb-on :is(.st,.wp-page,.reader,.focus,.mp,.qx){right:calc(var(--sb-w) + var(--s32))!important}
+ html.sb-on.sb-full :is(.st,.wp-page,.reader,.focus,.mp,.qx){right:calc(var(--sb-wf) + var(--s32))!important}
 }
 /* الموبايل: القائمة ☰ والشريط السفلي بنفس الزجاج والأيقونات الملونة */
 html[class] body .dr2 .dr-p .dr-i2>[style*="--c"]{background:var(--c)!important;--chip-bg:var(--c);--chip-ink:var(--on-dark);--section-icon-gold:var(--on-dark);color:var(--on-dark)!important}
