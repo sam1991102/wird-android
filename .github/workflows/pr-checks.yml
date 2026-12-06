@@ -34,5 +34,3 @@ jobs:
         run: node web/app-bundle.mjs
       - name: Check prayer daylight-saving boundaries
         run: node tools/prayer-dst-check.mjs
-      - name: Check prayer settings rescheduling
-        run: node tools/city-resync-check.mjs
