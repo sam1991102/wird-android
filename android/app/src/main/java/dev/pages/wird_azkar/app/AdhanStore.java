@@ -336,7 +336,7 @@ public final class AdhanStore {
                 long tgt = start + n, src = tgt;
                 while (src > last) src -= 7;       // نفس يوم الأسبوع (الجمعة تبقى جمعة)
                 if (src < last - 6) continue;
-                PrayerCalc.Day ds = PrayerCalc.day(P, (int) (src - today)), dt = PrayerCalc.day(P, (int) (tgt - today));
+                PrayerCalc.Day ds = PrayerCalc.day(P, (int) (src - today), now), dt = PrayerCalc.day(P, (int) (tgt - today), now);
                 int idx = 0;
                 for (int k = 0; k < events.length(); k++) {
                     JSONObject ev = events.optJSONObject(k);
@@ -347,7 +347,7 @@ public final class AdhanStore {
                     if (dayNum(t, tz) != src) continue;
                     int best = -1; long bd = Long.MAX_VALUE;
                     for (int q = 0; q < 6; q++) { long d = Math.abs(t - ds.t[q]); if (d < bd) { bd = d; best = q; } }
-                    long nt = bd <= 90 * 60000L ? dt.t[best] + (t - ds.t[best]) : t + (tgt - src) * 86400000L;
+                    long nt = bd <= 90 * 60000L ? dt.t[best] + (t - ds.t[best]) : PrayerCalc.shiftLocalDays(t, (int) (tgt - src), tz);
                     if (nt <= now) continue;
                     JSONObject cp = new JSONObject(ev.toString());
                     cp.put("t", nt);

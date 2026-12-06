@@ -88,10 +88,7 @@ final class ReminderSchedule {
             case "sleep": case "khatma-eve": anchor = 5; break;
             case "khatma": anchor = 0; break;
             default:
-                Calendar local = Calendar.getInstance(zone);
-                local.setTimeInMillis(time);
-                local.add(Calendar.DATE, (int) (day - source));
-                return local.getTimeInMillis();
+                return PrayerCalc.shiftLocalDays(time, (int) (day - source), zone);
         }
         long oldPrayer = PrayerCalc.day(prayer, (int) (source - today)).t[anchor];
         long newPrayer = PrayerCalc.day(prayer, (int) (day - today)).t[anchor];

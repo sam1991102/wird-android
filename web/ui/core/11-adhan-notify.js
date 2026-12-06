@@ -22,18 +22,18 @@ function buildEvents(days=21){
   const ev=[],now=Date.now();
   for(let k=0;k<days;k++){
     let d;try{d=prayerDay(k)}catch(e){break}
-    const {t,L,isFri}=d,base=Date.UTC(L.y,L.m-1,L.d),at=h=>Math.round(base+(h-L.off)*3600e3);
+    const {t,L,isFri,events,at}=d,base=Date.UTC(L.y,L.m-1,L.d);
     for(const p of PR){if(!S.pr[p]||!isFinite(t[p]))continue;const name=PN(p,isFri);
-      var C=(S.cfg&&S.cfg[p])||{},PRE=C.pre!=null?+C.pre:(+S.pre||0),IQ=+C.iq||0;if(PRE>0)ev.push({t:at(t[p])-PRE*60e3,title:"اقترب وقت "+name,body:"بعد "+ar(PRE)+" دقائق — "+fmt(t[p]),tag:"pre-"+p,url:"/#prayer"});
-      ev.push({t:at(t[p]),title:"حان الآن وقت صلاة "+name,body:p==="fajr"?"الصلاة خير من النوم — "+fmt(t[p]):"حيّ على الصلاة — "+fmt(t[p]),tag:"adhan-"+p,url:"/?adhan="+p+"#prayer"});if(IQ>0)ev.push({t:at(t[p])+Math.max(0,IQ-5)*60e3,title:"إقامة صلاة "+name+(IQ>5?" بعد ٥ دقائق":""),body:"الإقامة "+fmt(t[p]+IQ/60)+" — استعدّ للصلاة",tag:"iq-"+p,url:"/#prayer"});}
-    if(S.sunrise&&isFinite(t.sunrise))ev.push({t:at(t.sunrise)-15*60e3,title:"الشروق بعد ١٥ دقيقة",body:"أدرك صلاة الفجر قبل خروج وقتها — "+fmt(t.sunrise),tag:"sunrise",url:"/#prayer"});
+      var C=(S.cfg&&S.cfg[p])||{},PRE=C.pre!=null?+C.pre:(+S.pre||0),IQ=+C.iq||0;if(PRE>0)ev.push({t:events[p]-PRE*60e3,title:"اقترب وقت "+name,body:"بعد "+ar(PRE)+" دقائق — "+fmt(t[p]),tag:"pre-"+p,url:"/#prayer"});
+      ev.push({t:events[p],title:"حان الآن وقت صلاة "+name,body:p==="fajr"?"الصلاة خير من النوم — "+fmt(t[p]):"حيّ على الصلاة — "+fmt(t[p]),tag:"adhan-"+p,url:"/?adhan="+p+"#prayer"});if(IQ>0)ev.push({t:events[p]+Math.max(0,IQ-5)*60e3,title:"إقامة صلاة "+name+(IQ>5?" بعد ٥ دقائق":""),body:"الإقامة "+fmt(t[p]+IQ/60)+" — استعدّ للصلاة",tag:"iq-"+p,url:"/#prayer"});}
+    if(S.sunrise&&isFinite(t.sunrise))ev.push({t:events.sunrise-15*60e3,title:"الشروق بعد ١٥ دقيقة",body:"أدرك صلاة الفجر قبل خروج وقتها — "+fmt(t.sunrise),tag:"sunrise",url:"/#prayer"});
     if(S.duha&&isFinite(t.sunrise)&&isFinite(t.dhuhr))ev.push({t:at((t.sunrise+t.dhuhr)/2),title:"صلاة الضحى",body:"صلاة الأوّابين، ولو ركعتين",tag:"duha",url:"/#prayer"});
     if(S.lastthird&&isFinite(t.maghrib)&&isFinite(t.fajr)){const ln=(t.fajr+24)-t.maghrib,h3=t.maghrib+ln*2/3;ev.push({t:at(h3),title:"الثلث الأخير من الليل",body:"ينزل ربنا إلى السماء الدنيا: هل من داعٍ فأستجيب له؟",tag:"third",url:"/"})}
-    if(S.white&&isFinite(t.isha)){try{const hd=+new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric"}).format(new Date(base+36*3600e3)).replace(/\D/g,"");if(hd>=13&&hd<=15)ev.push({t:at(t.isha)+60*60e3,title:"غدًا من الأيام البيض",body:"صيام ثلاثة أيام من كل شهر كصيام الدهر — انوِ الصيام",tag:"white",url:"/"})}catch(e){}}
-    if(S.morning&&isFinite(t.sunrise))ev.push({t:at(t.sunrise)-35*60e3,title:"أذكار الصباح",body:"ابدأ يومك بذكر الله",tag:"morning",url:"/morning"});
-    if(S.evening&&isFinite(t.asr))ev.push({t:at(t.asr)+40*60e3,title:"أذكار المساء",body:"حصّن مساءك بأذكار المساء",tag:"evening",url:"/evening"});
-    if(S.sleep&&isFinite(t.isha))ev.push({t:at(t.isha)+150*60e3,title:"أذكار النوم",body:"لا تنم قبل أذكار النوم",tag:"sleep",url:"/sleep"});
-    if(S.kahf&&isFri)ev.push({t:base+(10-L.off)*3600e3,title:"سورة الكهف",body:"يوم الجمعة — نور ما بين الجمعتين",tag:"kahf",url:"/#mushaf"});
+    if(S.white&&isFinite(t.isha)){try{const hd=+new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric"}).format(new Date(base+36*3600e3)).replace(/\D/g,"");if(hd>=13&&hd<=15)ev.push({t:events.isha+60*60e3,title:"غدًا من الأيام البيض",body:"صيام ثلاثة أيام من كل شهر كصيام الدهر — انوِ الصيام",tag:"white",url:"/"})}catch(e){}}
+    if(S.morning&&isFinite(t.sunrise))ev.push({t:events.sunrise-35*60e3,title:"أذكار الصباح",body:"ابدأ يومك بذكر الله",tag:"morning",url:"/morning"});
+    if(S.evening&&isFinite(t.asr))ev.push({t:events.asr+40*60e3,title:"أذكار المساء",body:"حصّن مساءك بأذكار المساء",tag:"evening",url:"/evening"});
+    if(S.sleep&&isFinite(t.isha))ev.push({t:events.isha+150*60e3,title:"أذكار النوم",body:"لا تنم قبل أذكار النوم",tag:"sleep",url:"/sleep"});
+    if(S.kahf&&isFri)ev.push({t:at(10),title:"سورة الكهف",body:"يوم الجمعة — نور ما بين الجمعتين",tag:"kahf",url:"/#mushaf"});
   }
   try{if(window.__khatmaEvents)ev.push(...window.__khatmaEvents(days))}catch(x){}
   try{if(window.__dhikrEvents)ev.push(...window.__dhikrEvents(days))}catch(x){}

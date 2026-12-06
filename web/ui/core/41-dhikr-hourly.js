@@ -53,7 +53,7 @@ function ev(it,at,s){var b=it.text+(it.fadl||it.src?"\n"+[it.fadl,it.src].filter
  return{t:at,title:it.title+(it.reps>1?" · "+ar(it.reps)+(it.reps<=10?" مرات":" مرة"):""),body:b,tag:"dhikr-"+it.key,url:"/#tasbih",heads:s.heads?1:0,x:{key:it.key,text:it.text,fadl:it.fadl,src:it.src,reps:it.reps}}}
 window.__dhikrEvents=function(days){var s=get();if(!s.on)return[];var out=[];
  for(var k=0;k<Math.min(days||4,4);k++){var d;try{d=prayerDay(k)}catch(e){break}var D=d.L,base=Date.UTC(D.y,D.m-1,D.d),hs=slots(s,d.t),its=pickDay(Math.floor(base/864e5),hs,d.t,d.isFri);
-  hs.forEach(function(h,i){out.push(ev(its[i],Math.round(base+(h-D.off)*3600e3),s))})}return out};
+  hs.forEach(function(h,i){out.push(ev(its[i],d.at(h),s))})}return out};
 window.__dhikrList=L;
 
 /* ===== الضغطات من الإشعار (قلتها / +١٠) بترجع لعدّاد اليوم ===== */

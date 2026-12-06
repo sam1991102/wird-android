@@ -111,11 +111,34 @@ final class PrayerCalc {
         return ha(jd, lat, -Math.toDegrees(Math.atan(1 / n)), t, false);
     }
 
+    /** Move an event to another local date while keeping its wall-clock time. */
+    static long shiftLocalDays(long instant, int days, TimeZone zone) {
+        final long dayMillis = 86400000L;
+        long wall = instant + zone.getOffset(instant) + days * dayMillis;
+        long exact = Long.MAX_VALUE, forward = Long.MAX_VALUE, distance = Long.MAX_VALUE;
+        for (int delta = -1; delta <= 1; delta++) {
+            long candidate = wall - zone.getOffset(wall + delta * dayMillis);
+            long difference = candidate + zone.getOffset(candidate) - wall;
+            if (difference == 0) {
+                exact = Math.min(exact, candidate);
+            } else if (difference > 0 && difference < distance) {
+                distance = difference;
+                forward = candidate;
+            }
+        }
+        return exact != Long.MAX_VALUE ? exact : forward;
+    }
+
     /** يحسب يوم المدينة بعد offsetDays من اليوم، حسب إعدادات wird-prayer. */
     static Day day(JSONObject P, int offsetDays) {
+        return day(P, offsetDays, System.currentTimeMillis());
+    }
+
+    static Day day(JSONObject P, int offsetDays, long now) {
         String tzId = P.optString("tz", "Asia/Riyadh");
         TimeZone tz = TimeZone.getTimeZone(tzId);
         Calendar c = Calendar.getInstance(tz);
+        c.setTimeInMillis(now);
         c.add(Calendar.DAY_OF_MONTH, offsetDays);
         Day D = new Day();
         D.y = c.get(Calendar.YEAR); D.m = c.get(Calendar.MONTH) + 1; D.d = c.get(Calendar.DAY_OF_MONTH);
@@ -136,7 +159,9 @@ final class PrayerCalc {
             double mm = hh * 60;
             mm = k == 1 ? Math.floor(mm + 1e-6) : k == 2 ? Math.round(mm) : Math.ceil(mm - 1e-6);
             hh = mm / 60;
-            D.t[k] = Math.round(b + (hh - off) * 3600e3);
+            // hours() expresses the astronomical instant using the reference offset.
+            // Subtract the same offset here; Android displays it with its own event-time offset.
+            D.t[k] = b + Math.round((hh - off) * 3600e3);
         }
         return D;
     }
