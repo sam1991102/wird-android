@@ -8,7 +8,7 @@ var countryList=Object.keys(WIRD_CITY_GROUPS).map(function(code){return [code,co
 var countryMethods={SA:"uq",EG:"egypt",AE:"gulf",KW:"kuwait",QA:"qatar",TR:"turkey",PK:"karachi",US:"isna",CA:"isna"};
 function T(m){try{toast(m)}catch(e){}}
 function apply(c){try{var autoCityMethod=c.method||__nearMethod(c.lat,c.lng);var near=P.mUser?{}:{method:autoCityMethod};
- P=Object.assign({},P,{city:"geo",name:c.name,lat:+(+c.lat).toFixed(4),lng:+(+c.lng).toFixed(4),tz:c.tz||P.tz,geoT:Date.now(),pick:1,autoCityMethod:autoCityMethod},near);savePrayer();T("تم: المواقيت حسب "+c.name+" ✓");return true}catch(e){T("تعذّر حفظ المدينة");return false}}
+ P=Object.assign({},P,{city:"geo",name:c.name,lat:+(+c.lat).toFixed(4),lng:+(+c.lng).toFixed(4),tz:c.tz||P.tz,geoT:Date.now(),pick:1,countryCode:c.country||null,autoCityMethod:autoCityMethod},near);savePrayer();T("تم: المواقيت حسب "+c.name+" ✓");return true}catch(e){T("تعذّر حفظ المدينة");return false}}
 window.__wirdCityApply=apply;
 window.__wirdCity=function(done){
  var o=document.createElement("div");o.className="wd-sheet cp-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","اختيار المدينة");
