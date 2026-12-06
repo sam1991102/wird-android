@@ -32,7 +32,7 @@ function paint(){var h=head();if(!h)return;build(h);var s=h.querySelector(".pc-a
 /* ===== القائمة: التنقّل بين الأيام ===== */
 var off=0,KEYS=["fajr","sunrise","dhuhr","asr","maghrib","isha"];
 var dayF=null,hijF=null;
-function fmtDay(o){try{var z=P.tz,d=new Date(Date.now()+864e5*o);dayF=dayF||new Intl.DateTimeFormat("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:z});hijF=hijF||new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric",timeZone:z});return[dayF.format(d),hijF.format(d)]}catch(e){return["",""]}}
+function fmtDay(o){try{var z="UTC",L=prayerDay(o).L,d=new Date(Date.UTC(L.y,L.m-1,L.d,12));dayF=dayF||new Intl.DateTimeFormat("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:z});hijF=hijF||new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric",timeZone:z});return[dayF.format(d),hijF.format(d)]}catch(e){return["",""]}}
 function nav(){var list=document.getElementById("prayerList");if(!list)return;var bar=document.getElementById("pcDay");
  if(!bar){bar=document.createElement("div");bar.id="pcDay";bar.className="pc-day";
   bar.innerHTML='<button type="button" data-d="-1" aria-label="اليوم السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="pc-dt"><b></b><small></small></button><button type="button" data-d="1" aria-label="اليوم التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>';

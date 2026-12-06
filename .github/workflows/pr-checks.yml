@@ -32,3 +32,5 @@ jobs:
         run: npm run -s lint:types
       - name: Bundle and Quran check
         run: node web/app-bundle.mjs
+      - name: Check prayer daylight-saving boundaries
+        run: node tools/prayer-dst-check.mjs

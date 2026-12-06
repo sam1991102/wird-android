@@ -15,7 +15,7 @@
  const T=m=>typeof toast==="function"&&toast(m);const ar=__ar;
  const J=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
  const AS=()=>Object.assign({on:false,off:0,after:0},J("wird-alarm")||{});
- const fajrAt=k=>{try{const d=prayerDay(k);const {t,L}=d;const base=Date.UTC(L.y,L.m-1,L.d);return Math.round(base+(t.fajr-L.off)*3600e3)}catch(e){return NaN}};
+ const fajrAt=k=>{try{return prayerDay(k).events.fajr}catch(e){return NaN}};
  window.__alarmEvents=days=>{const s=AS();if(!s.on)return[];const out=[];for(let k=0;k<(days||7);k++){const f=fajrAt(k);if(!isFinite(f))continue;out.push({t:f-s.off*60e3,title:"⏰ منبّه الفجر",body:s.off?"باقي "+ar(s.off)+" دقيقة على أذان الفجر — قم وتوضّأ":"حان وقت صلاة الفجر — الصلاة خير من النوم",tag:"alarm-fajr",url:"/?alarm=1#prayer"});if(s.after>0)out.push({t:f+s.after*60e3,title:"⏰ تذكير: صلاة الفجر",body:"مضى "+ar(s.after)+" دقيقة على أذان الفجر — لا تفوّتك الصلاة قبل الشروق",tag:"alarm-fajr2",url:"/?alarm=1#prayer"})}return out};
  const resync=()=>{try{window.__wirdPush&&__wirdPush.sync&&__wirdPush.sync()}catch(e){}};
  /* شاشة المنبّه */
