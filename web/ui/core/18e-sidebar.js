@@ -34,7 +34,13 @@ function mount(){
    if(e.target.closest("[data-dark]")){setDark(!dark());build();return}
    var b=e.target.closest("[data-n]");if(!b)return;var k=b.dataset.n,D=window.__wDrawer;
    if(k==="search"){var s=document.getElementById("searchBtn");s&&s.click();return}
-   try{D.act[k]()}catch(x){}});}
+   try{D.act[k]()}catch(x){}});
+  /* اسم الأيقونة وهو ملموم: فقاعة ثابتة برا الشريط (الشريط نفسه بيقص أي حاجة تطلع منه) */
+  var tip=null;function hideTip(){if(tip)tip.hidden=true}
+  el.addEventListener("mouseover",function(e){var b=e.target.closest("[data-tip]");if(!b||el.classList.contains("full")){hideTip();return}
+   if(!tip){tip=document.createElement("div");tip.className="sb-tip";tip.setAttribute("role","tooltip");document.body.appendChild(tip)}
+   var r=b.getBoundingClientRect();tip.textContent=b.dataset.tip;tip.hidden=false;tip.style.top=(r.top+r.height/2)+"px";tip.style.right=(innerWidth-r.left+10)+"px"});
+  el.addEventListener("mouseleave",hideTip);el.addEventListener("scroll",hideTip,true);el.addEventListener("click",hideTip);}
  document.documentElement.classList.toggle("sb-full",ls(KEY)==="full");build();
 }
 var last="";function refresh(){if(!el)return;var k=(document.documentElement.dataset.view||"")+"|"+dark()+"|"+((document.getElementById("nextPillText")||{}).textContent||"");if(k!==last){last=k;build()}}
