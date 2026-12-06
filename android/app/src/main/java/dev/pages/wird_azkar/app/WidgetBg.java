@@ -11,6 +11,7 @@ import android.graphics.Shader;
 
 /** يرسم خلفية الويدجت: زجاج فاتح/داكن، تدرّج، أو لون سادة — مع لمعة وحافة مضيئة. */
 final class WidgetBg {
+    static final int GLASS_AUTO = 8;
     static final String[] STYLE_N = {"زمردي", "كحلي ليلي", "فحمي", "رملي", "زجاج فاتح", "زجاج داكن", "تدرّج", "لون سادة"};
     /** الثيمات الجاهزة: بداية التدرّج، نهايته، لون التمييز */
     static final int[][] THEME = {
@@ -29,6 +30,7 @@ final class WidgetBg {
             case 4: base = mix(0xFF0B1410, 0xFFFFFFFF, .35f); break;
             case 5: base = 0xFF10151C; break;
             case 6: { int[] p = GRAD[clamp(g.grad, GRAD.length)]; base = mix(p[0], p[1], .5f); break; }
+            case GLASS_AUTO: base = mix(glassColors(c)[0], glassColors(c)[1], .5f); break;
             default: base = g.bgColor(c);
         }
         return mix(0xFF3A3F45, base, g.alpha / 100f);
@@ -58,6 +60,11 @@ final class WidgetBg {
             }
             case 5: p.setShader(new LinearGradient(0, 0, W, H, withA(0xFF1E2630, a), withA(0xFF06090D, a), Shader.TileMode.CLAMP)); break;
             case 6: { int[] q = GRAD[clamp(g.grad, GRAD.length)]; p.setShader(new LinearGradient(0, 0, W, H, withA(q[0], a), withA(q[1], a), Shader.TileMode.CLAMP)); break; }
+            case GLASS_AUTO: {
+                int[] q = glassColors(c);
+                p.setShader(new LinearGradient(0, 0, W, H, withA(q[0], a), withA(q[1], a), Shader.TileMode.CLAMP));
+                break;
+            }
             default: p.setColor(withA(g.bgColor(c), a));
         }
         cv.drawRoundRect(R, r, r, p);
@@ -85,6 +92,14 @@ final class WidgetBg {
         e.setShader(new LinearGradient(0, 0, W, H, withA(0xFFFFFFFF, top), withA(0xFFFFFFFF, bot), Shader.TileMode.CLAMP));
         cv.drawRoundRect(R, r, r, e);
         return b;
+    }
+
+    private static int[] glassColors(Context c) {
+        int mode = c.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        return mode == android.content.res.Configuration.UI_MODE_NIGHT_YES
+                ? new int[]{0xFF29443A, 0xFF102920}
+                : new int[]{0xFFFDF7EC, 0xFFE7DDC9};
     }
 
     static int withA(int c, int a) { return (Math.max(0, Math.min(255, a)) << 24) | (c & 0xFFFFFF); }

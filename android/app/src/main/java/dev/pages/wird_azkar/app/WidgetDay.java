@@ -2,8 +2,10 @@ package dev.pages.wird_azkar.app;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.Build;
 
@@ -75,52 +77,72 @@ final class WidgetDay {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         p.setTextAlign(Paint.Align.RIGHT);
 
-        // ١) المدينة (لون مميز) والتاريخ الهجري
-        float top = 13 * d * s;
+        // المدينة والتاريخ يمينًا، وشعار وِرد الأصلي يسارًا.
+        float top = Math.min(13 * d * s, H * .16f);
         String city = P.optString("name", "");
         p.setTypeface(tb); p.setTextSize(top); p.setColor(ac);
         float y = top * 1.1f;
         cv.drawText(city, right, y, p);
-        if (g.hijri) {
-            float cwid = p.measureText(city) + 14 * d;
-            p.setTypeface(tr); p.setColor(mu);
-            cv.drawText(WidgetRender.hijri(P, g), right - cwid, y, p);
+        Bitmap logo = BitmapFactory.decodeResource(c.getResources(), R.drawable.widget_wordmark);
+        float logoHeight = Math.min(18 * d, H * .25f);
+        float logoWidth = logoHeight * logo.getWidth() / logo.getHeight();
+        Paint logoPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        cv.drawBitmap(logo, null, new RectF(x0, pad, x0 + logoWidth, pad + logoHeight), logoPaint);
+        String date = WidgetRender.greg(P, g);
+        String lunar = g.hijri ? WidgetRender.hijri(P, g) : "";
+        p.setTypeface(tr); p.setColor(mu); p.setTextSize(top * .85f);
+        if (!lunar.isEmpty() && p.measureText(date + "  ·  " + lunar) < cw - logoWidth - 8 * d) {
+            date += "  ·  " + lunar;
         }
+        y += top;
+        cv.drawText(date, right, y, p);
 
-        // ٢) اسم اليوم ممدود بالكشيدة على كل العرض، في نص المساحة بين السطر اللي فوق وصف المواقيت
-        float rowH = 34 * d * s;
-        float zoneTop = y + 8 * d, zoneBot = H - rowH - 6 * d, zone = Math.max(10 * d, zoneBot - zoneTop);
+        // اسم اليوم في المنتصف مع تمديد معتدل للكلمة.
+        float rowH = Math.min(34 * d * s, H * .37f);
+        float zoneTop = y + 2 * d, zoneBot = H - rowH - 2 * d, zone = Math.max(6 * d, zoneBot - zoneTop);
         String day = WidgetRender.dayName(P, g);
         android.graphics.Rect r = new android.graphics.Rect();
         float big = Math.min(zone * 1.2f, 64 * d * s);
         p.setTypeface(tb); p.setColor(fg); p.setTextSize(big);
         p.getTextBounds(day, 0, day.length(), r);
-        while ((r.height() > zone || p.measureText(day) > cw * 0.82f) && big > 16 * d) {
+        while ((r.height() > zone || p.measureText(day) > cw * 0.82f) && big > 9 * d) {
             big -= d; p.setTextSize(big); p.getTextBounds(day, 0, day.length(), r);
         }
-        String wide = stretch(day, p, cw);
+        String wide = stretch(day, p, cw * .78f);
         p.getTextBounds(wide, 0, wide.length(), r);
         float dayBase = zoneTop + (zone - r.height()) / 2f - r.top;
-        cv.drawText(wide, right, dayBase, p);
+        p.setTextAlign(Paint.Align.CENTER);
+        cv.drawText(wide, (x0 + right) / 2f, dayBase, p);
 
         // ٣) المواقيت: خمس أعمدة، والقادمة بلون مميز
         boolean nextToday = n.t == D.t[n.k];
-        float colW = cw / KS.length, nameS = 13 * d * s, timeS = 17 * d * s;
+        float colW = cw / KS.length, nameS = Math.min(13 * d * s, rowH * .39f), timeS = Math.min(17 * d * s, rowH * .49f);
         /* في الويدجت الضيقة: نصغّر الأسماء والأوقات لحد ما أعرض واحد يدخل في عموده */
         p.setTypeface(tb); p.setTextSize(nameS);
         float wn = 0; for (int k : KS) wn = Math.max(wn, p.measureText(WidgetRender.name(k, D.fri)));
         if (wn > colW * 0.92f) { float f = colW * 0.92f / wn; nameS *= f; timeS *= Math.max(f, 0.8f); }
         float nameY = H - rowH + nameS, timeY = H - 3 * d;
         p.setTextAlign(Paint.Align.CENTER);
+        WidgetData.Cfg timeCfg = g.copy();
+        timeCfg.ampm = false;
         for (int i = 0; i < KS.length; i++) {
             int k = KS[i];
-            boolean hi = k == n.k && (nextToday || k == 0);
+            boolean hi = k == n.k && nextToday;
             float cx = right - colW * i - colW / 2f;
+            if (i != 0) {
+                p.setColor(0x37797970);
+                p.setStrokeWidth(d);
+                cv.drawLine(cx + colW / 2f, H - rowH, cx + colW / 2f, H - d, p);
+            }
             p.setTypeface(tb); p.setTextSize(nameS); p.setColor(hi ? ac : mu);
             cv.drawText(WidgetRender.name(k, D.fri), cx, nameY, p);
-            p.setTextSize(timeS); p.setColor(hi ? ac : fg);
-            WidgetData.Cfg g2 = g.copy(); g2.ampm = false;
-            cv.drawText(WidgetRender.fmt(D.t[k], P, g2), cx, timeY, p);
+            if (hi) {
+                p.setColor(0xFFE9C46A);
+                cv.drawRoundRect(cx - colW * .44f, timeY - timeS, cx + colW * .44f,
+                        H, 6 * d, 6 * d, p);
+            }
+            p.setTextSize(timeS); p.setColor(hi ? 0xFF18271E : fg);
+            cv.drawText(WidgetRender.fmt(D.t[k], P, timeCfg), cx, timeY, p);
         }
         return bm;
     }

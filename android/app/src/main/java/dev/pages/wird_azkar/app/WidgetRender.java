@@ -4,6 +4,12 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.os.Build;
 import android.os.SystemClock;
 import android.util.TypedValue;
@@ -44,7 +50,7 @@ final class WidgetRender {
     };
 
     static RemoteViews build(Context c, int id, int type) {
-        return render(c, WidgetData.cfg(c, id), type, id);
+        return render(c, WidgetData.cfg(c, id, type), type, id);
     }
 
     static int layout(int type) {
@@ -58,7 +64,7 @@ final class WidgetRender {
         }
     }
 
-    static final int[][] SIZE = {{170, 170}, {320, 90}, {320, 330}, {320, 120}, {170, 170}, {320, 160}};
+    static final int[][] SIZE = {{170, 170}, {320, 165}, {320, 330}, {320, 120}, {170, 170}, {320, 160}};
 
     static int layoutFor(Context c, int type, WidgetData.Cfg g) {
         if (Build.VERSION.SDK_INT >= 26 && g.font > 0 && g.font < WidgetData.FONT_K.length) {
@@ -74,7 +80,6 @@ final class WidgetRender {
     }
 
     static RemoteViews render(Context c, WidgetData.Cfg g, int type, int id, int wDp, int hDp) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), layoutFor(c, type, g));
         if (wDp <= 0 || hDp <= 0) {
             wDp = SIZE[type][0]; hDp = SIZE[type][1];
             if (id > 0) try {
@@ -84,14 +89,16 @@ final class WidgetRender {
                 if (w > 0 && h > 0) { wDp = w; hDp = h; }
             } catch (Exception ignored) {}
         }
+        boolean tallTimes = type == TIMES && hDp >= 145;
+        RemoteViews v = new RemoteViews(c.getPackageName(), tallTimes ? R.layout.w_times_glass : layoutFor(c, type, g));
         v.setImageViewBitmap(R.id.w_bg, WidgetBg.draw(c, g, wDp, hDp));
         switch (type) {
-            case TIMES: times(c, v, g); break;
-            case FULL: full(c, v, g); break;
+            case TIMES: times(c, v, g, tallTimes, wDp); break;
+            case FULL: full(c, v, g, hDp); break;
             case DHIKR: dhikr(c, v, g, id); break;
             case MUSHAF: mushaf(c, v, g); break;
             case DAY: day(c, v, g, wDp, hDp); break;
-            default: next(c, v, g);
+            default: next(c, v, g, hDp);
         }
         String path = type == DHIKR ? "/#library" : type == MUSHAF ? "/#mushaf" : "/#prayer";
         v.setOnClickPendingIntent(R.id.w_root, open(c, path, 3100 + id * 8 + type));
@@ -100,12 +107,12 @@ final class WidgetRender {
 
     /* ---------- الأنواع ---------- */
 
-    private static void next(Context c, RemoteViews v, WidgetData.Cfg g) {
+    private static void next(Context c, RemoteViews v, WidgetData.Cfg g, int heightDp) {
         JSONObject P = WidgetData.prayer(c);
         Nx n = nextOf(P);
-        float s = g.scale();
+        float s = Math.min(g.scale(), heightDp / 145f);
         tx(v, R.id.w_lbl, "الصلاة القادمة", g.muted(c), 12 * s);
-        tx(v, R.id.w_name, name(n.k, n.fri), g.accent(c), 26 * s);
+        prayerHeading(c, v, g, n, R.id.w_name, 26 * s, heightDp >= 145);
         timer(v, g, c, n.t, 18 * s);
         tx(v, R.id.w_time, "الأذان " + fmt(n.t, P, g), g.muted(c), 13 * s);
         Nx pv = prevOf(P);
@@ -129,31 +136,80 @@ final class WidgetRender {
         v.setTextColor(R.id.w_timer, g.accent(c));
     }
 
-    private static void times(Context c, RemoteViews v, WidgetData.Cfg g) {
+    private static void times(Context c, RemoteViews v, WidgetData.Cfg g, boolean tall, int widthDp) {
         JSONObject P = WidgetData.prayer(c);
         PrayerCalc.Day D = PrayerCalc.day(P, 0);
         Nx n = nextOf(P);
         float s = g.scale();
         tx(v, R.id.w_city, P.optString("name", ""), g.accent(c), 13 * s);
-        tx(v, R.id.w_date, (g.hijri ? hijri(P, g) + "  ·  " : "") + dayName(P, g), g.muted(c), 12 * s);
-        rows(c, v, g, P, D, n, 12 * s, 15 * s);
+        String date = greg(P, g, "d MMMM");
+        if (tall) {
+            float rail = Math.min(s, widthDp / 320f);
+            tx(v, R.id.w_date, date, g.fg(c), 11 * s);
+            String lunar = g.hijri ? hijriPart(P, g, "d MMMM") : "";
+            show(v, R.id.w_hijri, !lunar.isEmpty());
+            tx(v, R.id.w_hijri, lunar, g.muted(c), 10 * s);
+            prayerHeading(c, v, g, n, R.id.w_name, 35 * s, true);
+            show(v, R.id.w_countdown, g.timer);
+            tx(v, R.id.w_nlbl, "باقي", g.muted(c), 12 * s);
+            timer(v, g, c, n.t, 13 * s);
+            rows(c, v, g, P, D, n, 11 * rail, 13 * rail);
+            for (int timeId : T_IDS) v.setInt(timeId, "setBackgroundResource", 0);
+            if (n.t == D.t[n.k]) {
+                v.setInt(T_IDS[n.k], "setBackgroundResource", R.drawable.widget_prayer_highlight);
+                v.setTextColor(T_IDS[n.k], 0xFF18271E);
+            }
+        } else {
+            String lunar = g.hijri ? hijri(P, g) : "";
+            tx(v, R.id.w_date, lunar.isEmpty() ? date : date + "  ·  " + lunar, g.muted(c), 12 * s);
+            rows(c, v, g, P, D, n, 12 * s, 15 * s);
+        }
         show(v, R.id.c1, g.sunrise);
     }
 
-    private static void full(Context c, RemoteViews v, WidgetData.Cfg g) {
+    private static final int[] PRAYER_CALLIGRAPHY = {
+        R.drawable.widget_calligraphy_fajr, 0, R.drawable.widget_calligraphy_dhuhr,
+        R.drawable.widget_calligraphy_asr, R.drawable.widget_calligraphy_maghrib,
+        R.drawable.widget_calligraphy_isha
+    };
+
+    private static void prayerHeading(Context c, RemoteViews v, WidgetData.Cfg g, Nx next,
+                                      int textId, float textSize, boolean useArtwork) {
+        int resource = !useArtwork || next.k == 2 && next.fri ? 0 : PRAYER_CALLIGRAPHY[next.k];
+        String label = name(next.k, next.fri);
+        int color = g.light(c) ? 0xFF193623 : g.accent(c);
+        show(v, R.id.w_calligraphy, resource != 0);
+        show(v, textId, resource == 0);
+        if (resource == 0) {
+            tx(v, textId, label, color, textSize);
+            return;
+        }
+        Bitmap mask = BitmapFactory.decodeResource(c.getResources(), resource);
+        Bitmap art = Bitmap.createBitmap(mask.getWidth(), mask.getHeight(), Bitmap.Config.ARGB_8888);
+        Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ink.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
+        new Canvas(art).drawBitmap(mask, 0, 0, ink);
+        v.setImageViewBitmap(R.id.w_calligraphy, art);
+        v.setContentDescription(R.id.w_calligraphy, label);
+    }
+
+    private static void full(Context c, RemoteViews v, WidgetData.Cfg g, int heightDp) {
         JSONObject P = WidgetData.prayer(c);
         PrayerCalc.Day D = PrayerCalc.day(P, 0), T = PrayerCalc.day(P, 1);
         Nx n = nextOf(P), pv = prevOf(P);
         float s = g.scale();
         tx(v, R.id.w_day, dayName(P, g), g.accent(c), 15 * s);
-        tx(v, R.id.w_hd, hijriPart(P, g, "d"), g.fg(c), 40 * s);
-        tx(v, R.id.w_hijri, hijriPart(P, g, "MMMM y"), g.fg(c), 12 * s);
+        String hijriDay = g.hijri ? hijriPart(P, g, "d") : "";
+        show(v, R.id.w_hd, !hijriDay.isEmpty());
+        show(v, R.id.w_hijri, !hijriDay.isEmpty());
+        tx(v, R.id.w_hd, hijriDay, g.fg(c), 32 * s);
+        tx(v, R.id.w_hijri, g.hijri ? hijriPart(P, g, "MMMM y") : "", g.fg(c), 12 * s);
         tx(v, R.id.w_greg, greg(P, g), g.muted(c), 12 * s);
         tx(v, R.id.w_city, P.optString("name", ""), g.fg(c), 14 * s);
         tx(v, R.id.w_plbl, "السابقة", g.muted(c), 11 * s);
         tx(v, R.id.w_pname, name(pv.k, pv.fri), g.fg(c), 15 * s);
         tx(v, R.id.w_nlbl, "القادمة", g.muted(c), 11 * s);
-        tx(v, R.id.w_nname, name(n.k, n.fri), g.accent(c), 15 * s);
+        prayerHeading(c, v, g, n, R.id.w_nname, 15 * s, heightDp >= 325 || !g.timer);
         timer(v, g, c, n.t, 16 * s);
         elapsed(v, g, c, pv.t, 16 * s);
         show(v, R.id.w_prev, g.timer);
@@ -200,7 +256,7 @@ final class WidgetRender {
         float s = g.scale();
         int i = WidgetData.dhikrIdx(c, id);
         if (i < 0) i = dayIndex();
-        tx(v, R.id.w_lbl, "ذكر", g.accent(c), 12 * s);
+        tx(v, R.id.w_lbl, "ذكر اليوم", g.accent(c), 12 * s);
         tx(v, R.id.w_next, "التالي ‹", g.accent(c), 12 * s);
         int[] D = {R.id.d0, R.id.d1, R.id.d2, R.id.d3, R.id.d4, R.id.d5};
         for (int k = 0; k < D.length; k++) tx(v, D[k], DHIKR_LIST[(i + k) % DHIKR_LIST.length], g.fg(c), 17 * s);
@@ -215,7 +271,7 @@ final class WidgetRender {
         try { page = Integer.parseInt(String.valueOf(WidgetData.get(c, "wird-mushaf-page")).replaceAll("\\D", "")); } catch (Exception ignored) {}
         page = Math.max(1, Math.min(604, page));
         String sura = WidgetData.get(c, "wird-mushaf-sura");
-        tx(v, R.id.w_lbl, "📖  المصحف", g.accent(c), 16 * s);
+        tx(v, R.id.w_lbl, "المصحف", g.accent(c), 14 * s);
         tx(v, R.id.w_k, "آخر صفحة", g.muted(c), 12 * s);
         tx(v, R.id.w_sura, sura == null || sura.isEmpty() ? "ابدأ القراءة" : sura, g.fg(c), 19 * s);
         int juz = juzOf(page), pct; String label, right;
@@ -321,7 +377,11 @@ final class WidgetRender {
     }
 
     static String greg(JSONObject P, WidgetData.Cfg g) {
-        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("d MMMM y", Locale.forLanguageTag("ar"));
+        return greg(P, g, "d MMMM y");
+    }
+
+    private static String greg(JSONObject P, WidgetData.Cfg g, String pattern) {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat(pattern, Locale.forLanguageTag("ar"));
         f.setTimeZone(TimeZone.getTimeZone(P.optString("tz", "Asia/Riyadh")));
         return dg(f.format(new java.util.Date()), g.arDigits);
     }

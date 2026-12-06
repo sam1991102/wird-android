@@ -115,9 +115,15 @@ final class WidgetData {
         float scale() { return size == 0 ? 0.86f : size == 2 ? 1.16f : 1f; }
     }
 
-    static Cfg cfg(Context c, int id) {
+    static Cfg cfg(Context c, int id, int type) {
         try { String s = p(c).getString("cfg:" + id, null); if (s != null) return Cfg.from(new JSONObject(s)); } catch (Exception ignored) {}
-        return new Cfg();
+        Cfg defaults = new Cfg();
+        defaults.style = WidgetBg.GLASS_AUTO;
+        if (type == WidgetRender.TIMES) {
+            defaults.sunrise = false;
+            defaults.hijri = false;
+        }
+        return defaults;
     }
 
     static void saveCfg(Context c, int id, Cfg cfg) { p(c).edit().putString("cfg:" + id, cfg.json().toString()).apply(); }
