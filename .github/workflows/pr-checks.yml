@@ -28,6 +28,8 @@ jobs:
       - name: Check UI
         working-directory: web
         run: node ui-lint.mjs
+      - name: Check prayer settings rescheduling
+        run: node tools/city-resync-check.mjs
       - name: Check types
         run: npm run -s lint:types
       - name: Bundle and Quran check
