@@ -87,7 +87,7 @@ final class WidgetRender {
         RemoteViews v = new RemoteViews(c.getPackageName(), tallTimes ? R.layout.w_times_glass : layoutFor(c, type, g));
         v.setImageViewBitmap(R.id.w_bg, WidgetBg.draw(c, g, wDp, hDp));
         switch (type) {
-            case TIMES: times(c, v, g, tallTimes, wDp); break;
+            case TIMES: times(c, v, g, tallTimes, wDp, hDp); break;
             case FULL: full(c, v, g); break;
             case DHIKR: dhikr(c, v, g, id); break;
             case MUSHAF: mushaf(c, v, g); break;
@@ -130,7 +130,7 @@ final class WidgetRender {
         v.setTextColor(R.id.w_timer, g.accent(c));
     }
 
-    private static void times(Context c, RemoteViews v, WidgetData.Cfg g, boolean tall, int widthDp) {
+    private static void times(Context c, RemoteViews v, WidgetData.Cfg g, boolean tall, int widthDp, int heightDp) {
         JSONObject P = WidgetData.prayer(c);
         PrayerCalc.Day D = PrayerCalc.day(P, 0);
         Nx n = nextOf(P);
@@ -143,7 +143,8 @@ final class WidgetRender {
             String lunar = g.hijri ? hijriPart(P, g, "d MMMM") : "";
             show(v, R.id.w_hijri, !lunar.isEmpty());
             tx(v, R.id.w_hijri, lunar, g.muted(c), 10 * s);
-            tx(v, R.id.w_name, name(n.k, n.fri), g.light(c) ? g.fg(c) : g.accent(c), 31 * s);
+            float titleSize = Math.min(56f, 35f + (heightDp - 145) * 0.45f);
+            tx(v, R.id.w_name, name(n.k, n.fri), g.light(c) ? g.fg(c) : g.accent(c), titleSize * s);
             show(v, R.id.w_countdown, g.timer);
             tx(v, R.id.w_nlbl, "باقي", g.muted(c), 12 * s);
             timer(v, g, c, n.t, 13 * s);
