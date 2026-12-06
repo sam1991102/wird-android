@@ -6,8 +6,9 @@
 // الاستخدام: node tools/quran-check.mjs <مجلد فيه mushaf/1.json…114.json>
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /* اختلافات رسم معروفة بين المصدرين (كلمة موصولة أو مفصولة، ياء صغيرة)، اتراجعت آية آية ومفيهاش زيادة ولا نقص */
 const KNOWN = new Set(['2:181', '8:6', '13:37', '12:39', '12:41']);
@@ -40,7 +41,7 @@ export function checkQuran(dir) {
   return { total, errors };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
   const { total, errors } = checkQuran(path.resolve(process.argv[2] || 'www'));
   if (errors.length) { console.error('quran check failed:\n' + errors.slice(0, 50).join('\n')); process.exit(1); }
   console.log('quran check: ' + total + ' verses match the reference');
