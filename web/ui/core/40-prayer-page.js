@@ -43,7 +43,7 @@ function html(){var q=window.__iqama?__iqama.get():{},anyAdj=PR.some(function(k)
  '<p class="pt-note pt-priv">تُحسب المواقيت على جهازك. ولعرض حالة الطقس فقط تُرسَل إحداثيات تقريبية لمدينتك إلى خدمة الطقس Open-Meteo.</p>'}
 function fill(){if(!pg)return;var x=pg.body.querySelector('[data-v="city"]');if(x)x.textContent=P.name||""}
 function draw(){if(!pg)return;var open=!!(pg.body.querySelector(".pt-adv")||{}).open,y=pg.el.scrollTop;pg.body.innerHTML=html();fill();if(open)pg.body.querySelector(".pt-adv").open=true;pg.el.scrollTop=y}
-function save(){savePrayer();try{window.__wirdPush&&__wirdPush.sync(true)}catch(e){}}
+function save(){savePrayer()}
 function onClick(e){var b=e.target.closest("[data-a]");if(!b||b.tagName==="SELECT")return;var a=b.dataset.a;
  if(a==="city")window.__wirdCity&&__wirdCity();
  else if(a==="asr"){P.asr=+b.dataset.v;save()}

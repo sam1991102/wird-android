@@ -43,7 +43,11 @@ function buildEvents(days=21){
   if(out.length){const last=out[out.length-1].t;out.push({t:last+6*3600e3,title:"وِرد",body:"افتح وِرد لتحديث مواقيت التنبيهات",tag:"refresh",url:"/"})}
   return out.slice(0,380);
 }
-const sigNow=()=>JSON.stringify([S.pr,S.pre,S.morning,S.evening,S.kahf,S.sleep,typeof P!=="undefined"?[P.lat,P.lng,P.method,P.asr,P.tz]:0]);
+const prayerSignature=()=>typeof P==="undefined"?null:[
+  P.lat,P.lng,P.method,P.asr,P.tz,
+  ["fajr","sunrise","dhuhr","asr","maghrib","isha"].map(key=>+P.adj?.[key]||0)
+];
+const sigNow=()=>JSON.stringify([S.pr,S.pre,S.morning,S.evening,S.kahf,S.sleep,prayerSignature()]);
 
 async function getSub(create){
   /* التطبيق: الاشتراك محلي، من غير ما نستنى الـservice worker (ممكن ما يكونش جاهز من غير نت) */
@@ -52,10 +56,17 @@ async function getSub(create){
   if(!sub&&create)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(KEY)});
   return sub;
 }
-async function sync(force){
+let syncQueue=Promise.resolve();
+function sync(force){
+  const next=syncQueue.then(()=>syncNow(force));
+  syncQueue=next.catch(()=>{});
+  return next;
+}
+async function syncNow(force){
   if(!S.on||!supported||Notification.permission!=="granted")return;
+  if(!force&&S.sig===sigNow()&&Date.now()-S.last<12*3600e3)return;
+  const sub=await getSub(true);if(!sub||!S.on)return;
   const sig=sigNow();if(!force&&S.sig===sig&&Date.now()-S.last<12*3600e3)return;
-  const sub=await getSub(true);if(!sub)return;
   const r=await fetch("/api/push/sync",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({sub:sub.toJSON(),events:buildEvents()})});
   if(r.ok){S.last=Date.now();S.sig=sig;save(S)}
   return r.ok;
@@ -153,7 +164,11 @@ const o=window.__openSettings;if(o)window.__openSettings=function(){const r=o.ap
 const kick=()=>{sync(false).catch(()=>{})};
 setTimeout(kick,4000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)kick()});
-document.addEventListener("change",e=>{if(e.target&&/city|method|asr/i.test(e.target.id||""))setTimeout(()=>sync(true).catch(()=>{}),800)});
+let prayerSyncTimer;
+window.addEventListener("wird-prayer",()=>{
+  clearTimeout(prayerSyncTimer);
+  prayerSyncTimer=setTimeout(kick,400);
+});
 })();
 
 (()=>{const R=document.documentElement;new MutationObserver(()=>{if(R.dataset.view!=="tasbih"){const b=document.getElementById("fullBtn");if(b&&b.getAttribute("aria-pressed")==="true")b.click()}}).observe(R,{attributes:true,attributeFilter:["data-view"]})})();
