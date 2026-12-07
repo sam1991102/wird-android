@@ -72,3 +72,7 @@ jobs:
         run: node tools/standalone-pad-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Check settings tab and setup wizard navigation
+        run: node tools/settings-nav-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome

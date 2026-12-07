@@ -107,8 +107,8 @@ function paintSummary(){
 window.addEventListener("wird-adhan-sounds",paintSummary);
 
 function go(k){stack.push(cur);if(k===2){/* لو الأذان مش مفعّل أو مافيش ناقص، نعدّي شاشة الخطوات */var L=RD()?RD().steps():[];if(!(L[0]&&L[0].ok)||!RD().missing()){fin();return}}[geo,adhan,ready,fin][k]()}
-function end(){mark();stopPv();stack=[];if(listPaint&&RD())RD().off(listPaint);listPaint=null;ov&&ov.remove();ov=null;R.classList.remove("su-on");window.__wirdGo&&__wirdGo("home")}
-var pv=null;
+function end(){mark();stopPv();stack=[];if(listPaint&&RD())RD().off(listPaint);listPaint=null;ov&&ov.remove();ov=null;R.classList.remove("su-on");if(fromSt){fromSt=false;return}/* اتفتح من الإعدادات: نرجع لها، مش للرئيسية */window.__wirdGo&&__wirdGo("home")}
+var pv=null,fromSt=false;
 function stopPv(){
  if(pv){pv.pause();pv=null}
  var b=ov&&ov.querySelector(".su-play");
@@ -198,7 +198,7 @@ window.__suBack=function(){
  back();
  return true;
 };
-window.__openSetup=function(){stack=[];geo()};
+window.__openSetup=function(st){fromSt=st===true;stack=[];geo()};
 /* يظهر مرة واحدة للمستخدم الجديد فقط */
 function first(){var old=false;try{old=!!(localStorage.getItem("wird-onboarded")||localStorage.getItem("wird-history")||localStorage.getItem("wird-prayer"))}catch(e){}
  if(done())return;if(old){mark();return}setTimeout(geo,600)}

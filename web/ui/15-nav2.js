@@ -23,7 +23,7 @@ var q=0;function update(){if(q)return;q=requestAnimationFrame(function(){q=0;pai
 new MutationObserver(update).observe(R,{attributes:true,attributeFilter:["data-view","class"]});
 __wOnDom(update);
 document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".bottom-nav.nav5>*");if(!c)return;var k=key(c);
-if(k==="settings"&&settingsOpen()&&!document.querySelector(".wp-page"))return;
+if(k==="settings"&&settingsOpen()&&!document.querySelector(".wp-page")){e.preventDefault();e.stopPropagation();return}/* الإعدادات مفتوحة فعلًا: الضغط عليها تاني ما يعملش حاجة (زي باقي التبويبات) بدل ما يقفلها ويروّح للرئيسية */
  /* أي صفحة مفتوحة تُقفل فورًا بدون حركة، ثم يكمل الضغط طبيعي */
  R.classList.add("nav-fast");window.__closeOverlays&&__closeOverlays(true);setTimeout(function(){R.classList.remove("nav-fast")},350);
  paint(k)},true);
