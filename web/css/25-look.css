@@ -181,6 +181,8 @@ html.rd-round :is(.lk-lv-btn,.lk-lv-chip){border-radius:var(--rd-pill)}
 
 /* جوه التطبيق المتثبت: مفيش زرار تثبيت ولا روابط الموقع (ui/core/48-app-shell.js) */
 html.is-app :is(#installBtn,.footer){display:none!important}
+/* التطبيق المثبت من غير فوتر: الفوتر كان هو اللي بيسيب مسافة تحت آخر كارت، فنسيب مسافة بطول الشريط السفلي عشان الكارت ما يختفيش وراه */
+html.is-app:not(.nav-off)[data-view="home"] #main{padding-bottom:calc(var(--nav-h,64px) + var(--s24))}
 
 /* رسومات مائية (المظهر ← الألوان ← رسومات مائية؛ مفعّلة في نمط «عصري»). مولّدة بـ Canva لوِرد وخلفيتها اتشالت (site/art/*.webp)، زينة بس: مش بتتداس ومش بتغطي الكلام */
 html.art-wc :is(#ratbCard,#ayCard,#surahDay,#webWelcome,.ayah-day .dy-card){position:relative;overflow:hidden;isolation:isolate}
