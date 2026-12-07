@@ -11,7 +11,8 @@ import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
 
-import androidx.core.app.ActivityCompat;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
@@ -34,7 +35,9 @@ import java.io.FileOutputStream;
  *   requestPermissions() / openExactSettings() / openBatterySettings() / openChannelSettings()
  *   test({kind,sound}) plays a sample now; stop() stops playback.
  */
-@CapacitorPlugin(name = "WirdAdhan")
+@CapacitorPlugin(name = "WirdAdhan", permissions = {
+    @Permission(alias = "notifications", strings = {Manifest.permission.POST_NOTIFICATIONS})
+})
 public class WirdAdhanPlugin extends Plugin {
     private static final long MAX_CUSTOM_SOUND = 15L * 1024 * 1024;
     private String customUpload;
@@ -117,11 +120,13 @@ public class WirdAdhanPlugin extends Plugin {
         try {
             JSONArray events = arr == null ? new JSONArray() : new JSONArray(arr.toString());
             AdhanStore.save(c, events);
-            int n = AdhanStore.armAll(c);
+            java.util.Set<String> prayers = new java.util.HashSet<>();
+            int n = AdhanStore.armAll(c, prayers);
             WirdWidget.refreshAll(c);
             new Thread(() -> AdhanStore.cacheSounds(c, events)).start();
             JSObject r = new JSObject();
             r.put("armed", n);
+            r.put("prayers", new JSONArray(prayers));
             r.put("exact", AdhanStore.canExact(c));
             call.resolve(r);
         } catch (Exception e) {
@@ -172,9 +177,17 @@ public class WirdAdhanPlugin extends Plugin {
     public void requestPermissions(PluginCall call) {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(getContext(),
                 Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, 501);
+            requestPermissionForAlias("notifications", call, "notificationResult");
+            return;
         }
-        call.resolve();
+        notificationResult(call);
+    }
+
+    @PermissionCallback
+    private void notificationResult(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("notifications", NotificationManagerCompat.from(getContext()).areNotificationsEnabled());
+        call.resolve(result);
     }
 
     @PluginMethod

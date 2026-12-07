@@ -68,13 +68,20 @@ async function syncNow(force){
   if(!force&&S.sig===sigNow()&&Date.now()-S.last<12*3600e3)return;
   const sub=await getSub(true);if(!sub||!S.on)return;
   const sig=sigNow();if(!force&&S.sig===sig&&Date.now()-S.last<12*3600e3)return;
-  const r=await fetch("/api/push/sync",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({sub:sub.toJSON(),events:buildEvents()})});
-  if(r.ok){S.last=Date.now();S.sig=sig;save(S)}
-  return r.ok;
+  const events=buildEvents();
+  const r=await fetch("/api/push/sync",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({sub:sub.toJSON(),events})});
+  if(!r.ok)return false;
+  const receipt=await r.json();
+  const selected=PR.filter(key=>S.pr[key]);
+  const scheduled=receipt.ok && selected.length>0 && (window.__WIRD_NATIVE
+    ? selected.every(key=>receipt.prayers?.includes(key))
+    : receipt.n===events.length && selected.every(key=>events.some(e=>e.tag==="adhan-"+key)));
+  if(scheduled||(!selected.length&&receipt.ok)){S.last=Date.now();S.sig=sig;save(S)}
+  return !!scheduled;
 }
 async function enable(){
   if(!supported)throw new Error(isIOS&&!standalone?"ios":"unsupported");
-  const perm=await Notification.requestPermission();
+  const perm=Notification.permission==="granted"?"granted":await Notification.requestPermission();
   if(perm!=="granted")throw new Error("denied");
   S.on=true;save(S);await sync(true);
 }
