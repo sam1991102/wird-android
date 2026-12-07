@@ -134,10 +134,10 @@ function actionIcon(name,cls){
  return '<svg class="w-action-icon w-action-'+name+(cls?" "+cls:"")+(artwork&&cls!=="w-top-action"&&!pageAction?" w-has-duotone":"")+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+actionPaths[name]+artwork+'</svg>';
 }
 var actionSlots={
- search:'#searchBtn, .dr-search, .l2-s, .mh-find, #mushafView [data-a=find], .search:has(>#searchInput)>span, #emptyState>span',
+ search:'#searchBtn, .l2-s, .mh-find, #mushafView [data-a=find], .search:has(>#searchInput)>span, #emptyState>span',
  menu:'#menuBtn',
  back:'.wp-back, .su-back, .sb-back>span, .lib-back, .kd-up, button:is([aria-label="رجوع"],[aria-label="الرجوع"]):not(.sb-back)',
- close:'.wd-x, .cp-x, .dr-x, .lp-x, .ww-x, .upd-x, #fClose, #clearSearch, button:is([aria-label="إغلاق"],[aria-label="إغلاق النافذة"])',
+ close:'.wd-x, .cp-x, .sb-x, .lp-x, .ww-x, .upd-x, #fClose, #clearSearch, button:is([aria-label="إغلاق"],[aria-label="إغلاق النافذة"])',
  play:'#focusCatBtn, .rd-pl, button[data-ad="play"]',
  stop:'.rd-bp, button[data-ad="stop"]',
  save:'#saveDaily, button.favorite-button, button.rd-fav, #fActs [data-a=fav], #mushafView .mh-ic[data-a=bm], button[aria-label="حفظ"]',
@@ -289,16 +289,7 @@ function drawFeatureIcons(){
   paintFeatureIcon(host,"forward",":scope > svg:last-child");
  });
 }
-function drawDrawerIcons(){
- document.querySelectorAll(".dr2 .dr-i2[data-n]").forEach(function(button){
-  var key=button.dataset.n,host=button.querySelector(".dr-ic");
-  if(!host||host.dataset.ph===key)return;
-  host.innerHTML=solidNavIcon(key);
-  host.dataset.ph=key;
- });
-}
 function draw(){
- drawDrawerIcons();
  document.querySelectorAll(".bottom-nav.nav5 .nv-radio .ni").forEach(function(ic){if(ic.dataset.ph||!F.radio)return;var on=ic.parentNode.classList.contains("rd-on");ic.innerHTML=svg(on&&M()!=="w"?F.radio:(shape("radio")||F.radio));ic.dataset.ph=1});
  document.querySelectorAll(".bottom-nav.nav5>[data-tab]").forEach(function(a){
   var k=a.dataset.tab,ni=a.querySelector(".ni"),mode=M(),version=k+(mode||"r");
@@ -314,14 +305,14 @@ function draw(){
 __wOnDom(draw);__wOnView(draw);
 var pressMotion=new WeakMap();
 var playbackPress=[actionSlots.play,actionSlots.stop,".su-play,.nt-play,.mp .r-play"].join(",");
-var compactPress=[".dr2 .dr-i2[data-n],.sh-hub button.sh-row,#searchBtn,#menuBtn,.sb-back",
+var compactPress=[".sh-hub button.sh-row,#searchBtn,#menuBtn,.sb-back",
  actionSlots.back,actionSlots.close,actionSlots.previous,actionSlots.next,playbackPress].join(",");
 var pressTargets=[compactPress,actionSlots.copy,actionSlots.share].join(",");
 document.addEventListener("click",function(e){
  var button=e.target.closest&&e.target.closest(pressTargets);
  if(!button||button.matches(":disabled,[aria-disabled=true]")||!window.__wMotionEnabled())return;
  var isCompact=button.matches(compactPress);
- var icon=button.querySelector(isCompact?":scope>svg,.dr-ic>svg,.nt-ic>svg,.w-action-back,.w-action-close":".w-action-copy,.w-action-share");
+ var icon=button.querySelector(isCompact?":scope>svg,.nt-ic>svg,.w-action-back,.w-action-close":".w-action-copy,.w-action-share");
  if(!icon||!icon.animate)return;
  var movement=isCompact?"translateY(1px) scale(.84)":
   icon.classList.contains("w-action-copy")?"translateY(1px) scale(.86)":"translateY(-2px) scale(1.13)";
@@ -360,7 +351,7 @@ document.addEventListener("click",function(e){
 /* لأي مكان تاني بيرسم أيقونات بنفسه (بلاطات المكتبة في ui/25-polish.js): أيقونة وِرد لو الشكل المختار «وِرد» */
 window.__wirdIcon=function(k){return M()==="w"?wirdIcon(k)||null:null};
 window.__iconsRedraw=function(){
- document.querySelectorAll(".dr2 .dr-ic,.dr2 .dr-search,.l2-shb,.bottom-nav.nav5 .ni").forEach(function(e){delete e.dataset.ph});
+ document.querySelectorAll(".l2-shb,.bottom-nav.nav5 .ni").forEach(function(e){delete e.dataset.ph});
  draw();
 };
 /* حالة أيقونات الشريط السفلي (صفحة مفتوحة/راديو شغّال) بتتغيّر بالـclass: مراقب على الشريط بس مش الصفحة كلها */

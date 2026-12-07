@@ -29,9 +29,8 @@ function one(i,p){var x=L[i],N=x.steps.length,b=root.querySelector(".kd-body");r
  var sx=null;b.ontouchstart=function(e){sx=e.touches[0].clientX};b.ontouchend=function(e){if(sx==null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60){if(dx>0&&p<N){p++;draw()}else if(dx<0&&p>-1){p--;draw()}}};
  draw()}
 window.__openLearn=function(id){return load().then(function(){list();if(id){for(var i=0;i<L.length;i++)if(L[i].id===id)one(i,-1)}}).catch(function(){typeof toast==="function"&&toast("تعذّر تحميل تعليم العبادات، حاول مرة أخرى")})};
-function drawer(){var p=document.querySelector(".dr2 .dr-p");if(!p||p.querySelector('[data-n="learn"]'))return;var ref=p.querySelector('[data-n="kids"]')||p.querySelector('[data-n="tools"]');if(!ref)return;var a=ref.cloneNode(true);a.dataset.n="learn";a.removeAttribute("id");a.removeAttribute("href");var l=a.querySelector(".dr-l");if(l)l.textContent="تعليم العبادات";var s=a.querySelector("svg");if(s)s.innerHTML=IC.drop;ref.after(a);a.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();var x=p.querySelector(".dr-x");x&&x.click();setTimeout(list,150)},true)}
 function tile(){if(document.getElementById("lrTile"))return;var ref=document.getElementById("kdHome");if(!ref)return;var c=ref.cloneNode(true);c.id="lrTile";var leaves=[].filter.call(c.querySelectorAll("*"),function(n){return n.children.length===0&&n.textContent.trim()});if(leaves[0])leaves[0].textContent="تعليم العبادات";if(leaves[1])leaves[1].textContent="الوضوء والصلاة";c.querySelector(".l2-si")&&delete c.querySelector(".l2-si").dataset.t;c.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();list()},true);ref.parentElement.insertBefore(c,ref.nextSibling)}
-function boot(){drawer();tile();if(location.pathname.replace(/\/$/,"")==="/learn")setTimeout(list,300)}
+function boot(){tile();if(location.pathname.replace(/\/$/,"")==="/learn")setTimeout(list,300)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
-var T;__wOnDom(function(){clearTimeout(T);T=setTimeout(function(){drawer();tile()},0)});
+var T;__wOnDom(function(){clearTimeout(T);T=setTimeout(function(){tile()},0)});
 })();

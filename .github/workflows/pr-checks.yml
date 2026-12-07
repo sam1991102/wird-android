@@ -44,6 +44,8 @@ jobs:
         run: node tools/prayer-polar-check.mjs
       - name: Check admin panel CSP and password handling
         run: node tools/admin-panel-check.mjs
+      - name: Check main menu sections
+        run: node tools/menu-sections-check.mjs
 
   focus-layout:
     name: Dhikr reader layout on all screen sizes

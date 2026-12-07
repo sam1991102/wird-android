@@ -12,42 +12,43 @@
  .sb-glass.full{width:var(--sb-wf)}
  .sb-tog{position:absolute;top:var(--s24);left:calc(var(--s12) * -1);width:var(--s24);height:var(--s24);border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--paper);color:var(--ink);box-shadow:var(--sh-2)}
  .sb-tog svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
- .sb-hd{display:flex;align-items:center;gap:var(--s10);padding:var(--s2) var(--s2) var(--s10)}
- .sb-logo{width:44px;height:44px;border-radius:50%;flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--sb-lime) 35%,transparent)}
- .sb-t b{display:block;font-family:var(--font-accent);font-size:var(--t-xl);color:var(--sb-lime);line-height:1.2}.sb-t small{font-size:var(--t-xs);opacity:.7}
- .sb-list{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:flex;flex-direction:column;gap:var(--s2)}
- .sb-h{font-size:var(--t-2xs);opacity:.55;margin:var(--s10) var(--s8) var(--s4);letter-spacing:.4px}
- .sb-i{position:relative;display:flex;align-items:center;gap:var(--s10);width:100%;border:0;background:none;color:inherit;font:inherit;font-size:var(--t-md);text-align:start;padding:var(--s6);border-radius:var(--rd-m);cursor:pointer}
- .sb-i:hover{background:color-mix(in srgb,var(--on-dark) 8%,transparent)}
- .sb-i.on{background:var(--sb-hi);font-weight:700;box-shadow:inset 0 1px 0 var(--sb-hi)}
- .sb-i:focus-visible,.sb-tog:focus-visible,.sb-me:focus-visible{outline:2px solid var(--sb-lime);outline-offset:2px}
- .sb-k{width:32px;height:32px;border-radius:var(--rd-s);display:grid;place-items:center;flex:none;background:var(--c);color:var(--on-dark)}
- .sb-k svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
- .sb-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
- .sb-sub{display:flex;flex-direction:column;margin:0 var(--s48) var(--s4) 0}
- .sb-sub button{display:flex;align-items:center;gap:var(--s8);border:0;background:none;color:inherit;font:inherit;font-size:var(--t-sm);opacity:.82;padding:var(--s4) 0;cursor:pointer;text-align:start}
- .sb-sub i{width:7px;height:7px;border-radius:50%;background:var(--c)}
- .sb-sw{margin-inline-start:auto;width:36px;height:21px;border-radius:var(--rd-pill);background:var(--sb-hi);position:relative;flex:none}
- .sb-sw::after{content:"";position:absolute;top:3px;right:3px;width:15px;height:15px;border-radius:50%;background:var(--on-dark);transition:right .2s}
- [data-dark][aria-checked="true"] .sb-sw{background:var(--sb-lime)}[data-dark][aria-checked="true"] .sb-sw::after{right:18px}
- .sb-ft{border-top:1px solid var(--sb-edge);padding-top:var(--s8);display:flex;flex-direction:column;gap:var(--s2)}
- .sb-me{display:flex;align-items:center;gap:var(--s10);border:0;background:none;color:inherit;font:inherit;text-align:start;padding:var(--s6);border-radius:var(--rd-m);cursor:pointer}
- .sb-av{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:var(--t-sm);border:2px solid var(--sb-lime);background:var(--deep)}
- .sb-me b{display:block;font-size:var(--t-sm)}.sb-me small{display:block;font-size:var(--t-xs);opacity:.65}
- /* الوضع الرفيع: الأيقونات بس، والاسم في تلميح لما تقف عليها */
- .sb-glass:not(.full){align-items:center}
- .sb-glass:not(.full) :is(.sb-t,.sb-l,.sb-sw,.sb-h){display:none}
- .sb-glass:not(.full) .sb-hd{padding:var(--s2) 0 var(--s8)}
- .sb-glass:not(.full) .sb-i,.sb-glass:not(.full) .sb-me{width:auto;padding:var(--s6)}
- .sb-glass:not(.full) .sb-list{align-items:center}
- .sb-tip{position:fixed;z-index:240;transform:translateY(-50%);white-space:nowrap;background:var(--paper);color:var(--ink);font-size:var(--t-sm);padding:var(--s4) var(--s10);border-radius:var(--rd-s);box-shadow:var(--sh-2);pointer-events:none}
+}
+/* مكونات الشريط (مشتركة بين الشريط الثابت على الكمبيوتر وشريحة ☰ على الموبايل) */
+.sb-hd{display:flex;align-items:center;gap:var(--s10);padding:var(--s2) var(--s2) var(--s10)}
+.sb-logo{width:44px;height:44px;border-radius:50%;flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--sb-lime) 35%,transparent)}
+.sb-t b{display:block;font-family:var(--font-accent);font-size:var(--t-xl);color:var(--sb-lime);line-height:1.2}.sb-t small{font-size:var(--t-xs);opacity:.7}
+.sb-list{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:flex;flex-direction:column;gap:var(--s2)}
+.sb-h{font-size:var(--t-2xs);opacity:.55;margin:var(--s10) var(--s8) var(--s4);letter-spacing:.4px}
+.sb-i{position:relative;display:flex;align-items:center;gap:var(--s10);width:100%;border:0;background:none;color:inherit;font:inherit;font-size:var(--t-md);text-align:start;padding:var(--s6);border-radius:var(--rd-m);cursor:pointer}
+.sb-i:hover{background:color-mix(in srgb,var(--on-dark) 8%,transparent)}
+.sb-i.on{background:var(--sb-hi);font-weight:700;box-shadow:inset 0 1px 0 var(--sb-hi)}
+.sb-i:focus-visible,.sb-tog:focus-visible,.sb-me:focus-visible{outline:2px solid var(--sb-lime);outline-offset:2px}
+.sb-k{width:32px;height:32px;border-radius:var(--rd-s);display:grid;place-items:center;flex:none;background:var(--c);color:var(--on-dark)}
+.sb-k svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sb-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sb-sub{display:flex;flex-direction:column;margin:0 var(--s48) var(--s4) 0}
+.sb-sub button{display:flex;align-items:center;gap:var(--s8);border:0;background:none;color:inherit;font:inherit;font-size:var(--t-sm);opacity:.82;padding:var(--s4) 0;cursor:pointer;text-align:start}
+.sb-sub i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.sb-sw{margin-inline-start:auto;width:36px;height:21px;border-radius:var(--rd-pill);background:var(--sb-hi);position:relative;flex:none}
+.sb-sw::after{content:"";position:absolute;top:3px;right:3px;width:15px;height:15px;border-radius:50%;background:var(--on-dark);transition:right .2s}
+[data-dark][aria-checked="true"] .sb-sw{background:var(--sb-lime)}[data-dark][aria-checked="true"] .sb-sw::after{right:18px}
+.sb-ft{border-top:1px solid var(--sb-edge);padding-top:var(--s8);display:flex;flex-direction:column;gap:var(--s2)}
+.sb-me{display:flex;align-items:center;gap:var(--s10);border:0;background:none;color:inherit;font:inherit;text-align:start;padding:var(--s6);border-radius:var(--rd-m);cursor:pointer}
+.sb-av{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:var(--t-sm);border:2px solid var(--sb-lime);background:var(--deep)}
+.sb-me b{display:block;font-size:var(--t-sm)}.sb-me small{display:block;font-size:var(--t-xs);opacity:.65}
+/* الوضع الرفيع: الأيقونات بس، والاسم في تلميح لما تقف عليها */
+.sb-glass:not(.full){align-items:center}
+.sb-glass:not(.full) :is(.sb-t,.sb-l,.sb-sw,.sb-h){display:none}
+.sb-glass:not(.full) .sb-hd{padding:var(--s2) 0 var(--s8)}
+.sb-glass:not(.full) .sb-i,.sb-glass:not(.full) .sb-me{width:auto;padding:var(--s6)}
+.sb-glass:not(.full) .sb-list{align-items:center}
+.sb-tip{position:fixed;z-index:240;transform:translateY(-50%);white-space:nowrap;background:var(--paper);color:var(--ink);font-size:var(--t-sm);padding:var(--s4) var(--s10);border-radius:var(--rd-s);box-shadow:var(--sh-2);pointer-events:none}
+@media (min-width:900px){
  /* الصفحات اللي فوق الصفحة الرئيسية (الإعدادات، الصفحات، القارئ…) تتزاح زي الصفحة بدل ما الشريط يغطيها */
  html.sb-on :is(.st,.wp-page,.reader,.focus,.mp,.qx,.sb-push){right:calc(var(--sb-w) + var(--s32))!important}
  html.sb-on.sb-full :is(.st,.wp-page,.reader,.focus,.mp,.qx,.sb-push){right:calc(var(--sb-wf) + var(--s32))!important}
 }
 /* الموبايل: القائمة ☰ والشريط السفلي بنفس الزجاج والأيقونات الملونة */
-html[class] body .dr2 .dr-p .dr-i2>[style*="--c"]{background:var(--c)!important;--chip-bg:var(--c);--chip-ink:var(--on-dark);--section-icon-gold:var(--on-dark);color:var(--on-dark)!important}
-html[class] body .dr2 .dr-p .dr-i2>[style*="--c"] svg{fill:var(--on-dark)!important;color:var(--on-dark)!important;filter:none}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
  @media (max-width:899px){
   .bottom-nav.nav5{background:var(--sb-glass)!important;-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);border-top:1px solid var(--sb-edge)}
@@ -55,3 +56,20 @@ html[class] body .dr2 .dr-p .dr-i2>[style*="--c"] svg{fill:var(--on-dark)!import
 }
 html body .bottom-nav.nav5 .ni[style*="--c"]{--section-icon-gold:var(--c);color:var(--c)!important}
 html body .bottom-nav.nav5 .ni[style*="--c"] svg{fill:var(--c)!important;color:var(--c)!important}
+
+/* قائمة الموبايل ☰: نفس الشريط الزجاجي مفتوح بالأسماء كشريحة من اليمين فوق ستارة معتمة */
+.sb-ov{position:fixed;inset:0;z-index:2147483300;background:color-mix(in srgb,var(--deep) 45%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sb-ov.closing{opacity:0;transition:opacity .18s}
+.sb-glass.sb-sheet{display:flex;flex-direction:column;position:absolute;top:0;bottom:0;right:0;width:min(86vw,340px);gap:var(--s4);
+ padding:calc(var(--s16) + env(safe-area-inset-top,0px)) var(--s12) calc(var(--s12) + env(safe-area-inset-bottom,0px));
+ border-radius:var(--rd-xl) 0 0 var(--rd-xl);background:color-mix(in srgb,var(--deep) 90%,transparent);border:1px solid var(--sb-edge);border-inline-end:0;color:var(--on-dark);
+ -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);box-shadow:inset 0 1px 0 var(--sb-hi),var(--sh-3);overflow:hidden;animation:sb-in .22s var(--ease-out-ios,ease-out)}
+.sb-ov.closing .sb-sheet{transform:translateX(100%);transition:transform .18s ease-in}
+.sb-x{position:absolute;top:calc(var(--s12) + env(safe-area-inset-top,0px));left:var(--s12);width:var(--s32);height:var(--s32);border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--sb-hi);color:var(--on-dark)}
+.sb-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.sb-sheet:focus{outline:none}
+.sb-links{display:flex;justify-content:center;gap:var(--s8);padding-top:var(--s8);font-size:var(--t-sm);opacity:.75}
+.sb-links a{color:inherit;text-decoration:none}
+.sb-ver{text-align:center;font-size:var(--t-xs);opacity:.45}
+@keyframes sb-in{from{transform:translateX(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.sb-glass.sb-sheet{animation:none}}

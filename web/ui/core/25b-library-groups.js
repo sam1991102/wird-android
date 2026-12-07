@@ -42,9 +42,3 @@ __wEvery(60,function(){
 });
 new MutationObserver(function(){var f=document.getElementById("focus");if(f&&f.hidden&&!document.querySelector("#l2q:focus"))build()}).observe(document.getElementById("focus")||document.body,{attributes:true,attributeFilter:["hidden"]});
 })();
-
-;(function(){var ar=__ar;
-function pct(c){try{return catPct(c)||0}catch(e){return 0}}
-function up(p){if(!p||p.dataset.v3)return;p.dataset.v3=1;[].forEach.call(p.querySelectorAll("[data-open=\"ruqya\"]"),function(x){x.remove()});var im=p.querySelector(".dr-brand img");if(im){im.src="/logo-word.png?v=4";im.removeAttribute("width");im.removeAttribute("height");im.className="dr-logo"}var np=p.querySelector(".dr-np");var info=p.querySelector(".dr-info");if(np&&info){info.parentElement.insertBefore(np,info);np.classList.add("dr-np2");var bb=np.querySelector("b");try{var t=document.querySelector(".tb-np-t");var n=document.querySelector(".tb-np-n");if(t&&n&&bb)bb.textContent=n.textContent+" · "+t.textContent}catch(e){}info.remove()}[].forEach.call(p.querySelectorAll(".dr-gh"),function(h){var s=document.createElement("div");s.className="dr-sep";h.replaceWith(s)});var hj=p.querySelector('.dr-i2[data-n="hajj"]');if(hj&&!p.querySelector('[data-n="ruqya"]')){var r=hj.cloneNode(true);r.dataset.n="ruqya";r.id="rqDr";r.querySelector(".dr-l").textContent="الرقية الشرعية";var s=r.querySelector("svg");if(s)s.innerHTML='<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>';hj.after(r);r.addEventListener("click",function(e){e.stopImmediatePropagation();var x=p.querySelector(".dr-x");x&&x.click();setTimeout(function(){window.__openRuqya&&__openRuqya()},150)},true)}}
-new MutationObserver(function(){var p=document.querySelector(".dr2 .dr-p");if(p)up(p)}).observe(document.body,{childList:true});})();
-;

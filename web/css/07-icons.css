@@ -1,18 +1,11 @@
 
 /*icons*/
 svg.ph{fill:currentColor!important;stroke:none!important}
-.dr2 .dr-p .dr-i2 .dr-ic svg.ph{fill:var(--on-dark)!important;width:18px!important;height:18px!important}
+
 .bottom-nav.nav5 .ni svg.ph{width:26px!important;height:26px!important}
-.dr2 .dr-search svg.ph{width:18px!important;height:18px!important;flex:none;fill:var(--muted)!important}
 
 /* نمط وِرد: لون واضح للرمز، وطبقة ظل داخلية بدل مربعات ملونة في كل صف. */
-html.ic-wird .dr2 .dr-p .dr-i2 .dr-ic{background:transparent!important}
-html.ic-wird .dr2 .dr-p .dr-i2 .dr-ic svg.w-duotone{
-  color:var(--ink-2)!important;
-  fill:currentColor!important;stroke:none!important;
-  width:24px!important;height:24px!important;
-}
-html.ic-wird .dr2 .dr-p .dr-i2.on .dr-ic svg.w-duotone{color:var(--primary-ink)!important}
+
 .l2-si svg.w-duotone{width:22px;height:22px;color:var(--primary-ink)}
 
 /* Shared controls keep their labels and follow the active Appearance icon style. */
@@ -23,13 +16,12 @@ html.ic-wird svg.w-action-icon{stroke-width:1.5}
 html.ic-fill svg.w-action-icon{stroke-width:2.9}
 html.ic-fill :is(.w-action-play,.w-action-pause,.w-action-stop)>*{fill:currentColor}
 html[dir=ltr] .w-action-back{scale:-1 1}
-.dr-search .w-action-icon{width:18px;height:18px;color:var(--muted)}
+
 #searchBtn .w-action-icon{width:20px;height:20px}
 .topbar{--top-icon-gold:#ffcb4f}
 html.tb-light:not(.dark) .topbar{--top-icon-gold:#a57600}
 .topbar .brand-name{color:var(--top-icon-gold)}
 .topbar .brand-name small{color:var(--muted)}
-html:not(.dark) .dr-logo,
 html.tb-light:not(.dark) .tb-logo{filter:brightness(.66) saturate(1.55)}
 .w-top-gold{display:none}
 html.ic-wird .topbar .w-top-action>:not(.w-top-gold){display:none}
@@ -62,7 +54,7 @@ html.ic-fill .w-action-share>circle,
 
 /* طبقة الظل تميّز عائلة وِرد وتظل مرئية في النمط النشط. */
 .w-duotone .w-tone,.w-action-duotone .w-tone{fill:currentColor;opacity:.23}
-html.ic-wird :is(.bottom-nav .active,.bottom-nav [aria-current="page"],.dr-i2.on) .w-tone{opacity:.44}
+
 .w-action-icon>.w-action-duotone{display:none}
 html.ic-wird .w-action-icon.w-has-duotone>:not(.w-action-duotone){display:none}
 html.ic-wird .w-action-icon>.w-action-duotone{display:inline;fill:currentColor;stroke:none}
@@ -72,10 +64,7 @@ html.ic-wird :is([aria-pressed=true],.saved) .w-action-save .w-tone{opacity:1}
 /* أخضر وذهبي من تصميم Canva، مع تباين مستقل في النهاري والليلي. */
 html.ic-wird svg.w-nav-art{color:var(--primary-ink);fill:currentColor!important}
 html.ic-wird svg.w-nav-art .w-nav-gold{fill:var(--gold-ink)}
-html.ic-wird .dr2 .dr-p .dr-i2 .dr-ic svg.w-nav-art{
-  color:var(--primary-ink)!important;fill:currentColor!important;stroke:none!important;
-  width:24px!important;height:24px!important;
-}
+
 html.ic-wird .bottom-nav [aria-current="page"] svg.w-nav-art .w-nav-gold,
 html.ic-wird .bottom-nav .active svg.w-nav-art .w-nav-gold{fill:var(--gold-2)}
 
@@ -92,8 +81,7 @@ svg.w-gold-nav,html.ic-wird svg.w-settings-art.w-gold-nav{
 .l2-row .w-gold-nav,.l2-shb .w-gold-nav,.pt-tool .w-gold-nav,.tl-t .w-gold-nav{
  width:22px;height:22px;
 }
-.dr2 .dr-p .dr-i2 .dr-ic{--chip-bg:transparent;--chip-ink:var(--section-icon-gold)}
-.dr2 .dr-p .dr-i2 .dr-ic svg.w-gold-nav,
+
 html.ic-wird .bottom-nav.nav5 .ni svg.w-gold-nav{
  width:24px!important;height:24px!important;
  color:var(--section-icon-gold)!important;fill:currentColor!important;stroke:none!important;
@@ -116,14 +104,12 @@ html.ic-wird .bottom-nav.nav5>[aria-current="page"] .ni{
 }
 
 /* نفس معالجة التنقل للقائمة والإعدادات وأوامر حفظ المحتوى. */
-html.ic-wird .dr2 .dr-p .dr-i2 .dr-ic svg.w-duotone,
-html.ic-wird .w-settings-art,
-html.ic-wird .w-action-icon>.w-nav-action{
+html.ic-wird .w-settings-art,html.ic-wird .w-action-icon>.w-nav-action{
   color:var(--primary-ink)!important;
   fill:currentColor!important;
   stroke:none!important;
 }
-html.ic-wird :is(.dr-ic,.w-settings-art) .w-tone{fill:var(--gold-ink);opacity:.75}
+
 html.ic-wird .sh-row:has(.w-settings-art) .nt-ic{--chip-bg:var(--tint-2)}
 html.ic-wird :is(.st-sec h2,.sh-row .nt-ic) svg.w-settings-art{width:22px;height:22px;flex:none}
 html.ic-wird .w-action-icon .w-nav-gold{fill:var(--gold-ink)}
