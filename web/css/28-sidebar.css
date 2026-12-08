@@ -23,12 +23,12 @@
 .sb-i:hover{background:color-mix(in srgb,var(--on-dark) 8%,transparent)}
 .sb-i.on{background:var(--sb-hi);font-weight:700;box-shadow:inset 0 1px 0 var(--sb-hi)}
 .sb-i:focus-visible,.sb-tog:focus-visible,.sb-me:focus-visible{outline:2px solid var(--sb-lime);outline-offset:2px}
-.sb-k{width:32px;height:32px;border-radius:var(--rd-s);display:grid;place-items:center;flex:none;background:var(--c);color:var(--on-dark)}
+.sb-k{width:32px;height:32px;border-radius:var(--rd-s);display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--gold-2) 16%,transparent);color:var(--gold-2)}
 .sb-k svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .sb-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sb-sub{display:flex;flex-direction:column;margin:0 var(--s48) var(--s4) 0}
 .sb-sub button{display:flex;align-items:center;gap:var(--s8);border:0;background:none;color:inherit;font:inherit;font-size:var(--t-sm);opacity:.82;padding:var(--s4) 0;cursor:pointer;text-align:start}
-.sb-sub i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.sb-sub i{width:7px;height:7px;border-radius:50%;background:var(--gold-2)}
 .sb-sw{margin-inline-start:auto;width:36px;height:21px;border-radius:var(--rd-pill);background:var(--sb-hi);position:relative;flex:none}
 .sb-sw::after{content:"";position:absolute;top:3px;right:3px;width:15px;height:15px;border-radius:50%;background:var(--on-dark);transition:right .2s}
 [data-dark][aria-checked="true"] .sb-sw{background:var(--sb-lime)}[data-dark][aria-checked="true"] .sb-sw::after{right:18px}
@@ -48,14 +48,12 @@
  html.sb-on :is(.st,.wp-page,.reader,.focus,.mp,.qx,.sb-push){right:calc(var(--sb-w) + var(--s32))!important}
  html.sb-on.sb-full :is(.st,.wp-page,.reader,.focus,.mp,.qx,.sb-push){right:calc(var(--sb-wf) + var(--s32))!important}
 }
-/* الموبايل: القائمة ☰ والشريط السفلي بنفس الزجاج والأيقونات الملونة */
+/* الموبايل: القائمة ☰ والشريط السفلي بنفس الزجاج والأيقونات الذهبية */
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
  @media (max-width:899px){
   .bottom-nav.nav5{background:var(--sb-glass)!important;-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);border-top:1px solid var(--sb-edge)}
  }
 }
-html body .bottom-nav.nav5 .ni[style*="--c"]{--section-icon-gold:var(--c);color:var(--c)!important}
-html body .bottom-nav.nav5 .ni[style*="--c"] svg{fill:var(--c)!important;color:var(--c)!important}
 
 /* قائمة الموبايل ☰: نفس الشريط الزجاجي مفتوح بالأسماء كشريحة من اليمين فوق ستارة معتمة */
 .sb-ov{position:fixed;inset:0;z-index:2147483300;background:color-mix(in srgb,var(--deep) 45%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}

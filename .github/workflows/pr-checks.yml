@@ -68,3 +68,11 @@ jobs:
         run: node tools/focus-layout-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Check installed-app page bottom spacing
+        run: node tools/standalone-pad-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check settings tab and setup wizard navigation
+        run: node tools/settings-nav-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome

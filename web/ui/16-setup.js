@@ -187,8 +187,8 @@ function go(k){
  if(k===2 && (!RD()||!RD().setupSteps().some(step=>!step.ok))){fin();return}
  [geo,adhan,ready,fin][k]();
 }
-function end(){mark();stopPv();stack=[];if(listPaint&&RD())RD().off(listPaint);listPaint=null;ov&&ov.remove();ov=null;R.classList.remove("su-on");window.__wirdGo&&__wirdGo("home")}
-var pv=null;
+function end(){mark();stopPv();stack=[];if(listPaint&&RD())RD().off(listPaint);listPaint=null;ov&&ov.remove();ov=null;R.classList.remove("su-on");if(fromSt){fromSt=false;return}window.__wirdGo&&__wirdGo("home")}
+var pv=null,fromSt=false;
 function stopPv(){
  if(pv){pv.pause();pv=null}
  var b=ov&&ov.querySelector(".su-play");
@@ -290,7 +290,7 @@ window.__suBack=function(){
  back();
  return true;
 };
-window.__openSetup=function(){verified=false;attempted=false;stack=[];geo()};
+window.__openSetup=function(st){fromSt=st===true;verified=false;attempted=false;stack=[];geo()};
 /* يظهر مرة واحدة للمستخدم الجديد فقط */
 function first(){var old=false;try{old=!!(localStorage.getItem("wird-onboarded")||localStorage.getItem("wird-history")||localStorage.getItem("wird-prayer"))}catch(e){}
  if(done())return;if(old){mark();return}setTimeout(geo,600)}
