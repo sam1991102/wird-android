@@ -71,3 +71,8 @@
 .sb-ver{text-align:center;font-size:var(--t-xs);opacity:.45}
 @keyframes sb-in{from{transform:translateX(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.sb-glass.sb-sheet{animation:none}}
+
+/* Preserve the transparent edges and details of the supplied artwork. */
+.sb-k.sb-k-original{background:none}
+.sb-k-original img{display:block;width:24px;height:24px;object-fit:contain;filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='gold' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='.26' intercept='.604'/%3E%3CfeFuncG type='linear' slope='.255' intercept='.455'/%3E%3CfeFuncB type='linear' slope='.2' intercept='.157'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#gold")}
+html.dark .sb-k-original img{filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='gold' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='.25' intercept='.722'/%3E%3CfeFuncG type='linear' slope='.275' intercept='.573'/%3E%3CfeFuncB type='linear' slope='.298' intercept='.247'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#gold")}
