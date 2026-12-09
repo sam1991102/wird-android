@@ -102,3 +102,15 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
 .sb-i[data-n="library"]{--sb-art:url("/art/sidebar-library.png")}
 .sb-i[data-n="mushaf"]{--sb-art:url("/art/sidebar-mushaf.png")}
 .sb-i[data-n="mushaf"] .sb-symbol{width:36px;height:36px;mask-mode:luminance}
+
+/* Keep the sidebar text color readable over the same glass tint. */
+@media (max-width:760px){
+ html:not(.tb-light) body .bottom-nav.nav5{
+  background:color-mix(in srgb,var(--deep) 89%,transparent)!important;
+ }
+ html:not(.dark):not(.tb-light) body .bottom-nav.nav5{
+  background:color-mix(in srgb,color-mix(in srgb,var(--deep) 68%,var(--ink)) 89%,transparent)!important;
+ }
+ html:not(.tb-light) body .bottom-nav.nav5 .nt{color:var(--on-dark)}
+ html.tb-light body .bottom-nav.nav5 .nt{color:var(--ink)}
+}
