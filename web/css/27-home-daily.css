@@ -79,7 +79,3 @@ html.art-wc #dailyCardSection .daily-card::after {
 @media (max-width:760px){
  html[data-view="library"] #library{padding-top:var(--s8)}
 }
-@media (min-width:900px){
- html.lib2-on #lib2>.l2-daily{grid-column:1/-1}
- html.lib2-on #lib2>.l2-sh{grid-column:1/-1;margin-top:0}
-}
