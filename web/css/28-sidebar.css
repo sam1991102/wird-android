@@ -99,4 +99,6 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
 .sb-i[data-n="adhan"]{--sb-art:url("/art/sidebar-adhan.png?v=6")}
 .sb-i[data-n="tools"]{--sb-art:url("/art/sidebar-tools.png?v=6")}
 
-.sb-cover{display:block;width:36px;height:36px;object-fit:contain}
+.sb-i[data-n="library"]{--sb-art:url("/art/sidebar-library.png")}
+.sb-i[data-n="mushaf"]{--sb-art:url("/art/sidebar-mushaf.png")}
+.sb-i[data-n="mushaf"] .sb-symbol{width:36px;height:36px;mask-mode:luminance}
