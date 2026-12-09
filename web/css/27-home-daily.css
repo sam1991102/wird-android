@@ -54,3 +54,28 @@ html.art-wc #dailyCardSection .daily-card::after {
   opacity:.25;
   mask-image:linear-gradient(to var(--wird-art-side,left),var(--ink),transparent);
 }
+
+/* Daily adhkar are always visible; longer groups open in place. */
+#lib2 .l2-t{margin:0 0 var(--s6);font-size:var(--t-2xl);line-height:1.2}
+.l2-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s6);margin-bottom:var(--s8)}
+#lib2 .l2-search-row .l2-s{margin:0;padding-block:var(--s4);min-height:var(--w-control-size)}
+#lib2 .l2-mine{min-height:var(--w-control-size);white-space:nowrap}
+#lib2 .l2-now{min-height:0;padding:var(--s6) var(--s10);margin:0 0 var(--s4);gap:var(--s8)}
+#lib2 .l2-now .l2-ring{width:calc(var(--s32) + var(--s4));height:calc(var(--s32) + var(--s4))}
+#lib2 .l2-nt{gap:0}
+#lib2 .l2-nt strong{font-size:var(--t-sm)}
+#lib2 .l2-nt small:last-child{display:none}
+#lib2 .l2-daily .l2-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);background:none;border:0}
+#lib2 .l2-daily .l2-row{padding:var(--s4) var(--s6);border:1px solid var(--line);background:var(--card);border-radius:var(--rd-xs);gap:var(--s4)}
+#lib2 .l2-daily .l2-ic{width:var(--s20);height:var(--s20);flex:none}
+#lib2 .l2-daily .l2-ic svg{width:var(--s16);height:var(--s16)}
+#lib2 .l2-daily .l2-n{font-size:var(--t-xs)}
+#lib2 .l2-daily .l2-c{font-size:var(--t-2xs)}
+#lib2 .l2-g{margin:var(--s6) 0 var(--s4)}
+#lib2 .l2-fold{border:1px solid var(--line);border-radius:var(--rd-xs);background:var(--card);margin-bottom:var(--s6)}
+.l2-fold summary{display:list-item;align-content:center;min-height:var(--w-control-size);padding:var(--s6) var(--s12);cursor:pointer;font-weight:700}
+.l2-fold .l2-list{margin:0 var(--s8) var(--s8)}
+#lib2.l2-searching :is(.l2-daily,.l2-fold,.l2-browse){display:none}
+@media (max-width:760px){
+ html[data-view="library"] #library{padding-top:var(--s8)}
+}
