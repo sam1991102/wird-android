@@ -111,9 +111,9 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
  .bottom-nav.nav5>[data-tab="radio"]{--bottom-tab-hue:24}
  .bottom-nav.nav5>[data-tab="prayer"]{--bottom-tab-hue:194}
  .bottom-nav.nav5>[data-tab="settings"]{--bottom-tab-hue:300}
- @supports (color:oklch(.48 .115 248)){
-  html body .bottom-nav.nav5>[data-tab]{--bottom-tab-ink:oklch(.48 .115 var(--bottom-tab-hue))}
-  html.dark body .bottom-nav.nav5>[data-tab]{--bottom-tab-ink:oklch(.78 .105 var(--bottom-tab-hue))}
+ @supports (color:oklch(.44 .18 248)){
+  html body .bottom-nav.nav5>[data-tab]{--bottom-tab-ink:oklch(.44 .18 var(--bottom-tab-hue))}
+  html.dark body .bottom-nav.nav5>[data-tab]{--bottom-tab-ink:oklch(.83 .14 var(--bottom-tab-hue))}
  }
  html body .bottom-nav.nav5.nav5 .nt{color:var(--bottom-tab-ink,var(--gold-ink))!important}
  html body .bottom-nav.nav5 .ni svg{
@@ -126,4 +126,27 @@ html.ic-wird body .bottom-nav.nav5.nav5 .ni>svg.w-tab-outline,
 html.ic-wird body .bottom-nav.nav5.nav5>.is-lit .ni>svg.w-tab-outline{
  width:24px!important;height:24px!important;fill:none;stroke-width:1.65;
  stroke-linecap:round;stroke-linejoin:round;
+}
+
+/* Floating glass on phones. Respect the safe area and the light bar preference. */
+@media (max-width:760px){
+ html body .bottom-nav.nav5{
+  left:var(--s8)!important;right:var(--s8)!important;
+  bottom:max(var(--s8),env(safe-area-inset-bottom,0px))!important;
+  min-height:64px;padding:var(--s4)!important;
+  border:1px solid var(--line)!important;border-radius:var(--rd-l)!important;
+  box-shadow:var(--sh-2)!important;
+ }
+ html:not(.tb-light) body .bottom-nav.nav5{
+  background:color-mix(in srgb,var(--paper) 88%,transparent)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+  backdrop-filter:blur(16px) saturate(145%);
+ }
+ html.dark:not(.tb-light) body .bottom-nav.nav5{
+  background:color-mix(in srgb,var(--deep) 91%,transparent)!important;
+ }
+ html.ic-wird body .bottom-nav.nav5.nav5>[aria-current="page"] .ni{
+  background:color-mix(in srgb,var(--bottom-tab-ink,var(--gold-ink)) 16%,transparent)!important;
+  border-radius:var(--rd-xs)!important;
+ }
 }

@@ -295,7 +295,7 @@ const wirdTabPaths={
  library:'<path d="M5 5h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="M8 9h8M8 12h5"/>',
  mushaf:'<path d="M12 7c-2.7-2.2-6-2.6-9-1.5v10c3-1.1 6-.6 9 1.5 3-2.1 6-2.6 9-1.5v-10c-3-1.1-6.3-.7-9 1.5v10"/><path d="m6 19 6 2 6-2"/>',
  radio:'<rect x="3" y="8" width="18" height="12" rx="3"/><path d="m6 8 11-4m0 8h1m-1 4h1"/><circle cx="9.5" cy="14" r="2.5"/>',
- prayer:'<path d="M4 19h16M6 19v-6a6 6 0 0 1 12 0v6M12 4v3"/><path d="M12 11v3l2 1"/>',
+ prayer:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4m8-4v4M4 9h16m-9 4h5m-5 3.5h5M8 13h.01m-.01 3.5h.01"/>',
  settings:'<path d="M4 6h7m4 0h5M4 12h2m4 0h10M4 18h9m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="15" cy="18" r="2"/>'
 };
 function draw(){
