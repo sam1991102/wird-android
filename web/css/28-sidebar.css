@@ -103,12 +103,14 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
 .sb-i[data-n="mushaf"]{--sb-art:url("/art/sidebar-mushaf.png")}
 .sb-i[data-n="mushaf"] .sb-symbol{width:36px;height:36px;mask-mode:luminance}
 
-/* Use the sidebar gold on the standard paper surface. */
+/* Use a darker gold on the light paper and the sidebar gold at night. */
 @media (max-width:760px){
+ html body .bottom-nav.nav5{--bottom-icon-ink:var(--gold-ink)}
+ html.dark body .bottom-nav.nav5{--bottom-icon-ink:var(--sb-lime)}
  html body .bottom-nav.nav5 .nt{color:var(--ink)}
- html body .bottom-nav.nav5 .ni svg{--section-icon-gold:var(--sb-lime);color:var(--sb-lime)!important}
- html:not(.dark) body .bottom-nav.nav5 .ni svg{
-  filter:drop-shadow(0 0 .65px var(--gold-ink));
+ html body .bottom-nav.nav5 .ni svg{
+  --section-icon-gold:var(--bottom-icon-ink);
+  color:var(--bottom-icon-ink)!important;
  }
 }
 
