@@ -9,6 +9,7 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var originalIcons=new Set(["tasbih","prayer","qibla","hijri","hajj","names","hadith","adhan","tools"]);
 function chip(k){
+ if(k==="mushaf")return '<span class="sb-k"><img class="sb-cover" src="/art/sidebar-mushaf.png" width="36" height="36" alt=""></span>';
  if(originalIcons.has(k))return '<span class="sb-k sb-k-original"><span class="sb-symbol" aria-hidden="true"></span></span>';
  var D=window.__wDrawer;return'<span class="sb-k">'+(D?D.I(k):"")+'</span>'}
 function dark(){return document.documentElement.classList.contains("dark")}

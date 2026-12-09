@@ -98,3 +98,5 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
 .sb-i[data-n="hadith"]{--sb-art:url("/art/sidebar-hadith.png?v=6")}
 .sb-i[data-n="adhan"]{--sb-art:url("/art/sidebar-adhan.png?v=6")}
 .sb-i[data-n="tools"]{--sb-art:url("/art/sidebar-tools.png?v=6")}
+
+.sb-cover{display:block;width:36px;height:36px;object-fit:contain}
