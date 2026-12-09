@@ -111,3 +111,10 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
   filter:drop-shadow(0 0 .65px var(--gold-ink));
  }
 }
+
+html.ic-wird .bottom-nav.nav5>[data-tab="mushaf"] .ni>svg.ic2{
+ background:currentColor;
+ -webkit-mask:url("/art/bottom-mushaf.png") center / contain no-repeat;
+ mask:url("/art/bottom-mushaf.png") center / contain no-repeat;
+}
+html.ic-wird .bottom-nav.nav5>[data-tab="mushaf"] .ni>svg.ic2>*{visibility:hidden}
