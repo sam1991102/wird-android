@@ -112,6 +112,11 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
  }
 }
 
+/* Keep these two line drawings at the same weight when selected. */
+html.ic-wird body .bottom-nav.nav5.nav5>:is([data-tab="radio"],[data-tab="settings"]) .ni>svg.ic2{
+ stroke-width:1.6;
+}
+
 html.ic-wird .bottom-nav.nav5>[data-tab="home"]{--bottom-art:url("/art/bottom-home.png")}
 html.ic-wird .bottom-nav.nav5>[data-tab="mushaf"]{--bottom-art:url("/art/bottom-mushaf.png")}
 html.ic-wird .bottom-nav.nav5>[data-tab="prayer"]{--bottom-art:url("/art/bottom-prayer.png")}
