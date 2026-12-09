@@ -53,7 +53,7 @@ function build(){v=document.getElementById("mushafView");if(!v||built)return;bui
  inp.form||inp.addEventListener("keydown",function(e){if(e.key!=="Enter")return;e.preventDefault();var q=inp.value.trim();if(!q)return;
   (window.__mvResolve?__mvResolve(q):Promise.resolve(null)).then(function(r){
    if(inp.value.trim()!==q)return;
-   if(r&&r.p){inp.blur();__openPage(r.p,inp);return}
+   if(r&&r.p){inp.blur();if(r.s&&r.a)return window.__openAyah(r.s,r.a,inp).then(function(ok){if(!ok)msg.textContent="تعذّر فتح الآية. حاول مرة أخرى."});__openPage(r.p,inp,{side:true});return}
    if(r&&r.err){msg.textContent=r.err;return}
    if(window.__openMushaf)window.__openMushaf(inp,q);
    else msg.textContent="لا توجد نتائج";
@@ -68,18 +68,18 @@ function click(e){var b=e.target.closest("[data-a],[data-s],[data-j]");if(!b||!v
  else if(a==="find"){var i=v.querySelector(".mh-find input");i.scrollIntoView({block:"center",behavior:__wScrollBehavior()});setTimeout(function(){i.focus()},250)}
  else if(a==="bm")window.__openBookmarks&&__openBookmarks();
  else if(a==="kh")window.__openKhatma&&__openKhatma()}
-var mq=0;function mini(){if(mq||!v)return;mq=requestAnimationFrame(function(){mq=0;var st=v.querySelector(".mh-stage");if(!st)return;var on=document.documentElement.dataset.view==="mushaf"&&st.getBoundingClientRect().bottom<70;v.classList.toggle("mh-scrolled",on)})}
+var drawVersion=0,mq=0;function mini(){if(mq||!v)return;mq=requestAnimationFrame(function(){mq=0;var st=v.querySelector(".mh-stage");if(!st)return;var on=document.documentElement.dataset.view==="mushaf"&&st.getBoundingClientRect().bottom<70;v.classList.toggle("mh-scrolled",on)})}
 function put(k,t){var e=v.querySelector('[data-k="'+k+'"]');if(e&&e.textContent!==t)e.textContent=t}
-function draw(){if(!v)return;var p=page(),start=!p,P=p||1,R=P%2===0?P-1:P,Lp=Math.min(TOT,R+1);
+function draw(){if(!v)return;var version=++drawVersion,p=page(),start=!p,P=p||1,R=P%2===0?P-1:P,Lp=Math.min(TOT,R+1);
  v.querySelector(".mh-book").setAttribute("aria-label",start?"ابدأ من الفاتحة":"أكمل القراءة من صفحة "+ar(P));
  /* صفحة اليمين فردية واللي على الشمال بعدها، زي المصحف الحقيقي؛ العلامة على الصفحة اللي وقفت عندها */
  v.querySelector(".mh-mark").style.display=P===Lp&&P!==R?"":"none";v.querySelector(".mh-leaf.r").classList.toggle("cur",P===R);
  put("rpn",ar(R));put("lpn",ar(Lp));put("lsh","الجزء "+ar(juzOf(Lp)));
- leafText(R).then(function(x){put("rsh",x.s?"سورة "+nm(x.s-1):"");put("rtx",x.t)});
- leafText(Lp).then(function(x){put("ltx",x.t)});
- leafText(P).then(function(x){var s=x.s?nm(x.s-1):"";
+ leafText(R).then(function(x){if(version!==drawVersion)return;put("rsh",x.s?"سورة "+nm(x.s-1):"");put("rtx",x.t)});
+ leafText(Lp).then(function(x){if(version!==drawVersion)return;put("ltx",x.t)});
+ leafText(P).then(function(x){if(version!==drawVersion)return;var s=x.s?nm(x.s-1):"";
   if(start){put("ut","ابدأ من الفاتحة");put("us","صفحة ١ · الجزء ١");put("mt","ابدأ من الفاتحة");put("ms","صفحة ١")}
-  else{put("ut","أكمل من "+(s||"صفحة "+ar(P)));put("us",(x.a?"آية "+ar(x.a)+" · ":"")+(when(G("wird-mushaf-at",""))||"صفحة "+ar(P)));put("mt","أكمل من "+(s||"المصحف"));put("ms","صفحة "+ar(P)+" · الجزء "+ar(juzOf(P)))}});
+  else{put("ut","أكمل من "+(s||"صفحة "+ar(P)));put("us","صفحة "+ar(P)+" · الجزء "+ar(juzOf(P))+(when(G("wird-mushaf-at",""))?" · "+when(G("wird-mushaf-at","")):""));put("mt","أكمل من "+(s||"المصحف"));put("ms","صفحة "+ar(P)+" · الجزء "+ar(juzOf(P)))}});
  put("gl",start?"ابدأ":"أكمل");put("gl2",start?"ابدأ":"أكمل");
  /* الختمة */
  var k=window.__khatma&&__khatma.load(),strip=v.querySelectorAll(".mh-strip [data-j]");
