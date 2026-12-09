@@ -289,14 +289,24 @@ function drawFeatureIcons(){
   paintFeatureIcon(host,"forward",":scope > svg:last-child");
  });
 }
+// Drawn for the six Wird tabs on the same 24-unit grid.
+const wirdTabPaths={
+ home:'<path d="M3 11 12 4l9 7v8a1 1 0 0 1-1 1h-5v-4a3 3 0 0 0-6 0v4H4a1 1 0 0 1-1-1z"/>',
+ library:'<path d="M5 5h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="M8 9h8M8 12h5"/>',
+ mushaf:'<path d="M12 7c-2.7-2.2-6-2.6-9-1.5v10c3-1.1 6-.6 9 1.5 3-2.1 6-2.6 9-1.5v-10c-3-1.1-6.3-.7-9 1.5v10"/><path d="m6 19 6 2 6-2"/>',
+ radio:'<rect x="3" y="8" width="18" height="12" rx="3"/><path d="m6 8 11-4m0 8h1m-1 4h1"/><circle cx="9.5" cy="14" r="2.5"/>',
+ prayer:'<path d="M4 19h16M6 19v-6a6 6 0 0 1 12 0v6M12 4v3"/><path d="M12 11v3l2 1"/>',
+ settings:'<path d="M4 6h7m4 0h5M4 12h2m4 0h10M4 18h9m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="15" cy="18" r="2"/>'
+};
 function draw(){
  document.querySelectorAll(".bottom-nav.nav5 .nv-radio .ni").forEach(function(ic){if(ic.dataset.ph||!F.radio)return;var on=ic.parentNode.classList.contains("rd-on");ic.innerHTML=svg(on&&M()!=="w"?F.radio:(shape("radio")||F.radio));ic.dataset.ph=1});
  document.querySelectorAll(".bottom-nav.nav5>[data-tab]").forEach(function(a){
-  var k=a.dataset.tab,ni=a.querySelector(".ni"),mode=M(),drawer=window.__wDrawer;
-  var lineIcon=mode==="w"&&drawer;
-  var version=k+(lineIcon?"sidebar":mode||"r");
+  var k=a.dataset.tab,ni=a.querySelector(".ni"),mode=M(),paths=wirdTabPaths[k];
+  var version=k+(mode||"r");
   if(!ni||ni.dataset.ph===version)return;
-  var markup=lineIcon?drawer.I(k==="settings"?"set":k):mode==="w"?solidNavIcon(k):svg(shape(k));
+  var markup=mode==="w"&&paths
+   ?'<svg class="w-tab-outline" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+paths+'</svg>'
+   :svg(shape(k));
   if(!markup)return;
   ni.innerHTML=markup;ni.dataset.ph=version;
  });
