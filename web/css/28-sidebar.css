@@ -112,18 +112,22 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
  }
 }
 
-/* Keep these two line drawings at the same weight when selected. */
+/* Balance the line drawings with the supplied artwork at tab size. */
 html.ic-wird body .bottom-nav.nav5.nav5>:is([data-tab="radio"],[data-tab="settings"]) .ni>svg.ic2{
- stroke-width:1.6;
+ stroke-width:1.5;
 }
 
-html.ic-wird .bottom-nav.nav5>[data-tab="home"]{--bottom-art:url("/art/bottom-home.png")}
+html.ic-wird .bottom-nav.nav5>[data-tab="home"]{--bottom-art:url("/art/bottom-home.png");--bottom-art-size:28px}
 html.ic-wird .bottom-nav.nav5>[data-tab="mushaf"]{--bottom-art:url("/art/bottom-mushaf.png")}
-html.ic-wird .bottom-nav.nav5>[data-tab="prayer"]{--bottom-art:url("/art/bottom-prayer.png")}
+html.ic-wird .bottom-nav.nav5>[data-tab="prayer"]{--bottom-art:url("/art/bottom-prayer.png");--bottom-art-size:22px}
 html.ic-wird .bottom-nav.nav5>[data-tab="library"]{--bottom-art:url("/art/sidebar-library.png")}
 html.ic-wird .bottom-nav.nav5>:is([data-tab="home"],[data-tab="mushaf"],[data-tab="prayer"],[data-tab="library"]) .ni>svg.ic2{
+ width:var(--bottom-art-size,25px)!important;
+ height:var(--bottom-art-size,25px)!important;
  background:currentColor;
  -webkit-mask:var(--bottom-art) center / contain no-repeat;
  mask:var(--bottom-art) center / contain no-repeat;
 }
 html.ic-wird .bottom-nav.nav5>:is([data-tab="home"],[data-tab="mushaf"],[data-tab="prayer"],[data-tab="library"]) .ni>svg.ic2>*{visibility:hidden}
+
+html.ic-wird .bottom-nav.nav5>[data-tab="library"] .ni{filter:drop-shadow(0 0 .4px var(--gold-ink))}
