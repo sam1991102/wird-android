@@ -112,9 +112,11 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
  }
 }
 
-html.ic-wird .bottom-nav.nav5>[data-tab="mushaf"] .ni>svg.ic2{
+html.ic-wird .bottom-nav.nav5>[data-tab="home"]{--bottom-art:url("/art/bottom-home.png")}
+html.ic-wird .bottom-nav.nav5>[data-tab="mushaf"]{--bottom-art:url("/art/bottom-mushaf.png")}
+html.ic-wird .bottom-nav.nav5>:is([data-tab="home"],[data-tab="mushaf"]) .ni>svg.ic2{
  background:currentColor;
- -webkit-mask:url("/art/bottom-mushaf.png") center / contain no-repeat;
- mask:url("/art/bottom-mushaf.png") center / contain no-repeat;
+ -webkit-mask:var(--bottom-art) center / contain no-repeat;
+ mask:var(--bottom-art) center / contain no-repeat;
 }
-html.ic-wird .bottom-nav.nav5>[data-tab="mushaf"] .ni>svg.ic2>*{visibility:hidden}
+html.ic-wird .bottom-nav.nav5>:is([data-tab="home"],[data-tab="mushaf"]) .ni>svg.ic2>*{visibility:hidden}
