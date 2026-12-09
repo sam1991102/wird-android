@@ -277,8 +277,15 @@ function drawFeatureIcons(){
   if(host)paintFeatureIcon(host,libraryIcons[button.dataset.go]||toolIcons[button.dataset.t]||button.dataset.icon);
  });
  document.querySelectorAll(".l2-shb .l2-si").forEach(function(host){
-  var button=host.closest(".l2-shb"),key=button.dataset.sp||({kdHome:"kids",lrTile:"learn"})[button.id];
+  var button=host.closest(".l2-shb"),key=({kdHome:"kids",lrTile:"learn"})[button.id]||button.dataset.sp;
   if(button.classList.contains("l2-hd"))key="hadith";
+  if(key&&window.__wSidebarIcon&&button.closest("#lib2")){
+   if(host.dataset.sidebarPaint!==key||!host.querySelector(".sb-k")){
+    host.innerHTML=__wSidebarIcon(key);
+    host.dataset.sidebarPaint=key;
+   }
+   return;
+  }
   paintFeatureIcon(host,key==="mine"?"bm":key);
  });
  document.querySelectorAll(".nt-ic[data-icon],.lr-num[data-icon],.pl-ic[data-icon],.rd-fl[data-icon]").forEach(function(host){
