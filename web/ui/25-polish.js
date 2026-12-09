@@ -5,19 +5,10 @@ var T={"الحج والعمرة": "<g fill=\"none\" stroke=\"currentColor\" stro
 /* مع أيقونات وِرد (ui/12-icons.js) البلاطات بتاخد نفس الطقم */
 var WK={"الحج والعمرة":"hajj","الرقية الشرعية":"ruqya","ركن الأطفال":"kids","أسماء الله الحسنى":"names","تعليم العبادات":"learn","وردي الخاص":"bm","مكتبة الأحاديث":"hadith"};
 function tiles(){[].forEach.call(document.querySelectorAll(".l2-shb"),function(b){var t=(b.querySelector("b")||{}).textContent;t=t&&t.trim();if(!T[t])return;var box=b.querySelector(".l2-si");var tn=t.replace(/[\u064B-\u0652]/g,""),w=window.__wirdIcon&&WK[tn]?__wirdIcon(WK[tn]):null,key=t+(w?"|w":"");if(!box||box.dataset.t===key)return;box.dataset.t=key;box.innerHTML=w||'<svg class="w-hg" viewBox="0 0 24 24" fill="none" aria-hidden="true">'+T[t]+'</svg>'})}
-/* ٢) صفحة المواقيت: ميعاد الصلاة القادمة نفسه، والأرقام بنفس شكل باقي الصفحة (لون الكارت: السما الحيّة في 38-sky-live.js) */
-
-var ar=__ar;
-var hhmm=__t12;
-function prayer(){var card=document.querySelector("#prayer .prayer-card"),head=card&&card.querySelector(".prayer-head");if(!head)return;var t;try{t=prayerDay(0).t}catch(e){return}if(!t)return;
- var h=__nowH(),nx=(__nextPrayer()||{}).at;
- var at=head.querySelector(".ph-at");if(!at){at=document.createElement("p");at.className="ph-at";var h2=head.querySelector("#prayerTitle");h2&&h2.after(at)}
- var txt=nx!=null?"الساعة "+hhmm(nx):"";if(at.textContent!==txt)at.textContent=txt;
- var cd=document.getElementById("countdown");if(cd&&/[٠-٩]/.test(cd.textContent))[].forEach.call(document.querySelectorAll("#prayerList li *"),function(e){if(!e.children.length&&/\d/.test(e.textContent))e.textContent=ar(e.textContent)})}
-var q=0;function run(){q=0;tiles();if((document.documentElement.dataset.view||"")==="prayer")prayer()}
+var q=0;function run(){q=0;tiles()}
 function later(){if(!q)q=requestAnimationFrame(run)}
 /* المربعات بتتبني من جديد في كل زيارة لصفحة الأذكار: نبدّل الأيقونة في نفس اللحظة (قبل الرسم) لكي ما تظهرش القديمة ثم الجديدة */
 var L=document.getElementById("library");L&&new MutationObserver(tiles).observe(L,{childList:true,subtree:true});
 __wOnDom(later);__wOnView(later);
-__wEvery(30,function(){if(document.documentElement.dataset.view==="prayer")prayer()});run();
+run();
 })();

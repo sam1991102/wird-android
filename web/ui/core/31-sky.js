@@ -30,9 +30,6 @@ var ar=__ar;
 function tz(){try{return(typeof P!=="undefined"&&P.tz)||undefined}catch(e){return undefined}}
 function cityH(){return __nowH()}
 function cityHs(){try{var p=new Intl.DateTimeFormat("en-GB",{timeZone:tz(),hour:"numeric",minute:"numeric",second:"numeric",hourCycle:"h23"}).formatToParts(new Date());var g=function(k){return+((p.find(function(x){return x.type===k})||{}).value||0)};return g("hour")+g("minute")/60+g("second")/3600}catch(e){return cityH()}}
-var PN={fajr:"الفجر",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء"};
-function next(){return __nextPrayer()}
-function fmt(x){var s=Math.max(0,Math.round(x*3600));var hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;return ar(hh+":"+String(mm).padStart(2,"0")+":"+String(ss).padStart(2,"0"))}
 function hijriDay(){try{var d=+new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{day:"numeric",timeZone:tz()}).format(new Date());if(cityH()>=prayerDay(0).t.maghrib)d+=1;return Math.min(30,Math.max(1,d))}catch(e){return 15}}
 function state(){try{var t=prayerDay(0).t,h=cityH();if(h>=t.fajr&&h<t.sunrise)return{s:"dawn",f:0};if(h>=t.sunrise&&h<t.maghrib){var f=(h-t.sunrise)/(t.maghrib-t.sunrise);return{s:f>0.86?"dusk":"day",f:f}}if(h>=t.maghrib&&h<t.maghrib+0.6)return{s:"twilight",f:1};return{s:"night",f:0}}catch(e){return{s:"day",f:.4}}}
 /* الشمس بمكانها الحقيقي: بتطلع من الأفق تحت، تعلى لحد الظهر، وتنزل للأفق عند المغرب (ارتفاعها = جيب زاوية النهار) */
@@ -86,7 +83,9 @@ function paint(){var el=build();if(!el)return;var st=state(),d=hDay();if(el.data
   var hp=F.hj.formatToParts(now);put(el,".sk-hj",gv(hp,"day")+" "+gv(hp,"month"));put(el,".sk-hy",gv(hp,"year")+" هـ");
   var gp=F.gr.formatToParts(now);put(el,".sk-gr",gv(gp,"day")+" "+gv(gp,"month"));put(el,".sk-gy",gv(gp,"year"))}catch(e){}}
  var ch=document.querySelector(".tb-strip .tp-chip b");put(el,".sk-period",ch?ch.textContent:"");
- var n=next();if(n){put(el,".sk-np",PN[n.k]+" بعد");put(el,".sk-cd",fmt(n.left))}}
+ paintCountdown()}
+function paintCountdown(){var el=document.getElementById("skyCard"),n=window.__prayerClock;if(el&&n){put(el,".sk-np",n.n+" بعد");put(el,".sk-cd",n.count)}}
+addEventListener("wird-prayer-tick",paintCountdown);
 requestAnimationFrame(paint);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",paint);/* كارت السماء في الرئيسية بس: لا يوجد داعي يتحسب كل ثانية وهو مش ظاهر */__wEverySec(function(){if(!document.hidden&&(document.documentElement.dataset.view||"home")==="home")paint()});document.addEventListener("visibilitychange",function(){if(!document.hidden){last="";paint()}});
 window.__skyCard=paint;})();
 

@@ -41,11 +41,21 @@ function build(){v=document.getElementById("mushafView");if(!v||built)return;bui
   '<div class="mh-under"><div class="mh-t"><b data-k="ut"></b><small data-k="us"></small></div><button type="button" class="mh-go" data-a="go"><span data-k="gl">أكمل</span>'+svg(I.go)+'</button></div>'+
  '</div>'+
  '<div class="mh-mini" aria-hidden="true"><div class="mh-t"><b data-k="mt"></b><small data-k="ms"></small></div><button type="button" class="mh-go" data-a="go" tabindex="-1"><span data-k="gl2">أكمل</span>'+svg(I.go)+'</button></div>'+
- '<div class="mh-jz"><div class="mh-lb"><button type="button" data-a="kh" data-k="kl"></button><span data-k="kr"></span></div><div class="mh-strip" role="group" aria-label="الأجزاء"></div><button type="button" class="mh-khc" data-a="kh"><span class="mh-khr"><b data-k="kt"></b><small data-k="ks"></small></span><span class="mh-khb" data-k="kb"></span></button></div>'+
+ '<div class="mh-jz"><div class="mh-lb"><button type="button" data-a="kh" data-k="kl"></button><span data-k="kr"></span></div><div class="mh-lb" id="mhPartsTitle">أجزاء المصحف</div><div class="mh-strip" role="group" aria-labelledby="mhPartsTitle"></div><button type="button" class="mh-khc" data-a="kh"><span class="mh-khr"><b data-k="kt"></b><small data-k="ks"></small></span><span class="mh-khb" data-k="kb"></span></button></div>'+
  '<label class="mh-find">'+svg(I.search)+'<input type="search" enterkeyhint="go" autocomplete="off" placeholder="سورة، صفحة، ٢:٢٥٥، أو كلمة" aria-label="بحث في المصحف"></label><p class="mh-msg" aria-live="polite"></p>'+
  '<div class="mh-sec"><b>سور اليوم</b><small data-k="tl"></small></div><div class="mh-grid" data-k="today"></div>'+
  '<div class="mh-sec"><b>كل السور</b><small>'+ar(114)+' سورة</small></div><div class="mh-grid" data-k="all">'+IDX.map(function(m,i){return tile(i+1,(m[1]==="m"?"مكية":"مدنية")+" · "+ar(m[2]))}).join("")+'</div>';
- var strip=v.querySelector(".mh-strip");strip.innerHTML=JUZ.map(function(p,i){return'<button type="button" data-j="'+(i+1)+'" aria-label="الجزء '+ar(i+1)+'"><b>'+ar(i+1)+'</b><small class="mh-js"></small></button>'}).join("");var JS="الفاتحة البقرة البقرة آل_عمران النساء النساء المائدة الأنعام الأعراف الأنفال التوبة هود يوسف الحجر الإسراء الكهف الأنبياء المؤمنون الفرقان النمل العنكبوت الأحزاب يس الزمر فصلت الأحقاف الذاريات المجادلة الملك النبأ".split(" ");[].forEach.call(strip.children,function(b,i){var n=JS[i].replace("_"," ");b.querySelector(".mh-js").textContent=n;b.setAttribute("aria-label","الجزء "+ar(i+1)+"، يبدأ في سورة "+n)});
+ var strip=v.querySelector(".mh-strip");strip.innerHTML=JUZ.map(function(p,i){return'<button type="button" data-j="'+(i+1)+'" aria-label="الجزء '+ar(i+1)+'"><b>'+ar(i+1)+'</b><small class="mh-js"></small></button>'}).join("");
+ meta().then(function(m){
+  var starts=[];
+  m.j.forEach(function(verses,s){verses.forEach(function(j){if(starts[j]==null)starts[j]=s})});
+  Array.from(strip.children).forEach(function(button,i){
+   var label=nm(starts[i+1]);if(!label)return;
+   button.querySelector(".mh-js").textContent=label;
+   button.setAttribute("aria-label","الجزء "+ar(i+1)+"، يبدأ في سورة "+label);
+  });
+ }).catch(function(){});
+
  v.addEventListener("click",click);
  var inp=v.querySelector(".mh-find input"),msg=v.querySelector(".mh-msg");
  var surahTiles=Array.from(v.querySelectorAll('[data-k="all"] .mh-sc'),function(b){return [b,searchName(nm(+b.dataset.s-1))]});

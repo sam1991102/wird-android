@@ -4,7 +4,7 @@
  الستايل في css/18-prayer-card.css */
 var ar=__ar,NS="http://www.w3.org/2000/svg";
 var W=360,H=300,CX=180,CY=252,RX=150,RY=196;
-function hm(h){h=((h%24)+24)%24;var H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H=(H+1)%24;M=0}var pm=H>=12,h12=H%12||12;return ar(h12+":"+("0"+M).slice(-2))+" "+(pm?"م":"ص")}
+function hm(h){return ar(fmtT(h))}
 function pt(f){var a=Math.PI*f;return[CX+RX*Math.cos(a),CY-RY*Math.sin(a)]}
 function arcD(f){var e=pt(f);return"M"+(CX+RX)+" "+CY+" A"+RX+" "+RY+" 0 0 0 "+e[0].toFixed(1)+" "+e[1].toFixed(1)}
 

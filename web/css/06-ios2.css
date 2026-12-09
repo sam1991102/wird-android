@@ -78,7 +78,7 @@ main>#ayCard{order:4}
 main>#quranCard{order:5}
 html:not([data-view]) main>section:not(#skyCard):not(#ratbCard):not(.to):not(#ayCard):not(#quranCard):not(#homeAlerts):not(#library):not(#favoritesSection):not(#mushafView):not(#tasbih):not(#dailyCardSection),html[data-view="home"] main>section:not(#skyCard):not(#ratbCard):not(.to):not(#ayCard):not(#quranCard):not(#homeAlerts):not(#webWelcome):not(#surahDay):not(#dailyCardSection){display:none!important}
 }
-main>.hero.container,main>#kidsTile,main>#rdTile{display:none!important}
+main>.hero.container,main>#rdTile{display:none!important}
 @keyframes wHomeIn{to{opacity:1}}
 html:not(.home-v2):not([data-view]) main,html[data-view="home"]:not(.home-v2) main{opacity:0;animation:wHomeIn .2s 1.5s forwards}
 html.home-v2 main{opacity:1;animation:none}

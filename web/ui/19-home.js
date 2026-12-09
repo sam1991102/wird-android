@@ -87,16 +87,11 @@ render(document.getElementById("homeAlerts"));__wEvery(60,tick);document.addEven
 
 /* ── كارت اليوم: ميعاد الصلاة القادمة ── */(function(){
 /* كارت اليوم: ميعاد الصلاة القادمة نفسه بخط كبير، وتحت اسمها «بعد كذا» */
-var P=[["fajr","الفجر"],["dhuhr","الظهر"],["asr","العصر"],["maghrib","المغرب"],["isha","العشاء"]];
-var ar=__ar;
-function clock(h){var s=__t12(h).split(" ");return{t:s[0],p:s[1]}}
-function next(){return __nextPrayer()}
-function left(h){var s=Math.max(0,Math.round(h*3600));if(s<60)return"بعد "+ar(s)+" ثانية";var m=Math.ceil(s/60);if(m<60)return"بعد "+ar(m)+" دقيقة";var H=Math.floor(m/60),M=m%60;return"بعد "+ar(H)+" س"+(M?" "+ar(M)+" د":"")}
 var last="";
-function paint(){var box=document.querySelector("#skyCard .sk-next");if(!box)return;var x=next();if(!x)return;
+function paint(){var box=document.querySelector("#skyCard .sk-next");if(!box)return;var x=window.__prayerClock;if(!x)return;
  var el=box.querySelector(".sk-x");if(!el){el=document.createElement("div");el.className="sk-x";el.innerHTML='<div class="sk-x-n"><b></b><small></small></div><div class="sk-x-t"><span></span><i></i></div>';box.appendChild(el);box.classList.add("sk-x-on")}
- var c=clock(x.at),key=x.n+"|"+c.t+"|"+left(x.left);if(key===last)return;last=key;
- el.querySelector("b").textContent=x.n;el.querySelector("small").textContent=left(x.left);el.querySelector(".sk-x-t span").textContent=c.t;el.querySelector(".sk-x-t i").textContent=c.p;
- box.setAttribute("aria-label",x.n+" الساعة "+c.t+" "+c.p+"، "+left(x.left))}
-__wEverySec(function(){if(!document.hidden&&(document.documentElement.dataset.view||"home")==="home")paint()});paint();
+ var [time,period]=x.time.split(" "),remaining="بعد "+x.short,key=x.n+"|"+x.time+"|"+remaining;if(key===last)return;last=key;
+ el.querySelector("b").textContent=x.n;el.querySelector("small").textContent=remaining;el.querySelector(".sk-x-t span").textContent=time;el.querySelector(".sk-x-t i").textContent=period;
+ box.setAttribute("aria-label",x.n+" الساعة "+time+" "+period+"، "+remaining)}
+addEventListener("wird-prayer-tick",function(){if(!document.hidden&&(document.documentElement.dataset.view||"home")==="home")paint()});paint();
 })();
