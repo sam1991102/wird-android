@@ -20,14 +20,6 @@ html:not(.is-app)[data-view="home"] #quranCard :is(.qk-location,.qk-page) {
 }
 
 /* الصور تُعرض داخل بطاقاتها الحالية وتظهر فقط مع الرسومات المائية. */
-html.art-wc:not(.is-app)[data-view="home"] #quranCard .qk-cont {
-  grid-template-columns:minmax(0,1fr) auto auto;
-  grid-template-areas:"meta art go";
-}
-html.art-wc:not(.is-app)[data-view="home"] #quranCard .qk-cont::before {
-  display:block;
-  width:var(--s40);
-}
 html.art-wc #ratbCard::after {
   content:"";
   position:absolute;
