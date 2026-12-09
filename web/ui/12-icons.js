@@ -292,9 +292,11 @@ function drawFeatureIcons(){
 function draw(){
  document.querySelectorAll(".bottom-nav.nav5 .nv-radio .ni").forEach(function(ic){if(ic.dataset.ph||!F.radio)return;var on=ic.parentNode.classList.contains("rd-on");ic.innerHTML=svg(on&&M()!=="w"?F.radio:(shape("radio")||F.radio));ic.dataset.ph=1});
  document.querySelectorAll(".bottom-nav.nav5>[data-tab]").forEach(function(a){
-  var k=a.dataset.tab,ni=a.querySelector(".ni"),mode=M(),version=k+(mode||"r");
+  var k=a.dataset.tab,ni=a.querySelector(".ni"),mode=M(),drawer=window.__wDrawer;
+  var lineIcon=mode==="w"&&drawer;
+  var version=k+(lineIcon?"sidebar":mode||"r");
   if(!ni||ni.dataset.ph===version)return;
-  var markup=mode==="w"?solidNavIcon(k):svg(shape(k));
+  var markup=lineIcon?drawer.I(k==="settings"?"set":k):mode==="w"?solidNavIcon(k):svg(shape(k));
   if(!markup)return;
   ni.innerHTML=markup;ni.dataset.ph=version;
  });
