@@ -36,8 +36,38 @@ b.innerHTML=h;
 collapsed.forEach(key=>{var item=b.querySelector('.l2-fold[data-group="'+key+'"]');if(item)item.open=false});
 if(qv){var q2=b.querySelector("#l2q");q2.value=qv;search({target:q2})}return b}
 function go(cat,id){try{if(cat==="mine"&&!cnt("mine")){window.toast&&toast("احفظ أذكارك بعلامة ♡ لتظهر هنا");return}openFocus(cat);if(id!=null){var i=F.list.findIndex(function(x){return x.id===id});if(i>=0){F.i=i;renderFocus()}}}catch(e){}}
-function click(e){var r=e.target.closest("[data-go]");if(r){e.preventDefault();go(r.dataset.go,r.dataset.id);return}var s=e.target.closest("[data-sp]");if(s){var k=s.dataset.sp;if(k==="hajj")__openHajj&&__openHajj();else if(k==="ruqya")__openRuqya&&__openRuqya();else if(k==="names")__openNames&&__openNames();else go("mine")}}
-function search(e){var t=e.target;if(t.id!=="l2q")return;var v=N(t.value.trim()),box=document.getElementById("l2r");document.getElementById("lib2").classList.toggle("l2-searching",!!v);if(!v){box.hidden=true;box.innerHTML="";return}var res=adhkar.filter(function(a){return N(a.text).indexOf(v)>-1||N(nm(a.cat)).indexOf(v)>-1}).slice(0,40);box.hidden=false;box.innerHTML=res.length?res.map(function(a){var tx=a.text.length>110?a.text.slice(0,110)+"…":a.text;return'<button type="button" class="l2-res" data-go="'+a.cat+'" data-id="'+a.id+'"><span>'+tx+'</span><small>'+nm(a.cat)+'</small></button>'}).join(""):'<p class="l2-none">لا توجد نتائج — جرّب كلمة أخرى</p>'}
+function click(e){if(e.target.closest(".l2-more")){showMore();return}var r=e.target.closest("[data-go]");if(r){e.preventDefault();go(r.dataset.go,r.dataset.id);return}var s=e.target.closest("[data-sp]");if(s){var k=s.dataset.sp;if(k==="hajj")__openHajj&&__openHajj();else if(k==="ruqya")__openRuqya&&__openRuqya();else if(k==="names")__openNames&&__openNames();else go("mine")}}
+var searchPageSize=40,searchQuery="",searchResults=[],searchShown=0;
+function resultRow(a){
+ var tx=a.text.length>110?a.text.slice(0,110)+"…":a.text;
+ return '<button type="button" class="l2-res" data-go="'+a.cat+'" data-id="'+a.id+'"><span>'+tx+'</span><small>'+nm(a.cat)+'</small></button>';
+}
+function updateMore(box){
+ box.querySelector(".l2-more").hidden=searchShown>=searchResults.length;
+}
+function showMore(){
+ var box=document.getElementById("l2r"),list=box.querySelector(".l2-results");
+ var first=searchShown;
+ searchShown=Math.min(first+searchPageSize,searchResults.length);
+ list.insertAdjacentHTML("beforeend",searchResults.slice(first,searchShown).map(resultRow).join(""));
+ updateMore(box);
+ list.querySelectorAll("button")[first]?.focus();
+}
+function search(e){
+ var t=e.target;if(t.id!=="l2q")return;
+ var v=N(t.value.trim()),box=document.getElementById("l2r");
+ document.getElementById("lib2").classList.toggle("l2-searching",!!v);
+ if(v!==searchQuery){
+  searchQuery=v;
+  searchResults=v?adhkar.filter(function(a){return N(a.text).includes(v)||N(nm(a.cat)).includes(v)}):[];
+  searchShown=Math.min(searchPageSize,searchResults.length);
+ }
+ box.hidden=!v;
+ if(!v){box.innerHTML="";return}
+ box.innerHTML='<p class="l2-none" role="status">عدد النتائج: '+ar(searchResults.length)+'</p>'+
+  (searchResults.length?'<div class="l2-results">'+searchResults.slice(0,searchShown).map(resultRow).join("")+'</div><button type="button" class="l2-all l2-more">عرض المزيد</button>':'<p class="l2-none">لا توجد نتائج — جرّب كلمة أخرى</p>');
+ if(searchResults.length)updateMore(box);
+}
 function mode(){var L=document.getElementById("library");if(!L)return;var sub=L.querySelector(".subbar");var listMode=sub&&getComputedStyle(sub).display!=="none"&&sub.offsetHeight>0;document.documentElement.classList.toggle("lib2-on",!listMode)}
 var lastV="";function sync(){mode();var v=document.documentElement.dataset.view;if(v==="library"&&lastV!=="library")build();lastV=v}
 build();mode();var tt;new MutationObserver(function(ms){if(ms.every(function(m){return m.target.closest&&m.target.closest("#lib2")}))return;clearTimeout(tt);tt=setTimeout(sync,120)}).observe(document.getElementById("library")||document.body,{attributes:true,subtree:true,attributeFilter:["hidden","class","style"]});__wOnView(function(){clearTimeout(tt);tt=setTimeout(sync,60)});
