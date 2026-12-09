@@ -103,12 +103,22 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
 .sb-i[data-n="mushaf"]{--sb-art:url("/art/sidebar-mushaf.png")}
 .sb-i[data-n="mushaf"] .sb-symbol{width:36px;height:36px;mask-mode:luminance}
 
-/* Match labels and icon strokes to the active theme's paper surface. */
+/* Distinguish tabs by hue while keeping their contrast consistent. */
 @media (max-width:899px){
- html body .bottom-nav.nav5.nav5 .nt{color:var(--gold-ink)!important}
+ .bottom-nav.nav5>[data-tab="home"]{--bottom-tab-hue:248}
+ .bottom-nav.nav5>[data-tab="library"]{--bottom-tab-hue:52}
+ .bottom-nav.nav5>[data-tab="mushaf"]{--bottom-tab-hue:155}
+ .bottom-nav.nav5>[data-tab="radio"]{--bottom-tab-hue:24}
+ .bottom-nav.nav5>[data-tab="prayer"]{--bottom-tab-hue:194}
+ .bottom-nav.nav5>[data-tab="settings"]{--bottom-tab-hue:300}
+ @supports (color:oklch(.48 .115 248)){
+  html body .bottom-nav.nav5>[data-tab]{--bottom-tab-ink:oklch(.48 .115 var(--bottom-tab-hue))}
+  html.dark body .bottom-nav.nav5>[data-tab]{--bottom-tab-ink:oklch(.78 .105 var(--bottom-tab-hue))}
+ }
+ html body .bottom-nav.nav5.nav5 .nt{color:var(--bottom-tab-ink,var(--gold-ink))!important}
  html body .bottom-nav.nav5 .ni svg{
-  --section-icon-gold:var(--gold-ink);
-  color:var(--gold-ink)!important;
+  --section-icon-gold:var(--bottom-tab-ink,var(--gold-ink));
+  color:var(--section-icon-gold)!important;
  }
 }
 
@@ -130,4 +140,4 @@ html.ic-wird .bottom-nav.nav5>:is([data-tab="home"],[data-tab="mushaf"],[data-ta
 }
 html.ic-wird .bottom-nav.nav5>:is([data-tab="home"],[data-tab="mushaf"],[data-tab="prayer"],[data-tab="library"]) .ni>svg.ic2>*{visibility:hidden}
 
-html.ic-wird .bottom-nav.nav5>[data-tab="library"] .ni{filter:drop-shadow(0 0 .4px var(--gold-ink))}
+html.ic-wird .bottom-nav.nav5>[data-tab="library"] .ni{filter:drop-shadow(0 0 .4px var(--bottom-tab-ink,var(--gold-ink)))}
