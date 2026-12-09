@@ -3,7 +3,7 @@
 /* ===== المصحف المدني: نفس صفحات مصحف المدينة سطرًا بسطر (خطوط مجمع الملك فهد QCF) ===== */
 const IDX=window.__MUSHAF_IDX||[];if(!IDX.length)return;
 const AR=__ar;
-const API=n=>"https://api.quran.com/api/v4/verses/by_page/"+n+"?words=true&word_fields=code_v2,line_number,page_number&fields=verse_key,juz_number&per_page=60&mushaf=1";
+const API=window.__mushafPageUrl;
 const FONT=n=>"https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p"+n+".woff2";
 const CACHE={},FONTS={},PENDING={};
 const meta=window.__loadMushafMeta;
@@ -16,7 +16,20 @@ async function fetchPage(n){let j=null;
  if(window.__WIRD_NATIVE)try{const r=await fetch("/qdata/p/"+n+".json");if(r.ok){j=await r.json();if(j&&j.verses&&j.verses.length)return CACHE[n]=j}}catch(e){}
  try{const c=await caches.open("wird-mushaf-v1"),hit=await c.match(API(n));if(hit)j=await hit.json();else{const r=await fetch(API(n));if(!r.ok)throw 0;c.put(API(n),r.clone());j=await r.json()}}catch(e){const r=await fetch(API(n));j=await r.json()}
  return CACHE[n]=j}
-async function font(n){if(FONTS[n])return FONTS[n];const f=new FontFace("qcf"+n,(window.__WIRD_NATIVE?"url(/qdata/f/p"+n+".woff2) format(\"woff2\"),":"")+"url("+FONT(n)+")",{display:"block"});FONTS[n]=f.load().then(x=>{document.fonts.add(x);return x}).catch(e=>{delete FONTS[n];throw e});return FONTS[n]}
+function font(n){
+ if(FONTS[n])return FONTS[n];
+ FONTS[n]=(async()=>{
+  const url=FONT(n);
+  let source=(window.__WIRD_NATIVE?"url(/qdata/f/p"+n+".woff2) format(\"woff2\"),":"")+"url("+url+")";
+  if(!window.__WIRD_NATIVE)try{
+   const cache=await caches.open("wird-mushaf-v1"),cached=await cache.match(url);
+   if(cached)source=await cached.arrayBuffer();
+  }catch(e){}
+  const face=await new FontFace("qcf"+n,source,{display:"block"}).load();
+  document.fonts.add(face);return face;
+ })().catch(e=>{delete FONTS[n];throw e});
+ return FONTS[n]
+}
 const LAST="wird-mushaf-page";let cur=1,ov,busy=false,audio;
 const nm=s=>IDX[s-1][0].replace(/^سُورَةُ\s*/,"");
 function build(){ov=document.createElement("div");ov.className="mp";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","المصحف");ov.hidden=true;

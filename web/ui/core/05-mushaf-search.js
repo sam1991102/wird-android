@@ -5,7 +5,7 @@ const IDX=window.__MUSHAF_IDX||[];let ALL=null,loading=null;
 const nq=t=>t.replace(/\u0648\u0670/g,"ا").replace(/\u06E5|\u06E6/g,"").replace(/\u06E7/g,"ي").replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g,"").replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/\s+/g," ").trim().replace(/[اء\s]/g,"");
 const AR=__ar;
 function loadAll(){if(ALL)return Promise.resolve(ALL);if(loading)return loading;
- loading=Promise.all(IDX.map((_,i)=>fetch("/mushaf/"+(i+1)+".json").then(r=>{if(!r.ok)throw Error("Quran text unavailable");return r.json()})))
+ loading=Promise.all(IDX.map((_,i)=>window.__mushafText(i+1)))
   .then(arr=>{ALL=arr.map((a,i)=>a.map((t,j)=>({s:i+1,a:j+1,t,n:nq(t)})));return ALL})
   .catch(e=>{loading=null;throw e});return loading}
 function setup(){const ix=document.querySelector(".mushaf-index");if(!ix||ix.dataset.q)return;ix.dataset.q=1;

@@ -15,7 +15,7 @@ var G=function(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e
 var juzOf=function(p){var j=1;for(var i=0;i<30;i++)if(p>=JUZ[i])j=i+1;return j};
 var page=function(){var v=parseInt(String(G("wird-mushaf-page","")).replace(/\D/g,""),10);return v>=1&&v<=TOT?v:0};
 var meta=window.__loadMushafMeta;
-var TXT={};function sura(s){return TXT[s]?Promise.resolve(TXT[s]):fetch("/mushaf/"+s+".json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){return TXT[s]=d})}
+var TXT={};function sura(s){return TXT[s]?Promise.resolve(TXT[s]):window.__mushafText(s).then(function(d){return TXT[s]=d})}
 /* آيات صفحة: [[سورة، آية]...] من meta.p */
 function onPage(m,p){var out=[];for(var s=0;s<114;s++){var P=m.p[s];if(!P||P[0]>p||P[P.length-1]<p)continue;for(var a=0;a<P.length;a++)if(P[a]===p)out.push([s+1,a+1])}return out}
 function leafText(p){return meta().then(function(m){var v=onPage(m,p);if(!v.length)return{s:0,t:""};var s=v[0][0];
