@@ -80,11 +80,11 @@ html:not(.dark) .sb-h{opacity:.85}
 html .sb-glass .sb-k{background:none;color:var(--sb-lime)}
 html .sb-glass .sb-k svg{width:22px;height:22px}
 
-/* Preserve the transparent edges and details of the supplied artwork. */
+/* Preserve the original artwork and bring out fine strokes on the light glass. */
 .sb-k.sb-k-original{background:none}
-.sb-k-original img{display:block;width:24px;height:24px;object-fit:contain;}
-.sb-k-original img{filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='gold' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='.18' intercept='.80'/%3E%3CfeFuncG type='linear' slope='.24' intercept='.65'/%3E%3CfeFuncB type='linear' slope='.30' intercept='.31'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#gold")}
-
-/* The fine strokes of the supplied Hajj icon need a larger drawing area. */
-.sb-i[data-n="hajj"] .sb-k-original img{width:32px;height:32px}
-html:not(.dark) .sb-i[data-n="hajj"] .sb-k-original img{filter:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='gold' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='.18' intercept='.80'/%3E%3CfeFuncG type='linear' slope='.24' intercept='.65'/%3E%3CfeFuncB type='linear' slope='.30' intercept='.31'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#gold") drop-shadow(0 0 .55px var(--on-dark))}
+.sb-k-original img{
+ --sb-art-gold:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='gold' color-interpolation-filters='sRGB'%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='.18' intercept='.80'/%3E%3CfeFuncG type='linear' slope='.24' intercept='.65'/%3E%3CfeFuncB type='linear' slope='.30' intercept='.31'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3C/svg%3E#gold");
+ display:block;width:30px;height:30px;object-fit:contain;filter:var(--sb-art-gold)
+}
+.sb-i:is([data-n="hajj"],[data-n="qibla"],[data-n="prayer"]) .sb-k-original img{width:32px;height:32px}
+html:not(.dark) .sb-k-original img{filter:var(--sb-art-gold) drop-shadow(0 0 .55px var(--on-dark))}
