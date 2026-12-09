@@ -51,7 +51,7 @@
 /* الموبايل: القائمة ☰ والشريط السفلي بنفس الزجاج والأيقونات الذهبية */
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
  @media (max-width:899px){
-  .bottom-nav.nav5{background:var(--sb-glass)!important;-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);border-top:1px solid var(--sb-edge)}
+  .bottom-nav.nav5{-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);border-top:1px solid var(--sb-edge)}
  }
 }
 
@@ -71,3 +71,82 @@
 .sb-ver{text-align:center;font-size:var(--t-xs);opacity:.45}
 @keyframes sb-in{from{transform:translateX(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.sb-glass.sb-sheet{animation:none}}
+
+/* Keep the light glass green and temper the tint so gold stays legible. */
+html:not(.dark) .sb-glass{
+ background:color-mix(in srgb,color-mix(in srgb,var(--deep) 68%,var(--ink)) 89%,transparent);
+}
+html:not(.dark) .sb-h{opacity:.85}
+html .sb-glass .sb-k{background:none;color:var(--sb-lime)}
+html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
+.sb-glass .sb-x{color:var(--sb-lime)}
+
+/* Transparent artwork and line icons share the same sidebar gold. */
+.sb-symbol{
+ display:block;width:32px;height:32px;background:currentColor;
+ -webkit-mask:var(--sb-art) center / contain no-repeat;
+ mask:var(--sb-art) center / contain no-repeat;
+}
+.sb-i:is([data-n="adhan"],[data-n="names"]) .sb-symbol{width:36px;height:36px}
+.sb-k-original{filter:drop-shadow(0 0 .4px currentColor)}
+.sb-i[data-n="tasbih"]{--sb-art:url("/art/sidebar-tasbih.png?v=6")}
+.sb-i[data-n="prayer"]{--sb-art:url("/art/sidebar-prayer.png?v=6")}
+.sb-i[data-n="qibla"]{--sb-art:url("/art/sidebar-qibla.png?v=6")}
+.sb-i[data-n="hijri"]{--sb-art:url("/art/sidebar-hijri.png?v=6")}
+.sb-i[data-n="hajj"]{--sb-art:url("/art/sidebar-hajj.png?v=6")}
+.sb-i[data-n="names"]{--sb-art:url("/art/sidebar-names.png?v=6")}
+.sb-i[data-n="hadith"]{--sb-art:url("/art/sidebar-hadith.png?v=6")}
+.sb-i[data-n="adhan"]{--sb-art:url("/art/sidebar-adhan.png?v=6")}
+.sb-i[data-n="tools"]{--sb-art:url("/art/sidebar-tools.png?v=6")}
+
+.sb-i[data-n="library"]{--sb-art:url("/art/sidebar-library.png")}
+.sb-i[data-n="mushaf"]{--sb-art:url("/art/sidebar-mushaf.png")}
+.sb-i[data-n="mushaf"] .sb-symbol{width:36px;height:36px;mask-mode:luminance}
+
+/* Distinguish tabs by hue while keeping their contrast consistent. */
+@media (max-width:899px){
+ .bottom-nav.nav5>[data-tab="home"]{--bottom-tab-hue:248}
+ .bottom-nav.nav5>[data-tab="library"]{--bottom-tab-hue:52}
+ .bottom-nav.nav5>[data-tab="mushaf"]{--bottom-tab-hue:155}
+ .bottom-nav.nav5>[data-tab="radio"]{--bottom-tab-hue:24}
+ .bottom-nav.nav5>[data-tab="prayer"]{--bottom-tab-hue:194}
+ .bottom-nav.nav5>[data-tab="settings"]{--bottom-tab-hue:300}
+ @supports (color:oklch(.44 .18 248)){
+  html body .bottom-nav.nav5>[data-tab]{--bottom-tab-ink:oklch(.44 .18 var(--bottom-tab-hue))}
+  html.dark body .bottom-nav.nav5>[data-tab]{--bottom-tab-ink:oklch(.83 .14 var(--bottom-tab-hue))}
+ }
+ html body .bottom-nav.nav5.nav5 .nt{color:var(--bottom-tab-ink,var(--gold-ink))!important}
+ html body .bottom-nav.nav5 .ni svg{
+  --section-icon-gold:var(--bottom-tab-ink,var(--gold-ink));
+  color:var(--section-icon-gold)!important;
+ }
+}
+
+html.ic-wird body .bottom-nav.nav5.nav5 .ni>svg.w-tab-outline,
+html.ic-wird body .bottom-nav.nav5.nav5>.is-lit .ni>svg.w-tab-outline{
+ width:24px!important;height:24px!important;fill:none;stroke-width:1.65;
+ stroke-linecap:round;stroke-linejoin:round;
+}
+
+/* Floating glass on phones. Respect the safe area and the light bar preference. */
+@media (max-width:760px){
+ html body .bottom-nav.nav5{
+  left:var(--s8)!important;right:var(--s8)!important;
+  bottom:max(var(--s8),env(safe-area-inset-bottom,0px))!important;
+  min-height:64px;padding:var(--s4)!important;
+  border:1px solid var(--line)!important;border-radius:var(--rd-l)!important;
+  box-shadow:var(--sh-2)!important;
+ }
+ html:not(.tb-light) body .bottom-nav.nav5{
+  background:color-mix(in srgb,var(--paper) 88%,transparent)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+  backdrop-filter:blur(16px) saturate(145%);
+ }
+ html.dark:not(.tb-light) body .bottom-nav.nav5{
+  background:color-mix(in srgb,var(--deep) 91%,transparent)!important;
+ }
+ html.ic-wird body .bottom-nav.nav5.nav5>[aria-current="page"] .ni{
+  background:color-mix(in srgb,var(--bottom-tab-ink,var(--gold-ink)) 16%,transparent)!important;
+  border-radius:var(--rd-xs)!important;
+ }
+}
