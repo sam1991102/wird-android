@@ -281,7 +281,7 @@ function drawFeatureIcons(){
   if(button.classList.contains("l2-hd"))key="hadith";
   if(key&&window.__wSidebarIcon&&button.closest("#lib2")){
    if(host.dataset.sidebarPaint!==key||!host.querySelector(".sb-k")){
-    host.innerHTML=__wSidebarIcon(key);
+    host.innerHTML=window.__wSidebarIcon(key);
     host.dataset.sidebarPaint=key;
    }
    return;
