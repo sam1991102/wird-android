@@ -7,7 +7,7 @@ function pushPages(){if(!document.documentElement.classList.contains("sb-on"))re
 var MQ=matchMedia("(min-width:900px)"),KEY="wird-sb",el=null;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-var originalIcons=new Set(["prayer","qibla","hijri","hajj","names","hadith","adhan","tools"]);
+var originalIcons=new Set(["tasbih","prayer","qibla","hijri","hajj","names","hadith","adhan","tools"]);
 function chip(k){
  if(originalIcons.has(k))return '<span class="sb-k sb-k-original"><img alt="" width="24" height="24" src="/art/sidebar-'+k+'.png?v=4"></span>';
  var D=window.__wDrawer;return'<span class="sb-k">'+(D?D.I(k):"")+'</span>'}
