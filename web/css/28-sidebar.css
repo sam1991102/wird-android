@@ -72,8 +72,8 @@
 @keyframes sb-in{from{transform:translateX(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.sb-glass.sb-sheet{animation:none}}
 
-/* Give the light sidebar an opaque surface so its contrast stays consistent. */
-html:not(.dark) .sb-glass{background:var(--paper);color:var(--ink);border-color:var(--line);
+/* Give the light sidebar a light tint over the blurred page. */
+html:not(.dark) .sb-glass{background:color-mix(in srgb,var(--paper) 88%,transparent);color:var(--ink);border-color:var(--line);
  --sb-edge:var(--line);--sb-hi:color-mix(in srgb,var(--ink) 9%,var(--paper));--sb-lime:color-mix(in srgb,var(--gold) 55%,var(--ink))}
 html:not(.dark) .sb-i:hover{background:var(--sb-hi)}
 html:not(.dark) .sb-i.on{background:var(--sb-hi)}
