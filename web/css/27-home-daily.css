@@ -4,6 +4,9 @@ html:not(.is-app)[data-view="home"] #quranCard .qk-go {
   color: var(--on-primary);
 }
 html:not(.is-app)[data-view="home"] #quranCard .qk-cont {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   grid-template-columns: minmax(0,1fr) auto;
   grid-template-areas: "meta go";
   align-items: center;
@@ -15,19 +18,32 @@ html:not(.is-app)[data-view="home"] #quranCard .qk-cont::before,
 html:not(.is-app)[data-view="home"] #quranCard .qk-leaf {
   display: none;
 }
+html:not(.is-app)[data-view="home"] #quranCard .qk-cont > :is(.qk-meta,.qk-go) {
+  position: relative;
+  z-index: 1;
+}
 html:not(.is-app)[data-view="home"] #quranCard :is(.qk-location,.qk-page) {
   color: var(--muted);
 }
 
-/* الصور تُعرض داخل بطاقاتها الحالية وتظهر فقط مع الرسومات المائية. */
+/* صورة المصحف تندمج كعلامة مائية داخل البطاقة، مثل صورة بطاقة التسبيح. */
 html.art-wc:not(.is-app)[data-view="home"] #quranCard .qk-cont {
-  grid-template-columns:minmax(0,1fr) auto auto;
-  grid-template-areas:"meta art go";
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"meta go";
 }
-html.art-wc:not(.is-app)[data-view="home"] #quranCard .qk-cont::before {
-  display:block;
-  width:var(--s40);
+html.art-wc:not(.is-app)[data-view="home"] #quranCard .qk-cont::after {
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  inset-inline-end:0;
+  inset-block:0;
+  width:clamp(86px,30%,156px);
+  background:url(/art/wird-mushaf.webp) center / cover no-repeat;
+  opacity:.3;
+  mask-image:linear-gradient(to var(--wird-art-side,left),var(--ink),transparent);
 }
+html.dark.art-wc:not(.is-app)[data-view="home"] #quranCard .qk-cont::after{opacity:.22}
 html.art-wc #ratbCard::after {
   content:"";
   position:absolute;
