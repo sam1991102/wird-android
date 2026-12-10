@@ -846,6 +846,13 @@ main small,.kh small,.hero small{font-size:max(.8em,12px)!important}main h2{line
 .hero-copy .greet-h .g2{display:table;box-sizing:content-box}
 .hero .greet-h span,.hero .greet-h .w1{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:currentColor;color:inherit}.hero .greet-h .w1{padding:0;display:inline}.hero .greet-h .g2{color:var(--gold)!important}.hero .greet-h,.hero .greet-h *{overflow:visible}.hero .greet-h{padding-bottom:.15em}#greetEyebrow,#greetEyebrow .ge-t{overflow:visible;line-height:2.1!important;padding-block:var(--s2) var(--s6)}
 .tb-row{position:relative}#installBtn.tb-inst{display:inline-flex!important;position:absolute;top:50%;transform:translateY(-50%);align-items:center;background:transparent!important;color:var(--gold)!important;border:1px solid color-mix(in srgb,var(--gold) 60%,transparent)!important;font-weight:700;border:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 18%,transparent);z-index:2}
+/* Keep the wordmark centered on wide web layouts where the compact toolbar is not built. */
+.topbar:not(.tb2) .topbar-in{position:relative;justify-content:space-between}
+.topbar:not(.tb2) .topbar-in>.brand{position:absolute;left:50%;transform:translateX(-50%);z-index:1}
+/* Keep the wordmark centered even when desktop hides the menu button for the side rail. */
+.tb-row>.brand{grid-column:2;grid-row:1;justify-self:center}
+.tb-row>#menuBtn{grid-column:1;grid-row:1}
+.tb-row>#searchBtn{grid-column:3;grid-row:1}
 #installBtn.tb-inst{justify-content:center}
 #installBtn.tb-inst{min-width:0;min-height:0!important}
 #installBtn.tb-inst{width:auto;height:32px;padding:0 var(--s10) 0 var(--s10)!important;font-size:var(--t-sm)!important;gap:var(--s4)!important;border-radius:var(--rd-pill)!important;left:62px;white-space:nowrap}#installBtn.tb-inst svg{width:14px;height:14px}
