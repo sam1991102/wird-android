@@ -39,7 +39,8 @@ function act(id){var p=plug();
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&(pending||subs.length)){pending=0;refresh()}});
 
 /* القائمة المرقّمة: الخطوة الحالية فقط عليها زرار، واللي بعدها باهتة */
-function list(el,missingOnly){var L=steps(),cur=-1;
+function setupSteps(){return steps().filter(x=>["on","notifications","channel","exact"].includes(x.id))}
+function list(el,missingOnly,forSetup){var L=forSetup?setupSteps():steps(),cur=-1;
  if(missingOnly)L=L.filter(function(x){return !x.ok});L.forEach(function(x,i){if(cur<0&&!x.ok)cur=i});
  el.innerHTML=L.map(function(x,i){var now=i===cur,later=!missingOnly&&cur>=0&&i>cur;
   return'<div '+(missingOnly?'role="listitem" ':'')+'class="rdy-st'+(x.ok?" ok":"")+(now?" now":"")+(later?" later":"")+'"><span class="rdy-n" aria-hidden="true">'+(x.ok?"✓":ar(i+1))+'</span><div class="rdy-b"><b>'+x.t+'</b>'+
@@ -82,5 +83,5 @@ function nudge(){if(ls("wird-setup-done")!=="1"||document.querySelector(".su-ov,
  var last=+(ls("wird-rdy-nudge")||0);if(Date.now()-last<2*864e5)return;
  refresh().then(function(L){if(!L[0].ok||!missing())return;ls("wird-rdy-nudge",String(Date.now()));sheet()})}
 
-window.__wirdReady={steps:steps,refresh:refresh,act:act,list:list,bindList:bindList,card:bindCard,sheet:sheet,nudge:nudge,missing:missing,canNotify:canNotify,on:function(f){subs.push(f)},off:function(f){var i=subs.indexOf(f);i>=0&&subs.splice(i,1)}};
+window.__wirdReady={steps:steps,setupSteps:setupSteps,refresh:refresh,act:act,list:list,bindList:bindList,card:bindCard,sheet:sheet,nudge:nudge,missing:missing,canNotify:canNotify,on:function(f){subs.push(f)},off:function(f){var i=subs.indexOf(f);i>=0&&subs.splice(i,1)}};
 })();

@@ -156,6 +156,10 @@ public final class AdhanStore {
 
     /** Cancels previously armed alarms and arms every future event. */
     static synchronized int armAll(Context c) {
+        return armAll(c, new java.util.HashSet<>());
+    }
+
+    static synchronized int armAll(Context c, java.util.Set<String> exactPrayers) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
         SharedPreferences p = prefs(c);
         // cancel old
@@ -184,15 +188,18 @@ public final class AdhanStore {
             PendingIntent pi = fireIntent(c, req, ev);
             boolean loud = isAlarmClock(ev);
             try {
-                if (loud && canExact(c)) {
+                boolean exact = canExact(c);
+                if (loud && exact) {
                     Intent open = new Intent(c, MainActivity.class);
                     PendingIntent show = PendingIntent.getActivity(c, 7, open, PendingIntent.FLAG_IMMUTABLE);
                     am.setAlarmClock(new AlarmManager.AlarmClockInfo(t, show), pi);
-                } else if (canExact(c)) {
+                } else if (exact) {
                     am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
                 } else {
                     am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi);
                 }
+                String tag = ev.optString("tag");
+                if (exact && tag.startsWith("adhan-")) exactPrayers.add(tag.substring(6));
                 armed.put(req);
                 count++;
             } catch (SecurityException se) {

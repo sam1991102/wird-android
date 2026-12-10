@@ -18,7 +18,7 @@ function show(html,cls){if(listPaint&&RD()){RD().off(listPaint);listPaint=null}o
 function geo(){cur=0;
  show(dots(0)+'<div class="su-ic">'+IC.geo+'</div><h1 id="su-geo-title">أين تصلّي؟</h1><p>نحسب مواقيت الصلاة والقبلة من مدينتك.</p>'+
   '<div class="su-card"><div class="su-cr"><div><b><bdi class="su-city"></bdi></b><small class="su-t"></small></div><button type="button" class="su-chip" data-su="city">تغيير المدينة</button></div></div>'+
-  '<p class="su-msg" role="status"></p>'+
+  action("calc","طريقة الحساب والعصر")+'<p class="su-msg" role="status"></p>'+
   '<div class="su-foot"><button type="button" class="su-main" data-su="next"></button><button type="button" class="su-chip su-locate" data-su="locate">'+IC.geo+'تحديد موقعي تلقائيًا</button><button type="button" class="su-link su-sm" data-su="restore">استعادة نسخة احتياطية</button></div>',"su-geo");
  ov.setAttribute("aria-labelledby","su-geo-title");
  paintGeo();
@@ -34,17 +34,29 @@ function paintGeo(msg){
  if(msg!=null)ov.querySelector(".su-msg").textContent=msg;
 }
 
-function adhan(){cur=1;var steps=RD()?RD().steps():[],on=steps[0]&&steps[0].ok;
- show(dots(1)+'<div class="su-ic">'+IC.adhan+'</div><h1 id="su-adhan-title">الأذان في وقته</h1><p>'+(on?"تنبيهات الأذان مفعّلة. اختر الصوت الذي تفضّله.":"اختر صوت الأذان، ثم اسمح بالإشعارات عند ظهور طلب الإذن.")+'</p>'+
-  '<div class="su-card su-sound"><label for="su-adhan-sound">صوت الأذان</label><select id="su-adhan-sound" class="su-sel"></select>'+
-  '<button type="button" class="su-chip su-play" data-su="play">'+svg('<path class="su-play-start" d="M8 5v14l11-7z"/><path class="su-play-stop" d="M6 6h12v12H6z"/>')+'<span>استمع</span></button></div>'+
-  '<p class="su-sound-note" hidden>أصوات الأذان غير متاحة حاليًا.</p><p class="su-msg" role="status"></p>'+
+var verified=false, attempted=false, waitingForSettings=false;
+document.addEventListener("visibilitychange",async function(){
+ if(document.hidden||!ov)return;
+ if(cur===3){verifySchedule(ov);return}
+ if(cur!==1||!waitingForSettings)return;
+ waitingForSettings=false;
+ var screen=ov,plugin=window.Capacitor?.Plugins?.WirdAdhan;
+ try{
+  if(plugin&&(await plugin.status()).notifications&&ov===screen){
+   localStorage.setItem("wird-native-perm","granted");
+   screen.querySelector('[data-su="enable"]').click();
+  }
+ }catch(e){/* يمكن إعادة المحاولة من نفس الشاشة. */}
+});
+function adhan(){cur=1;waitingForSettings=false;var steps=RD()?RD().steps():[],on=steps[0]&&steps[0].ok;
+ show(dots(1)+'<div class="su-ic">'+IC.adhan+'</div><h1 id="su-adhan-title">الأذان في وقته</h1><p>'+(on?"اختر الصوت والصلوات التي تريد التنبيه لها.":"اختر صوت الأذان، ثم اسمح بالإشعارات عند ظهور طلب الإذن.")+'</p>'+
+  '<div class="su-card">'+action("sound","اختيار صوت المؤذن")+action("prayers","اختيار الصلوات")+'</div><p class="su-msg" role="status"></p>'+
   '<div class="su-foot"><button type="button" class="su-main" data-su="enable">'+(on?"متابعة":"فعّل تنبيهات الأذان")+'</button><button type="button" class="su-link" data-su="later">لاحقًا</button></div>',"su-adhan");
  ov.setAttribute("aria-labelledby","su-adhan-title");
- paintSounds();
+ ov.querySelector('[data-su="sound"]').textContent="صوت الأذان · "+(snd().A[snd().k]?.n||"بدون صوت");
 }
 function paintSounds(){
- if(!ov||cur!==1)return;
+ if(!ov||cur!==4)return;
  var x=snd(),select=ov.querySelector(".su-sel");
  select.replaceChildren();
  select.add(new Option("بدون صوت","none"));
@@ -67,7 +79,7 @@ function ready(){cur=2;
  var screen=ov,rd=RD(),box=screen.querySelector(".su-steps");
  screen.setAttribute("aria-labelledby","su-permissions-title");
  listPaint=function(){
-  var missing=rd.list(box,true);
+  var missing=rd.list(box,true,true);
   box.hidden=!missing;
   screen.querySelector(".su-permissions-done").hidden=!!missing;
   screen.querySelector(".su-main").hidden=!!missing;
@@ -80,25 +92,39 @@ function ready(){cur=2;
  rd.refresh();
 }
 
-function fin(){cur=3;
+function fin(){cur=3;verified=false;
  show(dots(3)+'<div class="su-ic su-okic">'+IC.ok+'</div><h1 id="su-finish-title">وِرد جاهز</h1>'+
   '<dl class="su-card su-summary">'+
-  '<div><dt>المدينة</dt><dd><bdi data-su-summary="city"></bdi></dd></div>'+
-  '<div><dt>تنبيهات الأذان</dt><dd data-su-summary="notifications"></dd></div>'+
-  '<div><dt>صوت الأذان</dt><dd><bdi data-su-summary="sound"></bdi></dd></div>'+
-  '</dl><p class="su-summary-note"></p>'+
+  '<div><dt>المدينة</dt><dd><button class="su-link" data-su="edit-city" aria-label="تغيير المدينة"><bdi data-su-summary="city"></bdi></button></dd></div>'+
+  '<div><dt>تنبيهات الأذان</dt><dd><button class="su-link" data-su="edit-adhan" aria-label="تعديل تنبيهات الأذان"><span data-su-summary="notifications"></span></button></dd></div>'+
+  '<div><dt>صوت الأذان</dt><dd><button class="su-link" data-su="sound" aria-label="تغيير صوت الأذان"><bdi data-su-summary="sound"></bdi></button></dd></div>'+
+  '</dl>'+action('reminders','تذكيرات الأذكار')+action('reading','مظهر القراءة')+'<p class="su-summary-note"></p>'+
   '<div class="su-foot"><button type="button" class="su-main" data-su="end">ابدأ وِردك</button></div>',"su-finish");
  ov.setAttribute("aria-labelledby","su-finish-title");
  paintSummary();
- if(RD()){listPaint=paintSummary;RD().on(listPaint)}
+ if(RD()){
+  listPaint=paintSummary;RD().on(listPaint);
+  verifySchedule(ov);
+ }
+}
+async function verifySchedule(screen){
+ verified=false;paintSummary();
+ try{
+  var rd=RD();await rd.refresh();
+  if(ov!==screen || rd.setupSteps().some(step=>!step.ok))return;
+  var ok=await __wirdPush.sync(true);
+  if(ov===screen)verified=ok===true;
+ }catch(e){if(ov===screen)verified=false}
+ if(ov===screen)paintSummary();
 }
 function paintSummary(){
  if(!ov||cur!==3)return;
  var rd=RD(),steps=rd?rd.steps():[],on=!!(steps[0]&&steps[0].ok);
+ steps=rd?rd.setupSteps():[];
  var pending=on&&steps.some(function(step){return !step.ok});
  var x=snd(),sound=x.S.sound;
  ov.querySelector('[data-su-summary="city"]').textContent=city();
- ov.querySelector('[data-su-summary="notifications"]').textContent=on?(pending?"مفعّلة · أذونات ناقصة":"مفعّلة"):"غير مفعّلة";
+ ov.querySelector('[data-su-summary="notifications"]').textContent=on&&!pending&&verified?"مفعّلة":on||attempted?"الإعداد غير مكتمل":"مؤجّلة";
  ov.querySelector('[data-su-summary="sound"]').textContent=sound&&sound!=="none"?(x.A[sound]?x.A[sound].n:"الصوت المختار غير متاح حاليًا"):"بدون صوت";
  var note=ov.querySelector(".su-summary-note");
  note.textContent=pending?"تقدر تكمّل الأذونات من صفحة الأذان في الإعدادات.":on?"":"تقدر تفعّل التنبيهات لاحقًا من الإعدادات.";
@@ -106,8 +132,62 @@ function paintSummary(){
 }
 window.addEventListener("wird-adhan-sounds",paintSummary);
 
-function go(k){stack.push(cur);if(k===2){/* لو الأذان مش مفعّل أو مافيش ناقص، نعدّي شاشة الخطوات */var L=RD()?RD().steps():[];if(!(L[0]&&L[0].ok)||!RD().missing()){fin();return}}[geo,adhan,ready,fin][k]()}
-function end(){mark();stopPv();stack=[];if(listPaint&&RD())RD().off(listPaint);listPaint=null;ov&&ov.remove();ov=null;R.classList.remove("su-on");if(fromSt){fromSt=false;return}/* اتفتح من الإعدادات: نرجع لها، مش للرئيسية */window.__wirdGo&&__wirdGo("home")}
+function action(key,label){
+ return '<button type="button" class="su-chip" data-su="'+key+'">'+label+'</button>';
+}
+var prayerLabels={fajr:"الفجر",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء"};
+function selectField(label,key,options,value){
+ var field=document.createElement("label"),select=document.createElement("select");
+ select.id="su-"+key;select.className="su-sel";field.textContent=label;
+ Object.entries(options).forEach(([k,v])=>select.add(new Option(v,k)));
+ if(!options[value])select.add(new Option(String(value),value));
+ select.value=value;field.append(select);ov.querySelector(".su-fields").append(field);
+}
+function detail(k){
+ cur=k;var title=["اختيار المؤذن","اختيار الصلوات","طريقة الحساب والعصر","تذكيرات الأذكار","مظهر القراءة"][k-4];
+ var content=k===4?('<div class="su-card su-sound"><label for="su-adhan-sound">صوت الأذان</label><select id="su-adhan-sound" class="su-sel"></select>'+
+  '<button type="button" class="su-chip su-play" data-su="play">'+svg('<path class="su-play-start" d="M8 5v14l11-7z"/><path class="su-play-stop" d="M6 6h12v12H6z"/>')+'<span>استمع</span></button></div>'+
+  '<p class="su-sound-note" hidden>أصوات الأذان غير متاحة حاليًا.</p><p class="su-msg" role="status"></p>'):'<div class="su-card su-fields"></div>';
+ show('<h1>'+title+'</h1>'+content+'<div class="su-foot">'+action("apply","متابعة")+'</div>',"su-detail");
+ ov.querySelector('[data-su="apply"]').className="su-main";
+ if(k===4){paintSounds();return}
+ var S=snd().S;
+ if(k===6){
+  selectField("طريقة الحساب","method",Object.assign({auto:"تلقائي حسب المدينة"},METHOD_NAMES),P.mUser?P.method:"auto");
+  selectField("العصر","asr",{1:"الجمهور",2:"الحنفي"},String(P.asr||1));
+ }else if(k===8){
+  var mode=localStorage.getItem("wird-theme-mode")||"auto";
+  selectField("المظهر","mode",{auto:"تلقائي",device:"حسب الجهاز",light:"نهاري",dark:"ليلي",sepia:"ورقي"},mode==="manual"?(R.classList.contains("dark")?"dark":R.classList.contains("sepia")?"sepia":"light"):mode);
+  selectField("حجم النص","size",{90:"صغير",100:"متوسط",115:"كبير"},String(__wirdLook.get().size));
+ }else{
+  var values=k===5?S.pr:S,labels=k===5?prayerLabels:{morning:"أذكار الصباح",evening:"أذكار المساء"};
+  Object.entries(labels).forEach(([key,label])=>{
+   var row=document.createElement("label"),input=document.createElement("input");
+   input.type="checkbox";input.name=key;input.checked=!!values[key];row.append(input,label);ov.querySelector(".su-fields").append(row);
+  });
+ }
+}
+function applyDetail(){
+ var val=id=>ov.querySelector("#su-"+id).value;
+ if(cur===6){var method=val("method");P.mUser=method==="auto"?0:1;P.method=P.mUser?method:__prayerAutoMethod();P.asr=+val("asr");savePrayer()}
+ if(cur===8){window.__setSetupTheme(val("mode"));__wirdLook.set("size",+val("size"))}
+ if(cur===5||cur===7){
+  var S=snd().S,values=cur===5?S.pr:S;
+  var inputs=Array.from(ov.querySelectorAll("input"));
+  if(cur===5&&!inputs.some(input=>input.checked)){window.toast&&toast("اختر صلاة واحدة على الأقل");return}
+  inputs.forEach(input=>values[input.name]=input.checked);
+  localStorage.setItem("wird-push",JSON.stringify(S));
+  if(S.on)__wirdPush.sync(true).catch(()=>{});
+ }
+ back();
+}
+function go(k){
+ stack.push(cur);
+ if(k>=4){detail(k);return}
+ if(k===2 && (!RD()||!RD().setupSteps().some(step=>!step.ok))){fin();return}
+ [geo,adhan,ready,fin][k]();
+}
+function end(){mark();stopPv();stack=[];if(listPaint&&RD())RD().off(listPaint);listPaint=null;ov&&ov.remove();ov=null;R.classList.remove("su-on");if(fromSt){fromSt=false;return}window.__wirdGo&&__wirdGo("home")}
 var pv=null,fromSt=false;
 function stopPv(){
  if(pv){pv.pause();pv=null}
@@ -116,7 +196,7 @@ function stopPv(){
 }
 
 document.addEventListener("change",function(e){
- if(!ov||!ov.contains(e.target)||!e.target.classList.contains("su-sel"))return;
+ if(!ov||!ov.contains(e.target)||e.target.id!=="su-adhan-sound")return;
  stopPv();
  ov.querySelector(".su-play").disabled=e.target.value==="none";
  ov.querySelector(".su-msg").textContent="";
@@ -131,9 +211,15 @@ document.addEventListener("change",function(e){
  if(S.on)__wirdPush.sync(true).catch(function(){});
 });
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-su]");if(!b||!ov||!ov.contains(b))return;e.preventDefault();var a=b.dataset.su;
- if(a==="back")back();
+ var pages={sound:4,prayers:5,calc:6,reminders:7,reading:8};
+ if(a==="edit-city"){window.__wirdCity&&__wirdCity(()=>fin())}
+ else if(a==="edit-adhan")go(1);
+ else if(pages[a])go(pages[a]);
+ else if(a==="apply")applyDetail();
+ else if(a==="back")back();
  else if(a==="next")go(cur+1);
  else if(a==="city"){window.__wirdCity&&__wirdCity(function(){paintGeo("")})}
+ else if(a==="notification-settings"){waitingForSettings=true;RD().act("notifications")}
  else if(a==="locate"){
   var screen=ov;
   b.disabled=true;
@@ -173,14 +259,20 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
   var unavailable="تعذّر تفعيل التنبيهات. جرّب مرة أخرى أو اضغط «لاحقًا».";
   if(!readyState){msg.textContent=unavailable;return}
   var current=readyState.steps()[0];
-  if(current&&current.ok){go(2);return}
+  attempted=true;
+  if(current&&(current.ok||current.id==="notifications")){readyState.refresh().then(()=>{if(ov===adhanScreen)go(2)});return}
   b.disabled=true;
   msg.textContent="";
   readyState.act("on").then(function(){
    if(ov!==adhanScreen)return;
    b.disabled=false;
    var step=readyState.steps()[0];
-   if(step&&step.ok){go(2);return}
+   if(step&&(step.ok||step.id==="notifications")){go(2);return}
+   if(window.__WIRD_NATIVE&&step&&!step.ok){
+    msg.textContent="لم يتم منح إذن الإشعارات. يمكنك المتابعة لاحقًا أو فتح إعدادات الجهاز.";
+    if(!ov.querySelector('[data-su="notification-settings"]'))msg.insertAdjacentHTML("afterend",action("notification-settings","إعدادات الإشعارات"));
+    return;
+   }
    msg.textContent=(step&&step.block)||"لم يُسمح بالإشعارات. تقدر تفعّلها لاحقًا من الإعدادات.";
   },function(){
    if(ov!==adhanScreen)return;
@@ -198,7 +290,7 @@ window.__suBack=function(){
  back();
  return true;
 };
-window.__openSetup=function(st){fromSt=st===true;stack=[];geo()};
+window.__openSetup=function(st){fromSt=st===true;verified=false;attempted=false;stack=[];geo()};
 /* يظهر مرة واحدة للمستخدم الجديد فقط */
 function first(){var old=false;try{old=!!(localStorage.getItem("wird-onboarded")||localStorage.getItem("wird-history")||localStorage.getItem("wird-prayer"))}catch(e){}
  if(done())return;if(old){mark();return}setTimeout(geo,600)}
