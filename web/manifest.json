@@ -1,6 +1,50 @@
 {
  "files": [
   {
+   "name": "art/sidebar-prayer.png",
+   "type": "image/png"
+  },
+  {
+   "name": "art/sidebar-qibla.png",
+   "type": "image/png"
+  },
+  {
+   "name": "art/sidebar-hijri.png",
+   "type": "image/png"
+  },
+  {
+   "name": "art/sidebar-hajj.png",
+   "type": "image/png"
+  },
+  {
+   "name": "art/sidebar-names.png",
+   "type": "image/png"
+  },
+  {
+   "name": "art/sidebar-hadith.png",
+   "type": "image/png"
+  },
+  {
+   "name": "art/sidebar-library.png",
+   "type": "image/png"
+  },
+  {
+   "name": "art/sidebar-mushaf.png",
+   "type": "image/png"
+  },
+  {
+   "name": "art/sidebar-tasbih.png",
+   "type": "image/png"
+  },
+  {
+   "name": "art/sidebar-adhan.png",
+   "type": "image/png"
+  },
+  {
+   "name": "art/sidebar-tools.png",
+   "type": "image/png"
+  },
+  {
    "name": "manifest.webmanifest",
    "type": "application/manifest+json"
   },

@@ -12,7 +12,12 @@ function ensure(e){
   e.acts.addEventListener("click",function(){e.f.classList.remove("f-acts-open");d.setAttribute("aria-expanded","false")})}}
 /* «طويل» يتقاس دايمًا على ارتفاع المسرح في الوضع العادي (والأزرار ظاهرة)؛ لأن f-long بيخفي الأزرار فالمسرح بيكبر،
    ولو اتقاس بعدها النص يبان قصير فيتشال الكلاس وترجع الأزرار — حلقة كانت بترعش الشاشة كل فريم */
-function paint(e){var st=e.st,lg=e.f.classList.contains("f-long");if(!lg||!e.f._h0)e.f._h0=st.clientHeight;
+/* لما الذكر أو حجم الخط يتغيّر نرجع للوضع العادي ونقيس من جديد؛ من غير كده «طويل» كان بيفضل ثابت بعد أول ذكر طويل
+   (المسرح في وضع «طويل» أكبر فبيبان أي ذكر قصير أطول من المقاس القديم) فالأزرار تفضل مخفية و«⋯» ظاهر على أذكار قصيرة */
+function sig(st){var t=st.querySelector("#fText");return st.textContent.length+"|"+(t?getComputedStyle(t).fontSize:"")}
+function paint(e){var st=e.st,lg=e.f.classList.contains("f-long"),sg=sig(st);
+ if(sg!==e.f._sg){e.f._sg=sg;e.f._h0=0;st.scrollTop=0;if(lg){e.f.classList.remove("f-long");lg=false}}
+ if(!lg||!e.f._h0)e.f._h0=st.clientHeight;
  var over=st.scrollHeight-e.f._h0>4,top=st.scrollTop>4,end=st.scrollTop+st.clientHeight>=st.scrollHeight-4;
  e.f.classList.toggle("f-long",over);st.classList.toggle("f-fade-t",over&&top);st.classList.toggle("f-fade-b",over&&!end);e.f.classList.toggle("f-has-more",over&&!end)}
 function run(){q=0;var e=els();if(!e||!e.st||!e.acts)return;ensure(e);paint(e)}

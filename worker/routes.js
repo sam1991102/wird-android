@@ -209,6 +209,7 @@ function appHtml(origin,o){let html=FILES["index.html"][1].split(OLD_ORIGIN).joi
   if(o.ld)html=html.replace('</head>',ld(o.ld)+'</head>');
   /* عنوان رئيسي واحد بس: لو الصفحة ليها عنوانها (seo أو صفحة قسم)، العنوان العام المخفي بيبقى فقرة */
   if((html.match(/<h1[\s>]/g)||[]).length>1)html=html.replace(/<h1 id="pageH1"([^>]*)>([\s\S]*?)<\/h1>/,'<p id="pageH1"$1>$2</p>');
+  if((html.match(/<h1[\s>]/g)||[]).length>1)html=html.replace(/<h1 id="prayerPageTitle"([^>]*)>([\s\S]*?)<\/h1>/,'<h2 id="prayerPageTitle"$1>$2</h2>');
   const boot={slugs:CAT_SLUG,views:VIEW_PATH,...(o.cat?{cat:o.cat}:{}),...(o.boot||{})};
   return html.replace('</head>','<script>window.__wirdBoot='+JSON.stringify(boot).replace(/</g,"\\u003c")+'</script></head>')}
 async function appRoute(dp,origin,ctx,assets){
@@ -251,7 +252,7 @@ async function surahText(i,ctx,assets,origin){const key=new Request("https://wir
   try{const r=await fetch("https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number="+(i+1),{headers:{accept:"application/json"}});
     if(r.ok){const j=await r.json(),vs=(j.verses||[]).map(v=>v.text_uthmani.trim());if(vs.length===SUR_C[i]){try{ctx&&ctx.waitUntil(caches.default.put(key,new Response(JSON.stringify(vs),{headers:{"cache-control":"public, max-age=2592000","content-type":"application/json"}})))}catch(e){}return vs}}}catch(e){}
   return null}
-function sitemap(origin){const day=new Date().toISOString().slice(0,10),u=(path,pr)=>"<url><loc>"+origin+enc(path)+"</loc><lastmod>"+day+"</lastmod>"+(pr?"<priority>"+pr+"</priority>":"")+"</url>";
+function sitemap(origin){const day=CHANGELOG[0][0],u=(path,pr)=>"<url><loc>"+origin+enc(path)+"</loc><lastmod>"+day+"</lastmod>"+(pr?"<priority>"+pr+"</priority>":"")+"</url>";
  const pages=["/","/download","/en","/الأذكار","/الإذاعة","/"+QROOT,"/"+ART_ROOT,...ARTS.map(a=>"/"+ART_ROOT+"/"+a.slug),...SUR_N.map((n,i)=>"/"+surSlug(i)),"/التقويم-الهجري","/اتجاه-القبلة","/عداد-التسبيح","/ما-الجديد","/about.html","/privacy.html","/contact.html"].map(x=>u(x,x==="/"?"1.0":"0.6"));
  const cats=Object.keys(ROUTES).filter(k=>ADHKAR.some(x=>x.cat===k)).map(k=>u(catPath(k),"0.9"));
  const dk=ADHKAR.filter(d=>ROUTES[d.cat]).map(d=>u(dPath(d),"0.7"));

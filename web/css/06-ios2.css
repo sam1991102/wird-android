@@ -1,22 +1,6 @@
 
 /*ios2*/
-.dr2 .dr-p{background:var(--bg)!important;color:var(--ink)!important}
-.dr2 .dr-top,.dr2 .dr-np,.dr2 .dr-search{margin-inline:var(--s12)!important}
-.dr2 .dr-np{background:var(--paper)!important;color:var(--ink)!important;border:0!important;border-radius:var(--rd-s)!important}
-.dr2 .dr-np b{color:var(--primary)!important}
-.dr2 .dr-search{background:var(--line-2)!important;border:0!important;border-radius:var(--rd-s)!important;color:var(--muted)!important}
-.dr2 .dr-g{flex:none!important;height:auto!important;max-height:none!important;background:var(--paper)!important;border-radius:var(--rd-s)!important;overflow:hidden;margin:0 var(--s12)!important;padding:0!important;display:block!important}
-.dr2 .dr-sep{height:22px!important;background:none!important;border:0!important;margin:0!important}
-.dr2 .dr-p .dr-i2{flex:none!important;display:flex!important;align-items:center;gap:var(--s12);width:100%;min-height:46px;padding:0 var(--s12)!important;margin:0!important;border-radius:0!important;background:none!important;color:var(--ink)!important;font-size:var(--t-base)}
-.dr2 .dr-p .dr-i2+.dr-i2{border-top:.5px solid var(--line)!important}
-.dr2 .dr-p .dr-i2.on{background:var(--paper-2)!important}
-.dr2 .dr-p .dr-i2.on .dr-l{color:var(--ink)!important;font-weight:600}
-.dr2 .dr-p .dr-i2.on::before{display:none!important}
-.dr2 .dr-p .dr-i2::after{content:"‹";margin-inline-start:auto;color:var(--muted);font-size:var(--t-lg)}
-.dr2 .dr-p .dr-i2 .dr-ic{flex:none;width:29px!important;height:29px!important;border-radius:var(--rd-xs)!important;background:var(--c,#8E8E93)!important;display:flex!important;align-items:center;justify-content:center;color:var(--on-dark)!important}
-.dr2 .dr-p .dr-i2 .dr-ic svg{stroke:var(--on-dark)!important;color:var(--on-dark)!important;width:18px!important;height:18px!important}
-.dr2 .dr-i2[data-n=home]{--c:#007AFF}.dr2 .dr-i2[data-n=library]{--c:#FF9500}.dr2 .dr-i2[data-n=mushaf]{--c:#34C759}.dr2 .dr-i2[data-n=tasbih]{--c:#AF52DE}.dr2 .dr-i2[data-n=prayer]{--c:#5856D6}.dr2 .dr-i2[data-n=qibla]{--c:#30B0C7}.dr2 .dr-i2[data-n=hijri]{--c:#FF3B30}.dr2 .dr-i2[data-n=alarm]{--c:#FF9F0A}.dr2 .dr-i2[data-n=khatma]{--c:#00C7BE}.dr2 .dr-i2[data-n=bm]{--c:#FFCC00}.dr2 .dr-i2[data-n=tools]{--c:#8E8E93}.dr2 .dr-i2[data-n=kids]{--c:#FF2D55}.dr2 .dr-i2[data-n=learn]{--c:#5AC8FA}.dr2 .dr-i2[data-n=hadith]{--c:#A2845E}.dr2 .dr-i2[data-n=hajj]{--c:#64D2FF}.dr2 .dr-i2[data-n=ruqya]{--c:#32D74B}.dr2 .dr-i2[data-n=names]{--c:#BF5AF2}.dr2 .dr-i2[data-n=adhan]{--c:#FF3B30}.dr2 .dr-i2[data-n=set]{--c:#8E8E93}.dr2 .dr-i2[data-n=update]{--c:#0A84FF}.dr2 .dr-i2[data-n=install]{--c:#34C759}.dr2 .dr-i2[data-n=share]{--c:#FF9500}.dr2 .dr-i2[data-n=radio]{--c:#FF375F}.dr2 .dr-i2[data-n=search]{--c:#8E8E93}
-.dr-x{border-color:var(--line)!important;color:var(--muted)!important;background:var(--paper)!important}
+
 /* شريط سفلي بنمط iOS: أيقونات أحادية اللون، والنشط بلون التطبيق */
 .bottom-nav.nav5{display:flex!important;align-items:stretch;height:auto!important;min-height:58px;padding:6px 4px calc(4px + var(--safe-b,0px))!important;gap:0!important}
 .bottom-nav.nav5>a,.bottom-nav.nav5>.nv-x{flex:1 1 0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:var(--s4);min-width:0;height:auto;margin:0;padding:var(--s2) 0;background:none;border:0;box-shadow:none;color:var(--muted)!important;font:inherit;font-size:var(--t-2xs)!important;text-decoration:none;cursor:pointer;transform:none;position:static!important}
@@ -31,15 +15,13 @@ html:not(.nav-off){scroll-padding-bottom:calc(var(--nav-h,64px) + var(--s8))}
 html:not(.nav-off) #nextDaily.daily-action-obscured{opacity:0;pointer-events:none;transition:none}
 html:not(.nav-off) .wp-page,html:not(.nav-off) .st,html:not(.nav-off) .wd-sheet:not(.dr2),html:not(.nav-off) .focus{bottom:var(--nav-h,64px)!important}
 html:not(.nav-off) .wp-page,html:not(.nav-off) .st{height:auto!important;max-height:none}
-.wd-sheet.dr2{z-index:2147483300!important}
+
 }
-html:not(.dark) .dr2 .wd-x,html:not(.dark) .dr2 [data-x]{color:var(--ink)!important;background:var(--paper)!important;border:.5px solid var(--line)!important}
-html:not(.dark) .dr2 .wd-x svg,html:not(.dark) .dr2 [data-x] svg{stroke:currentColor!important}
-html:not(.dark) .dr2 .dr-np small,html:not(.dark) .dr2 .dr-brand small,html:not(.dark) .dr2 .dr-ft,html:not(.dark) .dr2 .dr-ft a,html:not(.dark) .dr2 .dr-ver{color:color-mix(in srgb,var(--ink) 60%,transparent)!important}
+
 html .bottom-nav.nav5,html.ios .bottom-nav.nav5,html.ios.dark .bottom-nav.nav5,html.ios.sepia .bottom-nav.nav5,html.sepia .bottom-nav.nav5,html.dark .bottom-nav.nav5{background:var(--paper)!important}
 html.ios .topbar .icon-btn{color:var(--primary)!important;background:transparent!important;border-color:transparent!important}
 html.ios .topbar .icon-btn svg{stroke:currentColor!important;color:currentColor!important}
-html:not(.dark):not(.ios) .dr2 .dr-brand img{filter:brightness(.72) saturate(1.4)}
+
 .wp-page.in{transform:none!important}
 #skyCard .sk-wd{display:inline-block;line-height:1.35;padding-top:.8em/* أساس ثابت يكفي حروف الديواني العالية لوحده؛ 31-sky.js بيزوّد بس لو احتاج */}
 .sh-page .st-sec .st-row,.sh-page .st-sec .st-note,.sh-page .st-sec>p{padding-left:var(--s16)!important;padding-right:var(--s16)!important;box-sizing:border-box}
@@ -105,8 +87,6 @@ html[data-view]:not([data-view="home"]) #ayCard,html[data-view]:not([data-view="
 #skyCard{overflow:hidden}
 /* شريط «الصلاة القادمة» يظهر فورًا بدون حركة تزق الصفحة */
 .topbar,.topbar *{transition:none!important;animation:none!important}
-
-
 
 #ayCard>*:not(.ay-tabs){padding-inline:0;max-width:none;width:auto!important}
 /* مع فتح الإعدادات: شريط «الصلاة القادمة» يختفي في نفس اللحظة فلا يتحرك شيء بعدها */

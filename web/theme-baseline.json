@@ -3,7 +3,7 @@
   "color": 0,
   "font": 10,
   "radius": 0,
-  "space": 17,
+  "space": 16,
   "family": 1,
   "chip": 0
  },
@@ -160,6 +160,54 @@
   "chip": 0
  },
  "21-mushaf-home.css": {
+  "color": 0,
+  "font": 0,
+  "radius": 0,
+  "space": 0,
+  "family": 0,
+  "chip": 0
+ },
+ "23-motion.css": {
+  "color": 0,
+  "font": 0,
+  "radius": 0,
+  "space": 0,
+  "family": 0,
+  "chip": 0
+ },
+ "24-sage.css": {
+  "color": 0,
+  "font": 0,
+  "radius": 0,
+  "space": 0,
+  "family": 0,
+  "chip": 0
+ },
+ "25-look.css": {
+  "color": 0,
+  "font": 0,
+  "radius": 0,
+  "space": 0,
+  "family": 0,
+  "chip": 0
+ },
+ "26-desktop.css": {
+  "color": 0,
+  "font": 0,
+  "radius": 0,
+  "space": 0,
+  "family": 0,
+  "chip": 0
+ },
+ "27-home-daily.css": {
+  "color": 0,
+  "font": 0,
+  "radius": 0,
+  "space": 0,
+  "family": 0,
+  "chip": 0
+ },
+ "28-sidebar.css": {
   "color": 0,
   "font": 0,
   "radius": 0,

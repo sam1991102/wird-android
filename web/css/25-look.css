@@ -51,7 +51,7 @@ html.ink-strong:not(.dark){--ink:#111514;--ink-2:#2b3230;--muted:#5d6462}
 html.rd-sharp{--rd-s:6px;--rd-m:8px;--rd-l:10px;--rd-xl:12px}
 html.rd-round{--rd-l:20px;--rd-xl:24px;--w-control-radius:var(--rd-pill)}
 html.rd-round :is(.card,.cat-card,.tile,.kd-tile,.qk,.wp-card,.st-sec,.rd-grp,.mine-tile,.l2-shb,.dhikr-card,.lk-g){border-radius:var(--rd-xl)!important}
-html.rd-round :is(.btn,.chip,.da-go,.qk-go,input[type="search"],.search,.dr-search){border-radius:var(--rd-pill)!important}
+html.rd-round :is(.btn,.chip,.da-go,.qk-go,input[type="search"],.search){border-radius:var(--rd-pill)!important}
 html.rd-sharp :is(.card,.cat-card,.tile,.kd-tile,.qk,.wp-card,.st-sec,.rd-grp,.mine-tile,.l2-shb,.dhikr-card,.lk-g){border-radius:var(--rd-l)!important}
 /* ظل البطاقات وإطارها */
 html.sh-none{--sh-1:none}
@@ -181,6 +181,8 @@ html.rd-round :is(.lk-lv-btn,.lk-lv-chip){border-radius:var(--rd-pill)}
 
 /* جوه التطبيق المتثبت: مفيش زرار تثبيت ولا روابط الموقع (ui/core/48-app-shell.js) */
 html.is-app :is(#installBtn,.footer){display:none!important}
+/* التطبيق المثبت من غير فوتر: الفوتر كان هو اللي بيسيب مسافة تحت آخر كارت، فنسيب مسافة بطول الشريط السفلي عشان الكارت ما يختفيش وراه */
+html.is-app:not(.nav-off)[data-view="home"] #main{padding-bottom:calc(var(--nav-h,64px) + var(--s24))}
 
 /* رسومات مائية (المظهر ← الألوان ← رسومات مائية؛ مفعّلة في نمط «عصري»). مولّدة بـ Canva لوِرد وخلفيتها اتشالت (site/art/*.webp)، زينة بس: مش بتتداس ومش بتغطي الكلام */
 html.art-wc :is(#ratbCard,#ayCard,#surahDay,#webWelcome,.ayah-day .dy-card){position:relative;overflow:hidden;isolation:isolate}

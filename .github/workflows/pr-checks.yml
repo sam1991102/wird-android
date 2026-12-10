@@ -44,3 +44,35 @@ jobs:
         run: node tools/prayer-polar-check.mjs
       - name: Check admin panel CSP and password handling
         run: node tools/admin-panel-check.mjs
+      - name: Check main menu sections
+        run: node tools/menu-sections-check.mjs
+
+  focus-layout:
+    name: Dhikr reader layout on all screen sizes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+      - name: Install
+        run: npm ci --ignore-scripts
+      - name: Install Playwright core (no browser download, uses the runner's Chrome)
+        run: npm install --no-save --ignore-scripts playwright-core@1.65.2
+      - name: Build web files
+        run: npm test
+      - name: Check dhikr reader layout
+        run: node tools/focus-layout-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check installed-app page bottom spacing
+        run: node tools/standalone-pad-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check settings tab and setup wizard navigation
+        run: node tools/settings-nav-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome

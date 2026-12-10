@@ -16,7 +16,6 @@ html.ios .btn-primary>span[aria-hidden]{background:color-mix(in srgb,var(--on-da
 
 html.ios .btn-ghost{background:var(--paper-2)!important;color:var(--primary)!important}
 
-
 html.ios .dy-card,html.ios .daily-card,html.ios .stat,html.ios #quranCard,html.ios #kidsTile,html.ios #nextd{border:0!important;box-shadow:none!important;border-radius:var(--rd-m)!important}
 html.ios .bottom-nav{background:rgba(249,249,249,.86)!important;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border-top:.5px solid var(--line)!important;box-shadow:none!important}
 html.ios.dark .bottom-nav{background:rgba(22,22,24,.86)!important}
@@ -41,8 +40,7 @@ html.ios .st-row [data-seg]:not([aria-checked=true]){background:transparent!impo
 html.ios .sh-list,html.ios .nt-card,html.ios .rd-grp{border:0!important;border-radius:var(--rd-s)!important}
 html.ios .sh-g h2,html.ios .rd-h{font-weight:400!important;text-transform:none;font-size:var(--t-sm)!important;color:var(--muted)!important}
 html.ios button,html.ios a{-webkit-tap-highlight-color:transparent}
-html.ios .sh-row:active,html.ios .rd-card:active,html.ios .dr-i2:active{background:var(--line-2)!important}
-html.ios .dr2 .wd-x,html.ios .dr2 [data-x]{color:var(--ink)!important;background:var(--paper)!important;border:.5px solid var(--line)!important}
+html.ios .sh-row:active,html.ios .rd-card:active{background:var(--line-2)!important}
 
 html.ios .m-sepia{display:none!important}
 html.ios.dark #phraseChips button.active,html.ios.dark #targetSeg button.active{background:var(--primary)!important;color:var(--on-primary)!important}

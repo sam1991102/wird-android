@@ -134,10 +134,10 @@ function actionIcon(name,cls){
  return '<svg class="w-action-icon w-action-'+name+(cls?" "+cls:"")+(artwork&&cls!=="w-top-action"&&!pageAction?" w-has-duotone":"")+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+actionPaths[name]+artwork+'</svg>';
 }
 var actionSlots={
- search:'#searchBtn, .dr-search, .l2-s, .mh-find, #mushafView [data-a=find], .search:has(>#searchInput)>span, #emptyState>span',
+ search:'#searchBtn, .l2-s, .mh-find, #mushafView [data-a=find], .search:has(>#searchInput)>span, #emptyState>span',
  menu:'#menuBtn',
  back:'.wp-back, .su-back, .sb-back>span, .lib-back, .kd-up, button:is([aria-label="رجوع"],[aria-label="الرجوع"]):not(.sb-back)',
- close:'.wd-x, .cp-x, .dr-x, .lp-x, .ww-x, .upd-x, #fClose, #clearSearch, button:is([aria-label="إغلاق"],[aria-label="إغلاق النافذة"])',
+ close:'.wd-x, .cp-x, .sb-x, .lp-x, .ww-x, .upd-x, #fClose, #clearSearch, button:is([aria-label="إغلاق"],[aria-label="إغلاق النافذة"])',
  play:'#focusCatBtn, .rd-pl, button[data-ad="play"]',
  stop:'.rd-bp, button[data-ad="stop"]',
  save:'#saveDaily, button.favorite-button, button.rd-fav, #fActs [data-a=fav], #mushafView .mh-ic[data-a=bm], button[aria-label="حفظ"]',
@@ -289,21 +289,24 @@ function drawFeatureIcons(){
   paintFeatureIcon(host,"forward",":scope > svg:last-child");
  });
 }
-function drawDrawerIcons(){
- document.querySelectorAll(".dr2 .dr-i2[data-n]").forEach(function(button){
-  var key=button.dataset.n,host=button.querySelector(".dr-ic");
-  if(!host||host.dataset.ph===key)return;
-  host.innerHTML=solidNavIcon(key);
-  host.dataset.ph=key;
- });
-}
+// Drawn for the six Wird tabs on the same 24-unit grid.
+const wirdTabPaths={
+ home:'<path d="M3 11 12 4l9 7v8a1 1 0 0 1-1 1h-5v-4a3 3 0 0 0-6 0v4H4a1 1 0 0 1-1-1z"/>',
+ library:'<path d="M5 5h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/><path d="M8 9h8M8 12h5"/>',
+ mushaf:'<path d="M12 7c-2.7-2.2-6-2.6-9-1.5v10c3-1.1 6-.6 9 1.5 3-2.1 6-2.6 9-1.5v-10c-3-1.1-6.3-.7-9 1.5v10"/><path d="m6 19 6 2 6-2"/>',
+ radio:'<rect x="3" y="8" width="18" height="12" rx="3"/><path d="m6 8 11-4m0 8h1m-1 4h1"/><circle cx="9.5" cy="14" r="2.5"/>',
+ prayer:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4m8-4v4M4 9h16m-9 4h5m-5 3.5h5M8 13h.01m-.01 3.5h.01"/>',
+ settings:'<path d="M4 6h7m4 0h5M4 12h2m4 0h10M4 18h9m4 0h3"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="15" cy="18" r="2"/>'
+};
 function draw(){
- drawDrawerIcons();
  document.querySelectorAll(".bottom-nav.nav5 .nv-radio .ni").forEach(function(ic){if(ic.dataset.ph||!F.radio)return;var on=ic.parentNode.classList.contains("rd-on");ic.innerHTML=svg(on&&M()!=="w"?F.radio:(shape("radio")||F.radio));ic.dataset.ph=1});
  document.querySelectorAll(".bottom-nav.nav5>[data-tab]").forEach(function(a){
-  var k=a.dataset.tab,ni=a.querySelector(".ni"),mode=M(),version=k+(mode||"r");
+  var k=a.dataset.tab,ni=a.querySelector(".ni"),mode=M(),paths=wirdTabPaths[k];
+  var version=k+(mode||"r");
   if(!ni||ni.dataset.ph===version)return;
-  var markup=mode==="w"?solidNavIcon(k):svg(shape(k));
+  var markup=mode==="w"&&paths
+   ?'<svg class="w-tab-outline" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+paths+'</svg>'
+   :svg(shape(k));
   if(!markup)return;
   ni.innerHTML=markup;ni.dataset.ph=version;
  });
@@ -314,14 +317,14 @@ function draw(){
 __wOnDom(draw);__wOnView(draw);
 var pressMotion=new WeakMap();
 var playbackPress=[actionSlots.play,actionSlots.stop,".su-play,.nt-play,.mp .r-play"].join(",");
-var compactPress=[".dr2 .dr-i2[data-n],.sh-hub button.sh-row,#searchBtn,#menuBtn,.sb-back",
+var compactPress=[".sh-hub button.sh-row,#searchBtn,#menuBtn,.sb-back",
  actionSlots.back,actionSlots.close,actionSlots.previous,actionSlots.next,playbackPress].join(",");
 var pressTargets=[compactPress,actionSlots.copy,actionSlots.share].join(",");
 document.addEventListener("click",function(e){
  var button=e.target.closest&&e.target.closest(pressTargets);
  if(!button||button.matches(":disabled,[aria-disabled=true]")||!window.__wMotionEnabled())return;
  var isCompact=button.matches(compactPress);
- var icon=button.querySelector(isCompact?":scope>svg,.dr-ic>svg,.nt-ic>svg,.w-action-back,.w-action-close":".w-action-copy,.w-action-share");
+ var icon=button.querySelector(isCompact?":scope>svg,.nt-ic>svg,.w-action-back,.w-action-close":".w-action-copy,.w-action-share");
  if(!icon||!icon.animate)return;
  var movement=isCompact?"translateY(1px) scale(.84)":
   icon.classList.contains("w-action-copy")?"translateY(1px) scale(.86)":"translateY(-2px) scale(1.13)";
@@ -360,7 +363,7 @@ document.addEventListener("click",function(e){
 /* لأي مكان تاني بيرسم أيقونات بنفسه (بلاطات المكتبة في ui/25-polish.js): أيقونة وِرد لو الشكل المختار «وِرد» */
 window.__wirdIcon=function(k){return M()==="w"?wirdIcon(k)||null:null};
 window.__iconsRedraw=function(){
- document.querySelectorAll(".dr2 .dr-ic,.dr2 .dr-search,.l2-shb,.bottom-nav.nav5 .ni").forEach(function(e){delete e.dataset.ph});
+ document.querySelectorAll(".l2-shb,.bottom-nav.nav5 .ni").forEach(function(e){delete e.dataset.ph});
  draw();
 };
 /* حالة أيقونات الشريط السفلي (صفحة مفتوحة/راديو شغّال) بتتغيّر بالـclass: مراقب على الشريط بس مش الصفحة كلها */
