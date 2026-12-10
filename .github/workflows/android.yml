@@ -107,6 +107,7 @@ jobs:
         with:
           tag_name: v${{ env.REL }}-b${{ github.run_number }}
           name: وِرد — إصدار ${{ env.REL }}
+          # كسر توافق يتطلب تحديثًا: أضف إلى ملف ملاحظات الإصدار سطرًا مستقلًا wird-min-app-code: <VERSION_CODE>.
           body_path: .github/release-notes/r${{ env.REL }}.md
           make_latest: true
           files: out/*
