@@ -2,7 +2,7 @@
 /*radio*/(function(){
 var ST=[
  {id:"makkah",native:"https://stream.radiojar.com/4wqre23fytzuv",name:"إذاعة القرآن الكريم — مكة المكرمة",sub:"بث مباشر من مكة المكرمة",flag:"🕋",g:0,u:["/api/radio/makkah","https://edge.mixlr.com/channel/rwumx"]},
- {id:"cairo",native:"https://stream.radiojar.com/8s5u5tpdtwzuv",name:"إذاعة القرآن الكريم من القاهرة",sub:"مصر — بث مباشر",flag:"🇪🇬",g:0,u:["/api/radio/cairo"]},
+ {id:"cairo",native:"https://stream.radiojar.com/8s5u5tpdtwzuv",nativeFallback:["https://stream.radiojar.com/8s5u5tpdtwzuv","https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8","/api/radio/cairo","https://stream.zeno.fm/tv0x28xvyc9uv"],name:"إذاعة القرآن الكريم من القاهرة",sub:"مصر — بث مباشر",flag:"🇪🇬",g:0,u:["/api/radio/cairo"]},
  {id:"saudi",name:"إذاعة القرآن الكريم السعودية",sub:"هيئة الإذاعة والتلفزيون · الرياض",flag:"🇸🇦",g:0,u:["https://stream.radiojar.com/0tpy1h0kxtzuv"]},
  {id:"minsh",name:"محمد صديق المنشاوي",sub:"مرتّل",flag:"🎙️",g:1,u:["https://backup.qurango.net/radio/mohammed_siddiq_alminshawi"]},
  {id:"minshm",name:"محمد صديق المنشاوي",sub:"مجوّد",flag:"🎙️",g:1,u:["https://backup.qurango.net/radio/mohammed_siddiq_alminshawi_mojawwad"]},
@@ -24,14 +24,15 @@ if(window.__BgAudio)ST.forEach(function(station){if(station.native)station.u.uns
 var GN=["بث مباشر","القرّاء","السيرة والقصص"];
 var FK="wird-radio-fav";function favs(){try{return JSON.parse(localStorage.getItem(FK)||"[]")}catch(e){return[]}}function togFav(id){var f=favs(),i=f.indexOf(id);i<0?f.push(id):f.splice(i,1);try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}}
 var A=null,cur=null,ui=0,tries=0,retryT=0,sleepT=null,sleepAt=0,state="idle";
+function sources(s){return window.__BgAudio&&s.nativeFallback?s.nativeFallback:s.u}
 function st(id){return ST.filter(function(s){return s.id===id})[0]}
 function toastx(m){try{toast(m)}catch(e){}}
 function play(id){var s=st(id);if(!s)return;if(cur===id&&A&&!A.paused){stop();return}
  stopAudio();cur=id;ui=0;tries=0;start();}
 function start(){var s=st(cur);if(!A){A=new (window.__BgAudio||Audio)();A.addEventListener("playing",function(){state="live";tries=0;clearTimeout(A._w);render()});A.addEventListener("waiting",function(){if(state!=="live")return;state="buf";render();clearTimeout(A._w);A._w=setTimeout(function(){if(state==="buf")retry()},20000)});A.addEventListener("error",retry);A.preload="auto"}
- state="load";render();var source=s.u[ui],url=new URL(source,location.origin);if(source!==s.native)url.searchParams.set("t",String(Date.now()));A.src=url.href;A.play().catch(function(){if(A.src===url.href)retry()});
+ state="load";render();var source=sources(s)[ui],url=new URL(source,location.origin);if(source.indexOf("/api/")===0)url.searchParams.set("t",String(Date.now()));A.src=url.href;A.play().catch(function(){if(A.src===url.href)retry()});
  if("mediaSession" in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:"وِرد — بث مباشر",artwork:[{src:"/icon-512.png",sizes:"512x512",type:"image/png"}]});navigator.mediaSession.setActionHandler("pause",stop);navigator.mediaSession.setActionHandler("stop",stop);navigator.mediaSession.setActionHandler("play",function(){start()})}catch(e){}}
-function retry(){if(state==="idle"||!cur||retryT)return;var id=cur,s=st(id);tries++;if(tries>6){state="err";render();toastx("تعذّر الاتصال بالبث، حاول لاحقًا");return}ui=(ui+1)%s.u.length;retryT=setTimeout(function(){retryT=0;if(state!=="idle"&&cur===id)start()},1500)}
+function retry(){if(state==="idle"||!cur||retryT)return;var id=cur,s=st(id),list=sources(s),max=window.__BgAudio&&s.nativeFallback?list.length:7;tries++;if(tries>=max){state="err";render();toastx("تعذّر الاتصال بالبث، حاول لاحقًا");return}ui=(ui+1)%list.length;retryT=setTimeout(function(){retryT=0;if(state!=="idle"&&cur===id)start()},1500)}
 function stopAudio(){clearTimeout(retryT);retryT=0;if(A){clearTimeout(A._w);try{A.pause();A.removeAttribute("src");A.load()}catch(e){}}}
 function stop(){stopAudio();state="idle";cur=null;setSleep(0);render()}
 function setSleep(m){clearTimeout(sleepT);sleepAt=0;if(m>0){sleepAt=Date.now()+m*60000;sleepT=setTimeout(function(){stop();toastx("توقفت الإذاعة (مؤقت النوم)")},m*60000)}render()}
