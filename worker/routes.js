@@ -82,7 +82,7 @@ function qibla(la,lo){const r=Math.PI/180,K=[21.4225,39.8262],dl=(K[1]-lo)*r,y=M
    كل الصفحات بنفس القالب: siteShell (شريط علوي + تذييل) وملف /site.css. */
 const NAV=[["/","الرئيسية"],["/الأذكار","الأذكار"],["/القرآن-الكريم","القرآن"],["/"+PRAY_ROOT,"المواقيت"],["/اتجاه-القبلة","القبلة"],["/التقويم-الهجري","التقويم الهجري"],["/عداد-التسبيح","السبحة"]];
 const APK_URL="https://github.com/sam1991102/wird-android/releases/latest/download/wird.apk";
-function siteShell(o){const cur=o.path||"";
+function siteShell(o){const cur=o.path||"",download=o.lang==="en"?"Download the app":"نزّل التطبيق";
  return `<!doctype html><html lang="${o.lang||"ar"}" dir="${o.lang==="en"?"ltr":"rtl"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(o.title)}</title><meta name="description" content="${esc(o.desc)}"><link rel="canonical" href="${o.url}">${o.alt||""}
 <meta property="og:type" content="${o.ogType||"website"}"><meta property="og:site_name" content="وِرد"><meta property="og:locale" content="ar_AR"><meta property="og:title" content="${esc(o.ogTitle||o.title)}"><meta property="og:description" content="${esc(o.desc)}"><meta property="og:url" content="${o.url}"><meta property="og:image" content="${o.img||o.origin+"/landing/home.jpg"}">${o.img?'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">':""}
@@ -92,14 +92,14 @@ ${(o.ld||[]).concat([{"@context":"https://schema.org","@type":"WebSite","name":"
 </head><body><a class="skip" href="#main">تخطّى للمحتوى</a>
 <header class="sh" id="sh"><div class="w"><a class="sh-logo" href="/" aria-label="وِرد، الرئيسية">وِرْد</a>
 <nav class="sh-nav" id="shNav" aria-label="أقسام الموقع">${NAV.map(n=>`<a href="${enc(n[0])}"${n[0]===cur?' aria-current="page"':""}>${n[1]}</a>`).join("")}<a class="sh-m" href="/">افتح وِرد</a></nav>
-<div class="sh-cta"><a class="b b-line" href="/">افتح وِرد</a><a class="b b-gold" href="/download">نزّل التطبيق</a></div>
+<div class="sh-cta"><a class="b b-line" href="/">افتح وِرد</a><a class="b b-gold" href="/download">${download}</a></div>
 <button class="sh-menu" type="button" aria-expanded="false" aria-controls="shNav" aria-label="القائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
 <main id="main">${o.body}</main>
 <footer class="sf"><div class="w">
 <div><a class="sh-logo" href="/">وِرْد</a><p>أذكار المسلم اليومية من القرآن والسنة، ومواقيت الصلاة، والمصحف. مجاني ومن غير إعلانات، ويعمل دون إنترنت.</p></div>
 <div><h4>الأذكار</h4><ul>${["morning","evening","sleep","prayer","wake","travel"].map(k=>`<li><a href="${enc(catPath(k))}">${TITLE[k]}</a></li>`).join("")}</ul></div>
 <div><h4>المواقيت</h4><ul>${P_CITIES.slice(0,6).map(c=>`<li><a href="${enc("/"+PRAY_ROOT+"/"+citySlug(c))}">مواقيت ${esc(c[1])}</a></li>`).join("")}</ul></div>
-<div><h4>وِرد</h4><ul><li><a href="/download">نزّل التطبيق</a></li><li><a href="${enc("/ما-الجديد")}">ما الجديد</a></li><li><a href="/about.html">عن وِرد</a></li><li><a href="/privacy.html">الخصوصية</a></li><li><a href="/contact.html">تواصل معنا</a></li></ul></div>
+<div><h4>وِرد</h4><ul><li><a href="/download">${download}</a></li><li><a href="${enc("/ما-الجديد")}">ما الجديد</a></li><li><a href="/about.html">عن وِرد</a></li><li><a href="/privacy.html">الخصوصية</a></li><li><a href="/contact.html">تواصل معنا</a></li></ul></div>
 <p class="sf-copy">وِرد مشروع مجاني لوجه الله.</p></div></footer>
 <script>(function(){var h=document.getElementById("sh"),b=h.querySelector(".sh-menu");b.onclick=function(){var o=h.classList.toggle("open");b.setAttribute("aria-expanded",o)}})();</script>
 ${o.script||""}</body></html>`}

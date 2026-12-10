@@ -11,6 +11,7 @@ function build(){
  /* اللي استخدم وِرد قبل كده مش محتاج تعريف: الرئيسية تبدأ بأذكاره على طول */
  if(R.classList.contains("is-app")||off()||used){s.remove();return}
  if(s.dataset.on)return;s.dataset.on="1";
+ s.querySelectorAll("[data-ww=lib]").forEach(function(button){button.textContent="كل الأذكار ("+__ar(adhkar.length)+")"});
  var hs=document.getElementById("heroStart"),cat=(hs&&hs.dataset.focus)||"morning",lbl=(document.getElementById("heroStartText")||{}).textContent||"ابدأ أذكار الصباح";
  var resume="";try{var its=catItems(cat),dn=its.filter(function(x){return (progress[x.id]||0)>=x.repeat}).length,st=its.some(function(x){return (progress[x.id]||0)>0});
   if(st&&dn<its.length)resume='كمّلت '+__ar(dn)+' من '+__ar(its.length)+' — كمّل من حيث وقفت'}catch(e){}
