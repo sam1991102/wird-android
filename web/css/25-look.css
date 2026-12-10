@@ -182,7 +182,9 @@ html.rd-round :is(.lk-lv-btn,.lk-lv-chip){border-radius:var(--rd-pill)}
 /* جوه التطبيق المتثبت: مفيش زرار تثبيت ولا روابط الموقع (ui/core/48-app-shell.js) */
 html.is-app :is(#installBtn,.footer){display:none!important}
 /* التطبيق المثبت من غير فوتر: الفوتر كان هو اللي بيسيب مسافة تحت آخر كارت، فنسيب مسافة بطول الشريط السفلي عشان الكارت ما يختفيش وراه */
-html.is-app:not(.nav-off)[data-view="home"] #main{padding-bottom:calc(var(--nav-h,64px) + var(--s24))}
+@media (max-width:899px){
+ html:not(.nav-off) #main{padding-bottom:calc(var(--nav-h,calc(64px + env(safe-area-inset-bottom,0px))) + var(--s24))}
+}
 
 /* رسومات مائية (المظهر ← الألوان ← رسومات مائية؛ مفعّلة في نمط «عصري»). مولّدة بـ Canva لوِرد وخلفيتها اتشالت (site/art/*.webp)، زينة بس: مش بتتداس ومش بتغطي الكلام */
 html.art-wc :is(#ratbCard,#ayCard,#surahDay,#webWelcome,.ayah-day .dy-card){position:relative;overflow:hidden;isolation:isolate}
@@ -227,9 +229,13 @@ html.art-wc #prayer .prayer-head::after{content:"";position:absolute;z-index:0;p
 #mushafView .mh-strip>button{display:grid;align-content:center;gap:0;line-height:1.25;padding-block:var(--s4)}
 #mushafView .mh-strip .mh-js{display:block;font-size:var(--t-2xs);font-weight:500;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* التسبيح: الأذكار في شريط واحد بيتمرر بالعرض، فالعداد يفضل ظاهر */
-.phrase-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding-bottom:var(--s4);max-width:100%}
-.phrase-chips::-webkit-scrollbar{display:none}
-.phrase-chips>*{flex:none;scroll-snap-align:start}
+#tasbih .phrase-chips button{max-width:100%;white-space:normal}
+#tasbih .phrase-scroll-hint{display:none}
+@media (max-width:760px){
+ #tasbih .phrase-scroll-hint{display:block;color:var(--muted);font-size:var(--t-xs);margin:var(--s8) 0 0}
+ #tasbih .phrase-chips{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity;padding-bottom:var(--s4)}
+ #tasbih .phrase-chips>*{flex:none;scroll-snap-align:start}
+}
 /* كارت المناسبة (الجمعة، رمضان، العشر، العيد) فوق كارت اليوم */
 .season.season-home{display:flex;align-items:center;gap:var(--s12);margin:0 0 var(--s12);padding:var(--s12) var(--s16);border-radius:var(--rd-m);background:var(--card);border:1px solid var(--line);border-inline-start:3px solid var(--gold)}
 .season.season-home .season-txt{flex:1;min-width:0;display:grid;gap:var(--s2)}

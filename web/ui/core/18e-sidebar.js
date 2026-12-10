@@ -38,7 +38,7 @@ function openSheet(){
  var D=window.__wDrawer;if(!D||document.querySelector(".sb-ov"))return;
  var o=document.createElement("div");o.className="sb-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","القائمة");
  function paint(){o.innerHTML='<nav class="sb-glass full sb-sheet" aria-label="القائمة الرئيسية">'+markup(true,true)+'</nav>';version()}
- function version(){try{caches.keys().then(function(k){var v=Math.max.apply(null,[0].concat(k.map(function(x){return+((x.match(/^wird-v(\d+)$/)||[])[1]||0)})));var t=o.querySelector(".sb-ver");if(v&&t){var n=Math.max(0,v-131);t.textContent="الإصدار "+__ar((1+Math.floor(n/10))+"."+(n%10)).replace(".","٫")}})}catch(e){}}
+ function version(){try{caches.keys().then(function(k){var v=Math.max.apply(null,[0].concat(k.map(function(x){return+((x.match(/^wird-v(\d+)$/)||[])[1]||0)})));var t=o.querySelector(".sb-ver");if(v&&t){t.textContent="بناء الويب "+__ar(v)}})}catch(e){}}
  paint();
  o.addEventListener("click",function(e){
   if(e.target===o||e.target.closest("[data-x]")){closeSheet();return}

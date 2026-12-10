@@ -209,6 +209,7 @@ function solidNavIcon(key){
  return '<svg class="w-gold-nav" viewBox="0 0 '+(custom?"24 24":"256 256")+'" aria-hidden="true" focusable="false">'+glyph+'</svg>';
 }
 var featureArt={
+ bed:'<path d="M3 7h2v8h14v-4a2 2 0 0 0-2-2h-6v4H7v-3H5v4h14v-1h2v7h-2v-3H5v3H3Z"/>',
  pin:'<path fill-rule="evenodd" d="M12 2a7.5 7.5 0 0 0-7.5 7.5c0 4.4 4.4 9.5 6.9 12a.85.85 0 0 0 1.2 0c2.5-2.5 6.9-7.6 6.9-12A7.5 7.5 0 0 0 12 2Zm0 4.3a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>',
  calendar:'<path opacity=".7" d="M4 6a2 2 0 0 1 2-2h1V2.5h2V4h6V2.5h2V4h1a2 2 0 0 1 2 2v2H4Z"/><path fill-rule="evenodd" d="M4 9.5h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Zm3 3V14h3v-1.5Zm7 0V14h3v-1.5ZM7 16v1.5h3V16Z"/>',
  moon:'<path d="M20.7 14.4a8.2 8.2 0 0 1-11-11A8.8 8.8 0 1 0 20.7 14.4Z"/>',
@@ -231,7 +232,7 @@ featureArt.forward='<path d="'+stepArrow+'" transform="translate(24 0) scale(-1 
 featureArt.microphone='<rect x="8.5" y="2.5" width="7" height="13" rx="3.5"/><path d="M5 11h2v1a5 5 0 0 0 10 0v-1h2v1a7 7 0 0 1-6 6.9v1.6h3v1.7H8v-1.7h3v-1.6A7 7 0 0 1 5 12Z"/>';
 featureArt.favorite='<path d="m12 2.7 2.8 6 6.6.7-4.9 4.5 1.3 6.4-5.8-3.3-5.8 3.3 1.3-6.4L2.6 9.4l6.6-.7Z"/>';
 var libraryIcons={
- morning:"sun",evening:"moon",sleep:"moon",wake:"sun",prayer:"mosque",adhan:"adhan",
+ morning:"sun",evening:"moon",sleep:"bed",wake:"dawn",prayer:"mosque",adhan:"adhan",
  wudu:"water",masjid:"mosque",friday:"calendar",istikhara:"qibla",janaza:"mosque",
  kurb:"heart",istighfar:"tasbih",rizq:"food",family:"heart",ilm:"learn",jawami:"library",
  quran:"mushaf",fadail:"khatma",daily:"calendar",food:"food",home:"home",travel:"qibla",
@@ -243,7 +244,7 @@ var toolIcons={
 };
 var notificationIcons={
  fajr:"dawn",dhuhr:"sun",asr:"sunrise",maghrib:"sunset",isha:"moon",sunrise:"sunrise",
- morning:"sun",duha:"sun",evening:"moon",kahf:"mushaf",sleep:"moon",lastthird:"moon",white:"calendar"
+ morning:"sun",duha:"sun",evening:"moon",kahf:"mushaf",sleep:"bed",lastthird:"moon",white:"calendar"
 };
 var featureSlots={
  "#installBtn":"install","#imgDaily, #fActs [data-a=img]":"image",
