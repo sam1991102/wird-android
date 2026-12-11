@@ -17,8 +17,8 @@
 
 /* الجو: صافي من غير سحاب خالص (زي الحقيقة) / سحاب / ضباب / مطر / ثلج / عاصفة */
 /* السحاب: صورة واقعية بتتولّد مرة واحدة من ضوضاء طبيعية (fractal noise) في 38-sky-live.js، وبتتحرّك ببطء شديد */
-.w-sky .sk-clouds{position:absolute;inset:0;z-index:-2;pointer-events:none;background-repeat:repeat-x;background-size:760px 100%;opacity:0;transition:opacity 1.2s,filter 1.2s;animation:skCloudDrift 300s linear infinite}
-.w-sky .sk-clouds.on{opacity:1}
+.w-sky .sk-clouds{position:absolute;inset:0;z-index:-2;pointer-events:none;background-repeat:repeat-x;background-size:760px 100%;opacity:0;transition:opacity 1.2s,filter 1.2s}
+.w-sky .sk-clouds.on{opacity:1;animation:skCloudDrift 300s linear infinite}
 /* اسم حركة خاص بالسحاب: «skDrift» متعرّف تاني في 23-motion.css كحركة لتحت (للقمر) */
 @keyframes skCloudDrift{to{background-position:-760px 0}}
 /* لون السحاب بياخد من نور الوقت: أبيض بالنهار، دهبي مع الشروق، وردي مع المغرب، رمادي باهت بالليل */
@@ -37,7 +37,8 @@
 .w-sky[data-wx="cloudy"] .sk-stars,.w-sky[data-wx="rain"] .sk-stars,.w-sky[data-wx="storm"] .sk-stars,.w-sky[data-wx="fog"] .sk-stars{opacity:.15}
 .w-sky .sk-fx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;opacity:0;transition:opacity 1s}
 .w-sky[data-wx="rain"] .sk-fx,.w-sky[data-wx="storm"] .sk-fx,.w-sky[data-wx="snow"] .sk-fx,.w-sky[data-wx="fog"] .sk-fx{opacity:1}
-.w-sky .sk-fx i{position:absolute;top:-20px;width:1.5px;height:16px;background:linear-gradient(transparent,rgba(255,255,255,.7));animation:skFall .7s linear infinite}
+.w-sky .sk-fx i{position:absolute;top:-20px;width:1.5px;height:16px;background:linear-gradient(transparent,rgba(255,255,255,.7))}
+.w-sky:is([data-wx="rain"],[data-wx="storm"],[data-wx="snow"]) .sk-fx i{animation:skFall .7s linear infinite}
 .w-sky[data-wx="snow"] .sk-fx i{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.85);animation-duration:4s}
 .w-sky[data-wx="fog"] .sk-fx i{display:none}
 .w-sky[data-wx="fog"] .sk-fx{background:linear-gradient(180deg,rgba(235,238,245,.1),rgba(235,238,245,.45))}
