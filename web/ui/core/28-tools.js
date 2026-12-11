@@ -69,7 +69,7 @@ var prevH=window.__hijriEvents;window.__hijriEvents=function(days){var out=[];tr
  var c=chNow();var cd=J("wird-ch",{})[c.w]||[];for(var j=0;j<(days||7);j++){var dd=new Date(now.getFullYear(),now.getMonth(),now.getDate()+j,21,30);var idx=(dd.getDay()+1)%7;if(!cd[idx]&&J("wird-ch-remind",1))out.push({t:dd.getTime(),title:"تحدّي الأسبوع 🎯",body:c.t+" — سجّل إنجاز اليوم",tag:"ch-"+j,url:"/tools"})}
  return out};
 window.__openTools=hub;
-window.__wLibCards&&__wLibCards.add({key:"tools",order:70,wide:true,title:"أدوات المسلم",sub:"زكاة، إمساكية، ختمة…",icon:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',open:hub});
+window.__wLibCards&&__wLibCards.add({key:"tools",order:70,title:"أدوات المسلم",sub:"زكاة، إمساكية، ختمة…",icon:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',open:hub});
 setTimeout(badgeCheck,4000);document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(badgeCheck,2000)});
 if(location.pathname.replace(/^\/|\/$/g,"")==="tools")setTimeout(hub,800);
 })();

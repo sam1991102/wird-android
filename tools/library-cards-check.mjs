@@ -1,5 +1,5 @@
 // فحص صفحة الأذكار على 320×520 (فاتح/ليلي، الافتراضي/البسيط): كل بطاقة بتعريفها وأيقونتها، رمز «الله» لأسماء الله بس،
-// الترتيب (وقتها الآن ← البحث ← الاختصارات ← اليوم والليلة)، الشعار في النص من غير تداخل مع «تثبيت»، والبحث (كل النتائج + عرض المزيد + الرجوع).
+// الترتيب (البحث و«وِردي» ← وقتها الآن ← أقسام وِرد ← اليوم والليلة)، الشعار في النص من غير تداخل مع «تثبيت»، والبحث (كل النتائج + عرض المزيد + الرجوع).
 // التشغيل: node tools/library-cards-check.mjs
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -10,7 +10,7 @@ for (let i = 0; i < 80; i++) { try { if ((await fetch(`http://localhost:${PORT}/
 const b = await chromium.launch({ executablePath: process.env.PW_CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const W = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0; const ok = (n, v, extra = '') => { if (!v) bad++; console.log(v ? '✓' : '✗', n, v ? '' : extra) };
-const KEYS = ['hajj', 'ruqya', 'names', 'kids', 'learn', 'mine', 'tools', 'hadith'];
+const KEYS = ['hajj', 'ruqya', 'names', 'kids', 'learn', 'tools', 'hadith'];
 for (const dark of [0, 1]) for (const skin of ['classic', 'ios']) {
   const tag = `${dark ? 'ليلي' : 'نهاري'}/${skin}`;
   const c = await b.newContext({ viewport: { width: 320, height: 520 } });
@@ -25,14 +25,15 @@ for (const dark of [0, 1]) for (const skin of ['classic', 'ios']) {
   ok(`${tag} «تثبيت» مش متداخل مع الشعار ولا الأزرار`, !h.inst || (h.inst[1] <= h.brand[0] - 4 && h.inst[0] >= h.search[1] - 1 && h.brand[1] <= h.menu[0]), JSON.stringify(h));
   ok(`${tag} «تثبيت» له اسم`, !h.inst || !!h.label);
   await p.evaluate(() => window.__goTab('library')); await W(1500);
-  const info = await p.evaluate(() => [...document.querySelectorAll('#lib2 .l2-shb')].map(x => ({ k: x.dataset.sp, t: x.querySelector('b').textContent, s: x.querySelector('small').textContent, icon: !!x.querySelector('.l2-si svg,.l2-si img'), before: getComputedStyle(x.querySelector('.l2-si'), '::before').content, sym: !!x.querySelector('.sb-symbol') })));
+  const info = await p.evaluate(() => [...document.querySelectorAll('#lib2 .l2-sh .l2-shb')].map(x => { const si = x.querySelector('.l2-si'), sk = si.querySelector('[data-sidebar-icon]'); return { k: x.dataset.sp, t: (x.querySelector('b') || {}).textContent, s: (x.querySelector('small') || {}).textContent, icon: !!si.querySelector('svg,img,.sb-symbol'), art: sk ? sk.dataset.sidebarIcon : null } }));
   ok(`${tag} كل البطاقات (${KEYS.length}) بالترتيب وبمفاتيحها`, JSON.stringify(info.map(x => x.k)) === JSON.stringify(KEYS), JSON.stringify(info.map(x => x.k)));
   ok(`${tag} كل بطاقة بأيقونتها`, info.every(x => x.icon), JSON.stringify(info.filter(x => !x.icon)));
   ok(`${tag} عناوين وأوصاف مختلفة`, new Set(info.map(x => x.t)).size === info.length && new Set(info.map(x => x.s)).size === info.length);
-  ok(`${tag} رمز «الله» لأسماء الله فقط`, info.filter(x => x.before !== 'none' && x.before !== 'normal').map(x => x.k).every(k => k === 'names') && !info.some(x => x.sym && x.k !== 'names'), JSON.stringify(info.map(x => [x.k, x.before, x.sym])));
-  const order = await p.evaluate(() => [...document.querySelectorAll('#lib2 > *')].map(e => e.classList.contains('l2-now') ? 'now' : e.classList.contains('l2-s') ? 'search' : e.classList.contains('l2-sh') ? 'shortcuts' : e.classList.contains('l2-grp') ? 'grp:' + e.querySelector('h2').textContent : e.className));
+  ok(`${tag} أيقونة كل بطاقة تخصها (رمز «الله» لأسماء الله بس)`, info.every(x => !x.art || x.art === x.k) && info.filter(x => x.art === 'names').length === 1 && info.find(x => x.k === 'names').art === 'names', JSON.stringify(info.map(x => [x.k, x.art])));
+  const order = await p.evaluate(() => [...document.querySelectorAll('#lib2 > *')].map(e => e.classList.contains('l2-now') ? 'now' : e.classList.contains('l2-search-row') ? 'search' : e.classList.contains('l2-sh') ? 'shortcuts' : e.classList.contains('l2-grp') ? 'grp:' + (e.querySelector('h2,summary') || {}).textContent : e.className));
   const iNow = order.indexOf('now'), iS = order.indexOf('search'), iSh = order.indexOf('shortcuts'), iG = order.findIndex(x => x.startsWith('grp:'));
-  ok(`${tag} الترتيب: وقتها الآن ← البحث ← الاختصارات ← اليوم والليلة`, iNow < iS && iS < iSh && iSh < iG && order[iG] === 'grp:اليوم والليلة', JSON.stringify(order));
+  ok(`${tag} الترتيب: البحث (ومعاه «وِردي») ← وقتها الآن ← أقسام وِرد ← اليوم والليلة`, iS < iNow && iNow < iSh && iSh < iG && order[iG] === 'grp:اليوم والليلة', JSON.stringify(order));
+  ok(`${tag} زر «وِردي» جنب البحث`, await p.evaluate(() => !!document.querySelector('#lib2 .l2-search-row [data-sp="mine"]')));
   // البحث
   const total = await p.evaluate(() => adhkar.filter(a => { const N = t => String(t).replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase(); return N(a.text).indexOf(N('الله')) > -1 || N(catName(a.cat)).indexOf(N('الله')) > -1 }).length);
   await p.fill('#l2q', 'الله'); await W(400);

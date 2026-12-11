@@ -107,7 +107,7 @@ function day(){var s=document.querySelector(".hadith-day");if(!s||s.dataset.lib)
   var src=s.querySelector(".hd-day-src");if(!src){src=document.createElement("p");src.className="hd-day-src";t&&t.after(src)}src.textContent=h.src+(NOTE[n]?" — "+NOTE[n]:"");
   var mb=s.querySelector('[data-hd="more"]');if(mb){mb.hidden=false;mb.textContent=long?"قراءة الحديث كاملًا":"مكتبة الأحاديث";mb.dataset.hd="lib";mb.addEventListener("click",function(e){e.stopImmediatePropagation();page(n)},true)}
   s.addEventListener("click",function(e){var b=e.target.closest('[data-hd="copy"],[data-hd="share"]');if(!b)return;e.stopImmediatePropagation();var msg=h.text+"\n["+h.src+"]\n— الأربعون النووية: "+ar(n);if(b.dataset.hd==="copy"){try{copyText(msg)}catch(x){}T("تم النسخ")}else if(navigator.share)navigator.share({text:msg+"\n"+location.origin+"/hadith"}).catch(function(){});else{try{copyText(msg)}catch(x){}T("تم النسخ")}},true)}).catch(function(){s.dataset.lib=""})}
-window.__wLibCards&&__wLibCards.add({key:"hadith",order:80,wide:true,title:"مكتبة الأحاديث",sub:"الأربعون النووية كاملة",icon:'<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6M9 11h6"/>',open:function(){page()}});
+window.__wLibCards&&__wLibCards.add({key:"hadith",order:80,title:"مكتبة الأحاديث",sub:"الأربعون النووية كاملة",icon:'<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 7h6M9 11h6"/>',open:function(){page()}});
 function entries(){
  day()}
 __wOnDom(function(){clearTimeout(entries.t);entries.t=setTimeout(entries,0)});setTimeout(entries,1200);

@@ -279,6 +279,13 @@ function drawFeatureIcons(){
  });
  document.querySelectorAll(".l2-shb .l2-si").forEach(function(host){
   var button=host.closest(".l2-shb"),key=button.dataset.sp;
+  if(key&&window.__wSidebarIcon&&button.closest("#lib2")){
+   if(host.dataset.sidebarPaint!==key||!host.querySelector(".sb-k")){
+    host.innerHTML=window.__wSidebarIcon(key);
+    host.dataset.sidebarPaint=key;
+   }
+   return;
+  }
   paintFeatureIcon(host,key==="mine"?"bm":key);
  });
  document.querySelectorAll(".nt-ic[data-icon],.lr-num[data-icon],.pl-ic[data-icon],.rd-fl[data-icon]").forEach(function(host){

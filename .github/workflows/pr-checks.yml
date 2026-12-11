@@ -98,6 +98,10 @@ jobs:
         run: node tools/library-cards-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Check sidebar button names
+        run: node tools/sidebar-names-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
       - name: Check Mushaf back navigation
         run: node tools/mushaf-back-check.mjs
         env:

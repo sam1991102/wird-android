@@ -88,21 +88,21 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
  -webkit-mask:var(--sb-art) center / contain no-repeat;
  mask:var(--sb-art) center / contain no-repeat;
 }
-.sb-i:is([data-n="adhan"],[data-n="names"]) .sb-symbol{width:36px;height:36px}
+.sb-k-original:is([data-sidebar-icon="adhan"],[data-sidebar-icon="names"]) .sb-symbol{width:36px;height:36px}
 .sb-k-original{filter:drop-shadow(0 0 .4px currentColor)}
-.sb-i[data-n="tasbih"]{--sb-art:url("/art/sidebar-tasbih.png?v=6")}
-.sb-i[data-n="prayer"]{--sb-art:url("/art/sidebar-prayer.png?v=6")}
-.sb-i[data-n="qibla"]{--sb-art:url("/art/sidebar-qibla.png?v=6")}
-.sb-i[data-n="hijri"]{--sb-art:url("/art/sidebar-hijri.png?v=6")}
-.sb-i[data-n="hajj"]{--sb-art:url("/art/sidebar-hajj.png?v=6")}
-.l2-shb[data-sp="names"] .l2-si,.sb-i[data-n="names"]{--sb-art:url("/art/sidebar-names.png?v=6")}
-.sb-i[data-n="hadith"]{--sb-art:url("/art/sidebar-hadith.png?v=6")}
-.sb-i[data-n="adhan"]{--sb-art:url("/art/sidebar-adhan.png?v=6")}
-.sb-i[data-n="tools"]{--sb-art:url("/art/sidebar-tools.png?v=6")}
+.sb-k-original[data-sidebar-icon="tasbih"]{--sb-art:url("/art/sidebar-tasbih.png?v=6")}
+.sb-k-original[data-sidebar-icon="prayer"]{--sb-art:url("/art/sidebar-prayer.png?v=6")}
+.sb-k-original[data-sidebar-icon="qibla"]{--sb-art:url("/art/sidebar-qibla.png?v=6")}
+.sb-k-original[data-sidebar-icon="hijri"]{--sb-art:url("/art/sidebar-hijri.png?v=6")}
+.sb-k-original[data-sidebar-icon="hajj"]{--sb-art:url("/art/sidebar-hajj.png?v=6")}
+.sb-k-original[data-sidebar-icon="names"]{--sb-art:url("/art/sidebar-names.png?v=6")}
+.sb-k-original[data-sidebar-icon="hadith"]{--sb-art:url("/art/sidebar-hadith.png?v=6")}
+.sb-k-original[data-sidebar-icon="adhan"]{--sb-art:url("/art/sidebar-adhan.png?v=6")}
+.sb-k-original[data-sidebar-icon="tools"]{--sb-art:url("/art/sidebar-tools.png?v=6")}
 
-.sb-i[data-n="library"]{--sb-art:url("/art/sidebar-library.png")}
-.sb-i[data-n="mushaf"]{--sb-art:url("/art/sidebar-mushaf.png")}
-.sb-i[data-n="mushaf"] .sb-symbol{width:36px;height:36px;mask-mode:luminance}
+.sb-k-original[data-sidebar-icon="library"]{--sb-art:url("/art/sidebar-library.png")}
+.sb-k-original[data-sidebar-icon="mushaf"]{--sb-art:url("/art/sidebar-mushaf.png")}
+.sb-k-original[data-sidebar-icon="mushaf"] .sb-symbol{width:36px;height:36px;mask-mode:luminance}
 
 /* Distinguish tabs by hue while keeping their contrast consistent. */
 @media (max-width:899px){
@@ -152,10 +152,6 @@ html.ic-wird body .bottom-nav.nav5.nav5>.is-lit .ni>svg.w-tab-outline{
  }
 }
 
-/* Reuse the sidebar artwork while keeping the library icon color. */
-.l2-shb[data-sp="names"] .l2-si > svg{display:none}
-.l2-shb[data-sp="names"] .l2-si::before{
- content:"";display:block;width:26px;height:26px;background:var(--gold,currentColor);
- -webkit-mask:var(--sb-art) center / contain no-repeat;
- mask:var(--sb-art) center / contain no-repeat;
-}
+#lib2 .l2-si:has(.sb-k){background:none;color:var(--gold-ink)}
+#lib2 .l2-si .sb-k{background:none;color:inherit}
+#lib2 .l2-si .sb-k svg{width:24px;height:24px}

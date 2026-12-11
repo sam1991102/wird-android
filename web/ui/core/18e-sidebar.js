@@ -9,8 +9,9 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var originalIcons=new Set(["mushaf","library","tasbih","prayer","qibla","hijri","hajj","names","hadith","adhan","tools"]);
 function chip(k){
- if(originalIcons.has(k))return '<span class="sb-k sb-k-original"><span class="sb-symbol" aria-hidden="true"></span></span>';
+ if(originalIcons.has(k))return '<span class="sb-k sb-k-original" data-sidebar-icon="'+k+'"><span class="sb-symbol" aria-hidden="true"></span></span>';
  var D=window.__wDrawer;return'<span class="sb-k">'+(D?D.I(k):"")+'</span>'}
+window.__wSidebarIcon=chip;
 function dark(){return document.documentElement.classList.contains("dark")}
 function setDark(on){window.__setTheme&&window.__setTheme(on?"dark":"light")}
 function markup(full,sheet){
@@ -20,14 +21,14 @@ function markup(full,sheet){
  var rows=D.G.map(function(g){var items=g[1].filter(function(x){var k=x[1];return!(sa&&k==="install")&&(k!=="alarm"||window.__WIRD_NATIVE)});
   return(g[0]?'<div class="sb-h">'+g[0]+'</div>':'<div class="sb-h">اليومي</div>')+items.map(function(x){var k=x[1],on=k===view;
    var sub=k==="mushaf"?'<div class="sb-sub"><button type="button" data-n="mushaf"><i></i>متابعة القراءة</button><button type="button" data-n="khatma"><i></i>الختمة</button><button type="button" data-n="bm"><i></i>آياتي المحفوظة</button></div>':"";
-   return'<button type="button" class="sb-i'+(on?" on":"")+'" data-n="'+k+'"'+(on?' aria-current="page"':"")+' data-tip="'+esc(x[0])+'">'+chip(k)+'<span class="sb-l">'+x[0]+'</span></button>'+(k==="mushaf"&&full&&!sheet?sub:"")}).join("")}).join("");
- var cityLink=city||np?'<button type="button" class="sb-me" data-n="prayer" data-tip="'+esc(np||city)+'"><span class="sb-av">'+esc((city||"و").trim().charAt(0))+'</span><span class="sb-l"><b>'+esc(city)+'</b><small>'+esc(np)+'</small></span></button>':"";
+   return'<button type="button" class="sb-i'+(on?" on":"")+'" data-n="'+k+'"'+(on?' aria-current="page"':"")+' aria-label="'+esc(x[0])+'" data-tip="'+esc(x[0])+'">'+chip(k)+'<span class="sb-l">'+x[0]+'</span></button>'+(k==="mushaf"&&full&&!sheet?sub:"")}).join("")}).join("");
+ var cityLink=city||np?'<button type="button" class="sb-me" data-n="prayer" aria-label="'+esc((city?city+" — ":"")+np)+'" data-tip="'+esc(np||city)+'"><span class="sb-av">'+esc((city||"و").trim().charAt(0))+'</span><span class="sb-l"><b>'+esc(city)+'</b><small>'+esc(np)+'</small></span></button>':"";
  var infoLinks='<div class="sb-links"><a href="/about.html">عن وِرد</a><span>·</span><a href="/privacy.html">الخصوصية</a><span>·</span><a href="/contact.html">تواصل معنا</a></div><div class="sb-ver"></div>';
  return(sheet?'<button type="button" class="sb-x" data-x aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'<button type="button" class="sb-tog" data-tog aria-label="'+(full?"تصغير القائمة":"توسيع القائمة")+'" aria-expanded="'+full+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(full?"M9 6l6 6-6 6":"M15 6l-6 6 6 6")+'"/></svg></button>')+
   '<div class="sb-hd"><img class="sb-logo" src="/icon.svg?v=4" alt=""><div class="sb-t"><b>وِرد</b><small>'+(sheet&&D.hijri?D.hijri():"رفيق الذكر اليومي")+'</small></div></div>'+
-  '<button type="button" class="sb-i sb-search" data-n="search" data-tip="بحث">'+chip("search")+'<span class="sb-l">ابحث في الأذكار والسور</span></button>'+
+  '<button type="button" class="sb-i sb-search" data-n="search" aria-label="ابحث في الأذكار والسور" data-tip="بحث">'+chip("search")+'<span class="sb-l">ابحث في الأذكار والسور</span></button>'+
   '<div class="sb-list">'+rows+(sheet?cityLink+infoLinks:"")+'</div>'+
-  '<div class="sb-ft"><button type="button" class="sb-i" data-dark data-tip="الوضع الليلي" role="switch" aria-checked="'+dark()+'">'+chip("moon").replace(D.I("moon"),'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 15A8 8 0 0 1 9 5a8 8 0 1 0 10 10z"/></svg>')+'<span class="sb-l">الوضع الليلي</span><span class="sb-sw"></span></button>'+
+  '<div class="sb-ft"><button type="button" class="sb-i" data-dark aria-label="الوضع الليلي" data-tip="الوضع الليلي" role="switch" aria-checked="'+dark()+'">'+chip("moon").replace(D.I("moon"),'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 15A8 8 0 0 1 9 5a8 8 0 1 0 10 10z"/></svg>')+'<span class="sb-l">الوضع الليلي</span><span class="sb-sw"></span></button>'+
   (sheet?"":cityLink)+'</div>';
 }
 function build(){var full=ls(KEY)==="full";el.className="sb-glass"+(full?" full":"");el.innerHTML=markup(full,false)}
