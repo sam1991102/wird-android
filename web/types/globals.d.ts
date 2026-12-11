@@ -35,7 +35,7 @@ declare var __mushafJuz: any;
 declare var __mushafLeaf: any;
 declare var __mvResolve: any;
 declare var __nearMethod: any;
-declare var __nextPrayer: any;
+interface Window { __prayerClock?: { k: string; n: string; tomorrow: boolean; time: string; seconds: number; count: string; short: string } }
 declare var __noInt: any;
 declare var __openAdhanSettings: any;
 declare var __openAlarm: any;

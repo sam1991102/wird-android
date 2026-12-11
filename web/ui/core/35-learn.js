@@ -29,7 +29,7 @@ function one(i,p){var x=L[i],N=x.steps.length,b=root.querySelector(".kd-body");r
  var sx=null;b.ontouchstart=function(e){sx=e.touches[0].clientX};b.ontouchend=function(e){if(sx==null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>60){if(dx>0&&p<N){p++;draw()}else if(dx<0&&p>-1){p--;draw()}}};
  draw()}
 window.__openLearn=function(id){return load().then(function(){list();if(id){for(var i=0;i<L.length;i++)if(L[i].id===id)one(i,-1)}}).catch(function(){typeof toast==="function"&&toast("تعذّر تحميل تعليم العبادات، حاول مرة أخرى")})};
-function tile(){if(document.getElementById("lrTile"))return;var ref=document.getElementById("kdHome");if(!ref)return;var c=ref.cloneNode(true);c.id="lrTile";var tb=c.querySelector("b"),ts=c.querySelector("small");if(tb)tb.textContent="تعليم العبادات";if(ts)ts.textContent="الوضوء والصلاة";c.querySelector(".l2-si")&&delete c.querySelector(".l2-si").dataset.t;c.addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();list()},true);ref.parentElement.insertBefore(c,ref.nextSibling)}
+var lrReg=0;function tile(){if(lrReg)return;lrReg=1;window.__wLibCards&&__wLibCards.add({key:"learn",order:50,title:"تعليم العبادات",sub:"الوضوء والصلاة",icon:'<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 8h7M8 12h5"/>',open:list})}
 function boot(){tile();if(location.pathname.replace(/\/$/,"")==="/learn")setTimeout(list,300)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 var T;__wOnDom(function(){clearTimeout(T);T=setTimeout(function(){tile()},0)});

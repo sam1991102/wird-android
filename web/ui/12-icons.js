@@ -278,8 +278,7 @@ function drawFeatureIcons(){
   if(host)paintFeatureIcon(host,libraryIcons[button.dataset.go]||toolIcons[button.dataset.t]||button.dataset.icon);
  });
  document.querySelectorAll(".l2-shb .l2-si").forEach(function(host){
-  var button=host.closest(".l2-shb"),key=button.dataset.sp||({kdHome:"kids",lrTile:"learn"})[button.id];
-  if(button.classList.contains("l2-hd"))key="hadith";
+  var button=host.closest(".l2-shb"),key=button.dataset.sp;
   paintFeatureIcon(host,key==="mine"?"bm":key);
  });
  document.querySelectorAll(".nt-ic[data-icon],.lr-num[data-icon],.pl-ic[data-icon],.rd-fl[data-icon]").forEach(function(host){

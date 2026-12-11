@@ -40,7 +40,7 @@ function build(){ov=document.createElement("div");ov.className="st";ov.setAttrib
  ov.querySelector(".ab-share").onclick=()=>window.__shareWird();
  ov.querySelector(".st-reset").onclick=()=>{(window.__wConfirm?__wConfirm:function(m){return Promise.resolve(confirm(m))})("حذف كل العدّ والإحصائيات؟\nستُحذف من هذا الجهاز ولا يمكن استرجاعها.",{ok:"حذف",danger:true}).then(y=>{if(!y)return;Object.keys(localStorage).filter(k=>/^wird-(day|progress|history|tasbih|counter)$/.test(k)).forEach(k=>localStorage.removeItem(k));location.reload()})};
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!ov.hidden)close()})}
-function apply(g,v){if(g==="theme"){const tb=document.getElementById("themeBtn");for(let i=0;i<3&&themeNow()!==v;i++)tb&&tb.click()}
+function apply(g,v){if(g==="theme"){window.__setTheme&&window.__setTheme(v)}
  else if(g==="size"){window.__setFS&&window.__setFS(+v)}
  else if(g==="digits"){put("wird-digits",v);typeof toast==="function"&&toast("سيتغيّر شكل الأرقام بعد إعادة التحميل");setTimeout(()=>location.reload(),900)}}
 const pad=n=>String(n).padStart(2,"0");

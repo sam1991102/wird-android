@@ -86,6 +86,18 @@ jobs:
         run: node tools/prayer-state-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Check next-prayer clock
+        run: node tools/prayer-clock-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check theme sync
+        run: node tools/theme-sync-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check library cards, header and search
+        run: node tools/library-cards-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
       - name: Check Mushaf back navigation
         run: node tools/mushaf-back-check.mjs
         env:

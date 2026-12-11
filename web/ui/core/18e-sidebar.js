@@ -12,7 +12,7 @@ function chip(k){
  if(originalIcons.has(k))return '<span class="sb-k sb-k-original"><span class="sb-symbol" aria-hidden="true"></span></span>';
  var D=window.__wDrawer;return'<span class="sb-k">'+(D?D.I(k):"")+'</span>'}
 function dark(){return document.documentElement.classList.contains("dark")}
-function setDark(on){var b=document.getElementById("themeBtn");for(var i=0;i<3&&b&&dark()!==on;i++)b.click()}
+function setDark(on){window.__setTheme&&window.__setTheme(on?"dark":"light")}
 function markup(full,sheet){
  var D=window.__wDrawer;if(!D)return"";var sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  var view=document.documentElement.dataset.view||"home";

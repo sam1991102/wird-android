@@ -89,14 +89,12 @@ render(document.getElementById("homeAlerts"));__wEvery(60,tick);document.addEven
 /* كارت اليوم: ميعاد الصلاة القادمة نفسه بخط كبير، وتحت اسمها «بعد كذا» */
 var P=[["fajr","الفجر"],["dhuhr","الظهر"],["asr","العصر"],["maghrib","المغرب"],["isha","العشاء"]];
 var ar=__ar;
-function clock(h){var s=__t12(h).split(" ");return{t:s[0],p:s[1]}}
-function next(){return __nextPrayer()}
-function left(h){var s=Math.max(0,Math.round(h*3600));if(s<60)return"بعد "+ar(s)+" ثانية";var m=Math.ceil(s/60);if(m<60)return"بعد "+ar(m)+" دقيقة";var H=Math.floor(m/60),M=m%60;return"بعد "+ar(H)+" س"+(M?" "+ar(M)+" د":"")}
+function left(s){s=Math.max(0,s);if(s<60)return"بعد "+ar(s)+" ثانية";var m=Math.ceil(s/60);if(m<60)return"بعد "+ar(m)+" دقيقة";var H=Math.floor(m/60),M=m%60;return"بعد "+ar(H)+" س"+(M?" "+ar(M)+" د":"")}
 var last="";
-function paint(){var box=document.querySelector("#skyCard .sk-next");if(!box)return;var x=next();if(!x)return;
+function paint(){var box=document.querySelector("#skyCard .sk-next");if(!box)return;var x=window.__prayerClock;if(!x)return;
  var el=box.querySelector(".sk-x");if(!el){el=document.createElement("div");el.className="sk-x";el.innerHTML='<div class="sk-x-n"><b></b><small></small></div><div class="sk-x-t"><span></span><i></i></div>';box.appendChild(el);box.classList.add("sk-x-on")}
- var c=clock(x.at),key=x.n+"|"+c.t+"|"+left(x.left);if(key===last)return;last=key;
- el.querySelector("b").textContent=x.n;el.querySelector("small").textContent=left(x.left);el.querySelector(".sk-x-t span").textContent=c.t;el.querySelector(".sk-x-t i").textContent=c.p;
- box.setAttribute("aria-label",x.n+" الساعة "+c.t+" "+c.p+"، "+left(x.left))}
+ var tp=x.time.split(" "),c={t:tp[0],p:(tp[1]||"")+(x.tomorrow?" غدًا":"")},key=x.n+"|"+c.t+c.p+"|"+left(x.seconds);if(key===last)return;last=key;
+ el.querySelector("b").textContent=x.n;el.querySelector("small").textContent=left(x.seconds);el.querySelector(".sk-x-t span").textContent=c.t;el.querySelector(".sk-x-t i").textContent=c.p;
+ box.setAttribute("aria-label",x.n+" الساعة "+c.t+" "+c.p+"، "+left(x.seconds))}
 __wEverySec(function(){if(!document.hidden&&(document.documentElement.dataset.view||"home")==="home")paint()});paint();
 })();
