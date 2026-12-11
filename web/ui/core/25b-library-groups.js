@@ -23,9 +23,8 @@ var icons=Object.create(null);document.querySelectorAll(".cat-tile[data-tile] sv
 var h='<h1 class="l2-t">الأذكار</h1>'+
 '<button type="button" class="l2-now" data-go="'+now+'"><span class="l2-ring" style="--p:'+p+'"><b>'+(p>=100?"✓":ar(done)+"/"+ar(n))+'</b></span><span class="l2-nt"><small>وقتها الآن</small><strong>'+(now==="prayer"?"أذكار بعد الصلاة":nm(now))+'</strong><small>'+(p>=100?"تمّت — تقبّل الله":p>0?"تابع من حيث توقفت":"ابدأ الآن")+'</small></span><span class="l2-go">‹</span></button>'+
 '<label class="l2-s"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="l2q" placeholder="ابحث في '+ar(adhkar.length)+' ذكر ودعاء…" autocomplete="off"></label><div id="l2r" hidden></div>'+
-group(G[0],icons)+
 '<div class="l2-sh">'+SH.map(function(s){return'<button type="button" class="l2-shb" data-sp="'+s[0]+'"><span class="l2-si"><svg viewBox="0 0 24 24">'+s[3]+'</svg></span><b>'+s[1]+'</b><small>'+(s[0]==="mine"?(cnt("mine")?ar(cnt("mine"))+" ذكرًا":"اختار أذكارك"):s[2])+'</small></button>'}).join("")+'</div>'+
-G.slice(1).map(function(g){return group(g,icons)}).join("")+
+G.map(function(g){return group(g,icons)}).join("")+
 '<button type="button" class="l2-all" data-go="all">كل الأذكار ('+ar(adhkar.length)+') ‹</button>';
 if(b.__h===h)return b;b.__h=h;/* نفس المحتوى: ما نعيدش البناء (كان بيمسح المربعات لحظة في كل زيارة فتبان بترعش) */
 var q=b.querySelector("#l2q"),qv=q?q.value:"";b.innerHTML=h;if(qv){var q2=b.querySelector("#l2q");q2.value=qv;search({target:q2})}return b}
