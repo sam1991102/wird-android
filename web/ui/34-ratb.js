@@ -25,7 +25,7 @@ function draw(animate){if(!el)return;S=load();var i=S.i%L.length,x=L[i],n=S.c[i]
  el.innerHTML='<div class="rt-h"><h2 class="rt-k">اجعل لسانك رطبًا بذكر الله</h2><span class="rt-day">اليوم <b>'+AR(total())+'</b></span></div>'+
  '<p class="rt-t" aria-live="polite">'+x.t+'</p><p class="rt-f">'+x.f+(x.s?' <span>· '+x.s+'</span>':'')+'</p>'+
  '<div class="rt-row"><button type="button" class="rt-nav" data-r="prev" aria-label="الذكر السابق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'+
- '<button type="button" class="rt-tap" data-r="tap" aria-label="سبّح، العدد '+AR(n)+' من '+AR(x.g)+'">'+beads(n,animate)+'<span class="rt-action" aria-hidden="true">سبّح</span><span class="rt-n">'+AR(n)+'</span><small>من '+AR(x.g)+'</small></button>'+
+ '<button type="button" class="rt-tap" data-r="tap" aria-label="سبّح '+AR(n)+' من '+AR(x.g)+'">'+beads(n,animate)+'<span class="rt-action" aria-hidden="true">سبّح</span> <span class="rt-n">'+AR(n)+'</span> <small>من '+AR(x.g)+'</small></button>'+
  '<button type="button" class="rt-nav" data-r="next" aria-label="الذكر التالي"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div>'+
  '<div class="rt-dots" aria-hidden="true">'+L.map(function(_,k){return'<i'+(k===i?' class="on"':'')+'></i>'}).join("")+'</div>'+
  '<p class="rt-src">«لا يزالُ لسانُك رطبًا من ذكرِ الله» · الترمذي وابن ماجه</p>'}
