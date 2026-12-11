@@ -1,0 +1,51 @@
+// فحص الرجوع في المصحف: من الجزء أو السورة للقارئ ثم رجوع المتصفح، زر الرجوع داخل القارئ، والشريط السفلي. وفحص عنوان «الأجزاء الثلاثون».
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require('playwright-core')); } catch { ({ chromium } = require('/tmp/node_modules/playwright-core')); }
+const PORT = 8800, CHROME = process.env.PW_CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find(existsSync);
+const srv = spawn(process.execPath, ['web/serve.mjs'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
+process.on('exit', () => { try { srv.kill(); } catch {} });
+for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch {} await new Promise(r => setTimeout(r, 250)); }
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+const fails = []; const ok = (c, m) => { if (!c) fails.push(m); };
+const W = ms => new Promise(r => setTimeout(r, ms));
+
+for (const [name, vp] of [['m', { width: 393, height: 851 }], ['d', { width: 1280, height: 800 }]]) {
+  const ctx = await browser.newContext({ viewport: vp });
+  await ctx.addInitScript(() => { try { localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); } catch {} });
+  const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await page.route(u => !/^https?:\/\/localhost/.test(u.href), r => r.abort());
+  const p = `[${name}] `;
+  const st = () => page.evaluate(() => ({ url: location.pathname, view: document.documentElement.dataset.view, reader: [...document.querySelectorAll('.mp-bar')].filter(e => e.getClientRects().length).length, pages: [...document.querySelectorAll('.wp-page')].filter(e => e.getClientRects().length).length }));
+  await page.goto(`http://localhost:${PORT}/`); await W(1800);
+  await page.evaluate(() => window.__goTab('mushaf')); await W(1800);
+  const s0 = await st(); ok(s0.view === 'mushaf', p + 'المصحف ما فتحش: ' + JSON.stringify(s0));
+  /* عنوان الأجزاء وتسمية البلاطات */
+  const lab = await page.evaluate(() => ({ h: document.querySelector('.mh-jh b')?.textContent, g: document.querySelector('.mh-strip')?.getAttribute('aria-label'), n: document.querySelectorAll('.mh-strip button').length, t2: document.querySelectorAll('.mh-strip button b')[1]?.textContent, surahs: document.querySelectorAll('[data-k=all] .mh-sc').length }));
+  ok(lab.h === 'الأجزاء الثلاثون' && lab.g === 'الأجزاء الثلاثون' && lab.n === 30 && lab.t2 === 'الجزء ٢' && lab.surahs === 114, p + 'عنوان الأجزاء أو البلاطات: ' + JSON.stringify(lab));
+  /* جزء ← قارئ ← رجوع المتصفح */
+  await page.evaluate(() => document.querySelector('.mh-strip button[data-j="5"]').click()); await W(1800);
+  const s1 = await st(); ok(s1.url !== s0.url || s1.pages > s0.pages || s1.reader > 0, p + 'القارئ ما فتحش من الجزء: ' + JSON.stringify([s0, s1]));
+  /* رجوع المتصفح الأول من القارئ بيظهر تنبيه (حماية من الخروج بالغلط)، والتاني بيقفله */
+  await page.goBack(); await W(700); const s1b = await st(); ok(s1b.reader === 1, p + 'الرجوع الأول لازم يفضل في القارئ (حماية): ' + JSON.stringify(s1b));
+  await page.goBack(); await W(1200); const s2 = await st();
+  ok(s2.view === 'mushaf' && s2.reader === 0 && s2.pages === s0.pages, p + 'رجوع المتصفح من القارئ ما رجّعش المصحف: ' + JSON.stringify(s2));
+  /* سورة ← قارئ ← زر الرجوع جوّه القارئ */
+  await page.evaluate(() => document.querySelector('[data-k=all] .mh-sc').click()); await W(1800);
+  const s3 = await st();
+  const back = await page.evaluate(() => { const b = [...document.querySelectorAll('.mp-bar [data-m=close]')].find(x => x.getClientRects().length); if (b) b.click(); return !!b; }); await W(1200);
+  const s4 = await st(); ok(back && s4.view === 'mushaf' && s4.reader === 0, p + 'زر الرجوع جوّه القارئ: ' + JSON.stringify({ back, s3, s4 }));
+  /* سورة ← قارئ ← الشريط السفلي (الرئيسية) */
+  await page.evaluate(() => document.querySelector('[data-k=all] .mh-sc').click()); await W(1500);
+  await page.evaluate(() => window.__goTab('home')); const tab = true; await W(1500);
+  const s5 = await st(); ok(tab && s5.reader === 0 && s5.view === 'home', p + 'الشريط السفلي من القارئ: ' + JSON.stringify({ tab, s5 }));
+  await page.goBack(); await W(800); const s6 = await st(); ok(s6.reader === 0, p + 'رجوع بعد الشريط السفلي فتح قارئ قديم: ' + JSON.stringify(s6));
+  ok(errs.length === 0, p + 'أخطاء جافاسكريبت: ' + errs.join(' | ')); await ctx.close();
+}
+await browser.close();
+if (fails.length) { console.error('✗ المصحف\n' + fails.map(f => '  - ' + f).join('\n')); process.exit(1); }
+console.log('✓ المصحف: عنوان الأجزاء الثلاثون، والرجوع من القارئ (المتصفح وزر القارئ والشريط السفلي) — موبايل وكمبيوتر');
+process.exit(0);

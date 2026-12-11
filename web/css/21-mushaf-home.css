@@ -124,3 +124,7 @@ html.art-wc .qk .qk-cont::before{background:url(/art/wird-mushaf.webp) left cent
   #quranCard .qk-leaf{padding:var(--s6) var(--s10)}
   #quranCard .qk-ln{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.7}
 }
+/* الأجزاء الثلاثون: عنوان لوحدها وتبويبات «الجزء ٢» بخط ذهبي فوقها، عشان ما تتلخبطش مع فهرس السور ١–١١٤ */
+.mh-jh{margin-inline:0}
+#mushafView .mh-strip>button{border-block-start:3px solid var(--gold)}
+#mushafView .mh-strip>button b{font-size:var(--t-sm);white-space:nowrap}

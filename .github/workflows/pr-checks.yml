@@ -86,3 +86,11 @@ jobs:
         run: node tools/prayer-state-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Check Mushaf back navigation
+        run: node tools/mushaf-back-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check Qibla compass states
+        run: node tools/qibla-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
