@@ -156,10 +156,13 @@ html #prayer .pc2 .prayer-head.pc-v2::after,
 #prayer .pc2 .prayer-list .pl-ic{background:var(--chip-bg);color:var(--chip-ink)}
 #prayer .pc2 .prayer-list li.sunrise>span:not(.pl-ic)::after{content:none}
 #prayer .pc2 .prayer-list li>.sl-chk{
-  margin:0;width:var(--pt-control-size);height:var(--pt-control-size);
-  display:grid;place-items:center;border:1px solid var(--line);
-  background:var(--paper-2);color:var(--primary-ink);
+  position:relative;margin:0;width:var(--pt-control-size);height:var(--pt-control-size);
+  display:grid;place-items:center;border:2px solid var(--primary);
+  background:var(--paper);color:var(--primary-ink);font-size:var(--t-lg);
 }
+#prayer .pc2 .prayer-list li>.sl-chk::after{content:"";position:absolute;inset:-6px}
+#prayer .pc2 .prayer-list li>.sl-chk:disabled{opacity:1;border-style:dashed;border-color:var(--muted);background:transparent}
+#prayer .pc2 .prayer-list li>.sl-chk:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #prayer .pc2 .prayer-list li>.sl-chk.on{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 #prayer .pc2 .prayer-list.pc-other li:is(.cur,.next){background:none}
 #prayer .pc2 .prayer-list.pc-other li>.pl-st{display:none}

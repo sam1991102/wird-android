@@ -6,10 +6,14 @@ const IC={fajr:"M3 18h18M6 18a6 6 0 0 1 12 0M12 6V3M4.9 9.5 3.5 8M19.1 9.5 20.5 
 const svg=d=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
 const eb=card.querySelector(".prayer-head .eyebrow");if(eb)eb.textContent="الصلاة القادمة";
 const ORDER=["fajr","sunrise","dhuhr","asr","maghrib","isha"],PR=["fajr","dhuhr","asr","maghrib","isha"];
-function cur(){if(typeof prayerCache==="undefined"||!prayerCache)return null;const t=prayerCache.t,now=localParts(P.tz,new Date).h;let c=null;for(const k of PR)if(t[k]<=now)c=k;return c||"isha"}
+/* «الآن» = الصلاة اللي وقتها شغّال فعلًا: الفجر لحد الشروق، الظهر لحد العصر، العصر لحد المغرب، المغرب لحد العشاء، والعشاء لحد فجر بكرة. بين الشروق والظهر مفيش صلاة «الآن» */
+function cur(){if(typeof prayerCache==="undefined"||!prayerCache)return null;const t=prayerCache.t,now=localParts(P.tz,new Date).h;if(now<t.fajr)return"isha";if(now<t.sunrise)return"fajr";if(now<t.dhuhr)return null;let c="dhuhr";for(const k of["asr","maghrib","isha"])if(t[k]<=now)c=k;return c}
 function decorate(){const c=cur();list.querySelectorAll("li").forEach((li,i)=>{const k=ORDER[i];if(!k)return;
  if(!li.querySelector(".pl-ic")){const s=document.createElement("span");s.className="pl-ic";s.dataset.icon=k;s.innerHTML=svg(IC[k]);li.prepend(s);const st=document.createElement("em");st.className="pl-st";li.append(st)}
- li.classList.toggle("cur",k===c);const st=li.querySelector(".pl-st"),v=k==="sunrise"?"علامة وقت":li.classList.contains("next")?"القادمة":k===c?"الآن":"";if(st.textContent!==v)st.textContent=v})}
+ li.classList.toggle("cur",k===c);const st=li.querySelector(".pl-st"),nx=li.classList.contains("next"),tmr=nx&&k==="fajr"&&prayerCache&&prayerCache.events.fajr<=Date.now(),v=k==="sunrise"?"علامة وقت":tmr?"القادمة غدًا":nx?"القادمة":k===c?"الآن":"";if(st.textContent!==v)st.textContent=v;
+ /* بعد العشاء: الفجر القادم هو فجر بكرة، فنعرض ميعاده مش ميعاد فجر النهارده اللي عدّى */
+ const sg=li.querySelector("strong");if(sg&&k==="fajr"){if(tmr){try{const w=fmtT(prayerDay(1).t.fajr);if(sg.textContent!==w){if(!sg.dataset.t0)sg.dataset.t0=sg.textContent;sg.textContent=w}}catch(e){}}else if(sg.dataset.t0){sg.textContent=sg.dataset.t0;delete sg.dataset.t0}}
+ if(k===c)li.setAttribute("aria-current","time");else li.removeAttribute("aria-current")})}
 new MutationObserver(decorate).observe(list,{childList:true});decorate();__wEverySec(function(){if(!document.hidden&&document.documentElement.dataset.view==="prayer")decorate()});
 })();
 (()=>{"use strict";
