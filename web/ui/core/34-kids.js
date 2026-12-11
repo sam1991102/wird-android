@@ -73,7 +73,7 @@ function story(slug,reuse){var s=byslug(slug);if(!s){say("القصة مش موج
   var sib=IX.stories.filter(function(x){return x.section===s.section}),i=sib.indexOf(s),nx=sib[i+1],pv=sib[i-1],rd=!!readMap()[s.slug];
   b.querySelector(".kl-load").remove();
   b.insertAdjacentHTML("beforeend",
-   '<h2 class="kl-h">نص القصة</h2>'+j.scenes.map(function(x){return'<article class="kd-sc kl-sc"><h3 class="kl-st">'+esc(x.title)+'</h3>'+x.text.map(function(t){return'<p class="kd-text">'+esc(t)+'</p>'}).join("")+'</article>'}).join('<div class="kd-sep" aria-hidden="true">✦</div>')+
+   '<h2 class="kl-h">نص القصة</h2>'+j.scenes.map(function(x,k){return'<article class="kd-sc kl-sc"><h3 class="kl-st">'+esc(x.title)+'</h3><figure class="kl-sf"><img class="kl-cv" src="'+LIB+s.slug+(k?"-"+(k<10?"0":"")+k:"")+'.webp" width="'+(k?800:960)+'" height="'+(k?450:540)+'" alt="'+esc(x.alt)+'" loading="lazy" decoding="async"></figure>'+x.text.map(function(t){return'<p class="kd-text">'+esc(t)+'</p>'}).join("")+'</article>'}).join('<div class="kd-sep" aria-hidden="true">✦</div>')+
    (j.lessons&&j.lessons.length?'<section class="kd-learn"><h2>ماذا تعلّمنا؟</h2><ul>'+j.lessons.map(function(l){return'<li>'+esc(l)+'</li>'}).join("")+'</ul></section>':"")+
    (j.questions&&j.questions.length?'<section class="kl-qs"><h2 class="kl-h">أسئلة للتفكير</h2>'+j.questions.map(function(x){return'<details class="kl-q"><summary>'+esc(x.q)+'</summary><p>'+esc(x.a)+'</p></details>'}).join("")+'</section>':"")+
    (j.source_note?'<p class="kd-src">'+esc(j.source_note)+'</p>':"")+

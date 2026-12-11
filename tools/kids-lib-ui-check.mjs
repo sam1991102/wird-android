@@ -84,7 +84,9 @@ async function run(name, vp, dark) {
   await page.goto(`http://localhost:${PORT}/kids/story/nope`); await W(2500); s = await st(); ok(s.url === '/kids' && s.root && s.cards === 53, p + 'رابط قصة غلط لازم يرجع للمكتبة: ' + JSON.stringify(s));
   /* التالية والسابقة جوّه نفس القسم */
   await page.goto(`http://localhost:${PORT}/kids/story/ghasl`); await W(2500);
-  ok(await page.evaluate(() => !document.querySelector('.kl-play') && !!document.querySelector('.kl-fig .kl-cv') && document.querySelectorAll('.kl-sc').length === 16), p + 'قصة من غير فيديو: لازم غلاف + ١٦ مشهد');
+  ok(await page.evaluate(() => !document.querySelector('.kl-play') && !!document.querySelector('.kl-fig .kl-cv') && document.querySelectorAll('.kl-sc').length === 16 && document.querySelectorAll('.kl-sc .kl-sf img').length === 16), p + 'قصة من غير فيديو: لازم غلاف + ١٦ مشهد بصورة لكل مشهد');
+  await page.evaluate(() => { for (const i of document.querySelectorAll('.kl-sf img')) i.loading = 'eager'; }); await W(2500);
+  ok(await page.evaluate(() => [...document.querySelectorAll('.kl-sf img')].every(i => i.complete && i.naturalWidth > 0)), p + 'فيه صورة مشهد مش بتتحمّل');
   await T('novideo');
   await page.click('[data-k="next"]'); await W(900); s = await st();
   ok(s.url === '/kids/story/fursha' && s.h1 === 'فرشاة أسناني' && s.subs === 1, p + 'التالية: ' + JSON.stringify(s));

@@ -49,6 +49,15 @@ if (cmd === 'build') {
     /* الصور في web/site محفوظة base64 كنص (build.mjs بيقرا الملفات utf8) */
     fs.writeFileSync(LIB + slug + '.webp', fs.readFileSync(tmp).toString('base64')); fs.unlinkSync(tmp);
     files.push('kids/lib/' + slug + '.json', 'kids/lib/' + slug + '.webp');
+    /* صور باقي المشاهد (المشهد ٠ = الغلاف): <قصة>-NN.webp بعرض ٨٠٠ */
+    j.scenes.forEach((sc, k) => {
+      if (k === 0) return;
+      const src1 = dir + sc.image; if (!fs.existsSync(src1)) die(slug + ': مفيش صورة ' + sc.image);
+      const nm = slug + '-' + String(k).padStart(2, '0') + '.webp';
+      execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src1, '-vf', 'scale=800:450:force_original_aspect_ratio=increase,crop=800:450', '-quality', '55', tmp]);
+      fs.writeFileSync(LIB + nm, fs.readFileSync(tmp).toString('base64')); fs.unlinkSync(tmp);
+      files.push('kids/lib/' + nm);
+    });
     stories.push({ id: e.story_id, slug, title: j.title, section: sectionOf(e.story_id), scenes: j.scenes.length, yt: cfg.videos[slug] || null });
   }
   stories.sort((a, b) => a.id - b.id);
@@ -66,14 +75,16 @@ if (cmd === 'build') {
   const secs = new Set(ix.sections.map(s => s.id));
   for (const s of ix.stories) {
     if (!secs.has(s.section)) die(s.slug + ': قسمه مش في الفهرس');
-    for (const n of ['kids/lib/' + s.slug + '.json', 'kids/lib/' + s.slug + '.webp']) { if (!fs.existsSync(W + 'site/' + n)) die('ملف ناقص: ' + n); if (!man.has(n)) die('مش مسجّل في manifest.json: ' + n); }
-    const raw = Buffer.from(fs.readFileSync(LIB + s.slug + '.webp', 'utf8'), 'base64');
-    if (raw.length < 1000 || raw.subarray(0, 4).toString() !== 'RIFF' || raw.subarray(8, 12).toString() !== 'WEBP') die(s.slug + ': الغلاف مش WebP صالح بصيغة base64');
+    for (const n of ['kids/lib/' + s.slug + '.json', 'kids/lib/' + s.slug + '.webp', ...Array.from({ length: s.scenes - 1 }, (_, k) => 'kids/lib/' + s.slug + '-' + String(k + 1).padStart(2, '0') + '.webp')]) { if (!fs.existsSync(W + 'site/' + n)) die('ملف ناقص: ' + n); if (!man.has(n)) die('مش مسجّل في manifest.json: ' + n); }
+    for (const f of [s.slug + '.webp', ...Array.from({ length: s.scenes - 1 }, (_, k) => s.slug + '-' + String(k + 1).padStart(2, '0') + '.webp')]) {
+      const raw = Buffer.from(fs.readFileSync(LIB + f, 'utf8'), 'base64');
+      if (raw.length < 1000 || raw.subarray(0, 4).toString() !== 'RIFF' || raw.subarray(8, 12).toString() !== 'WEBP') die(f + ': مش WebP صالح بصيغة base64');
+    }
     const j = JSON.parse(fs.readFileSync(LIB + s.slug + '.json', 'utf8'));
     if (j.scenes.length !== s.scenes) die(s.slug + ': عدد المشاهد مش مطابق');
     if (s.yt && !/^[\w-]{11}$/.test(s.yt)) die(s.slug + ': معرّف يوتيوب غير صالح');
   }
-  const onDisk = fs.readdirSync(LIB).filter(f => f !== 'index.json'), expect = new Set(slugs.flatMap(s => [s + '.json', s + '.webp']));
+  const onDisk = fs.readdirSync(LIB).filter(f => f !== 'index.json'), expect = new Set(ix.stories.flatMap(s => [s.slug + '.json', s.slug + '.webp', ...Array.from({ length: s.scenes - 1 }, (_, k) => s.slug + '-' + String(k + 1).padStart(2, '0') + '.webp')]));
   for (const f of onDisk) if (!expect.has(f)) die('ملف زيادة مش في الفهرس: ' + f);
   console.log('✓ مكتبة القصص: ' + slugs.length + ' قصة، بدون تكرار والملفات متسجّلة');
 } else die('الاستخدام: build <مصدر> | check');

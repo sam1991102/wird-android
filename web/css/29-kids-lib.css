@@ -47,3 +47,5 @@
 .kl-q p{margin:var(--s6) 0 0;font-family:var(--font-quran);font-size:var(--t-xl);color:var(--muted)}
 /* مساحة للشريط السفلي في صفحات الركن عشان آخر بطاقة ما تتغطّاش */
 .kd-page .kd-body{padding-bottom:calc(var(--nav-h,64px) + var(--s24))}
+.kl-sf{margin:0 0 var(--s10)}
+.kl-sf .kl-cv{border-radius:var(--rd-l)}
