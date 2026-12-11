@@ -1,0 +1,29 @@
+/* مكتبة القصص المصوّرة (ركن الأطفال) — ui/core/34c-kids-lib.js */
+.kl-cv{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--chip-bg)}
+.kl-tools{display:flex;flex-direction:column;gap:var(--s10)}
+.kl-search{width:100%;min-height:48px;padding:var(--s8) var(--s14);border:1px solid var(--line);border-radius:var(--rd-m);background:var(--paper);color:inherit;font:inherit;font-size:var(--t-lg)}
+.kl-chips{display:flex;flex-wrap:wrap;gap:var(--s8)}
+.kl-chip{min-height:44px;padding:var(--s4) var(--s14);border:1px solid var(--line);border-radius:var(--rd-pill);background:var(--paper);color:inherit;font:inherit;cursor:pointer}
+.kl-chip small{color:inherit;opacity:.7}
+.kl-chip[aria-pressed=true]{background:var(--emerald-800);border-color:var(--emerald-800);color:var(--on-primary)}
+.kl-count{margin:0;color:var(--muted);font-size:var(--t-sm)}
+.kl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--s12)}
+.kl-card{text-decoration:none}
+.kl-empty{grid-column:1/-1}
+.kl-fig{margin:0}
+.kl-fig .kl-cv,.kl-vid{border-radius:var(--rd-l);overflow:hidden}
+.kl-vid{position:relative;aspect-ratio:16/9;background:var(--deep)}
+.kl-vid iframe{display:block;width:100%;height:100%;border:0}
+.kl-play{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
+.kl-play .kl-cv{height:100%}
+.kl-pi{position:absolute;inset:0;margin:auto;display:grid;place-items:center;width:var(--s48);height:var(--s48);border-radius:var(--rd-pill);background:color-mix(in srgb,var(--deep) 72%,transparent)}
+.kl-pi svg{width:var(--s24);height:var(--s24);fill:var(--gold)}
+.kl-play:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.kl-h{margin:var(--s8) 0 0;font-size:var(--t-lg)}
+.kl-st{margin:0 0 var(--s8);font-family:var(--font-quran);font-size:var(--t-xl);font-weight:700}
+.kl-qs{display:flex;flex-direction:column;gap:var(--s8)}
+.kl-q{padding:var(--s10) var(--s14);border:1px solid var(--line);border-radius:var(--rd-m);background:var(--paper)}
+.kl-q summary{min-height:44px;display:flex;align-items:center;font-family:var(--font-quran);font-size:var(--t-xl);cursor:pointer}
+.kl-q p{margin:var(--s6) 0 0;font-family:var(--font-quran);font-size:var(--t-xl);color:var(--muted)}
+/* مساحة للشريط السفلي في صفحات الركن عشان آخر بطاقة ما تتغطّاش */
+.kd-page .kd-body{padding-bottom:calc(var(--nav-h,64px) + var(--s24))}

@@ -76,3 +76,9 @@ jobs:
         run: node tools/settings-nav-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Check kids story library data
+        run: node tools/kids-lib.mjs check
+      - name: Check kids story library UI
+        run: node tools/kids-lib-ui-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome

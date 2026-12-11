@@ -1,0 +1,19 @@
+{
+ "_": "مصدر الحقيقة لمكتبة القصص المصوّرة: القصص المنشورة، الأقسام، الربط بقصص الركن القديم (legacy)، ومعرّفات يوتيوب. العدّاد في التطبيق مشتق من published.",
+ "published": ["kahf", "fil", "ghasl"],
+ "sections": [
+  {"id": "anbiya", "title": "قصص الأنبياء", "sub": "من آدم إلى عيسى عليهم السلام", "ids": [28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,53]},
+  {"id": "quran", "title": "قصص من القرآن", "sub": "أصحاب الكهف وأصحاب الفيل وغيرها", "ids": [1,2,3,4,5,6,7,8,9]},
+  {"id": "sahaba", "title": "الصحابة", "sub": "من حياة الصحابة رضي الله عنهم", "ids": [10,11,12,13,14]},
+  {"id": "seerah", "title": "السيرة النبوية", "sub": "قصة من حياة النبي ﷺ", "ids": [52]},
+  {"id": "ibadah", "title": "تعلّم عبادتك", "sub": "الوضوء والصلاة", "ids": [21,22]},
+  {"id": "habits", "title": "عادات وآداب", "sub": "عادات يومية جميلة", "ids": [15,16,17,18,19,20,23,24,25,26,27]}
+ ],
+ "legacy": {
+  "kahf": "kahf", "fil": "fil", "luqman": "luqman", "dhuqarnayn": "dhulqarnayn",
+  "adam": "adam", "noah": "nuh", "hud": "hud", "salih": "salih", "ibrahim": "ibrahim", "ismail": "ismail",
+  "yusuf": "yusuf", "ayyub": "ayyub", "shuaib": "shuayb", "musa": "musa", "dawud": "dawud", "sulayman": "sulayman",
+  "yunus": "yunus", "zakariyya": "zakariya", "yahya": "zakariya", "isa": "isa", "wudu": "wudu-k", "salat": "salah-k"
+ },
+ "videos": {}
+}
