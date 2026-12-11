@@ -7,7 +7,7 @@ html.ios #homeAlerts{--da-bg1:#0E1A3D;--da-bg2:#1E3A8A;--da-gold:#F2CF83}
 .da-card::before{content:"";position:absolute;inset:auto -30% -60% -30%;height:120%;background:radial-gradient(closest-side,rgba(226,194,127,.16),transparent);pointer-events:none}
 .da-hd{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--s8)}
 .da-hd h2{margin:0;font-size:var(--t-base);font-weight:700;color:var(--da-ink)}
-.da-kahf{display:inline-flex;align-items:center;gap:var(--s6);padding:var(--s6) var(--s12);border-radius:var(--rd-l);border:1px solid rgba(226,194,127,.45);background:rgba(226,194,127,.12);color:var(--da-gold);font:inherit;font-size:var(--t-sm);cursor:pointer}
+.da-kahf{display:inline-flex;align-items:center;gap:var(--s6);padding:var(--s6) var(--s12);border-radius:var(--rd-l);border:1px solid rgba(226,194,127,.45);background:rgba(226,194,127,.12);color:var(--on-dark);font:inherit;font-size:var(--t-sm);cursor:pointer}
 .da-kahf svg{width:16px;height:16px}
 .da-svg{position:relative;display:block;width:100%;height:auto;margin:var(--s4) 0 0;overflow:visible}
 .da-track{fill:none;stroke:rgba(244,239,226,.22);stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}

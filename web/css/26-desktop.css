@@ -16,7 +16,7 @@
 .ww-act{display:flex;flex-wrap:wrap;gap:var(--s8);margin-top:var(--s16)}
 .ww-cats{display:flex;flex-wrap:wrap;gap:var(--s8);align-content:start}
 .ww-c{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:var(--rd-pill);padding:var(--s8) var(--s16);font:inherit;cursor:pointer}
-.ww-c:hover{border-color:var(--primary)}.ww-all{color:var(--primary);font-weight:700}
+.ww-c:hover{border-color:var(--primary)}
 .ww-x{position:absolute;inset-inline-end:var(--s8);top:var(--s8)}
 @media (max-width:640px){.ww-p{display:none}.ww-cats{display:none}.ww{padding:var(--s16)}.ww-h{padding-inline-end:var(--s40)}}
 @media (min-width:1100px){
@@ -35,7 +35,8 @@
 @media (min-width:1100px){
   html[data-view="home"] main>#homeAside{grid-column:1;grid-row:2 / span 30;display:grid;gap:var(--s16);margin-top:var(--s16)}
   #homeAside>#skyCard{width:auto;max-width:none;margin:0}
-  #homeAside>#homePrayers{width:auto;max-width:none;margin:0}
+  html[data-view="home"] main>#homeAside{align-content:start;align-self:stretch}
+  #homeAside>#homePrayers{width:auto;max-width:none;margin:0;position:sticky;top:calc(var(--s16)*5);align-self:start}
   html:not([data-view="home"]) #homeAside{display:none}
 }
 @media (max-width:1099px){#homePrayers{display:none}}

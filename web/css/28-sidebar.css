@@ -74,8 +74,9 @@
 
 /* Keep the light glass green and temper the tint so gold stays legible. */
 html:not(.dark) .sb-glass{
- background:color-mix(in srgb,color-mix(in srgb,var(--deep) 68%,var(--ink)) 89%,transparent);
+ background:color-mix(in srgb,var(--deep) 68%,var(--ink));
 }
+html.ios .sb-glass{--sb-lime:var(--on-dark)}
 html:not(.dark) .sb-h{opacity:.85}
 html .sb-glass .sb-k{background:none;color:var(--sb-lime)}
 html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}

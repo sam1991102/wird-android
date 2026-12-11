@@ -21,4 +21,4 @@
    if(e.target.closest('[data-seg="theme"]')){ls("wird-theme-mode","manual");setTimeout(()=>paint(s),0)}},true);
   /* app.js بيرسم اختياره اليدوي: نصحّح العلامات بعده لو الوضع تلقائي/الجهاز */
   new MutationObserver(()=>paint(s)).observe(s,{attributes:true,subtree:true,attributeFilter:["aria-checked"]});paint(s)};
- seg();__wOnDom(seg)})();
+ seg();__wOnDom(seg);addEventListener("wird-theme",()=>{const s=document.querySelector('#st-look [data-seg="theme"]');s&&s.parentElement&&paint(s.parentElement)})})();
