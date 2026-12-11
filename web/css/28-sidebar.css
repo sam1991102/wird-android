@@ -94,7 +94,7 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
 .sb-i[data-n="qibla"]{--sb-art:url("/art/sidebar-qibla.png?v=6")}
 .sb-i[data-n="hijri"]{--sb-art:url("/art/sidebar-hijri.png?v=6")}
 .sb-i[data-n="hajj"]{--sb-art:url("/art/sidebar-hajj.png?v=6")}
-.l2-shb[data-sp="names"] .l2-si,.sb-i[data-n="names"]{--sb-art:url("/art/sidebar-names.png?v=6")}
+.l2-shb[data-sp="names"]:not([id]) .l2-si,.sb-i[data-n="names"]{--sb-art:url("/art/sidebar-names.png?v=6")}
 .sb-i[data-n="hadith"]{--sb-art:url("/art/sidebar-hadith.png?v=6")}
 .sb-i[data-n="adhan"]{--sb-art:url("/art/sidebar-adhan.png?v=6")}
 .sb-i[data-n="tools"]{--sb-art:url("/art/sidebar-tools.png?v=6")}
@@ -152,9 +152,9 @@ html.ic-wird body .bottom-nav.nav5.nav5>.is-lit .ni>svg.w-tab-outline{
 }
 
 /* Reuse the sidebar artwork while keeping the library icon color. */
-.l2-shb[data-sp="names"] .l2-si > svg{display:none}
-.l2-shb[data-sp="names"] .l2-si::before{
- content:"";display:block;width:26px;height:26px;background:currentColor;
+.l2-shb[data-sp="names"]:not([id]) .l2-si > svg{display:none}
+.l2-shb[data-sp="names"]:not([id]) .l2-si::before{
+ content:"";display:block;width:26px;height:26px;background:var(--gold,currentColor);
  -webkit-mask:var(--sb-art) center / contain no-repeat;
  mask:var(--sb-art) center / contain no-repeat;
 }
