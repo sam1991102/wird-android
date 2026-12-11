@@ -91,7 +91,7 @@ window.__skyCard=paint;})();
 ;(function(){/* ===== ترتيب الرئيسية (v227): بلا تكرار ===== */
 var ar=__ar;
 /* ١) العبارة داخل بطاقة السماء */
-function phrase(){var c=document.getElementById("skyCard");if(!c)return;var m=c.querySelector(".sk-meta");if(!m||m.querySelector(".sk-dhikr"))return;var lb=m.querySelector(".sk-label");var p=document.createElement("span");p.className="sk-dhikr";p.textContent="اجعل لسانك رطبًا بذكر الله";if(lb){var sc=c.querySelector(".sk-scene");lb.hidden=true;new MutationObserver(function(){sc&&sc.setAttribute("title",lb.textContent);c.setAttribute("aria-description",lb.textContent)}).observe(lb,{childList:true,characterData:true,subtree:true})}m.insertBefore(p,m.firstChild)}
+function phrase(){var c=document.getElementById("skyCard");if(!c)return;var m=c.querySelector(".sk-meta");if(!m||m.querySelector(".sk-dhikr"))return;var lb=m.querySelector(".sk-label");var p=document.createElement("span");p.className="sk-dhikr";p.textContent="اجعل لسانك رطبًا بذكر الله";if(lb){var sc=c.querySelector(".sk-scene");lb.hidden=true;new MutationObserver(function(){sc&&sc.setAttribute("title",lb.textContent);c.setAttribute("aria-description",lb.textContent)}).observe(lb,{childList:true,characterData:true,subtree:true})}m.classList.add("sk-has-dhikr");m.insertBefore(p,m.firstChild)}
 /* شاشة «تقبّل الله»: مرة واحدة في اليوم لما الصباح والمساء والنوم يكملوا */
 function tqbl(){var k="wird-tqbl",d=new Date().toDateString();try{if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d)}catch(e){return}
  var o=document.createElement("div");o.className="tq-ov";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-labelledby","tqT");

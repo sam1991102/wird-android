@@ -1143,5 +1143,5 @@ html.sepia{--tint:color-mix(in srgb,var(--gold) 10%,transparent);--tint-2:color-
 .l2-si svg,.tl-e svg,.rd-fl svg{stroke:currentColor}
 .pc2 .prayer-list li.next .pl-ic{background:var(--primary);color:var(--on-primary)}
 /* سفاري على الآيفون بياخد لون شريط الحالة من خلفية html: نخليها بلون الشريط العلوي بدل الأبيض (body فاضل بلون الصفحة) */
-html:not(.ios):has(.topbar.tb2){background-color:var(--brand)}html.dark:not(.ios):has(.topbar.tb2){background-color:var(--deep)}html:not(.ios):has(.topbar.tb2) body{min-height:100vh}
+html.tb2-on:not(.ios){background-color:var(--brand)}html.dark.tb2-on:not(.ios){background-color:var(--deep)}html.tb2-on:not(.ios) body{min-height:100vh}
 .mt-go{flex:none;font-size:var(--t-2xl);line-height:1;color:var(--muted)}
