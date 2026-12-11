@@ -20,7 +20,7 @@ function paint(e){var st=e.st,lg=e.f.classList.contains("f-long"),sg=sig(st);
  if(!lg||!e.f._h0)e.f._h0=st.clientHeight;
  var over=st.scrollHeight-e.f._h0>4,top=st.scrollTop>4,end=st.scrollTop+st.clientHeight>=st.scrollHeight-4;
  e.f.classList.toggle("f-long",over);st.classList.toggle("f-fade-t",over&&top);st.classList.toggle("f-fade-b",over&&!end);e.f.classList.toggle("f-has-more",over&&!end)}
-function run(){q=0;var e=els();if(!e||!e.st||!e.acts)return;ensure(e);paint(e)}
+function run(){q=0;var e=els();if(!e||!e.st||!e.acts)return;ensure(e);if(e.f.hidden)return;paint(e)}
 function later(){if(!q)q=requestAnimationFrame(run)}
 function bind(){var e=els();if(!e||e.f.dataset.wFx)return;e.f.dataset.wFx=1;
  new MutationObserver(later).observe(e.f,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["class","style","hidden"]});
