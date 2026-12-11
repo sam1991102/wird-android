@@ -136,7 +136,7 @@ function actionIcon(name,cls){
 var actionSlots={
  search:'#searchBtn, .l2-s, .mh-find, #mushafView [data-a=find], .search:has(>#searchInput)>span, #emptyState>span',
  menu:'#menuBtn',
- back:'.wp-back, .su-back, .sb-back>span, .lib-back, .kd-up, button:is([aria-label="رجوع"],[aria-label="الرجوع"]):not(.sb-back)',
+ back:'.wp-back, .su-back, .sb-back>span, .lib-back, button:is([aria-label="رجوع"],[aria-label="الرجوع"]):not(.sb-back)',
  close:'.wd-x, .cp-x, .sb-x, .lp-x, .ww-x, .upd-x, #fClose, #clearSearch, button:is([aria-label="إغلاق"],[aria-label="إغلاق النافذة"])',
  play:'#focusCatBtn, .rd-pl, button[data-ad="play"]',
  stop:'.rd-bp, button[data-ad="stop"]',

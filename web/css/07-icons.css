@@ -42,7 +42,6 @@ html.ic-wird :is([aria-pressed=true],.saved) .w-page-gold .w-save-checked{displa
 .mp.mp-night{--section-icon-gold:#ffcb4f}
 html.ic-wird .nt-play.on{background:var(--emerald-800)}
 .adhan-act :is(.w-action-play,.w-action-stop){margin-inline-end:var(--s4)}
-.kd-up .w-action-back{margin-inline-end:var(--s4)}
 .su-back{display:inline-flex;align-items:center;gap:var(--s4)}
 .su-play .w-action-playing,.nt-play .w-action-playing,.r-play .w-action-playing,
 .su-play.on .w-action-idle,.nt-play.on .w-action-idle,.r-play.on .w-action-idle{display:none}

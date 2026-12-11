@@ -399,10 +399,6 @@
    "type": "application/javascript; charset=utf-8"
   },
   {
-   "name": "kids-data.js",
-   "type": "application/javascript; charset=utf-8"
-  },
-  {
    "name": "quran.js",
    "type": "application/javascript; charset=utf-8"
   },
@@ -439,170 +435,6 @@
    "type": "application/json; charset=utf-8"
   },
   {
-   "name": "kids/kaaba.png",
-   "type": "image/webp"
-  },
-  {
-   "name": "kids/fil.png",
-   "type": "image/png"
-  },
-  {
-   "name": "kids/p-book.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-cave.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-water.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-cloud.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-coins.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-earth.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-fire.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-flood.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-garden.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-hills2.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-lamp.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-light.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-mbirds.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-mihrab.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-palace.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-palm.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-rock.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-sheep.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-spring.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-stars.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-storm.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-sunrise.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-town.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-tree.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-well.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-whale.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-wheat.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/p-wind.jpg",
-   "type": "image/jpeg"
-  },
-  {
-   "name": "kids/desert.png",
-   "type": "image/webp"
-  },
-  {
-   "name": "kids/rug.png",
-   "type": "image/webp"
-  },
-  {
-   "name": "kids/water.png",
-   "type": "image/png"
-  },
-  {
-   "name": "kids/mosque.png",
-   "type": "image/webp"
-  },
-  {
-   "name": "kids/f2.png",
-   "type": "image/webp"
-  },
-  {
-   "name": "kids/f3.png",
-   "type": "image/webp"
-  },
-  {
-   "name": "kids/f4.png",
-   "type": "image/webp"
-  },
-  {
-   "name": "kids/f5.png",
-   "type": "image/webp"
-  },
-  {
-   "name": "kids/y1.png",
-   "type": "image/webp"
-  },
-  {
-   "name": "kids/y4.png",
-   "type": "image/webp"
-  },
-  {
-   "name": "kids/w8.png",
-   "type": "image/webp"
-  },
-  {
    "name": "kids/lib/index.json",
    "type": "application/json; charset=utf-8"
   },
@@ -623,11 +455,411 @@
    "type": "image/webp"
   },
   {
+   "name": "kids/lib/ghulam.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/ghulam.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/dhuqarnayn.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/dhuqarnayn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/luqman.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/luqman.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/jannatayn.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/jannatayn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/qarun.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/qarun.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/sabt.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/sabt.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/maryam.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/maryam.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/abubakr.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/abubakr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/omar.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/omar.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/uthman.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/uthman.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/ali.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/ali.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/bilal.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/bilal.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "kids/lib/ghasl.json",
    "type": "application/json; charset=utf-8"
   },
   {
    "name": "kids/lib/ghasl.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/fursha.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/fursha.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/tartib.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/tartib.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/tabaq.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/tabaq.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/nawm.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/nawm.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/adab.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/adab.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/wudu.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/wudu.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/salat.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/salat.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/crossing.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/crossing.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/doctor.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/doctor.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/time.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/time.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/honesty.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/honesty.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/amana.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/amana.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/adam.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/adam.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/idris.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/idris.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/noah.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/noah.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/hud.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/hud.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/salih.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/salih.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/ibrahim.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/ibrahim.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/lut.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/lut.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/ismail.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/ismail.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/ishaq.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/ishaq.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/yaqub.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/yaqub.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/yusuf.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/yusuf.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/ayyub.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/ayyub.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/shuaib.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/shuaib.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/musa.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/musa.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/harun.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/harun.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/kifl.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/kifl.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/dawud.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/dawud.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/sulayman.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/sulayman.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/ilyas.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/ilyas.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/yasa.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/yasa.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/yunus.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/yunus.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/zakariyya.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/zakariyya.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/yahya.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/yahya.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/isa.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/isa.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/muhammad.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/muhammad.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "kids/lib/khidr.json",
+   "type": "application/json; charset=utf-8"
+  },
+  {
+   "name": "kids/lib/khidr.webp",
    "type": "image/webp"
   },
   {
@@ -980,7 +1212,6 @@
   "core/32-city-name.js",
   "core/33-mushaf-card.js",
   "core/34-kids.js",
-  "core/34c-kids-lib.js",
   "core/35-learn.js",
   "01-mv-tidy.js",
   "02-mv-jump.js",
@@ -1035,10 +1266,6 @@
   "27-home-daily.css",
   "28-sidebar.css",
   "29-kids-lib.css"
- ],
- "kids": [
-  "core/34a-kids-art.js",
-  "core/34b-kids-stories.js"
  ],
  "uiSplit": [
   "core/19-adhan-sound.js",

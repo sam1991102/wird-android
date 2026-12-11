@@ -5,7 +5,6 @@
 // نص القصة بيتنسخ زي ما هو من story.json بدون أي تعديل.
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 const root = new URL('../', import.meta.url).pathname;
 const W = root + 'web/';
@@ -14,18 +13,11 @@ const cfg = JSON.parse(fs.readFileSync(root + 'tools/kids-lib.config.json', 'utf
 const die = m => { console.error('✗ ' + m); process.exit(1); };
 const [cmd, srcArg] = process.argv.slice(2);
 
-function legacyIds() {
-  const ctx = { window: {} };
-  vm.runInNewContext(fs.readFileSync(W + 'ui/core/34b-kids-stories.js', 'utf8'), ctx);
-  return new Set((ctx.window.__kidsStories || []).map(s => s.id));
-}
 function sectionOf(id) { const s = cfg.sections.find(x => x.ids.includes(id)); if (!s) die('قصة ' + id + ' مش في أي قسم'); return s.id; }
 function checkConfig(all) {
   const seen = new Map();
   for (const s of cfg.sections) for (const i of s.ids) { if (seen.has(i)) die('القصة ' + i + ' في قسمين: ' + seen.get(i) + ' و' + s.id); seen.set(i, s.id); }
   for (const s of all) if (!seen.has(s.story_id)) die('القصة ' + s.story_id + ' (' + s.slug + ') مش في أي قسم');
-  const old = legacyIds();
-  for (const [slug, lid] of Object.entries(cfg.legacy)) { if (!old.has(lid)) die('legacy: «' + lid + '» مش موجود في قصص الركن القديم'); if (!all.some(s => s.slug === slug)) die('legacy: «' + slug + '» مش في التصدير'); }
   for (const slug of Object.keys(cfg.videos)) if (!/^[\w-]{11}$/.test(cfg.videos[slug])) die('معرّف يوتيوب غير صالح للقصة ' + slug);
 }
 function updateManifest(files) {
@@ -45,8 +37,8 @@ if (cmd === 'build') {
   checkConfig(all);
   fs.rmSync(LIB, { recursive: true, force: true }); fs.mkdirSync(LIB, { recursive: true });
   const stories = [], files = [];
-  for (const slug of cfg.published) {
-    const e = all.find(s => s.slug === slug); if (!e) die('«' + slug + '» مش في التصدير');
+  for (const e of all) {
+    const slug = e.slug;
     const nn = String(e.story_id).padStart(2, '0'), dir = `${src}/story-${nn}-${slug}/${nn}-${slug}/`;
     if (!fs.existsSync(dir + 'story.json')) die('مفيش ' + dir + 'story.json');
     const j = JSON.parse(fs.readFileSync(dir + 'story.json', 'utf8'));
@@ -57,7 +49,7 @@ if (cmd === 'build') {
     /* الصور في web/site محفوظة base64 كنص (build.mjs بيقرا الملفات utf8) */
     fs.writeFileSync(LIB + slug + '.webp', fs.readFileSync(tmp).toString('base64')); fs.unlinkSync(tmp);
     files.push('kids/lib/' + slug + '.json', 'kids/lib/' + slug + '.webp');
-    stories.push({ id: e.story_id, slug, title: j.title, section: sectionOf(e.story_id), scenes: j.scenes.length, yt: cfg.videos[slug] || null, legacy: cfg.legacy[slug] || null });
+    stories.push({ id: e.story_id, slug, title: j.title, section: sectionOf(e.story_id), scenes: j.scenes.length, yt: cfg.videos[slug] || null });
   }
   stories.sort((a, b) => a.id - b.id);
   const used = new Set(stories.map(s => s.section));
@@ -69,12 +61,11 @@ if (cmd === 'build') {
   const ix = JSON.parse(fs.readFileSync(LIB + 'index.json', 'utf8'));
   const slugs = ix.stories.map(s => s.slug), ids = ix.stories.map(s => s.id);
   if (new Set(slugs).size !== slugs.length || new Set(ids).size !== ids.length) die('فيه قصة مكررة في الفهرس');
-  if (slugs.join() !== cfg.published.slice().sort((a, b) => ids[slugs.indexOf(a)] - ids[slugs.indexOf(b)]).join() && slugs.slice().sort().join() !== cfg.published.slice().sort().join()) die('الفهرس مش مطابق لقائمة published');
-  const old = legacyIds(), man = new Set(JSON.parse(fs.readFileSync(W + 'manifest.json', 'utf8')).files.map(f => f.name));
+  if (slugs.length !== cfg.count) die('عدد القصص ' + slugs.length + ' مش مطابق للمعتمد ' + cfg.count);
+  const man = new Set(JSON.parse(fs.readFileSync(W + 'manifest.json', 'utf8')).files.map(f => f.name));
   const secs = new Set(ix.sections.map(s => s.id));
   for (const s of ix.stories) {
     if (!secs.has(s.section)) die(s.slug + ': قسمه مش في الفهرس');
-    if (s.legacy && !old.has(s.legacy)) die(s.slug + ': legacy «' + s.legacy + '» مش موجود');
     for (const n of ['kids/lib/' + s.slug + '.json', 'kids/lib/' + s.slug + '.webp']) { if (!fs.existsSync(W + 'site/' + n)) die('ملف ناقص: ' + n); if (!man.has(n)) die('مش مسجّل في manifest.json: ' + n); }
     const raw = Buffer.from(fs.readFileSync(LIB + s.slug + '.webp', 'utf8'), 'base64');
     if (raw.length < 1000 || raw.subarray(0, 4).toString() !== 'RIFF' || raw.subarray(8, 12).toString() !== 'WEBP') die(s.slug + ': الغلاف مش WebP صالح بصيغة base64');

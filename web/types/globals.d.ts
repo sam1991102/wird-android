@@ -25,8 +25,6 @@ declare var __iqama: any;
 declare var __khTile: any;
 declare var __khatma: any;
 declare var __khatmaEvents: any;
-declare var __kidsArt: any;
-declare var __kidsStories: any;
 declare var __lastCat: any;
 declare var __learnData: any;
 declare var __mpBlk: any;

@@ -1,14 +1,34 @@
-/* مكتبة القصص المصوّرة (ركن الأطفال) — ui/core/34c-kids-lib.js */
+/* ركن الأطفال: المكتبة وصفحة القصة — ui/core/34-kids.js */
 .kl-cv{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--chip-bg)}
 .kl-tools{display:flex;flex-direction:column;gap:var(--s10)}
 .kl-search{width:100%;min-height:48px;padding:var(--s8) var(--s14);border:1px solid var(--line);border-radius:var(--rd-m);background:var(--paper);color:inherit;font:inherit;font-size:var(--t-lg)}
-.kl-chips{display:flex;flex-wrap:wrap;gap:var(--s8)}
-.kl-chip{min-height:44px;padding:var(--s4) var(--s14);border:1px solid var(--line);border-radius:var(--rd-pill);background:var(--paper);color:inherit;font:inherit;cursor:pointer}
+.kl-chips{display:flex;flex-wrap:nowrap;gap:var(--s8);overflow-x:auto;scrollbar-width:none;padding-bottom:var(--s2)}
+.kl-chips::-webkit-scrollbar{display:none}
+@media(min-width:720px){.kl-chips{flex-wrap:wrap;overflow:visible}}
+.kl-chip{flex:none;white-space:nowrap;min-height:44px;padding:var(--s4) var(--s14);border:1px solid var(--line);border-radius:var(--rd-pill);background:var(--paper);color:inherit;font:inherit;cursor:pointer}
 .kl-chip small{color:inherit;opacity:.7}
 .kl-chip[aria-pressed=true]{background:var(--emerald-800);border-color:var(--emerald-800);color:var(--on-primary)}
 .kl-count{margin:0;color:var(--muted);font-size:var(--t-sm)}
-.kl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--s12)}
-.kl-card{text-decoration:none}
+.kl-prog{display:flex;flex-direction:column;gap:var(--s8);padding:var(--s12) var(--s14);border:1px solid var(--line);border-radius:var(--rd-l);background:var(--paper)}
+.kl-pt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s10)}
+.kl-pt b{font-size:var(--t-lg)}
+.kl-go{min-height:44px;max-width:100%}
+.kl-bar{height:8px;border-radius:var(--rd-pill);background:var(--line);overflow:hidden}
+.kl-bar i{display:block;height:100%;border-radius:var(--rd-pill);background:var(--primary)}
+.kl-list{display:flex;flex-direction:column;gap:var(--s20)}
+.kl-sec{display:flex;flex-direction:column;gap:var(--s10)}
+.kl-sh h2{margin:0;font-size:var(--t-xl)}
+.kl-sh small{color:var(--muted);font-size:var(--t-sm)}
+.kl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s10)}
+@media(min-width:720px){.kl-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s12)}}
+.kl-card{position:relative;text-decoration:none;color:inherit;margin:0}
+.kl-card .kd-ct{padding:var(--s8) var(--s10)}
+.kl-card .kd-ct b{font-size:var(--t-base);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kl-done{position:absolute;top:var(--s6);inset-inline-start:var(--s6);display:grid;place-items:center;width:var(--s24);height:var(--s24);border-radius:var(--rd-pill);background:var(--gold);color:var(--deep);font-weight:800;font-size:var(--t-sm)}
+.kl-fin{width:100%;min-height:48px;border:1px solid var(--line);background:var(--paper);color:inherit;font-size:var(--t-base);margin-top:var(--s8)}
+.kl-fin[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--deep);font-weight:800}
+.kd-tile .kl-tph{background:var(--chip-bg)}
+.kd-tile img.kd-art{object-fit:cover}
 .kl-empty{grid-column:1/-1}
 .kl-fig{margin:0}
 .kl-fig .kl-cv,.kl-vid{border-radius:var(--rd-l);overflow:hidden}

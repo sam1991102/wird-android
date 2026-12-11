@@ -1074,20 +1074,13 @@ html.dark .qk-h h2{color:var(--gold-2)}
 .kd-tile b{display:block;font-size:var(--t-lg)}.kd-tile small{color:var(--muted);font-size:var(--t-sm)}
 .kd-art{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:var(--rd-m)}
 .kd-body{display:flex;flex-direction:column;gap:var(--s14)}
-.kd-stars{display:flex;justify-content:space-between;align-items:center;padding:var(--s10) var(--s14);border-radius:var(--rd-m);background:var(--gold);color:var(--deep);font-weight:800}
 .kd-card{display:flex;flex-direction:column;gap:0;padding:0;border:1px solid var(--line);border-radius:var(--rd-l);overflow:hidden;background:var(--paper);color:inherit;text-align:start;cursor:pointer;font:inherit}
 .kd-card .kd-art{border-radius:0}.kd-ct{padding:var(--s12) var(--s14);display:flex;flex-direction:column;gap:var(--s2)}.kd-ct b{font-size:var(--t-xl);font-family:var(--font-quran)}.kd-ct small{color:var(--muted);font-size:var(--t-sm)}.kd-done{color:var(--gold-ink);font-style:normal}
 .kd-note,.kd-src{color:var(--muted);font-size:var(--t-sm);text-align:center}
 .kd-prog{display:flex;gap:var(--s4)}.kd-prog i{flex:1;height:6px;border-radius:var(--rd-pill);background:var(--line)}.kd-prog i.on{background:var(--gold)}
-.kd-scene{margin:0;position:relative}.kd-scene figcaption{position:absolute;bottom:10px;right:10px;padding:var(--s4) var(--s12);border-radius:var(--rd-pill);background:rgba(15,42,34,.78);color:#f4ecd8;font-weight:800;font-size:var(--t-md)}
 .kd-text{margin:0;font-family:var(--font-quran);font-size:22px;line-height:2.1;text-align:justify}
 .kd-nav{display:flex;gap:var(--s10)}.kd-nav .btn{flex:1;min-height:48px;font-size:var(--t-base)}
 .kd-learn{padding:var(--s16);border-radius:var(--rd-l);background:color-mix(in srgb,var(--gold) 18%,transparent)}.kd-learn h2{margin:0 0 var(--s8);font-size:var(--t-lg)}.kd-learn li{font-family:var(--font-quran);font-size:var(--t-xl);line-height:1.9}
-.kd-q h3{margin:0 0 var(--s8);font-family:var(--font-quran);font-size:var(--t-xl);font-weight:700}.kd-q>div{display:flex;flex-direction:column;gap:var(--s8)}
-.kd-o{min-height:48px;padding:var(--s8) var(--s14);border:2px solid var(--line);border-radius:var(--rd-m);background:var(--paper);color:inherit;font-family:var(--font-quran);font-size:var(--t-xl);text-align:start;cursor:pointer}
-.kd-o.ok{border-color:#2e8b57;background:color-mix(in srgb,#2e8b57 15%,transparent)}.kd-o.no{border-color:var(--danger);animation:kdShake .35s}
-@keyframes kdShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-@media (prefers-reduced-motion:reduce){.kd-o.no{animation:none}}
 .l2-ch{color:var(--muted)}html.dark .pl-st{color:var(--primary-ink)}
 .lr-card{display:flex;align-items:center;gap:var(--s14);padding:var(--s14);border:1px solid var(--line);border-radius:var(--rd-l);background:var(--paper);color:inherit;text-align:start;cursor:pointer;font:inherit}
 .lr-num,.lr-big{display:flex;align-items:center;justify-content:center;flex:none;border-radius:var(--rd-m)}
@@ -1100,7 +1093,6 @@ html.dark .qk-h h2{color:var(--gold-2)}
 .lr-big{width:84px;height:84px;position:relative;margin-inline:auto}.lr-big .lr-ic{width:44px;height:44px}.lr-big span{position:absolute;bottom:-6px;inset-inline-start:-6px;width:28px;height:28px;border-radius:var(--rd-pill);background:var(--brand);color:var(--on-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:var(--t-md)}
 .lr-say{margin:0;padding:var(--s16);border-radius:var(--rd-m);background:var(--chip-bg);border-inline-start:4px solid var(--gold);font-family:var(--font-quran);font-size:var(--t-read);line-height:2;text-align:center}
 .wp-page .wp-h h1{line-height:1.7!important;padding-top:var(--s4);overflow:visible}.wp-page .wp-h{padding-top:max(18px,env(safe-area-inset-top,0px))!important;overflow:visible}.lr-tag.t-رخصة{background:color-mix(in srgb,var(--primary) 30%,transparent);color:inherit}
-.kd-ph{display:flex;align-items:center;justify-content:center;aspect-ratio:16/10;background:radial-gradient(circle at 50% 40%,#fff8e6,#f3e3bf);overflow:hidden}.kd-ph img{width:100%;height:100%;object-fit:contain;padding:6%;box-sizing:border-box}[data-theme=dark] .kd-ph,.dark .kd-ph{background:radial-gradient(circle at 50% 40%,#2a3a30,#15251e)}.kd-tile .kd-ph{aspect-ratio:1;width:72px;flex:none;border-radius:var(--rd-m)}.kd-photo img{object-fit:cover;padding:0}
 
 #lib2 .l2-sh:not(:has(#lrTile)){visibility:hidden;animation:l2wait 0s .6s forwards}@keyframes l2wait{to{visibility:visible}}
 
