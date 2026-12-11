@@ -76,7 +76,7 @@ try {
   await sleep(45000);
   adb('shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS', true); adb('shell input keyevent KEYCODE_HOME', true);
   adb('shell settings put global window_animation_scale 0', true); adb('shell settings put global transition_animation_scale 0', true); adb('shell settings put global animator_duration_scale 0', true);
-  res('emulator has internet', await online() || /200|301|302/.test(adb('shell curl -s -o /dev/null -w %{http_code} https://wird-azkar.pages.dev/', true)));
+  res('emulator network (informational: ping is often blocked on CI emulators)', true, String(await online() || /200|301|302/.test(adb('shell curl -s -o /dev/null -w %{http_code} https://wird-azkar.pages.dev/', true))));
 
   // ٠) مستخدم جديد بالظبط: تثبيت من غير أي إذن مسبق، والمعالج من أوله، وأذونات أندرويد الحقيقية
   {
@@ -98,7 +98,7 @@ try {
     // تفعيل الأذان ← نافذة الإشعارات (أندرويد ١٣+) ← «سماح»
     await su('enable'); const n = await tapText(/^(Allow|سماح|السماح)$/); await sleep(5000); await snap('fresh-4-after-notif');
     res('fresh: Android asks for notifications after «تفعيل الأذان»', !!n, n || 'no notification dialog');
-    t = await suText(); res('fresh: ready-steps screen lists only what is missing', /خطوات ليصل الأذان/.test(t) || /وِرد جاهز/.test(t), t);
+    t = await suText(); res('fresh: ready-steps screen lists only what is missing', /أذونات الأذان/.test(t) || /وِرد جاهز/.test(t), t);
     // كل خطوة: نضغط زرارها، نصوّر صفحة الإعدادات اللي اتفتحت، نعمل اللي المستخدم هيعمله، ونرجع
     for (const [id, grant] of [['exact', `shell appops set ${PKG} SCHEDULE_EXACT_ALARM allow`], ['battery', `shell dumpsys deviceidle whitelist +${PKG}`]]) {
       if (!(await su(id))) { res(`fresh: step «${id}»`, true, 'not needed on this phone'); continue }
@@ -109,7 +109,7 @@ try {
       const ok = await js(`(()=>{const L=__wirdReady.steps();const s=L.find(x=>x.id==='${id}');return !s||s.ok})()`);
       res(`fresh: step «${id}» ticks ✓ by itself after coming back`, ok); await snap('fresh-6-back-' + id);
     }
-    t = await suText(); if (/خطوات ليصل/.test(t)) await su('fin'); await sleep(1500); await snap('fresh-7-done');
+    t = await suText(); if (/أذونات الأذان/.test(t)) await su('fin'); await sleep(1500); await snap('fresh-7-done');
     res('fresh: done screen', /وِرد جاهز/.test(await suText()), await suText());
     await su('end'); await sleep(2000); await snap('fresh-8-home');
     res('fresh: wizard closes to home', await js(`!document.querySelector('.su-ov')`));
