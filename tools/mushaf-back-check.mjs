@@ -18,6 +18,11 @@ for (const [name, vp] of [['m', { width: 393, height: 851 }], ['d', { width: 128
   await ctx.addInitScript(() => { try { localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); } catch {} });
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.route(u => !/^https?:\/\/localhost/.test(u.href), r => r.abort());
+  // The web server has no bundled Mushaf index. This test opens Al-Fatihah,
+  // so provide only its surah-to-page mapping without relying on the network.
+  await page.route('**/mushaf/meta.json', route => route.fulfill({
+    json: { p: [[1]] },
+  }));
   const p = `[${name}] `;
   const st = () => page.evaluate(() => ({ url: location.pathname, view: document.documentElement.dataset.view, reader: [...document.querySelectorAll('.mp-bar')].filter(e => e.getClientRects().length).length, pages: [...document.querySelectorAll('.wp-page')].filter(e => e.getClientRects().length).length }));
   await page.goto(`http://localhost:${PORT}/`); await W(1800);
