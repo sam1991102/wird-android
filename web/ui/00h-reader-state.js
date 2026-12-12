@@ -53,6 +53,24 @@ if(window.__WIRD_NATIVE)try{
  }else if(stored)mirror(stored);
  else if(legacy.page||legacy.night!=null)persist(legacy);
 }catch(e){}
+var prayerKey="wird-prayer";
+function savePrayer(state){
+ if(nativeReady)try{
+  return request(null,{collection:"prayer",state:JSON.stringify(state)})===true;
+ }catch(e){console.warn("Android prayer settings could not be written",e);return false}
+ return true;
+}
+if(nativeReady)try{
+ var storedPrayer=request(null,{collection:"prayer"});
+ if(storedPrayer){
+  P=storedPrayer;
+  localStorage.setItem(prayerKey,JSON.stringify(P));
+  renderPrayer();
+ }else{
+  var existingPrayer=localStorage.getItem(prayerKey);
+  if(existingPrayer)savePrayer(JSON.parse(existingPrayer));
+ }
+}catch(e){}
 var bookmarkKey="wird-bm",nativeBookmarks=false;
 function localBookmarks(){
  try{
@@ -87,12 +105,13 @@ if(nativeReady)try{
  }else if(nativeBookmarks&&bookmarks.length)writeBookmarks(bookmarks);
 }catch(e){}
 window.__wReaderState={
+ savePrayer:savePrayer,
  savePage:function(page,sura){
   var state=local();state.page=page;state.sura=sura;state.readAt=Date.now();persist(state);
  },
  saveNight:function(on){var state=local();state.night=on;persist(state);dispatchEvent(new CustomEvent("wird-reader-night",{detail:on}))},
  getBookmarks:function(){return (nativeBookmarks?bookmarks:localBookmarks()||[]).map(function(item){return Object.assign({},item)})},
  saveBookmarks:writeBookmarks,
- syncBackup:function(){var state=local();if(window.__WIRD_NATIVE&&(!nativeReady||!nativeBookmarks))throw Error("Native reader storage unavailable");if(nativeReady)request(state);if(!writeBookmarks(localBookmarks()||[]))throw Error("Bookmark restore failed");mirror(state)}
+ syncBackup:function(){var state=local();if(window.__WIRD_NATIVE&&(!nativeReady||!nativeBookmarks))throw Error("Native reader storage unavailable");if(nativeReady){request(state);if(!savePrayer(JSON.parse(localStorage.getItem(prayerKey)||"null")))throw Error("Prayer settings restore failed")}if(!writeBookmarks(localBookmarks()||[]))throw Error("Bookmark restore failed");mirror(state)}
 };
 })();
