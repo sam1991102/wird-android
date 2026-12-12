@@ -50,6 +50,56 @@ for (const [name, vp] of [['m', { width: 393, height: 851 }], ['d', { width: 128
   await page.goBack(); await W(800); const s6 = await st(); ok(s6.reader === 0, p + 'رجوع بعد الشريط السفلي فتح قارئ قديم: ' + JSON.stringify(s6));
   ok(errs.length === 0, p + 'أخطاء جافاسكريبت: ' + errs.join(' | ')); await ctx.close();
 }
+/* Fresh mobile sessions on a slow connection: setup must wait for Home. */
+for (const colorScheme of ['light', 'dark']) {
+  const ctx = await browser.newContext({
+    viewport: { width: 320, height: 520 }, isMobile: true, hasTouch: true, colorScheme,
+  });
+  try {
+    // Set only the theme preference. Onboarding storage stays empty.
+    await ctx.addInitScript(() => {
+      localStorage.setItem('wird-theme-v2', '1');
+      localStorage.setItem('wird-theme-mode', 'device');
+    });
+    const page = await ctx.newPage();
+    await page.route(url => url.hostname !== 'localhost', route => route.abort());
+    const network = await ctx.newCDPSession(page);
+    await network.send('Network.enable');
+    await network.send('Network.emulateNetworkConditions', {
+      offline: false, latency: 400, downloadThroughput: 160000, uploadThroughput: 25000,
+    });
+    await page.goto(`http://localhost:${PORT}/القرآن-الكريم`, {
+      waitUntil: 'domcontentloaded', timeout: 90000,
+    });
+    const tile = page.getByRole('button', { name: /^الجزء ١،/ });
+    const setup = page.getByRole('heading', { name: 'أين تصلّي؟', exact: true });
+    const close = page.locator('.mp-bar [data-m=close]');
+    // Give the default 600 ms setup timer and first-visit welcome time to run.
+    await tile.waitFor({ state: 'visible' });
+    await W(1200);
+    if (await setup.isVisible()) throw new Error('Setup covered the first Mushaf visit');
+    const welcome = page.locator('.wl-later:visible');
+    if (await welcome.count()) await welcome.tap();
+    await page.waitForFunction(() => !document.documentElement.classList.contains('ov-lock'));
+    const dark = await page.locator('html').evaluate(el => el.classList.contains('dark'));
+    if (dark !== (colorScheme === 'dark')) throw new Error('Unexpected theme');
+    await tile.tap();
+    await close.waitFor({ state: 'visible' });
+    if (await setup.isVisible()) throw new Error('Setup covered the open reader');
+    await close.tap();
+    await close.waitFor({ state: 'hidden' });
+    if (await setup.isVisible()) throw new Error('Setup appeared after closing the reader');
+    const install = page.locator('.wd-x:visible');
+    if (await install.count()) await install.first().tap();
+    await page.locator('.bottom-nav').getByRole('link', { name: 'الرئيسية', exact: true }).tap();
+    await setup.waitFor({ state: 'visible', timeout: 10000 });
+    console.log(`✓ First Mushaf visit at 320×520, slow connection, ${colorScheme}`);
+  } catch (error) {
+    fails.push(`[first Mushaf visit / ${colorScheme}] ${error.message}`);
+  } finally {
+    await ctx.close();
+  }
+}
 await browser.close();
 if (fails.length) { console.error('✗ المصحف\n' + fails.map(f => '  - ' + f).join('\n')); process.exit(1); }
 console.log('✓ المصحف: عنوان الأجزاء الثلاثون، والرجوع من القارئ (المتصفح وزر القارئ والشريط السفلي) — موبايل وكمبيوتر');
