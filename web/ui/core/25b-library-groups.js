@@ -31,8 +31,8 @@ function build(now){var L=document.getElementById("library");if(!L)return null;v
  now=now||currentDhikr();var p=pct(now),n=cnt(now),done=Math.round(p*n/100);
 var icons=Object.create(null);document.querySelectorAll(".cat-tile[data-tile] svg").forEach(function(svg){var c=svg.closest("[data-tile]").dataset.tile;if(!icons[c])icons[c]=svg.outerHTML});
 var h='<h1 class="l2-t">الأذكار</h1>'+
-'<div class="l2-search-row"><label class="l2-s"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="l2q" aria-label="ابحث في الأذكار والأدعية" placeholder="ابحث في '+ar(adhkar.length)+' ذكر ودعاء…" autocomplete="off"></label><button type="button" class="btn btn-soft btn-sm l2-mine" data-sp="mine">'+card("mine").title.replace("الخاص","").trim()+'</button></div><div id="l2r" hidden></div>'+
 '<button type="button" class="l2-now" data-go="'+now+'"><span class="l2-ring" style="--p:'+p+'"><b>'+(p>=100?"✓":ar(done)+"/"+ar(n))+'</b></span><span class="l2-nt"><small>وقتها الآن</small><strong>'+(now==="prayer"?"أذكار بعد الصلاة":nm(now))+'</strong><small>'+(p>=100?"تمّت — تقبّل الله":p>0?"تابع من حيث توقفت":"ابدأ الآن")+'</small></span><span class="l2-go">‹</span></button>'+
+'<div class="l2-search-row"><label class="l2-s"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="l2q" aria-label="ابحث في الأذكار والأدعية" placeholder="ابحث في '+ar(adhkar.length)+' ذكر ودعاء…" autocomplete="off"></label><button type="button" class="btn btn-soft btn-sm l2-mine" data-sp="mine">'+card("mine").title.replace("الخاص","").trim()+'</button></div><div id="l2r" hidden></div>'+
 '<h2 class="l2-g">أقسام وِرد</h2>'+
 '<div class="l2-sh">'+CARDS.filter(function(c){return c.key!=="mine"}).map(cardHtml).join("")+'</div>'+
 group(G[0],icons,0)+
