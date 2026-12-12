@@ -199,8 +199,16 @@ window.__suBack=function(){
  return true;
 };
 window.__openSetup=function(st){fromSt=st===true;stack=[];geo()};
+/* أجّل الإعداد التلقائي حتى يغادر المستخدم المصحف. */
+var autoSetupPending=false;
+function showAutoSetup(){
+ if(!autoSetupPending||R.dataset.view==="mushaf"||R.classList.contains("reader-open"))return;
+ autoSetupPending=false;
+ if(!done()&&!ov)geo();
+}
+__wOnView(showAutoSetup);
 /* يظهر مرة واحدة للمستخدم الجديد فقط */
 function first(){var old=false;try{old=!!(localStorage.getItem("wird-onboarded")||localStorage.getItem("wird-history")||localStorage.getItem("wird-prayer"))}catch(e){}
- if(done())return;if(old){mark();return}setTimeout(geo,600)}
+ if(done())return;if(old){mark();return}setTimeout(function(){autoSetupPending=true;showAutoSetup()},600)}
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",first):first();
 })();
