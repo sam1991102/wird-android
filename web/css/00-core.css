@@ -813,7 +813,7 @@ main small,.kh small,.hero small{font-size:max(.8em,12px)!important}main h2{line
 
 .topbar.tb2 .topbar-in{display:block!important;padding:0;height:auto!important}
 .topbar.tb2 .top-actions{display:none!important}
-.tb-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--s8);max-width:1100px;margin:0 auto;padding:var(--s10) var(--s14);box-sizing:border-box}
+.tb-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:var(--s8);max-width:1100px;margin:0 auto;padding:var(--s10) var(--s14);box-sizing:border-box}
 .tb-row .icon-btn{width:42px!important;height:42px!important;border-radius:50%!important;background:color-mix(in srgb,var(--on-dark) 9%,transparent)!important;border:1px solid color-mix(in srgb,var(--on-dark) 20%,transparent)!important;color:var(--on-dark)!important;display:grid!important;place-items:center;padding:0;box-shadow:none}
 .tb-row .icon-btn:active{transform:scale(.94)}
 .tb-row .icon-btn svg{width:21px;height:21px;stroke:currentColor}
