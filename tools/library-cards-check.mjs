@@ -32,7 +32,7 @@ for (const dark of [0, 1]) for (const skin of ['classic', 'ios']) {
   ok(`${tag} أيقونة كل بطاقة تخصها (رمز «الله» لأسماء الله بس)`, info.every(x => !x.art || x.art === x.k) && info.filter(x => x.art === 'names').length === 1 && info.find(x => x.k === 'names').art === 'names', JSON.stringify(info.map(x => [x.k, x.art])));
   const order = await p.evaluate(() => [...document.querySelectorAll('#lib2 > *')].map(e => e.classList.contains('l2-now') ? 'now' : e.classList.contains('l2-search-row') ? 'search' : e.classList.contains('l2-sh') ? 'shortcuts' : e.classList.contains('l2-grp') ? 'grp:' + (e.querySelector('h2,summary') || {}).textContent : e.className));
   const iNow = order.indexOf('now'), iS = order.indexOf('search'), iSh = order.indexOf('shortcuts'), iG = order.findIndex(x => x.startsWith('grp:'));
-  ok(`${tag} الترتيب: البحث (ومعاه «وِردي») ← وقتها الآن ← أقسام وِرد ← اليوم والليلة`, iS < iNow && iNow < iSh && iSh < iG && order[iG] === 'grp:اليوم والليلة', JSON.stringify(order));
+  ok(`${tag} الترتيب: وقتها الآن ← البحث (ومعاه «وِردي») ← أقسام وِرد ← اليوم والليلة`, iNow >= 0 && iNow < iS && iS < iSh && iSh < iG && order[iG] === 'grp:اليوم والليلة', JSON.stringify(order));
   ok(`${tag} زر «وِردي» جنب البحث`, await p.evaluate(() => !!document.querySelector('#lib2 .l2-search-row [data-sp="mine"]')));
   // البحث
   const total = await p.evaluate(() => adhkar.filter(a => { const N = t => String(t).replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase(); return N(a.text).indexOf(N('الله')) > -1 || N(catName(a.cat)).indexOf(N('الله')) > -1 }).length);
