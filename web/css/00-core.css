@@ -271,29 +271,27 @@ html.dark .pc2 .prayer-list li.next .pl-st{background:var(--gold-2);color:var(--
 .pc2 #prayerSettingsBtn{position:absolute;top:18px;inset-inline-end:18px;z-index:2}
 @media (max-width:760px){.pc2 #prayerSettingsBtn{padding:var(--s6) var(--s10);font-size:var(--t-sm)}}
 .pc2 #prayerTitle{align-items:flex-start}
-.qx{position:fixed;inset:0;z-index:230;display:flex;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,var(--emerald-800),#071a13 70%);color:var(--on-dark-1)}
-.qx[hidden]{display:none}
-.qx-top{display:flex;align-items:center;gap:var(--s8);padding:var(--s12);padding-top:max(12px,env(safe-area-inset-top))}
-.qx-top .r-btn{border-color:#ffffff2a;color:var(--on-dark)}
-.qx-title{flex:1;text-align:center;display:flex;flex-direction:column}
-.qx-title strong{font-family:var(--font-text);font-size:var(--t-2xl)}
-.qx-title small{color:#b9cec2;font-size:var(--fs-xs,.78rem)}
-.qx-body{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:var(--s14);padding:6px 20px calc(28px + env(safe-area-inset-bottom))}
-.qx-state{min-height:1.6em;font-weight:800;font-size:var(--t-lg);color:var(--on-dark);text-align:center;transition:color .2s}
-.qx-wrap{width:min(84vw,360px);aspect-ratio:1;position:relative}
-.qx-svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 18px 40px #0008)}
-.qx-card{font:800 28px var(--font-ui);fill:var(--on-dark-1)}.qx-card.n{fill:#ff8a73}
-.qx-deg-l{font:800 15px var(--font-ui);fill:#f1d9a0}
-.qx-src{margin:0;padding:var(--s4) var(--s12);border-radius:var(--rd-pill);background:#ffffff14;color:var(--on-dark-1);font-size:var(--t-sm);font-weight:700;text-align:center}.qx-src[data-m=sensor]{background:#2e8b5755}
-.qx-num{display:flex;align-items:baseline;gap:var(--s8)}.qx-num b{font-size:2.6rem;font-weight:800;color:var(--gold-2);font-variant-numeric:tabular-nums}.qx-num span{color:#b9cec2}
-.qx-facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s10);width:min(100%,360px)}
-.qx-facts div{background:#ffffff0d;border:1px solid #ffffff14;border-radius:var(--rd-m);padding:var(--s12);text-align:center;display:flex;flex-direction:column;gap:var(--s2)}
-.qx-facts b{font-size:var(--t-lg)}.qx-facts span{font-size:var(--fs-xs,.78rem);color:#b9cec2}
-.qx-start{min-width:220px}
-.qx-tip{margin:0;max-width:340px;text-align:center;color:var(--on-dark-2);font-size:var(--fs-sm,.875rem);line-height:1.7}
-.qx.ok{background:radial-gradient(120% 80% at 50% 0%,#5a4a1c,#1a1408 70%)}
-.qx.ok .qx-state{color:var(--gold-2)}
-.qx.ok .qx-svg{filter:drop-shadow(0 0 28px #e2c27f66)}
+.qx{position:fixed;inset:0;box-sizing:border-box;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}
+.qx[hidden],.qx-start[hidden]{display:none}
+.qx-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:var(--s8) var(--s16);padding-top:max(var(--s8),env(safe-area-inset-top));border-bottom:1px solid var(--line);background:var(--paper)}
+.qx-top .qx-close{width:44px;height:44px;color:var(--ink);background:var(--bg);border:1px solid var(--line)}
+.qx-title,.qx-facts div{display:flex;flex-direction:column;text-align:center}
+.qx-title strong{font:700 var(--t-xl) var(--font-text)}
+.qx-title small,.qx-tip,.qx-facts span,.qx-num span,.qx-src{color:var(--muted);font-size:var(--t-sm)}
+.qx-body{min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:var(--s8);padding:var(--s12) var(--s16) max(var(--s16),env(safe-area-inset-bottom))}
+.qx-body>*{flex:none}
+.qx-state{font-size:var(--t-lg);font-weight:700;text-align:center}
+.qx-src,.qx-tip{margin:0;text-align:center}
+.qx-wrap{width:min(76vw,40dvh,340px);aspect-ratio:1}
+.qx-svg{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 8px color-mix(in srgb,var(--ink) 18%,transparent))}
+.qx-card{font:700 26px var(--font-ui);fill:#fff}.qx-card.n{fill:#f4d293}
+.qx-deg-l{font:600 13px var(--font-ui);fill:#e4d4ae}
+.qx-num{display:flex;align-items:baseline;gap:var(--s8)}
+.qx-num b{font-size:var(--t-2xl);color:var(--primary);font-variant-numeric:tabular-nums}
+.qx-facts{width:min(100%,340px);display:grid;grid-template-columns:1fr 1fr;background:var(--paper);border:1px solid var(--line);border-radius:var(--rd-m)}
+.qx-facts div{padding:var(--s4)}.qx-facts div+div{border-inline-start:1px solid var(--line)}
+.qx-start{min-height:44px;width:min(100%,340px)}
+.qx-tip{max-width:340px}.qx.ok .qx-state{color:var(--primary)}
 @media (prefers-reduced-motion:reduce){.qx-state{transition:none}}
 :root{--sh-1:none;--sh-2:0 10px 30px #3a2a1022;--sh-3:0 18px 50px #3a2a1030;--font-kufi:"Amiri",serif;--frame:inset 0 0 0 4px var(--paper),inset 0 0 0 5px color-mix(in srgb,var(--gold-2) 55%,transparent);--corners:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2226%22 height=%2226%22 viewBox=%220 0 26 26%22%3E%3Cg transform=%22rotate%2890 13 13%29%22%3E%3Cg fill=%22none%22 stroke=%22%23a8823a%22 stroke-width=%221.2%22%3E%3Cpath d=%22M2 24V8a6 6 0 0 1 6-6h16%22/%3E%3Cpath d=%22M6 24V11a5 5 0 0 1 5-5h13%22/%3E%3C/g%3E%3Cpath d=%22M12 12l3-3 3 3-3 3z%22 fill=%22%23a8823a%22/%3E%3C/g%3E%3C/svg%3E") top 6px right 6px/22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2226%22 height=%2226%22 viewBox=%220 0 26 26%22%3E%3Cg transform=%22rotate%280 13 13%29%22%3E%3Cg fill=%22none%22 stroke=%22%23a8823a%22 stroke-width=%221.2%22%3E%3Cpath d=%22M2 24V8a6 6 0 0 1 6-6h16%22/%3E%3Cpath d=%22M6 24V11a5 5 0 0 1 5-5h13%22/%3E%3C/g%3E%3Cpath d=%22M12 12l3-3 3 3-3 3z%22 fill=%22%23a8823a%22/%3E%3C/g%3E%3C/svg%3E") top 6px left 6px/22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2226%22 height=%2226%22 viewBox=%220 0 26 26%22%3E%3Cg transform=%22rotate%28180 13 13%29%22%3E%3Cg fill=%22none%22 stroke=%22%23a8823a%22 stroke-width=%221.2%22%3E%3Cpath d=%22M2 24V8a6 6 0 0 1 6-6h16%22/%3E%3Cpath d=%22M6 24V11a5 5 0 0 1 5-5h13%22/%3E%3C/g%3E%3Cpath d=%22M12 12l3-3 3 3-3 3z%22 fill=%22%23a8823a%22/%3E%3C/g%3E%3C/svg%3E") bottom 6px right 6px/22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2226%22 height=%2226%22 viewBox=%220 0 26 26%22%3E%3Cg transform=%22rotate%28270 13 13%29%22%3E%3Cg fill=%22none%22 stroke=%22%23a8823a%22 stroke-width=%221.2%22%3E%3Cpath d=%22M2 24V8a6 6 0 0 1 6-6h16%22/%3E%3Cpath d=%22M6 24V11a5 5 0 0 1 5-5h13%22/%3E%3C/g%3E%3Cpath d=%22M12 12l3-3 3 3-3 3z%22 fill=%22%23a8823a%22/%3E%3C/g%3E%3C/svg%3E") bottom 6px left 6px/22px no-repeat}
 html.dark{--frame:inset 0 0 0 4px var(--paper),inset 0 0 0 5px color-mix(in srgb,var(--gold-2) 35%,transparent);--corners:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2226%22 height=%2226%22 viewBox=%220 0 26 26%22%3E%3Cg transform=%22rotate%2890 13 13%29%22%3E%3Cg fill=%22none%22 stroke=%22%23c9a55a%22 stroke-width=%221.2%22%3E%3Cpath d=%22M2 24V8a6 6 0 0 1 6-6h16%22/%3E%3Cpath d=%22M6 24V11a5 5 0 0 1 5-5h13%22/%3E%3C/g%3E%3Cpath d=%22M12 12l3-3 3 3-3 3z%22 fill=%22%23c9a55a%22/%3E%3C/g%3E%3C/svg%3E") top 6px right 6px/22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2226%22 height=%2226%22 viewBox=%220 0 26 26%22%3E%3Cg transform=%22rotate%280 13 13%29%22%3E%3Cg fill=%22none%22 stroke=%22%23c9a55a%22 stroke-width=%221.2%22%3E%3Cpath d=%22M2 24V8a6 6 0 0 1 6-6h16%22/%3E%3Cpath d=%22M6 24V11a5 5 0 0 1 5-5h13%22/%3E%3C/g%3E%3Cpath d=%22M12 12l3-3 3 3-3 3z%22 fill=%22%23c9a55a%22/%3E%3C/g%3E%3C/svg%3E") top 6px left 6px/22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2226%22 height=%2226%22 viewBox=%220 0 26 26%22%3E%3Cg transform=%22rotate%28180 13 13%29%22%3E%3Cg fill=%22none%22 stroke=%22%23c9a55a%22 stroke-width=%221.2%22%3E%3Cpath d=%22M2 24V8a6 6 0 0 1 6-6h16%22/%3E%3Cpath d=%22M6 24V11a5 5 0 0 1 5-5h13%22/%3E%3C/g%3E%3Cpath d=%22M12 12l3-3 3 3-3 3z%22 fill=%22%23c9a55a%22/%3E%3C/g%3E%3C/svg%3E") bottom 6px right 6px/22px no-repeat,url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2226%22 height=%2226%22 viewBox=%220 0 26 26%22%3E%3Cg transform=%22rotate%28270 13 13%29%22%3E%3Cg fill=%22none%22 stroke=%22%23c9a55a%22 stroke-width=%221.2%22%3E%3Cpath d=%22M2 24V8a6 6 0 0 1 6-6h16%22/%3E%3Cpath d=%22M6 24V11a5 5 0 0 1 5-5h13%22/%3E%3C/g%3E%3Cpath d=%22M12 12l3-3 3 3-3 3z%22 fill=%22%23c9a55a%22/%3E%3C/g%3E%3C/svg%3E") bottom 6px left 6px/22px no-repeat}
