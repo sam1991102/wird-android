@@ -6,6 +6,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.WebView;
 
+import androidx.activity.OnBackPressedCallback;
+
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -15,6 +17,30 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WirdMediaPlugin.class);
         registerPlugin(WirdGeoPlugin.class);
         super.onCreate(savedInstanceState);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            private boolean pending;
+
+            @Override
+            public void handleOnBackPressed() {
+                if (pending) return;
+                WebView view = getBridge() == null ? null : getBridge().getWebView();
+                if (view == null) {
+                    fallback();
+                    return;
+                }
+                pending = true;
+                view.evaluateJavascript("typeof window.__wAndroidBack === 'function' && window.__wAndroidBack()", result -> {
+                    pending = false;
+                    if (!"true".equals(result) && !isFinishing()) fallback();
+                });
+            }
+
+            private void fallback() {
+                setEnabled(false);
+                try { getOnBackPressedDispatcher().onBackPressed(); }
+                finally { setEnabled(true); }
+            }
+        });
         siteFromAppOrNetwork();
         AdhanStore.ensureChannels(this);
         AdhanStore.armAll(this);

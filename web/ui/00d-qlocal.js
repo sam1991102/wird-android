@@ -1,9 +1,17 @@
 /* داخل تطبيق أندرويد: الآية وكلماتها والتفسير الميسر من الملفات المضمّنة (/qdata) بدل الإنترنت.
    يرجّع نفس شكل ردود quran.com: [{verse:{text_uthmani,words}}, {tafsir:{text}}] */
 (function(){"use strict";
+window.__mushafPageUrl=function(n){
+ return "https://api.quran.com/api/v4/verses/by_page/"+n+"?words=true&word_fields=code_v2,line_number,page_number&fields=verse_key,juz_number&per_page=60&mushaf=1";
+};
+async function cachedJson(url){
+ try{var c=await caches.open("wird-mushaf-v1"),hit=await c.match(url);if(hit)return hit.json()}catch(e){}
+ return J(url);
+}
+window.__mushafText=function(n){return cachedJson("/mushaf/"+n+".json")};
 var meta;
 window.__loadMushafMeta=function(){
- return meta||(meta=J("/mushaf/meta.json").catch(function(error){meta=null;throw error}));
+ return meta||(meta=cachedJson("/mushaf/meta.json").catch(function(error){meta=null;throw error}));
 };
 if(!window.__WIRD_NATIVE)return;
 var T={};

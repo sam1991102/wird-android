@@ -19,7 +19,7 @@ async function resolve(q){q=dg(q).trim();if(!q)return null;
  var i=NZ.indexOf(key);if(i<0)i=NZ.findIndex(function(x){return x.indexOf(key)===0});
  return i<0?null:ay(i+1,nm[2]?+nm[2]:1,(await meta()).p)
 }
-function ay(s,a,P){if(s<1||s>114)return {err:"السور من ١ إلى ١١٤"};if(a<1||a>P[s-1].length)return {err:"سورة "+N[s-1]+" "+ar(P[s-1].length)+" آية"};return {p:P[s-1][a-1],l:"سورة "+N[s-1]+" · آية "+ar(a)}}
+function ay(s,a,P){if(s<1||s>114)return {err:"السور من ١ إلى ١١٤"};if(a<1||a>P[s-1].length)return {err:"سورة "+N[s-1]+" "+ar(P[s-1].length)+" آية"};return {p:P[s-1][a-1],s:s,a:a,l:"سورة "+N[s-1]+" · آية "+ar(a)}}
 
 window.__mvResolve=resolve;
 })();

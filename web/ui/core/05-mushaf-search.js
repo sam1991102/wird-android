@@ -5,20 +5,22 @@ const IDX=window.__MUSHAF_IDX||[];let ALL=null,loading=null;
 const nq=t=>t.replace(/\u0648\u0670/g,"ا").replace(/\u06E5|\u06E6/g,"").replace(/\u06E7/g,"ي").replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g,"").replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/\s+/g," ").trim().replace(/[اء\s]/g,"");
 const AR=__ar;
 function loadAll(){if(ALL)return Promise.resolve(ALL);if(loading)return loading;
- loading=Promise.all(IDX.map((_,i)=>fetch("/mushaf/"+(i+1)+".json").then(r=>{if(!r.ok)throw Error("Quran text unavailable");return r.json()})))
+ loading=Promise.all(IDX.map((_,i)=>window.__mushafText(i+1)))
   .then(arr=>{ALL=arr.map((a,i)=>a.map((t,j)=>({s:i+1,a:j+1,t,n:nq(t)})));return ALL})
   .catch(e=>{loading=null;throw e});return loading}
 function setup(){const ix=document.querySelector(".mushaf-index");if(!ix||ix.dataset.q)return;ix.dataset.q=1;
  const inp=ix.querySelector(".mi-search input"),body=ix.querySelector(".mi-body");inp.placeholder="ابحث باسم السورة أو بكلمة من آية";
- const res=document.createElement("div");res.className="mi-ayat";res.hidden=true;body.prepend(res);let tm;
- inp.addEventListener("input",()=>{clearTimeout(tm);const q=nq(inp.value);if(q.length<3||/^[0-9٠-٩]+$/.test(q)){res.hidden=true;return}
+ const res=document.createElement("div");res.className="mi-ayat";res.hidden=true;body.prepend(res);let tm,revision=0;
+ inp.addEventListener("input",()=>{clearTimeout(tm);const request=++revision,q=nq(inp.value);if(q.length<3||/^[0-9٠-٩]+$/.test(q)){res.hidden=true;return}
   tm=setTimeout(async()=>{res.hidden=false;if(!ALL)res.innerHTML='<p class="mi-note">جارٍ تحميل نص المصحف للبحث…</p>';
-   try{await loadAll()}catch(e){res.innerHTML='<p class="mi-note">تعذّر تحميل المصحف للبحث. تأكد من الاتصال بالإنترنت.</p>';return}
-   if(nq(inp.value)!==q)return;const hits=[];outer:for(const s of ALL)for(const v of s)if(v.n.includes(q)){hits.push(v);if(hits.length>=60)break outer}
+   try{await loadAll()}catch(e){if(request!==revision)return;res.innerHTML='<p class="mi-note">تعذّر تحميل المصحف للبحث. تأكد من الاتصال بالإنترنت.</p>';return}
+   if(request!==revision)return;const hits=ALL.flatMap(s=>s.filter(v=>v.n.includes(q)))
    const total=hits.length;
-   res.innerHTML='<h3 class="mi-h">في الآيات <small>'+(total>=60?"أول 60 نتيجة":total+" نتيجة")+'</small></h3>'+(total?'<ol class="mi-hits"></ol>':'<p class="mi-note">لا توجد آية بهذه الكلمة. جرّب كتابتها بطريقة أخرى، فالرسم العثماني يكتب بعض الكلمات بشكل مختلف (مثل: الصلوة، الزكوة).</p>');
-   const ol=res.querySelector(".mi-hits");if(ol)hits.forEach(v=>{const li=document.createElement("li"),b=document.createElement("button");b.type="button";b.dataset.s=v.s;b.dataset.a=v.a;
-    const m=document.createElement("span");m.className="mi-hm";m.textContent=IDX[v.s-1][0].replace(/^سُورَةُ\s*/,"")+" · آية "+v.a;const t=document.createElement("span");t.className="mi-ht";t.textContent=v.t;b.append(m,t);li.append(b);ol.append(li)})},300)});
+   res.innerHTML='<h3 class="mi-h">في الآيات <small>'+(AR(total)+" نتيجة")+'</small></h3>'+(total?'<ol class="mi-hits"></ol><button type="button" class="btn btn-soft mi-more">عرض المزيد</button>':'<p class="mi-note">لا توجد آية بهذه الكلمة. جرّب كتابتها بطريقة أخرى، فالرسم العثماني يكتب بعض الكلمات بشكل مختلف (مثل: الصلوة، الزكوة).</p>');
+   const ol=res.querySelector(".mi-hits"),more=res.querySelector(".mi-more");if(!ol)return;let shown=0;
+   function append(){const first=shown;shown=Math.min(shown+40,total);hits.slice(first,shown).forEach(v=>{const li=document.createElement("li"),b=document.createElement("button");b.type="button";b.dataset.s=v.s;b.dataset.a=v.a;
+    const m=document.createElement("span");m.className="mi-hm";m.textContent=IDX[v.s-1][0].replace(/^سُورَةُ\s*/,"")+" · آية "+v.a;const t=document.createElement("span");t.className="mi-ht";t.textContent=v.t.length>220?v.t.slice(0,220)+"…":v.t;b.append(m,t);li.append(b);ol.append(li)});more.hidden=shown>=total;if(first)ol.children[first]?.querySelector("button")?.focus()}
+   more.addEventListener("click",append);append()},300)});
  res.addEventListener("click",async e=>{const b=e.target.closest("[data-s]");if(!b)return;e.stopPropagation();await window.__openSurahN(+b.dataset.s,b);
   const ay=document.querySelectorAll(".reader:not(.mushaf-index) .ayah")[+b.dataset.a-1];if(ay){ay.scrollIntoView({block:"center"});ay.classList.add("ayah-hit");setTimeout(()=>ay.classList.remove("ayah-hit"),2600)}})}
 window.__initMushafVerseSearch=setup;

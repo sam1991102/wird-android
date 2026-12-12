@@ -23,7 +23,7 @@ function buildIndex(){ix=document.createElement("div");ix.className="reader mush
  ix.querySelector(".mi-list").innerHTML=IDX.map((m,i)=>'<li><button type="button" data-n="'+(i+1)+'"><span class="mi-num">'+(i+1)+'</span><span class="mi-name">'+m[0]+'</span><span class="mi-meta">'+(m[1]==="m"?"مكية":"مدنية")+" · "+(n=>n+(n>=3&&n<=10?" آيات":" آية"))(m[2])+'</span></button></li>').join("");
  const inp=ix.querySelector("input");inp.addEventListener("input",()=>{const q=norm(inp.value.trim());ix.querySelectorAll(".mi-list li").forEach((li,i)=>{li.hidden=!!q&&!(norm(IDX[i][0]).includes(q)||String(i+1)===q.replace(/[٠-٩]/g,__en))})});
  ix.addEventListener("click",e=>{if(e.target.closest('[data-x="close"]'))return closeIdx();const b=e.target.closest("[data-n]");if(b)openSurahN(+b.dataset.n,b)});
- document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!ix.hidden&&document.querySelector(".reader:not(.mushaf-index):not([hidden])")==null)closeIdx()})}
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!ix.hidden&&document.querySelector(".reader:not(.mushaf-index):not([hidden]),.mp:not([hidden])")==null)closeIdx()})}
 function updateLast(){if(!ix)return;let n=0;try{n=+localStorage.getItem("wird-last-surah")}catch(e){}const b=ix.querySelector(".mi-last");if(n&&IDX[n-1]){b.hidden=false;b.dataset.n=n;b.textContent="تابع القراءة: "+IDX[n-1][0]}}
 let lastFocus;
 function openIdx(from,query){
