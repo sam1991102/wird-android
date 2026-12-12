@@ -26,33 +26,62 @@ function dial(){let s='<svg class="qx-svg" viewBox="0 0 300 300" aria-hidden="tr
  for(let d=30;d<360;d+=30){if(d%90===0)continue;const a=d*R,x=150+Math.sin(a)*106,y=150-Math.cos(a)*106;s+='<text x="'+x.toFixed(1)+'" y="'+(y+5).toFixed(1)+'" text-anchor="middle" class="qx-deg-l qx-up" data-x="'+x.toFixed(1)+'" data-y="'+y.toFixed(1)+'">'+d+'</text>'}
  s+='<g class="qx-target"><line x1="150" y1="150" x2="150" y2="44" stroke="#e2c27f" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7"/><g transform="translate(150 30)"><rect x="-15" y="-15" width="30" height="30" rx="4" fill="#1b1b1b" stroke="#e2c27f" stroke-width="2"/><rect x="-15" y="-7" width="30" height="5" fill="#e2c27f"/></g></g></g>';
  s+='<circle cx="150" cy="150" r="7" fill="#e2c27f"/><path class="qx-me" d="M150 2 l9 14 h-18z" fill="#ffffff"/></svg>';return s}
-let ov,heading=null,live=false,hit=false,raf=0,shown=0,noSensor=false;
+let ov,heading=null,state="idle",hit=false,raf=0,shown=0,timer=0,session=0;
 function build(){ov=document.createElement("div");ov.className="qx";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-labelledby","qxT");ov.hidden=true;
  ov.innerHTML='<header class="qx-top"><button type="button" class="r-btn qx-close" aria-label="إغلاق"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="qx-title"><strong id="qxT">اتجاه القبلة</strong><small class="qx-city"></small></div><span style="width:42px"></span></header>'+
- '<div class="qx-body"><div class="qx-state" aria-live="polite"></div><p class="qx-src" role="status"></p><div class="qx-wrap">'+dial()+'</div><div class="qx-num"><b class="qx-b"></b><span>درجة من الشمال</span></div><div class="qx-facts"><div><b class="qx-km"></b><span>إلى مكة المكرمة</span></div><div><b class="qx-hd">—</b><span>اتجاه هاتفك</span></div></div>'+
- '<button type="button" class="btn btn-gold qx-start">تفعيل البوصلة</button><p class="qx-tip"></p></div>';
+ '<div class="qx-body"><button type="button" class="btn btn-gold qx-start">تفعيل البوصلة</button><div class="qx-state" aria-live="polite"></div><p class="qx-src" role="status"></p><div class="qx-wrap">'+dial()+'</div><div class="qx-num"><b class="qx-b"></b><span>درجة من الشمال</span></div><div class="qx-facts"><div><b class="qx-km"></b><span>إلى مكة المكرمة</span></div><div><b class="qx-hd">—</b><span>اتجاه هاتفك</span></div></div>'+
+ '<p class="qx-tip"></p></div>';
  document.body.append(ov);ov.querySelector(".qx-close").onclick=close;document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!ov.hidden)close()});
  ov.querySelector(".qx-start").onclick=start}
 /* حروف الاتجاهات والدرجات بتفضل واقفة (مش مقلوبة) مهما لفّ القرص: بنعاكس لفّة القرص عليها */
 function upright(){ov.querySelectorAll(".qx-up").forEach(t=>t.setAttribute("transform","rotate("+shown.toFixed(2)+" "+t.dataset.x+" "+t.dataset.y+")"))}
 function render(){const b=bearing(),rose=ov.querySelector(".qx-rose"),tgt=ov.querySelector(".qx-target"),src=ov.querySelector(".qx-src");
- ov.querySelector(".qx-b").textContent=Math.round(b)+"°";ov.querySelector(".qx-km").textContent=dist().toLocaleString("en")+" كم";ov.querySelector(".qx-city").textContent="حسب موقع: "+P.name;
+ ov.querySelector(".qx-b").textContent=Math.round(b)+"°";ov.querySelector(".qx-km").textContent=dist().toLocaleString("en")+" كم";ov.querySelector(".qx-city").textContent="اتجاه القبلة من "+P.name;
  tgt.setAttribute("transform","rotate("+b.toFixed(1)+" 150 150)");
  const st=ov.querySelector(".qx-state"),tip=ov.querySelector(".qx-tip");
- if(heading==null){shown=0;rose.setAttribute("transform","");upright();src.textContent=noSensor?"حساس الاتجاه غير متاح: الاتجاه محسوب من موقعك وثابت":live?"جارٍ قراءة حساس الهاتف…":"الاتجاه محسوب من موقعك، وهو ثابت ولا يدور مع هاتفك";src.dataset.m=noSensor||!live?"calc":"wait";ov.classList.remove("ok");st.textContent=live?"جارٍ قراءة البوصلة…":"الكعبة على الدائرة بالنسبة للشمال";
-  tip.textContent=live?"إن لم يتحرك القرص، حرّك الهاتف في الهواء على شكل رقم 8 لمعايرته.":"ضع الهاتف مستويًا، ثم فعّل البوصلة ليدور القرص مع هاتفك.";return}
- shown+=(((heading-shown+540)%360)-180)*.25;shown=(shown+360)%360;rose.setAttribute("transform","rotate("+(-shown).toFixed(2)+" 150 150)");upright();src.textContent="البوصلة شغّالة بحساس هاتفك";src.dataset.m="sensor";ov.querySelector(".qx-hd").textContent=Math.round(heading)+"°";
+ const touch=matchMedia("(pointer:coarse)").matches;
+ const failed=state==="denied"||state==="unavailable",waiting=state==="waiting";
+ ov.querySelector(".qx-start").hidden=!touch||waiting||heading!=null;
+ if(heading==null){
+  shown=0;rose.setAttribute("transform","");upright();ov.classList.remove("ok");
+  ov.querySelector(".qx-hd").textContent="—";
+  src.textContent=failed?"حساس الاتجاه غير متاح":waiting?"جارٍ قراءة حساس الهاتف…":"الاتجاه محسوب من موقعك المختار: "+P.name;
+  src.dataset.m=waiting?"wait":"calc";
+  st.textContent=state==="denied"?"لم يُسمح باستخدام البوصلة":failed?"البوصلة غير متاحة":waiting?"ثبّت الهاتف أفقيًا":"الكعبة على الدائرة بالنسبة للشمال";
+  tip.textContent=state==="denied"?"اسمح باستخدام حساس الاتجاه من إعدادات المتصفح ثم أعد المحاولة.":failed||!touch?"استخدم الدرجة الموضحة مع بوصلة مضبوطة على الشمال الجغرافي.":waiting?"بانتظار قراءة الاتجاه.":"فعّل البوصلة ليدور القرص مع هاتفك.";
+  return
+ }
+ shown=heading;rose.setAttribute("transform","rotate("+(-shown).toFixed(2)+" 150 150)");upright();src.textContent="البوصلة شغّالة بحساس هاتفك";src.dataset.m="sensor";ov.querySelector(".qx-hd").textContent=Math.round(heading)+"°";
  const diff=((b-heading+540)%360)-180,ok=Math.abs(diff)<5;ov.classList.toggle("ok",ok);
  st.textContent=ok?"أنت باتجاه القبلة":Math.abs(diff)<25?(diff>0?"قليلًا إلى اليمين":"قليلًا إلى اليسار"):(diff>0?"استدر إلى اليمين":"استدر إلى اليسار");
- tip.textContent=ok?"ثبّت الهاتف على هذا الاتجاه.":"أدر جسمك حتى تصبح الكعبة تحت المؤشر الذهبي أعلى القرص.";
+ tip.textContent=ok?"ثبّت الهاتف على هذا الاتجاه.":"أدر جسمك حتى تصبح الكعبة تحت المؤشر الأبيض أعلى القرص.";
  if(ok&&!hit){hit=true;navigator.vibrate&&navigator.vibrate([20,40,20])}if(!ok)hit=false}
-function onOri(e){let h=null;if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;heading=(h+(screen.orientation?screen.orientation.angle:0)+360)%360;if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
-async function start(){const btn=ov.querySelector(".qx-start");let perm="granted";
- try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")perm=await DeviceOrientationEvent.requestPermission()}catch(e){perm="error"}
- addEventListener("deviceorientationabsolute",onOri);addEventListener("deviceorientation",onOri);live=true;btn.hidden=true;render();
- setTimeout(()=>{if(heading==null){noSensor=true;render();btn.hidden=false;ov.querySelector(".qx-state").textContent="البوصلة غير متاحة";ov.querySelector(".qx-tip").textContent=perm==="denied"?"لم يُسمح بالوصول إلى حساس الاتجاه. اسمح به من إعدادات المتصفح ثم أعد المحاولة.":"هذا الجهاز لا يوفّر بوصلة للمتصفح. استخدم الدرجة الموضحة مع تطبيق البوصلة في هاتفك."}},3500)}
-let lastF;function open(){lastF=document.activeElement;if(!ov)build();ov.hidden=false;document.documentElement.classList.add("reader-open");if(!matchMedia("(pointer:coarse)").matches)ov.querySelector(".qx-start").hidden=true;render();ov.querySelector(".qx-close").focus()}
-function close(){ov.hidden=true;document.documentElement.classList.remove("reader-open");lastF&&lastF.focus&&lastF.focus()}
+function stop(){
+ session++;clearTimeout(timer);cancelAnimationFrame(raf);raf=0;
+ removeEventListener("deviceorientationabsolute",onOri);removeEventListener("deviceorientation",onOri);
+ heading=null;hit=false;state="idle"
+}
+function onOri(e){
+ const h=Number.isFinite(e.webkitCompassHeading)&&e.webkitCompassHeading>=0?e.webkitCompassHeading:
+  e.absolute&&Number.isFinite(e.alpha)?360-e.alpha:null;
+ if(h==null)return;
+ clearTimeout(timer);heading=(h+(screen.orientation?screen.orientation.angle:0)+360)%360;
+ if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})
+}
+async function start(){
+ stop();const id=session;state="waiting";render();
+ try{
+  if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
+   const permission=await DeviceOrientationEvent.requestPermission();
+   if(id!==session)return;
+   if(permission!=="granted"){state="denied";render();return}
+  }
+ }catch(e){if(id===session){state="unavailable";render()}return}
+ addEventListener("deviceorientationabsolute",onOri);addEventListener("deviceorientation",onOri);
+ timer=setTimeout(()=>{stop();state="unavailable";render()},3500)
+}
+let lastF;function open(){if(ov&&!ov.hidden)return;lastF=document.activeElement;if(!ov)build();ov.hidden=false;document.documentElement.classList.add("reader-open");render();ov.querySelector(".qx-body").scrollTop=0;ov.querySelector(".qx-close").focus()}
+function close(){stop();ov.hidden=true;document.documentElement.classList.remove("reader-open");lastF&&lastF.focus&&lastF.focus()}
 window.__openQibla=open;
 })();
 (()=>{"use strict";
