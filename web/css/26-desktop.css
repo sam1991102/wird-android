@@ -80,3 +80,102 @@
 @media (min-width:1350px){
   html.lib2-on #lib2{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Browser home only. Keep installed apps and all other views unchanged. */
+@media (display-mode: browser){
+ html[data-view="home"]:not(.is-app):not(.native-app) main > #webWelcome{order:2}
+ html[data-view="home"]:not(.is-app):not(.native-app) main :is(#skyCard,#homeAside){order:-10}
+ html[data-view="home"]:not(.is-app):not(.native-app) main #skyCard{width:100%;max-width:none;margin-inline:0}
+}
+@media (display-mode: browser) and (min-width:1100px){
+ html[data-view="home"]:not(.is-app):not(.native-app) main{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s20)}
+ html[data-view="home"]:not(.is-app):not(.native-app) main > *{grid-column:auto;margin-block:0}
+ html[data-view="home"]:not(.is-app):not(.native-app) main > #homeAside{display:contents}
+ html[data-view="home"]:not(.is-app):not(.native-app) main #skyCard{grid-column:1/-1;grid-row:1;order:-10;position:relative;top:auto;margin:0}
+ html[data-view="home"]:not(.is-app):not(.native-app) main > #webWelcome{grid-column:1/-1;grid-row:auto;margin:0;order:-4}
+ html[data-view="home"]:not(.is-app):not(.native-app) main #homePrayers{order:-5;position:static;grid-column:1/-1}
+ html[data-view="home"]:not(.is-app):not(.native-app) main > #ratbCard{order:2;margin:0}
+
+ html[data-view="home"]:not(.is-app):not(.native-app) #homePrayers .hpr-l{grid-template-columns:repeat(6,minmax(0,1fr))}
+ html[data-view="home"]:not(.is-app):not(.native-app) #homePrayers .hpr-l li{flex-direction:row;justify-content:center;gap:var(--s10);flex-wrap:wrap}
+ html[data-view="home"]:not(.is-app):not(.native-app) main > :is(#dailyCardSection,#ayCard,#quranCard,#ratbCard){margin-block:0!important;min-width:0}
+ html[data-view="home"]:not(.is-app):not(.native-app) main > #dailyCardSection{order:3!important}
+ html[data-view="home"]:not(.is-app):not(.native-app) main > #ayCard{order:2!important}
+ html[data-view="home"]:not(.is-app):not(.native-app) main > #webWelcome{padding:var(--s16) var(--s48)}
+ html[data-view="home"]:not(.is-app):not(.native-app) main > #webWelcome .ww-p{margin-top:var(--s4);font-size:var(--t-md)}
+ html[data-view="home"]:not(.is-app):not(.native-app) main > #webWelcome .ww-act{margin-top:var(--s8)}
+}
+@media (display-mode: browser) and (max-width:1099px){
+ html[data-view="home"]:not(.is-app):not(.native-app) main #skyCard{
+  width:calc(100% - var(--s14) * 2);margin-inline:auto;margin-bottom:var(--s12)
+ }
+}
+/* One live card. Browser styles reuse the existing clock, scene and action buttons. */
+@media (display-mode:browser) and (min-width:1100px){
+ html[data-view="home"]:not(.is-app):not(.native-app) main #skyCard.w-sky{
+  --art-size:min(46vw,calc(var(--s48)*13));
+  --side:clamp(var(--s24),5vw,calc(var(--s48)*2));
+  --side-tone:var(--deep);
+  isolation:isolate;
+  & .sk-info{display:grid;grid-template-columns:1fr 1fr;align-content:center;min-height:clamp(calc(var(--s48)*7),30vw,calc(var(--s40)*10));padding:var(--s24) var(--side);gap:var(--s8)}
+  & .sk-day,& .sk-dates{grid-column:1;flex-direction:row;align-items:baseline;justify-content:start;flex-wrap:wrap;gap:var(--s12);border:none;padding:0}
+  & .sk-day{flex-direction:row-reverse;justify-content:flex-end}
+  & .sk-wd,& .sk-city{font:inherit;font-size:var(--t-xl);opacity:1}
+  & .sk-city{font-weight:700;padding-inline-end:var(--s12);border-inline-end:1px solid color-mix(in srgb,currentColor 40%,transparent)}
+  & .sk-dates>div{flex-direction:row;align-items:baseline;gap:var(--s4)}
+  & .sk-dates :is(b,small){font-size:var(--t-md);opacity:1}
+  & .sk-next.sk-x-on{grid-column:1/-1;display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-items:center;background:none;border:none;box-shadow:none;backdrop-filter:none;padding:0;margin-top:var(--s20);border-radius:var(--rd-s);gap:var(--s4)}
+  & .sk-next.sk-x-on :is(.sk-x,.sk-x-n){display:contents!important}
+  & .sk-x-n small,& .sk-next .sk-np{display:none}
+  & .sk-x-n b{grid-column:1;grid-row:1;font-size:var(--t-4xl);font-family:var(--font-quran);line-height:1.45}
+  & .sk-x-n b::before{content:"الصلاة القادمة";display:block;font:var(--t-lg)/1.6 var(--font-body,sans-serif);color:var(--gold-3)}
+  & .sk-x-t{grid-column:1;grid-row:2}
+  & .sk-x-t span{font-size:clamp(var(--t-4xl),4vw,calc(var(--s32)*2))}
+  & .sk-x-t i{font-size:var(--t-xl)}
+  & .sk-next.sk-x-on .sk-cd{display:block!important;grid-column:2;grid-row:1/3;align-self:start;justify-self:end;direction:ltr;text-align:center;min-width:22vw;font-size:clamp(var(--t-3xl),3.7vw,calc(var(--s28)*2));color:var(--gold-3)!important;line-height:1.55}
+  & .sk-cd::before{content:"المتبقي للصلاة";display:block;direction:rtl;font-size:var(--t-lg);color:var(--on-dark);font-weight:500;letter-spacing:normal}
+  & .sk-meta{position:absolute;left:var(--side);bottom:24%;width:22vw;justify-content:center;pointer-events:none}
+  & .sk-meta .sk-period{font-size:var(--t-base);opacity:1}
+  & .sk-scene :is(.sk-sun,.sk-moon){left:calc(50% + (var(--hx,41%) - 41%)*.52)!important}
+  & #homeAlerts{position:relative;margin:0;padding:0;width:100%;max-width:none;background:var(--paper);color:var(--ink)}
+  & #homeAlerts::after{display:none}
+  & .da-card{display:flex;align-items:center;justify-content:space-between;gap:var(--s16);padding:var(--s12) var(--s32);color:var(--ink);text-shadow:none;flex-wrap:wrap}
+  & .da-hd{margin:0;gap:var(--s12)}
+  & .da-hd h2{font-size:var(--t-lg);color:var(--ink)}
+  & .da-svg,& .da-lb small{display:none}
+  & .da-labels{display:flex;align-items:center;justify-content:space-evenly;gap:var(--s12);flex:1;min-width:fit-content;height:auto;margin:0}
+  & .da-lb{position:relative;left:auto!important;transform:none;flex-direction:row;gap:var(--s8);color:var(--ink);min-height:var(--s48);padding:var(--s4);opacity:1}
+  & .da-lb::before{content:"";width:var(--s24);height:var(--s24);background:currentColor;mask:var(--symbol) center/contain no-repeat}
+  & .da-lb[data-k=morning]{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M3 17h18M6 21h12M7 17a5 5 0 0 1 10 0M12 3v6m-3-3 3-3 3 3M3 10l2 2m16-2-2 2'/%3E%3C/svg%3E")}
+  & .da-lb[data-k=duha]{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M19 5l-1.5 1.5M5 19l1.5-1.5M19 19l-1.5-1.5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0'/%3E%3C/svg%3E")}
+  & .da-lb[data-k=evening]{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M2 17h20M5 21h14M7 17a5 5 0 0 1 10 0M12 2v6M9 5l3 3 3-3M3 10l2 2m16-2-2 2'/%3E%3C/svg%3E")}
+  & .da-lb[data-k=sleep]{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12ZM17 3v6m-3-3h6'/%3E%3C/svg%3E")}
+  & .da-lb b{font-size:var(--t-base);color:inherit}
+  & .da-lb.is-now{color:var(--primary-ink);box-shadow:inset 0 calc(-1 * var(--s2)) var(--gold)}
+  & .da-go{width:auto;margin:0;padding:var(--s10) var(--s20);border-radius:var(--rd-m);background:var(--primary);color:var(--on-primary);font-size:var(--t-base)}
+  & .da-go::after{content:"←";margin-inline-start:var(--s16)}
+  & .da-kahf{color:var(--primary-ink)}
+ }
+ html.art-wc[data-view="home"]:not(.is-app):not(.native-app) main #skyCard.w-sky:is([data-landmark],[data-region]){
+  & .sk-bg{background:var(--side-tone)}
+  & .sk-bg::before,& .sk-bg::after{content:"";position:absolute;inset:0;background:var(--prayer-art) center 36%/var(--art-size) var(--art-size) no-repeat}
+  & .sk-bg::before{background-size:cover;filter:blur(var(--s20));opacity:.17}
+  & .sk-bg::after{mask-image:linear-gradient(90deg,transparent calc(50% - var(--art-size)*.5),black calc(50% - var(--art-size)*.28),black calc(50% + var(--art-size)*.39),transparent calc(50% + var(--art-size)*.5))}
+  /* Two stacked panoramas. Keep the seam outside the visible panel. */
+  &[data-landmark="riyadh"]{
+   --panel:top;
+   --banner-edge:color-mix(in srgb,var(--shade) 67%,transparent);
+   & .sk-info{min-height:0;aspect-ratio:3.22}
+   & .sk-bg{background:none}
+   & .sk-bg::before{display:none}
+   & .sk-bg::after{
+    mask-image:none;bottom:auto;aspect-ratio:3.22;
+    background:linear-gradient(90deg,var(--banner-edge) 20%,transparent 39% 65%,var(--banner-edge) 84%),url(/art/riyadh-wide.webp) center var(--panel)/100% 202% no-repeat
+   }
+   &:is([data-ph="night"],[data-ph="dusk"]){--panel:bottom}
+   &:is([data-ph="dawn"],[data-ph="sunset"]) .sk-bg::after{filter:sepia(.28) saturate(1.35) brightness(.8)}
+   & .sk-meta{bottom:auto;top:calc(50% + clamp(var(--s48),7vw,calc(var(--s48)*2)))}
+   & .sk-scene :is(.sk-sun,.sk-moon){left:calc(29% + var(--hx,41%)*.17)!important}
+  }
+ }
+}
