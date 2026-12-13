@@ -5,7 +5,9 @@
 (function(){
  /* منع إيماءة الرجوع من حافة الشاشة داخل المصحف (آيفون/سفاري) وتحويلها لتقليب صفحة */
  const inMp=()=>{const m=document.querySelector(".mp");return m&&!m.hidden&&m.getClientRects().length>0&&!document.querySelector(".wd-sheet:not([hidden])")};
- document.addEventListener("touchstart",e=>{if(!inMp()||e.touches.length!==1)return;if(e.target.closest&&e.target.closest("button,a,input,select,textarea,label,[role=button],header,.mp-bar,.mp-top,.mp-foot"))return;const x=e.touches[0].clientX,W=innerWidth;if(x<28||x>W-28){if(e.cancelable)e.preventDefault();window.__mpEdge={t:Date.now(),d:(x<28?1:-1)*(localStorage.getItem("wird-swipe")==="ltr"?-1:1)}}},{passive:false,capture:true});
+ document.addEventListener("touchstart",e=>{if(!inMp()||e.touches.length!==1)return;
+  if(window.__WIRD_NATIVE&&e.target instanceof Element&&e.target.closest(".mp-stage"))return;
+  if(e.target.closest&&e.target.closest("button,a,input,select,textarea,label,[role=button],header,.mp-bar,.mp-top,.mp-foot"))return;const x=e.touches[0].clientX,W=innerWidth;if(x<28||x>W-28){if(e.cancelable)e.preventDefault();window.__mpEdge={t:Date.now(),d:(x<28?1:-1)*(localStorage.getItem("wird-swipe")==="ltr"?-1:1)}}},{passive:false,capture:true});
  /* سحب الحافة: نكمل التقليب بأنفسنا لأن منع الإيماءة قد يمنع وصول اللمسة للمسرح */
  let sx=null,sy=0;document.addEventListener("touchstart",e=>{if(!inMp())return;const x=e.touches[0].clientX;if(x<28||x>innerWidth-28){sx=x;sy=e.touches[0].clientY}else sx=null},{capture:true,passive:true});
  document.addEventListener("touchend",e=>{if(sx==null||!inMp())return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;const st=document.querySelector(".mp-stage");sx=null;if(st&&st.contains(e.target))return;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2&&window.__mpFlip){let lt=false;try{lt=localStorage.getItem("wird-swipe")==="ltr"}catch(x){}const fw=lt?dx<0:dx>0;__mpFlip(fw?1:-1)}},{capture:true,passive:true});
