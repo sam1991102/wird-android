@@ -164,13 +164,14 @@
   /* Two stacked panoramas. Keep the seam outside the visible panel. */
   &[data-landmark="riyadh"]{
    --panel:top;
-   --banner-edge:color-mix(in srgb,var(--shade) 67%,transparent);
+   --banner-edge:color-mix(in srgb,var(--shade) 30%,transparent);
    & .sk-info{min-height:0;aspect-ratio:3.22}
+   & .sk-info{text-shadow:0 var(--s2) var(--s12) color-mix(in srgb,var(--shade) 85%,transparent),0 0 var(--s4) color-mix(in srgb,var(--shade) 60%,transparent)}
    & .sk-bg{background:none}
    & .sk-bg::before{display:none}
    & .sk-bg::after{
     mask-image:none;bottom:auto;aspect-ratio:3.22;
-    background:linear-gradient(90deg,var(--banner-edge) 20%,transparent 39% 65%,var(--banner-edge) 84%),url(/art/riyadh-wide.webp) center var(--panel)/100% 202% no-repeat
+    background:linear-gradient(90deg,var(--banner-edge),transparent 24% 76%,var(--banner-edge)),url(/art/riyadh-wide.webp) center var(--panel)/100% 202% no-repeat
    }
    &:is([data-ph="night"],[data-ph="dusk"]){--panel:bottom}
    &:is([data-ph="dawn"],[data-ph="sunset"]) .sk-bg::after{filter:sepia(.28) saturate(1.35) brightness(.8)}
