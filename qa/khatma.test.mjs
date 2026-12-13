@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const source=path=>readFileSync(new URL('../web/'+path,import.meta.url),'utf8');
+function setup(overrides={}){
+ const day=Math.floor(Date.UTC(2026,11,13)/86400000);
+ const data=new Map([['wird-khatma',JSON.stringify({d0:day-1,days:30,pos:5,sp:1,count:2,...overrides})]]);
+ const messages=[],events={},input={value:''};
+ let click;
+ const box={closest:()=>false,addEventListener:(_,fn)=>click=fn,querySelector:q=>q==='#khDays'?input:q==='#khFromCur'?{checked:true}:null};
+ const ctx={document:{querySelector:()=>null,createElement:()=>box,addEventListener(){}},
+ localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)},
+ prayerDay:i=>({L:{y:2026,m:12,d:13+i},events:{fajr:1,isha:2},t:{isha:1}}),
+ __ar:String,__wOnView(){},__wEvery(){},addEventListener:(k,f)=>events[k]=f,toast:t=>messages.push(t)};
+ ctx.window=ctx;
+ runInNewContext(source('ui/core/13-khatma.js'),ctx);
+ return {ctx,input,messages,events,load:ctx.__khatma.load,press:k=>click({target:{closest:()=>({id:k,dataset:{k}})}})};
+}
+test('opening a page never completes it',()=>{
+ const t=setup();t.events['wird-mp-page']?.({detail:6});assert.equal(t.load().pos,5);
+ t.press('mark');assert.equal(t.load().pos,41);
+});
+test('both reminders include overdue pages',()=>{
+ for(const e of setup().ctx.__khatmaEvents(1))assert.match(e.body,/من صفحة 6 إلى 41/);
+ assert.equal(setup().ctx.__khatmaEvents(1).length,2);
+ assert.equal(setup({pos:42}).ctx.__khatmaEvents(1).length,0);
+});
+test('counter survives restart',()=>{
+ const t=setup({days:1,pos:603});t.press('mark');t.press('new');t.press('khStart');assert.equal(t.load().count,3);
+});
+test('custom duration survives edit',()=>{
+ const t=setup({days:25});t.press('edit');t.press('khStart');assert.equal(t.load().days,25);assert.equal(t.load().pos,5);
+});
+test('invalid duration is rejected',()=>{
+ const t=setup();t.press('edit');t.input.value='0';t.press('khStart');assert.equal(t.load().pos,5);assert.match(t.messages.at(-1),/صحيح/);
+});
+test('failed save never reports success',()=>{
+ const t=setup();t.ctx.localStorage.setItem=()=>{throw Error()};t.press('mark');assert.equal(t.load().pos,5);assert.match(t.messages.at(-1),/تعذّر/);
+});
+test('activation removes only obsolete app caches',async()=>{
+ const handlers={},removed=[];
+ const self={addEventListener:(k,f)=>handlers[k]=f,clients:{claim(){}}};
+ runInNewContext(source('site/sw.js'),{self,caches:{keys:async()=>['other','wird-v1','wird-mushaf-v1','wird-push-seen-v1'],delete:k=>removed.push(k)}});
+ await handlers.activate({waitUntil:p=>p});assert.deepEqual(removed,['wird-v1']);
+});

@@ -105,7 +105,7 @@ final class ReminderSchedule {
         if (duration < 1 || start < 1 || start > QURAN_PAGES || elapsed < 0 || elapsed >= duration) return false;
         double pagesPerDay = (QURAN_PAGES - start + 1) / (double) duration;
         int end = Math.min(QURAN_PAGES, start - 1 + (int) Math.ceil(pagesPerDay * (elapsed + 1)));
-        int from = Math.max(plan.optInt("pos") + 1, start + (int) Math.ceil(pagesPerDay * elapsed));
+        int from = Math.max(plan.optInt("pos") + 1, start);
         if (from > end) return false;
         String range = "من صفحة " + arabic(from) + " إلى " + arabic(end);
         event.put("body", "khatma-eve".equals(event.optString("tag"))
