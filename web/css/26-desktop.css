@@ -301,3 +301,73 @@
   }
  }
 }
+
+/* Browser reader. Keep the phone and installed layouts independent. */
+@media (display-mode:browser) and (min-width:1100px){
+ html.sb-on:not(.is-app):not(.native-app){
+  & #focus{
+   --reader-side:var(--sb-w);--reader-width:min(100%,calc(var(--s40)*27 + var(--s20)));
+   --reader-line:color-mix(in srgb,var(--on-dark) 15%,transparent);
+   --reader-paper:color-mix(in srgb,var(--deep) 94%,var(--on-dark-2));
+   --reader-space:clamp(var(--s8),2vh,var(--s20));
+   --acc:var(--gold-3);--fb:var(--brand);
+   inset-inline-start:calc(var(--reader-side) + var(--s32))!important;
+   padding:var(--reader-space) 4%;align-items:center;
+   background:radial-gradient(ellipse at 50% 25%,var(--brand),color-mix(in srgb,var(--deep) 68%,var(--shade)));
+   & .focus-top{width:var(--reader-width);display:grid;grid-template-columns:auto auto 1fr auto auto;gap:var(--s12);position:relative}
+   & :is(#fClose,#fList,#fCalm,#fFont,#fNext,#fPrev),& #fActs button{
+    background:color-mix(in srgb,var(--on-dark) 4%,transparent);border:1px solid var(--reader-line);
+    border-radius:var(--rd-m);color:var(--gold-3);height:var(--s48);gap:var(--s10);
+    display:flex;align-items:center;justify-content:center;font-size:var(--t-base);flex-direction:row
+   }
+   & button:not(:disabled):is(:hover,:focus-visible){outline:1px solid var(--gold-3);outline-offset:var(--s2)}
+   & #fList{order:1;width:auto;padding-inline:var(--s16)}
+   & #fList::after{content:"قائمة الأذكار"}
+   & .focus-meta{order:2;position:absolute;left:50%;transform:translateX(-50%);max-width:45%}
+   & #fCat{font-size:var(--t-xl);color:var(--on-dark)}
+   & #fPos{font-size:var(--t-md);color:var(--on-dark-2);opacity:1}
+   & #fPos::before{content:"الذكر "}
+   & #fCalm{grid-column:4;order:3}
+   & #fFont{grid-column:5;order:4}
+   & .focus-bar{width:var(--reader-width);flex:none;height:var(--s6);margin:var(--reader-space) 0;background:var(--reader-line)}
+   & .reader-steps{
+    background:linear-gradient(to left,var(--reader-line) var(--reader-offset),var(--gold-3) var(--reader-offset) calc(var(--reader-offset) + var(--reader-step)),var(--reader-line) 0);
+    mask-image:repeating-linear-gradient(to left,var(--shade) 0 calc(var(--reader-step) - var(--s4)),transparent 0 var(--reader-step))
+   }
+   & .reader-steps #fBar{visibility:hidden}
+   & #fStage{
+    width:var(--reader-width);min-height:0;isolation:isolate;overflow-x:hidden;border:1px solid var(--reader-line);
+    background:var(--reader-paper);border-radius:var(--rd-xl);padding:var(--reader-space) 4%;
+    scrollbar-width:thin;scrollbar-color:var(--gold-3) transparent
+   }
+   & #fStage::before{content:"";position:absolute;inset:auto 0 0;z-index:-1;pointer-events:none;
+    height:min(56%,calc(var(--s48)*6));background:url(/art/riyadh-wide.webp) center var(--reader-sky,top)/100% 202% no-repeat;
+    mask-image:linear-gradient(transparent,color-mix(in srgb,var(--shade) 22%,transparent) 32%,var(--shade) 85%);opacity:.34}
+   &.f-long #fStage::before{opacity:.07}
+   & #fText{max-width:100%;width:min(100%,calc(var(--s48)*19));font-size:calc(clamp(var(--t-4xl),4.4vh,var(--s48))*var(--focus-scale,1));line-height:2.08;text-wrap:pretty;color:var(--on-dark);text-shadow:none}
+   & .reader-short{display:inline-block;max-width:100%;vertical-align:top}
+   & .reader-end{white-space:nowrap}
+   & .reader-verse{display:inline-block;direction:rtl;unicode-bidi:isolate;line-height:1.2;font-family:var(--font-text);font-size:.8em;color:var(--gold-3);vertical-align:.04em}
+   & #fFadl{font-size:var(--t-lg);margin-top:var(--s16);color:var(--gold-3);line-height:1.8}
+   & #fSrc{font-size:var(--t-base);color:var(--on-dark-2);opacity:1;margin-bottom:auto;line-height:1.7}
+   & #fStage::after{content:"";flex:0 1 10vh}
+   & :is(#fText,#fFadl,#fSrc){flex:none}
+   & #fActs{gap:var(--s12);margin:var(--reader-space) auto 0;flex:none}
+   & #fActs button{width:auto;padding:0 var(--s20)}
+   & #fActs span{font-size:var(--t-md);color:var(--on-dark)}
+   & .focus-bottom{gap:var(--s40);margin:var(--reader-space) 0 0;padding:0;flex:none}
+   & :is(#fNext,#fPrev){width:calc(var(--s48)*3);font-size:var(--t-lg)}
+   & #fNext::after{content:"التالي"}
+   & #fPrev::before{content:"السابق"}
+   & #fRing{width:clamp(calc(var(--s40)*2),13vh,calc(var(--s40)*3));height:auto;aspect-ratio:1}
+   & #fNum{font-size:var(--t-4xl)}
+   & #fTot,& .focus-hint{color:var(--on-dark-2);font-size:var(--t-md);opacity:1}
+   & .focus-hint{margin:var(--s8) 0 0}
+  }
+  &.sb-full #focus{--reader-side:var(--sb-wf)}
+  &:has(#skyCard:is([data-ph="night"],[data-ph="dusk"])) #focus{--reader-sky:bottom}
+  &.calm #focus #fStage #fText{margin-block:auto}
+  &.calm #focus #fStage::before{display:none}
+  &.large-text #focus #fStage #fText{font-size:calc(var(--s48)*var(--focus-scale,1.1))}
+ }
+}
