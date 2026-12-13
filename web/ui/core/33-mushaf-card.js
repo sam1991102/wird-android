@@ -29,16 +29,79 @@ function top(){ensure();var last=+G("wird-mushaf-page",0),sura=G("wird-mushaf-su
    '<span class="qk-go" aria-hidden="true">ابدأ</span></button>';
  tp.innerHTML=h;
  var location=tp.querySelector(".qk-location");
- if(last&&sura)location.prepend(document.createTextNode("سورة "+sura+(location.textContent?" · ":"")));
+ if(last&&sura&&enabled()){
+  tp.querySelector(".qk-meta b").textContent="سورة "+sura;
+  tp.querySelector(".qk-go").textContent="تابع القراءة"
+ }else if(last&&sura)location.prepend(document.createTextNode("سورة "+sura+(location.textContent?" · ":"")));
  location.hidden=!location.textContent;
  if(window.__mushafLeaf)__mushafLeaf(last||1).then(function(r){var ln=tp.querySelector(".qk-ln");if(!ln||!r||!r.t)return;
   ln.textContent=r.t.split(/\s+/).slice(0,14).join(" ")+"…";ln.parentNode.classList.add("on")})}
 function place(){ensure();var v=document.documentElement.dataset.view||"home",kh=document.getElementById("khatma");if(kh&&kh.parentNode!==el)el.appendChild(kh);
  var hp=document.getElementById("homePlus")||document.querySelector(".hero");
  if(hp&&el.previousElementSibling!==hp){hp.after(el);el.classList.add("container")}
- el.hidden=v!=="home"}
+ el.hidden=v!=="home";if(!el.hidden)sync()}
+
+ var mq=matchMedia("(display-mode: browser) and (min-width:1100px)");
+ function enabled(){return mq.matches&&!window.__WIRD_NATIVE&&!document.documentElement.matches(".native-app,.is-app")}
+ function discover(card){
+  var drawer=window.__wDrawer;
+  if(!drawer||!window.__wSidebarIcon||document.getElementById("webDiscover"))return;
+  var section=document.createElement("section");
+  section.id="webDiscover";section.dataset.v="home";section.setAttribute("aria-labelledby","discoverTitle");
+  section.innerHTML='<h2 id="discoverTitle">اكتشف وِرد</h2><div class="wd-grid"></div>';
+  var labels=new Map();
+  drawer.G.forEach(function(g){g[1].forEach(function(pair){labels.set(pair[1],pair[0])})});
+  [["kids","قصص الأنبياء والسيرة"],["learn","الوضوء والصلاة خطوة بخطوة"],["names","تعرّف على معاني الأسماء"],["hajj","دليل المناسك والأدعية"]].forEach(function(item){
+   var key=item[0],button=document.createElement("button");
+   button.type="button";button.dataset.discover=key;
+   button.innerHTML='<img loading="lazy" alt="" src="/art/drawer-'+key+'.webp"><span class="wd-icon" aria-hidden="true">'+window.__wSidebarIcon(key)+'</span><b></b><small></small>';
+   button.querySelector("b").textContent=labels.get(key);
+   button.querySelector("small").textContent=item[1];
+   button.addEventListener("click",function(){drawer.act[key]()});
+   section.lastElementChild.appendChild(button)
+  });
+  card.after(section)
+ }
+ function progress(){
+  var api=window.__khatma,card=document.getElementById("quranCard");
+  if(!enabled()||!card||!api)return;
+  var b=card.querySelector(".wd-plan");
+  if(!b){
+   b=document.createElement("button");b.className="wd-plan";b.setAttribute("type","button");
+   b.addEventListener("click",function(){window.__openKhatma()});card.appendChild(b)
+  }
+  var k=api.load(),ar=__ar,html;
+  if(!k||![k.sp,k.pos,k.d0,k.days].every(Number.isInteger)||k.sp<1||k.sp>api.TOT||k.days<1||k.days>365||k.pos<k.sp-1||k.pos>api.TOT){
+   html='<span><b>ختمة القرآن</b><strong>ابدأ ختمة ←</strong></span><small>اختر المدة وحدّد صفحة البداية لحساب وِردك اليومي.</small>'
+  }else{
+   var plan=api.plan(k),d=Math.min(plan.d,k.days-1);
+   var start=Math.min(k.pos,d===0?k.sp-1:plan.endFor(d-1));
+   var total=plan.target-start,read=Math.min(total,k.pos-start);
+   var title=plan.done?"أتممت الختمة":plan.ahead?"أنجزت وِرد اليوم":"وِرد اليوم";
+   var left=plan.done?"عرض الختمة":plan.ahead?"واصل القراءة":"المتبقي اليوم "+ar(total-read)+" صفحة";
+   if(!total)html='<span><b>'+title+'</b><small>تقدّم الختمة　'+ar(plan.pct)+'٪</small></span>';
+   else html='<span><b>'+title+'</b><small>'+ar(read)+' من '+ar(total)+' صفحة</small></span>'+
+    '<progress aria-label="تقدّم وِرد اليوم" max="'+total+'" value="'+read+'"></progress>'+
+    '<span><small>'+left+'</small><small>تقدّم الختمة　'+ar(plan.pct)+'٪</small></span>'
+  }
+  if(b.innerHTML!==html)b.innerHTML=html
+ }
+ function sync(){
+  var card=document.getElementById("quranCard");
+  if(!enabled()||!card)return;
+  discover(card);progress()
+ }
+ if(!window.__WIRD_NATIVE&&!document.documentElement.matches(".native-app,.is-app")&&matchMedia("(display-mode: browser)").matches){
+  mq.addEventListener("change",function(){if(el){top();sync()}});
+  addEventListener("wird-khatma",progress);
+  // يتبدّل الورد عند منتصف الليل حتى لو فضلت الرئيسية مفتوحة.
+  __wEvery(60,function(){
+   if(enabled()&&document.documentElement.dataset.view==="home")progress()
+  });
+  addEventListener("storage",function(e){if(!e.key||e.key==="wird-khatma")progress()});
+ }
 function draw(){top();place()}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",draw);else draw();
 __wOnView(place);
-addEventListener("wird-mp-page",top);document.addEventListener("visibilitychange",function(){if(!document.hidden&&!dl.on)top()});addEventListener("storage",top);
+addEventListener("wird-mp-page",top);document.addEventListener("visibilitychange",function(){if(!document.hidden&&!dl.on){top();sync()}});addEventListener("storage",top);
 })();

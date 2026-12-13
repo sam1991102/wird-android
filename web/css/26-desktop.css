@@ -180,3 +180,75 @@
   }
  }
 }
+
+#webDiscover,.wd-plan{display:none}
+@media (display-mode:browser) and (min-width:1100px){
+ html[data-view="home"]:not(.is-app):not(.native-app) main{
+  & > :is(#ratbCard,#quranCard,#dailyCardSection,#ayCard),& #homePrayers{
+   background:var(--paper);border:1px solid var(--line);border-radius:var(--rd-l);align-self:stretch;
+   padding:var(--s16) var(--s20);box-shadow:var(--sh-1)
+  }
+  & #homePrayers .hpr-l{gap:0}
+  & #homePrayers .hpr-l li{display:grid;grid-template-columns:auto auto;gap:0 var(--s10);padding:var(--s10) var(--s4);position:relative}
+  & #homePrayers li svg{grid-row:span 2;width:var(--s28);height:var(--s28);color:var(--primary-ink);align-self:center}
+  & #homePrayers li.next svg{color:var(--gold-3);filter:brightness(1.8)}
+  & #homePrayers li b{font-size:var(--t-lg)}
+  & #homePrayers li span{font-size:var(--t-md)}
+  & #homePrayers .hpr-h a{color:var(--primary-ink)}
+  & #homePrayers .hpr-h a::after{content:"　←"}
+  & #quranCard{display:flex;flex-direction:column;justify-content:space-between;gap:var(--s12)}
+  & #quranCard .qk-h{margin:0}
+  & #quranCard .qk-dl{font-size:var(--t-md);color:var(--primary-ink);text-decoration:none}
+  & #quranCard .qk-cont{display:block;background:none;border:0;padding:var(--s16) 0;box-shadow:none}
+  & #quranCard .qk-cont::after{inset:0 auto 0 0;width:46%;height:100%;opacity:.95!important;background-position:center 66%;background-size:cover;mask-image:radial-gradient(ellipse 62% 64% at 40% 50%,black 40%,transparent 82%)}
+  & #quranCard .qk-meta{display:flex;flex-flow:row wrap;gap:var(--s4);align-items:baseline;max-width:62%}
+  & #quranCard .qk-meta b{flex-basis:100%;display:block;font:var(--t-2xl)/1.65 var(--font-quran)}
+  & #quranCard .qk-location,& #quranCard .qk-page{font-size:var(--t-base);color:var(--ink-2)}
+  & #quranCard .qk-page{margin-inline-end:var(--s10)}
+  & #quranCard .qk-go{display:inline-flex;flex-flow:row nowrap;white-space:nowrap;align-items:center;margin-top:var(--s10);padding:var(--s10) var(--s20);font-size:var(--t-base);border-radius:var(--rd-m)}
+  & #quranCard .qk-go::after{content:"←";display:inline;margin-inline-start:var(--s12)}
+  & #quranCard .qk-prog{display:none}
+  & .wd-plan{display:grid;gap:var(--s8);font:inherit;color:var(--ink);border:none;background:none;text-align:start;cursor:pointer;padding:var(--s6) 0;width:100%;border-radius:var(--rd-s)}
+  & .wd-plan span{display:flex;justify-content:space-between;align-items:center;gap:var(--s8);flex-wrap:wrap}
+  & .wd-plan strong{color:var(--primary-ink)}
+  & .wd-plan small{font-size:var(--t-md);color:var(--ink-2)}
+  & .wd-plan progress{appearance:none;background:var(--line);border:none;border-radius:var(--rd-pill);overflow:hidden;width:100%;height:var(--s6)}
+  & .wd-plan progress::-webkit-progress-bar{background:var(--line)}
+  & .wd-plan progress::-webkit-progress-value{background:var(--primary)}
+  & .wd-plan progress::-moz-progress-bar{background:var(--primary)}
+  & #ratbCard .rt-k,& #quranCard h2,& #dailyCardTitle{font:700 var(--t-lg)/1.6 var(--font-body,sans-serif);color:var(--primary-ink)}
+  & #ratbCard .rt-t{font-size:var(--t-2xl);margin:var(--s12) auto var(--s4)}
+  & > #quranCard{order:1}
+  & > #ratbCard{order:2}
+  & > #webDiscover{display:block;grid-column:1/-1;order:3;container-type:inline-size}
+  & #discoverTitle{font-size:var(--t-xl);display:flex;align-items:center;gap:var(--s12);margin:0 0 var(--s12)}
+  & #discoverTitle::after{content:"";height:1px;flex:1;background:var(--line)}
+  & .wd-grid{display:grid;gap:var(--s16);grid-template-columns:repeat(4,minmax(0,1fr))}
+  @container (max-width:1060px){
+   & .wd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  & .wd-grid button{display:grid;justify-items:start;gap:var(--s4);position:relative;overflow:hidden;isolation:isolate;cursor:pointer;border-radius:var(--rd-l);padding:var(--s16);font:inherit;text-align:start;color:var(--ink);background:var(--paper);border:1px solid var(--line)}
+  & .wd-grid button:hover,& .wd-grid button:focus-visible{border-color:var(--primary-ink)}
+  & .wd-grid img{position:absolute;inset:0 auto 0 0;width:37%;height:100%;object-fit:contain;z-index:-1;opacity:.85;mask-image:linear-gradient(90deg,black 42%,transparent)}
+  & [data-discover="kids"] img{object-fit:cover}
+  & .wd-icon{display:grid;place-items:center;background:var(--deep);padding:var(--s6);border-radius:var(--rd-m);margin-bottom:var(--s4)}
+  & .wd-icon .sb-k{color:var(--sb-lime);background:none}
+  & .wd-icon svg{width:var(--s24);height:var(--s24)}
+  & .wd-grid b{font-size:var(--t-lg)}
+  & .wd-grid small{font-size:var(--t-md);color:var(--ink-2);max-width:78%}
+  & > #ayCard,& > #dailyCardSection{order:4!important;display:flex;flex-direction:column}
+  & #ayCard .ay-tabs{background:none;padding:0;border:0;display:flex;justify-content:start;gap:var(--s16);margin:0}
+  & #ayCard .ay-tabs button{background:none;box-shadow:none;flex:none;padding:0 var(--s4);font-size:var(--t-base);border-radius:0}
+  & #ayCard .ay-tabs button[aria-selected=true]{border-bottom:2px solid var(--primary);color:var(--primary-ink);font-weight:700}
+  & #ayCard .ayah-day:not(.ay-hide){display:flex;flex:1;margin:0;padding:0}
+  & #ayCard .dy-card,& #dailyCardSection .daily-card{border:none;box-shadow:none;display:flex;flex:1;flex-direction:column;justify-content:space-between;width:100%;background:none;gap:var(--s10);margin:0;padding:0;overflow:visible}
+  & #ayCard .dy-head{justify-content:end}
+  & #ayCard .dy-k,& #dailyCardSection .daily-mark,& #ayCard .dy-card::before{display:none}
+  & #dailyCardTitle{text-align:start;margin:0;line-height:var(--s48)}
+  & :is(#ayText,#dailyText){font:var(--t-2xl)/1.95 var(--font-quran);text-align:center;margin:auto 0;color:var(--ink)}
+  & #dailyCardSection .daily-source{margin:0}
+  & :is(.dy-act,.card-actions){display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s8);border-top:1px solid var(--line);padding-top:var(--s12);margin:0}
+  & :is(#dailyCardSection,#ayCard) .btn{font-size:var(--t-md);border-radius:var(--rd-m)}
+  & > :is(#surahDay,#season){order:5!important;align-self:stretch;width:auto;margin:0!important}
+ }
+}
