@@ -1,4 +1,4 @@
-const CACHE="wird-v379",KEEP=["wird-mushaf-v1","wird-push-seen-v1"];
+const CACHE="wird-v380",KEEP=["wird-mushaf-v1","wird-push-seen-v1"];
 const ASSETS=["/", "/styles.css", "/app.js", "/data.js", "/ui.js", "/ui2.js", "/ui3.js"];
 const OPTIONAL=[
  "/logo-word.png?v=4",
@@ -54,6 +54,7 @@ const OPTIONAL=[
  "/art/sidebar-tasbih.png",
  "/art/sidebar-tools.png",
  "/art/wird-adhkar.webp",
+ "/art/adhkar-times.webp",
  "/art/wird-daylight.webp",
  "/art/wird-fajr.webp",
  "/art/wird-maghrib.webp",

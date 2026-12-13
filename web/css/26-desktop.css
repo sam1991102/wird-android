@@ -252,3 +252,52 @@
   & > :is(#surahDay,#season){order:5!important;align-self:stretch;width:auto;margin:0!important}
  }
 }
+
+/* Browser library */
+@media (display-mode:browser) and (min-width:1100px){
+ html.lib2-on[data-view="library"]:not(.is-app):not(.native-app) main>#library{
+  padding-top:0;margin-top:var(--s12);
+  & #lib2{
+   grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s16);
+   & .l2-t{grid-column:1;grid-row:1;margin:0;align-self:center;font-size:var(--t-3xl)}
+   & .l2-search-row{grid-column:2/-1;grid-row:1;margin:0}
+   & .l2-now{order:1;position:relative;isolation:isolate;overflow:hidden;margin:0;padding:var(--s12) var(--s24);gap:var(--s20);background:linear-gradient(95deg,var(--hero-a),var(--brand))}
+   & .l2-now::before{display:block;content:"";position:absolute;inset:0 auto 0 0;width:40%;height:100%;background:url(/art/wird-adhkar.webp) left 73%/cover no-repeat;mask-image:linear-gradient(90deg,var(--brand) 45%,transparent 97%);z-index:-1}
+   & .l2-now::after{display:none}
+   & .l2-nt{flex:none}
+   & .l2-nt strong{font-size:var(--t-2xl);color:var(--gold-3)}
+   & .l2-nt small{font-size:var(--t-md)}
+   & .l2-ring{width:calc(var(--s32)*2);height:calc(var(--s32)*2)}
+   & .l2-go{font-size:var(--t-base);width:auto;background:var(--gold-3);color:var(--brand);padding:var(--s10) var(--s20);border-radius:var(--rd-s);position:static;margin:0 0 0 auto}
+   & .l2-daily{order:2}
+   & .l2-g{margin:var(--s4) 0 var(--s10);font-size:var(--t-lg);color:var(--ink)}
+   & .l2-browse{order:3;margin:0}
+   & .l2-times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s16)}
+   & .l2-time{background:var(--brand);color:var(--on-dark);position:relative;isolation:isolate;overflow:hidden;border:0;border-radius:var(--rd-l);padding:var(--s16) var(--s20);min-height:calc(var(--s40)*4 + var(--s8));display:flex;flex-direction:column;align-items:stretch;text-align:right;font:inherit;cursor:pointer;--sky:4.8%}
+   & .l2-time[data-go=evening]{--sky:50%;background:color-mix(in srgb,var(--brand),maroon 36%)}
+   & .l2-time[data-go=sleep]{--sky:95.6%;background:color-mix(in srgb,var(--brand),navy 36%)}
+   & .l2-time::before{content:"";position:absolute;inset:0 0 var(--s40);background:url(/art/adhkar-times.webp) center var(--sky)/104% 350% no-repeat;z-index:-1;mask-image:linear-gradient(to right,var(--brand) 42%,transparent 69%),linear-gradient(to bottom,var(--brand) 58%,transparent);mask-composite:intersect}
+   & .l2-time:is(:hover,:focus-visible){box-shadow:inset 0 0 0 var(--s2) var(--gold-3)}
+   & .l2-time .l2-ic{--chip-bg:transparent;--chip-ink:var(--gold-3);width:var(--s32);height:var(--s32)}
+   & .l2-time .l2-ic svg{width:100%;height:100%}
+   & .l2-time b{font-size:var(--t-glyph);line-height:1.45;margin:var(--s4) 0 auto}
+   & .l2-stat{display:flex;justify-content:space-between;font-size:var(--t-md);align-items:center;margin-bottom:var(--s8)}
+   & .l2-stat strong{color:var(--gold-3)}
+   & .l2-track{height:var(--s6);border-radius:var(--rd-pill);background:color-mix(in srgb,var(--on-dark) 25%,transparent)}
+   & .l2-track i{display:block;height:100%;background:var(--gold-3);border-radius:inherit}
+   & .l2-daily .l2-list{margin-top:var(--s14);gap:var(--s16)}
+   & .l2-daily .l2-row{min-height:calc(var(--s32)*2);padding:var(--s8) var(--s16);gap:var(--s12);border-radius:var(--rd-m)}
+   & .l2-daily .l2-n{font-size:var(--t-base)}
+   & .l2-daily .l2-c::before{content:"عدد الأذكار "}
+   & .l2-fold{order:4;margin:0;border-radius:var(--rd-l);padding:0 var(--s14) var(--s8)}
+   & .l2-fold summary{padding:var(--s14) var(--s4);color:var(--primary-ink);font-size:var(--t-lg);border-bottom:1px solid var(--line)}
+   & .l2-fold .l2-list{margin:0;border:none;background:none}
+   & .l2-fold .l2-row{padding:var(--s4) var(--s2);min-height:var(--s48);gap:var(--s8)}
+   & .l2-fold .l2-n{font-size:var(--t-md)}
+   & .l2-pb.l2-e{display:none}
+   & > .l2-all{order:5;margin:0;justify-self:center;width:auto;padding:var(--s10) var(--s40)}
+   & > .l2-g:not(.l2-browse){order:6;margin:0}
+   & .l2-sh{order:7;margin:0;min-height:0}
+  }
+ }
+}
