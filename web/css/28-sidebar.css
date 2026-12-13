@@ -155,3 +155,37 @@ html.ic-wird body .bottom-nav.nav5.nav5>.is-lit .ni>svg.w-tab-outline{
 #lib2 .l2-si:has(.sb-k){background:none;color:var(--gold-ink)}
 #lib2 .l2-si .sb-k{background:none;color:inherit}
 #lib2 .l2-si .sb-k svg{width:24px;height:24px}
+
+/* الشريط المكتبي فقط، مع الاحتفاظ بمساحة الشريط في الصفحات الفرعية */
+@media (display-mode:browser) and (min-width:900px){
+ html.sb-on:not(.is-app):not(.native-app){
+  --sb-w:var(--s48);--sb-wf:calc(var(--s40)*5 + var(--s14));
+  & .sb-glass.sb-web{
+   inset:0 0 0 auto;width:calc(var(--sb-w) + var(--s32));border-radius:0;border:0;
+   background:linear-gradient(color-mix(in srgb,var(--deep) 69%,var(--shade)),color-mix(in srgb,var(--deep) 53%,var(--shade)));
+   box-shadow:none;padding:var(--s12);gap:var(--s8);
+   &.full{width:calc(var(--sb-wf) + var(--s32))}
+   & .sb-hd{background:none;color:inherit;border:0;text-align:start;min-height:var(--s48);padding:0;max-width:calc(100% - var(--s40));cursor:pointer}
+   & .sb-t{min-width:0}
+   & .sb-t small{color:var(--sb-lime);opacity:1}
+   & .sb-t b{font:inherit;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit}
+   & .sb-tog{background:none;box-shadow:none;color:var(--sb-lime);width:var(--s40);height:var(--s40);left:var(--s12);top:var(--s16)}
+   & .sb-tog svg{width:var(--s20);height:var(--s20)}
+   & .sb-list{min-height:0;gap:0;scrollbar-width:thin;scrollbar-color:var(--sb-edge) transparent}
+   & .sb-h{color:var(--sb-lime);opacity:1;font-size:var(--t-sm);margin:var(--s10) var(--s12) var(--s4)}
+   & .sb-i{min-height:var(--s40);padding:var(--s4) var(--s12);gap:var(--s12);flex:none;font-size:var(--t-base)}
+   & .sb-i.on{box-shadow:inset 0 0 0 1px var(--sb-lime)}
+   & .sb-search{box-shadow:inset 0 0 0 1px var(--sb-edge);font-size:var(--t-md)}
+   & .sb-ft{flex:none}
+   & .sb-symbol{width:var(--s28);height:var(--s28)}
+   &:not(.full){
+    & .sb-tog{position:static;flex:none}
+    & .sb-hd{display:none}
+    & .sb-i{padding:var(--s6) var(--s8)}
+    & .sb-list{width:100%;scrollbar-width:none}
+    & .sb-h:not(:first-child){display:block;border-top:1px solid var(--sb-edge);width:80%;height:0;overflow:hidden;flex:none;margin:var(--s8) 0}
+   }
+  }
+  & .sb-tip{right:calc(var(--sb-w) + var(--s40))!important}
+ }
+}

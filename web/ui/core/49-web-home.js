@@ -26,7 +26,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 /*homeprayers*/(function(){
 /* الكمبيوتر: مواقيت اليوم كلها تحت السما في الرئيسية — نسخة من #prayerList (نفس الحساب ونفس المدينة)، بتتحدث كل دقيقة */
-/* بتشتغل كمان لو الشاشة كبرت بعد ما الصفحة فتحت صغيرة */var MQ=matchMedia("(min-width:1100px)");
+/* بتشتغل كمان لو الشاشة كبرت بعد ما الصفحة فتحت صغيرة */var MQ=matchMedia("(min-width:1100px)"),browser=matchMedia("(display-mode: browser)");
 function paint(){if(!MQ.matches)return;var src=document.getElementById("prayerList"),sky=document.getElementById("skyCard");if(!src||!sky)return;
  var box=document.getElementById("homePrayers");
  if(!box){box=document.createElement("section");box.id="homePrayers";box.className="hpr container";box.dataset.v="home";box.setAttribute("aria-labelledby","hprH");
@@ -35,8 +35,10 @@ function paint(){if(!MQ.matches)return;var src=document.getElementById("prayerLi
   var aside=document.createElement("aside");aside.id="homeAside";aside.dataset.v="home";aside.setAttribute("aria-label","اليوم والمواقيت");
   sky.before(aside);aside.append(sky,box);box.addEventListener("click",function(e){if(e.target.closest("[data-hpr]")){e.preventDefault();window.__goTab&&__goTab("prayer")}})}
  var as=document.getElementById("homeAside");if(as){if(box.previousElementSibling!==sky)sky.after(box);[].slice.call(as.children).forEach(function(x){if(x!==sky&&x!==box)as.after(x)})}
+ var desktop=browser.matches&&!window.__WIRD_NATIVE&&!document.documentElement.matches(".native-app,.is-app");
  var html=[].map.call(src.children,function(li){var n=(li.querySelector("span:not(.pl-ic)")||{}).textContent||"",t=(li.querySelector("strong")||{}).textContent||"";
-  var k=(li.className.match(/^(\w+)/)||[])[1]||"";return '<li class="'+k+(/\bnext\b/.test(li.className)?" next":"")+(/\bpast\b/.test(li.className)?" past":"")+'"><span>'+n+'</span><b>'+t+'</b></li>'}).join("");
+  var icon=desktop&&li.querySelector(".pl-ic svg");
+  var k=(li.className.match(/^(\w+)/)||[])[1]||"";return '<li class="'+k+(/\bnext\b/.test(li.className)?" next":"")+(/\bpast\b/.test(li.className)?" past":"")+'">'+(icon?icon.outerHTML:"")+'<span>'+n+'</span><b>'+t+'</b></li>'}).join("");
  var ol=box.querySelector(".hpr-l");if(ol.innerHTML!==html)ol.innerHTML=html}
 __wOnDom(paint);__wEvery(60,paint);try{MQ.addEventListener("change",paint)}catch(e){}
 })();
