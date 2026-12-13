@@ -16,7 +16,37 @@ put({key:"ruqya",order:20,title:"الرقية الشرعية",sub:"من القر
 put({key:"names",order:30,title:"أسماء الله الحسنى",sub:"٩٩ اسمًا",icon:'<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.6L12 15.7 7.1 18.3l.9-5.6-4-3.9 5.6-.8z"/>',open:function(){window.__openNames&&__openNames()}});
 put({key:"mine",order:60,title:"وِردي الخاص",sub:function(){return cnt("mine")?ar(cnt("mine"))+" ذكرًا":"اختار أذكارك"},on:function(){return cnt("mine")>0},icon:'<path d="M6 3h12v18l-6-4-6 4z"/>',open:function(){go("mine")}});
 function cardHtml(c){var on=c.on&&c.on();return'<button type="button" class="l2-shb'+(c.wide?" l2-wide":"")+'" data-sp="'+c.key+'"><span class="l2-si"><svg viewBox="0 0 24 24">'+c.icon+'</svg></span><b>'+c.title+'</b><small>'+(typeof c.sub==="function"?c.sub():c.sub)+'</small></button>'}
+var wide=matchMedia("(display-mode: browser) and (min-width: 1100px)");
+function desktopLibrary(){
+ return wide.matches&&!document.documentElement.matches(".is-app,.native-app")&&!window.Capacitor?.isNativePlatform?.();
+}
+// The percentage includes partial repetitions. Only count fully read items.
+function statusFor(c){
+ var items=catItems(c),done=0,read=0,total=0;
+ items.forEach(function(item){
+  var count=Math.min(progress[item.id]||0,item.repeat);
+  if(count===item.repeat)done++;
+  read+=count;
+  total+=item.repeat;
+ });
+ var percent=total?Math.round(100*read/total):0;
+ if(read>0&&read<total)percent=Math.max(1,Math.min(99,percent));
+ return {done:done,percent:percent};
+}
+function dailyCard(c,icons){
+ var st=statusFor(c);
+ return '<button type="button" class="l2-time" data-go="'+c+'">'+
+  '<span class="l2-ic">'+icon(c,icons)+'</span><b>'+nm(c)+'</b>'+
+  '<span class="l2-stat"><span>'+ar(st.done)+' من '+ar(cnt(c))+'</span>'+
+  '<strong>'+(st.percent===100?"اكتمل ✓":ar(st.percent)+"٪ من التكرارات")+'</strong></span>'+
+  '<span class="l2-track" aria-hidden="true"><i style="width:'+st.percent+'%"></i></span></button>';
+}
 function group(g,icons,index){var rows=g[1].map(function(c){return [c,cnt(c)]}).filter(function(row){return row[1]>0});if(!rows.length)return"";var open=index===0?'<section class="l2-grp l2-daily"><h2 class="l2-g">'+g[0]+'</h2>':'<details open class="l2-grp l2-fold" data-group="'+index+'"><summary>'+g[0]+'</summary>';
+if(index===0&&desktopLibrary()){
+ var times=["morning","evening","sleep"].filter(function(c){return cnt(c)>0});
+ open+='<div class="l2-times">'+times.map(function(c){return dailyCard(c,icons)}).join("")+'</div>';
+ rows=rows.filter(function(row){return !times.includes(row[0])});
+}
 return open+'<div class="l2-list">'+rows.map(function(row){var c=row[0],pc=pct(c);return'<button type="button" class="l2-row" data-go="'+c+'"><span class="l2-ic">'+icon(c,icons)+'</span><span class="l2-n">'+nm(c)+'</span><span class="l2-c">'+ar(row[1])+'</span>'+(pc>0?'<span class="l2-pb"><i style="width:'+pc+'%"></i></span>':'<span class="l2-pb l2-e"></span>')+'<span class="l2-ch">‹</span></button>'}).join("")+'</div>'+(index===0?'</section>':'</details>')}
 var prayerKeys=["fajr","dhuhr","asr","maghrib","isha"];
 function currentDhikr(){
@@ -29,9 +59,11 @@ function currentDhikr(){
 }
 function build(now){var L=document.getElementById("library");if(!L)return null;var b=document.getElementById("lib2");if(!b){b=document.createElement("div");b.id="lib2";L.insertBefore(b,L.firstChild);b.addEventListener("click",click);b.addEventListener("input",search)}
  now=now||currentDhikr();var p=pct(now),n=cnt(now),done=Math.round(p*n/100);
+var desktop=desktopLibrary();
+ if(desktop){var st=statusFor(now);done=st.done;p=st.percent}
 var icons=Object.create(null);document.querySelectorAll(".cat-tile[data-tile] svg").forEach(function(svg){var c=svg.closest("[data-tile]").dataset.tile;if(!icons[c])icons[c]=svg.outerHTML});
-var h='<h1 class="l2-t">الأذكار</h1>'+
-'<button type="button" class="l2-now" data-go="'+now+'"><span class="l2-ring" style="--p:'+p+'"><b>'+(p>=100?"✓":ar(done)+"/"+ar(n))+'</b></span><span class="l2-nt"><small>وقتها الآن</small><strong>'+(now==="prayer"?"أذكار بعد الصلاة":nm(now))+'</strong><small>'+(p>=100?"تمّت — تقبّل الله":p>0?"تابع من حيث توقفت":"ابدأ الآن")+'</small></span><span class="l2-go">‹</span></button>'+
+var h='<h1 class="l2-t">'+(desktop?"الأذكار والأدعية":"الأذكار")+'</h1>'+
+'<button type="button" class="l2-now" data-go="'+now+'"><span class="l2-ring" style="--p:'+p+'"><b>'+(p>=100?"✓":ar(done)+"/"+ar(n))+'</b></span><span class="l2-nt"><small>وقتها الآن</small><strong>'+(now==="prayer"?"أذكار بعد الصلاة":nm(now))+'</strong><small>'+(p>=100?"تمّت — تقبّل الله":p>0?"تابع من حيث توقفت":"ابدأ الآن")+'</small></span><span class="l2-go">'+(desktop?(p===100?"اقرأ مجددًا":p>0?"تابع الآن":"ابدأ الآن"):"")+' ‹</span></button>'+
 '<div class="l2-search-row"><label class="l2-s"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="l2q" aria-label="ابحث في الأذكار والأدعية" placeholder="ابحث في '+ar(adhkar.length)+' ذكر ودعاء…" autocomplete="off"></label><button type="button" class="btn btn-soft btn-sm l2-mine" data-sp="mine">'+card("mine").title.replace("الخاص","").trim()+'</button></div><div id="l2r" hidden></div>'+
 '<h2 class="l2-g">أقسام وِرد</h2>'+
 '<div class="l2-sh">'+CARDS.filter(function(c){return c.key!=="mine"}).map(cardHtml).join("")+'</div>'+
@@ -53,6 +85,7 @@ function search(e){var t=e.target;if(t.id!=="l2q")return;var v=N(t.value.trim())
 function restoreSearch(){if(!back)return;var b=back;back=null;var n=0;(function r(){if(document.documentElement.dataset.view!=="library")return;var el=document.querySelector('#l2r .l2-res[data-id="'+b.id+'"]');if(!el){if(++n<30)requestAnimationFrame(r);return}if(Math.abs(window.scrollY-b.y)>2&&++n<30){window.scrollTo({top:b.y,behavior:"instant"});requestAnimationFrame(r);return}el.focus({preventScroll:true})})()}
 function mode(){var L=document.getElementById("library");if(!L)return;var sub=L.querySelector(".subbar");var listMode=sub&&getComputedStyle(sub).display!=="none"&&sub.offsetHeight>0;document.documentElement.classList.toggle("lib2-on",!listMode)}
 var lastV="";function sync(){mode();var v=document.documentElement.dataset.view;if(v==="library"&&lastV!=="library")build();lastV=v}
+wide.addEventListener?.("change",function(){build()});
 build();mode();var tt;new MutationObserver(function(ms){if(ms.every(function(m){return m.target.closest&&m.target.closest("#lib2")}))return;clearTimeout(tt);tt=setTimeout(sync,120)}).observe(document.getElementById("library")||document.body,{attributes:true,subtree:true,attributeFilter:["hidden","class","style"]});__wOnView(function(){clearTimeout(tt);tt=setTimeout(sync,60)});
 __wEvery(60,function(){
  if(document.documentElement.dataset.view!=="library"||document.activeElement?.closest("#lib2"))return;
