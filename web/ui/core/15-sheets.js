@@ -3,8 +3,13 @@
 (function(){
  const ar=__ar;let snd,request=0;
  const nm=s=>{try{const x=window.__MUSHAF_IDX&&__MUSHAF_IDX[s-1];return x?String(x[0]||x.n||"").replace(/^سُ?و?رَ?ةُ?\s*/,"").replace(/^سورة\s*/,""):""}catch(e){return""}};
- document.addEventListener("click",async e=>{const w=e.target.closest(".mp .mp-w");if(!w)return;const s=+w.dataset.s,a=+w.dataset.a;if(!s||!a)return;e.stopPropagation();
-  const isEnd=w.classList.contains("mp-e");const pg=w.closest(".mp-page")||document;const same=[...pg.querySelectorAll('.mp-w[data-s="'+s+'"][data-a="'+a+'"]:not(.mp-e)')];const pos=isEnd?0:same.indexOf(w)+1;
+ document.addEventListener("click",e=>{
+  const w=e.target.closest(".mp .mp-w");if(!w||!+w.dataset.s||!+w.dataset.a)return;
+  e.stopPropagation();verseDetails(w,false);
+ },true);
+ async function verseDetails(w,expand){
+  const s=+w.dataset.s,a=+w.dataset.a;
+  const isEnd=w.classList.contains("mp-e");const pg=w.closest(".mp-page")||document;const same=[...pg.querySelectorAll('.mp-w[data-s="'+s+'"][data-a="'+a+'"]:not(.mp-e)')];const pos=expand||isEnd?0:same.indexOf(w)+1;
   document.querySelectorAll(".mp-w.wd-on").forEach(x=>x.classList.remove("wd-on"));same.forEach(x=>x.classList.add("wd-on"));
   let sh=document.querySelector(".wd-sheet");if(!sh){sh=document.createElement("div");sh.className="wd-sheet";sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");document.body.appendChild(sh);
    sh.addEventListener("click",ev=>{if(ev.target===sh||ev.target.closest("[data-x]")){sh.hidden=true;document.querySelectorAll(".mp-w.wd-on").forEach(x=>x.classList.remove("wd-on"));snd&&snd.pause();return}
@@ -20,10 +25,11 @@
    const esc=t=>String(t).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[m]);
    sh.querySelector(".wd-card").innerHTML='<button type="button" class="wd-x" data-x aria-label="إغلاق">×</button>'+
     (wd?'<div class="wd-word">'+esc(wd.text_uthmani)+'</div><div class="wd-meta">الكلمة '+ar(pos)+' من '+ar(ws.length)+' · '+esc(ref)+'</div>':'<div class="wd-meta">'+esc(ref)+'</div>')+
-    '<p class="wd-ayah">﴿'+esc(ayah)+'﴾</p>'+(T?'<details class="wd-tf"><summary>التفسير الميسر</summary><p>'+esc(T)+'</p></details>':'')+
+    '<p class="wd-ayah">﴿'+esc(ayah)+'﴾</p>'+(T?'<details class="wd-tf"'+(expand?' open':'')+'><summary>التفسير الميسر</summary><p>'+esc(T)+'</p></details>':'')+
     '<div class="wd-act">'+(wd&&wd.audio_url?'<button type="button" class="btn btn-ghost btn-sm" data-wd="w" data-u="https://audio.qurancdn.com/'+esc(wd.audio_url)+'">نطق الكلمة</button>':'')+'<button type="button" class="btn btn-ghost btn-sm" data-wd="a" data-u="'+(window.__qariUrl?__qariUrl(v.id):"https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+v.id+".mp3")+'">استماع للآية</button><button type="button" class="btn btn-ghost btn-sm" data-wd="c">نسخ</button></div>'}
   catch(x){const load=sh.querySelector(".wd-load");if(current===request&&load)load.textContent="تعذّر التحميل، تأكد من الاتصال بالإنترنت"}
- },true);
+ }
+ window.__wVerseDetails=verseDetails;
 })();
 
 ;document.addEventListener("change",e=>{if(e.target&&e.target.id==="azSound"&&window.__pv)__pv.pause()});

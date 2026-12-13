@@ -371,3 +371,114 @@
   &.large-text #focus #fStage #fText{font-size:calc(var(--s48)*var(--focus-scale,1.1))}
  }
 }
+
+/* Desktop Quran browser. Leave installed and small-screen readers unchanged. */
+.mp .qw-side,.mp .qw-toggle,.qw-sheet{display:none}
+@media (display-mode:browser) and (min-width:1100px){
+ html:not(.is-app):not(.native-app){
+  & .wd-sheet .wd-card .wd-x{z-index:1}
+  &[data-view=mushaf] main #mushafView{
+   display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:var(--s16) var(--s20);padding-top:var(--s12);
+   &>*{grid-column:1/-1}
+   & .mh-stage{grid-area:1/1;margin:0;border-radius:var(--rd-l);padding:var(--s20) var(--s24);background:linear-gradient(150deg,var(--hero-a),var(--deep));border:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between}
+   & .mh-hd,& .mh-under{width:100%;padding:0;margin:0 auto}
+   & .mh-book{max-width:calc(10 * var(--s48));margin:var(--s20) auto}
+   & .qw-sheet{position:absolute;top:0;right:0;width:560px;height:812px;display:flex;flex-direction:column;padding:var(--s12) var(--s14) var(--s8);border:1px solid var(--line);pointer-events:none;visibility:hidden;text-align:start}
+   & .qw-sheet.mp-open .mp-lines{justify-content:center;gap:.15em}
+   & .mh-book[data-preview]{width:min(100%,calc(2 * var(--qw-leaf)));--qw-leaf:calc(var(--s40)*5);--qw-scale:.357142857;margin:var(--s8) auto}
+   & .mh-book[data-preview] .mh-leaf{height:auto;aspect-ratio:560/812;padding:0;min-width:0}
+   & .mh-book[data-preview] .qw-sheet{visibility:visible;transform-origin:top right;transform:scale(var(--qw-scale))}
+   & .mh-book[data-preview] :is(.mh-tx,.mh-sh,.mh-pn){display:none}
+   & .mh-book[data-preview] .mh-fr{inset:var(--s2)}
+   & .mh-book[data-preview] .mh-fr::after{display:none}
+   & .mh-book[data-preview] .mh-mark{z-index:1}
+   & .mh-book:has(.qw-sheet) .mh-leaf{transform:none}
+   & .mh-stage{container-type:inline-size}
+   & .mh-book[data-preview] .mp-lines{text-rendering:geometricPrecision}
+   & .mh-book[data-preview] .mh-mark,& .mh-book[data-preview] .mh-leaf.r.cur::before{width:var(--s8);height:var(--s24)}
+   @container (max-width:399px){& .mh-book[data-preview]{--qw-leaf:calc(var(--s40)*4);--qw-scale:.285714286}}
+   & .mh-jz{grid-area:1/2;margin:0;padding:var(--s16);border:1px solid var(--line);background:var(--paper);border-radius:var(--rd-l)}
+   & .mh-lb:has(.lnk){display:none}
+   & .mh-strip{grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s6)}
+   & .mh-strip button{min-width:0;border:1px solid var(--line);border-radius:var(--rd-s);padding-inline:var(--s2)}
+   & .mh-strip button b{font-size:var(--t-md)}
+   & .mh-strip .mh-js{font-size:var(--t-xs)}
+   & .mh-sec{padding:0;margin:0;align-self:center}
+   & .mh-sec b{font-size:var(--t-xl);color:var(--primary-ink)}
+   & .mh-sec small{font-size:var(--t-md)}
+   & .mh-jh{margin-bottom:var(--s10)}
+   & .mh-khc{margin:var(--s12) 0 0;padding:var(--s8) var(--s14);background:var(--tint)}
+   & .mh-find{margin:0;min-height:var(--s48);background:var(--paper);font-size:var(--t-base)}
+   & .mh-msg:empty{display:none}
+   & .mh-grid{padding:0;gap:var(--s12);grid-template-columns:repeat(auto-fill,minmax(calc(var(--s48)*4),1fr))}
+   & .mh-grid[data-k=all]{grid-template-columns:repeat(5,minmax(0,1fr))}
+   & .mh-grid[data-k=today]{grid-template-columns:repeat(auto-fit,minmax(calc(var(--s48)*4),1fr))}
+   & .mh-sc{background:var(--paper);padding:var(--s10) var(--s16);border-radius:var(--rd-m);min-height:calc(var(--s40)*2);gap:var(--s14)}
+   & .mh-sc b{font-size:var(--t-xl)}
+   & .mh-sc small{font-size:var(--t-md)}
+   & [data-k=today] button{background:linear-gradient(105deg,var(--tint),var(--paper));border-color:var(--tint-line)}
+   & :is(.mh-sc,.mh-strip button):hover{border-color:var(--gold-3)}
+  }
+  & .mp{
+   --qw-gap:var(--s16);
+   & .mp-lines{text-rendering:geometricPrecision}
+   & .mp-bar{padding-inline:var(--s16);gap:var(--s8);display:grid;grid-template-columns:auto auto 1fr repeat(4,auto)}
+   & .mp-bar>*{grid-row:1}
+   & .mp-bar .r-play{grid-column:4}
+   & .mp-bar .r-qari{grid-column:5}
+   & .mp-bar .mp-spread-toggle{grid-column:6}
+   & .mp-bar .mp-rep{grid-column:7}
+   & .mp-title{grid-column:1/-1;justify-self:center;width:24%}
+   & .mp-bar [data-m=close]{grid-column:1}
+   & .mp-bar .qw-toggle{grid-column:2}
+   & .r-qari{min-width:calc(var(--s40)*3);max-width:calc(var(--s48)*3);gap:var(--s8);justify-content:center}
+   & .r-qari span{max-width:none}
+   & .mp-bar :is(.r-qari,.r-play) svg{width:var(--s20);height:var(--s20);flex:none}
+   & .mp-bar :is(.r-play,[data-m=close],.qw-toggle){display:flex;width:auto;align-items:center;gap:var(--s8);padding-inline:var(--s12);font-size:var(--t-base)}
+   & .mp-bar [data-m=close]::after{content:"رجوع"}
+   & .r-play:not(.on){background:var(--gold-3);color:var(--deep)}
+   & .r-play:not(.on) svg{color:var(--deep)}
+   & .r-play::after{content:"استماع"}
+   & .r-play.on::after{content:"إيقاف"}
+   & .mp-foot{display:flex;justify-content:center;align-items:center;gap:var(--s20)}
+   & .mp-foot :is([data-m=prev],[data-m=next]){display:flex;gap:var(--s10);align-items:center;justify-content:center;width:calc(var(--s48)*3);font-size:var(--t-base)}
+   & .mp-foot [data-m=prev]::before{content:"السابقة"}
+   & .mp-foot [data-m=next]::after{content:"التالية"}
+   & .mp-foot .mp-nt{position:absolute;right:var(--s24)}
+   & .mp-foot [data-m=zout]{position:absolute;left:var(--s24)}
+   & .mp-foot [data-m=zin]{position:absolute;left:calc(var(--s40)*2)}
+   & .mp-jump{gap:var(--s12);font-size:var(--t-base)}
+   &.mp-spread .mp-stage .mp-book{width:min(100%,calc(1120px + 2 * var(--mp-gutter)))!important;max-width:calc(1120px + 2 * var(--mp-gutter))!important}
+   &.mp-spread .qw-toggle{display:none}
+   &:not(.mp-imm,.mp-spread,.qw-fold) .qw-side{
+    display:flex;flex-direction:column;position:absolute;top:calc(var(--s48)*2 + var(--s8));z-index:3;
+    width:min(23%,calc((100% - 560px)/2 - 2 * var(--qw-gap)));max-height:calc(100% - var(--s48)*4);
+    padding:var(--s16);border-radius:var(--rd-l);border:1px solid var(--line);background:var(--paper);overflow:auto;color:var(--ink)
+   }
+   & #qw-index{right:var(--qw-gap)}
+   & #qw-tools{left:var(--qw-gap)}
+   & .qw-side h3{margin:0 0 var(--s16);color:var(--primary-ink);font-size:var(--t-xl)}
+   & .qw-side :is(input,button){font:inherit;color:inherit;border:none;background:none;text-align:start}
+   & .qw-side input{border:1px solid var(--line);border-radius:var(--rd-s);background:var(--bg);width:100%;padding:var(--s12);font-size:var(--t-md);margin-bottom:var(--s10)}
+   & .qw-list{position:relative;max-height:calc(var(--s48)*9 + var(--s16));overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain}
+   & .qw-list button,& #qw-tools button{display:flex;width:100%;align-items:center;gap:var(--s12);padding:var(--s10);border-radius:var(--rd-s);cursor:pointer;flex:none}
+   & .qw-list button[hidden]{display:none}
+   & .qw-list [aria-current],& .qw-side button:hover{background:var(--tint);color:var(--primary-ink)}
+   & .qw-list b{font-size:var(--t-lg)}
+   & .qw-side small{display:block;font-size:var(--t-sm);color:var(--muted)}
+   & .qw-all{text-align:center!important;border-top:1px solid var(--line)!important;padding-top:var(--s12);color:var(--primary-ink)!important;cursor:pointer}
+   & #qw-tools button{min-height:var(--s48);border-bottom:1px solid var(--line)}
+   & #qw-tools svg{width:var(--s20);height:var(--s20);stroke:var(--gold-3);fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+   & #qw-tools select{width:100%;color:var(--ink);background:var(--bg);padding:var(--s8);border:1px solid var(--line);border-radius:var(--rd-s);font:inherit}
+   & #qw-tools p{color:var(--ink-2);line-height:1.8;font-size:var(--t-md);margin:var(--s16) 0 0}
+  }
+  @media (max-width:1300px){
+   & .mp .mp-bar .r-play::after,& .mp .mp-bar [data-m=close]::after{display:none}
+   & .mp .mp-bar .r-qari{min-width:var(--s48);width:var(--s48)}
+   & .mp .r-qari span{display:none}
+   & .mp:not(.mp-imm,.mp-spread,.qw-fold) .qw-side{padding:var(--s8)}
+   &.sb-full .mp:not(.mp-imm,.mp-spread,.qw-fold) .qw-side{display:none}
+   &.sb-full .mp .mp-bar .qw-toggle{display:none}
+  }
+ }
+}
