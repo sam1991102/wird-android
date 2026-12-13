@@ -102,7 +102,7 @@ jobs:
         run: node tools/sidebar-names-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
-      - name: Check Mushaf back navigation
+      - name: Check Mushaf back navigation and first visit
         run: node tools/mushaf-back-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
