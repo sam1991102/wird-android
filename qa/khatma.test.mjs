@@ -6,19 +6,20 @@ const source=path=>readFileSync(new URL('../web/'+path,import.meta.url),'utf8');
 function setup(overrides={}){
  const day=Math.floor(Date.UTC(2026,11,13)/86400000);
  const data=new Map([['wird-khatma',JSON.stringify({d0:day-1,days:30,pos:5,sp:1,count:2,...overrides})]]);
- const messages=[],events={},input={value:''};
+ const messages=[],events={},timers=[],input={value:''};
  let click;
  const box={closest:()=>false,addEventListener:(_,fn)=>click=fn,querySelector:q=>q==='#khDays'?input:q==='#khFromCur'?{checked:true}:null};
  const ctx={document:{querySelector:()=>null,createElement:()=>box,addEventListener(){}},
  localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)},
  prayerDay:i=>({L:{y:2026,m:12,d:13+i},events:{fajr:1,isha:2},t:{isha:1}}),
- __ar:String,__wOnView(){},__wEvery(){},addEventListener:(k,f)=>events[k]=f,toast:t=>messages.push(t)};
+ __ar:String,__wOnView(){},__wEvery(){},addEventListener:(k,f)=>events[k]=f,toast:t=>messages.push(t),setTimeout:(f)=>(timers.push(f),timers.length),clearTimeout:i=>{if(i)timers[i-1]=null}};
  ctx.window=ctx;
  runInNewContext(source('ui/core/13-khatma.js'),ctx);
- return {ctx,input,messages,events,load:ctx.__khatma.load,press:k=>click({target:{closest:()=>({id:k,dataset:{k}})}})};
+ return {ctx,input,messages,events,timers,load:ctx.__khatma.load,press:k=>click({target:{closest:()=>({id:k,dataset:{k}})}})};
 }
 test('opening a page never completes it',()=>{
  const t=setup();t.events['wird-mp-page']?.({detail:6});assert.equal(t.load().pos,5);
+ t.events['wird-mp-page']({detail:8});assert.equal(t.load().pos,5);
  t.press('mark');assert.equal(t.load().pos,41);
 });
 test('both reminders include overdue pages',()=>{
@@ -43,4 +44,14 @@ test('activation removes only obsolete app caches',async()=>{
  const self={addEventListener:(k,f)=>handlers[k]=f,clients:{claim(){}}};
  runInNewContext(source('site/sw.js'),{self,caches:{keys:async()=>['other','wird-v1','wird-mushaf-v1','wird-push-seen-v1'],delete:k=>removed.push(k)}});
  await handlers.activate({waitUntil:p=>p});assert.deepEqual(removed,['wird-v1']);
+});
+
+test('turning to the next page counts the previous one',()=>{
+ const t=setup();t.events['wird-mp-page']({detail:6});t.events['wird-mp-page']({detail:7});assert.equal(t.load().pos,6);
+});
+test('staying on a page long enough counts it',()=>{
+ const t=setup();t.events['wird-mp-page']({detail:6});assert.equal(t.load().pos,5);t.timers.filter(Boolean).at(-1)();assert.equal(t.load().pos,6);
+});
+test('leaving quickly cancels the dwell',()=>{
+ const t=setup();t.events['wird-mp-page']({detail:6});t.events['wird-mp-page']({detail:1});t.timers.filter(Boolean).forEach(f=>f());assert.equal(t.load().pos,5);
 });
