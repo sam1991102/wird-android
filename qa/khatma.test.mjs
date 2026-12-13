@@ -55,3 +55,23 @@ test('staying on a page long enough counts it',()=>{
 test('leaving quickly cancels the dwell',()=>{
  const t=setup();t.events['wird-mp-page']({detail:6});t.events['wird-mp-page']({detail:1});t.timers.filter(Boolean).forEach(f=>f());assert.equal(t.load().pos,5);
 });
+
+test('offline install tolerates missing extras but requires the full shell',async()=>{
+ const events={},optional=[],core=[];
+ let activated=0,fail=false;
+ const self={addEventListener:(k,f)=>events[k]=f,skipWaiting:()=>activated++};
+ const cache={
+  addAll:async urls=>{core.push(...urls);if(fail)throw Error('missing shell')},
+  add:async url=>{optional.push(url);if(url.url==='/moon.jpg')throw Error('missing image')}
+ };
+ runInNewContext(source('site/sw.js'),{self,caches:{open:async()=>cache},Request:class{constructor(url){this.url=url}},console:{warn(){}}});
+ const install=()=>new Promise((resolve,reject)=>events.install({waitUntil:p=>p.then(resolve,reject)}));
+ await install();
+ assert.equal(activated,1);
+ assert.deepEqual(core.map(r=>r.url).sort(),['/','/app.js','/data.js','/styles.css','/ui.js','/ui2.js','/ui3.js']);
+ assert.ok(optional.some(r=>r.url==='/kids/lib/index.json'));
+ assert.ok(!optional.some(r=>r.url==='/kids-data.js'));
+ fail=true;
+ await assert.rejects(install(),/missing shell/);
+ assert.equal(activated,1);
+});

@@ -1,6 +1,78 @@
-const CACHE="wird-v379",KEEP=["wird-mushaf-v1","wird-push-seen-v1"],ASSETS=["/logo-word.png?v=4","/icon.svg?v=4","/icon-192.png?v=4","/icon-512.png?v=4","/icon-maskable-512.png?v=4","/apple-touch-icon.png?v=4","/","/index.html","/moon.jpg","/styles.css","/app.js","/ui.js","/ui2.js","/ui3.js","/kids-data.js","/data.js","/404.html","/manifest.webmanifest","/icon.svg","/icon-192.png","/icon-512.png","/apple-touch-icon.png","/about.html","/privacy.html","/contact.html","/fonts/tajawal-arabic-400-normal.woff2","/fonts/tajawal-arabic-700-normal.woff2","/fonts/tajawal-arabic-800-normal.woff2","/fonts/tajawal-latin-400-normal.woff2","/fonts/tajawal-latin-700-normal.woff2","/fonts/amiri-arabic-400-normal.woff2","/fonts/amiri-arabic-700-normal.woff2","/quran.js","/mushaf/meta.json","/icon-maskable-512.png","/favicon.ico","/art/dhikr-morning.webp","/art/dhikr-evening.webp","/art/dhikr-prayer.webp","/learn-data.js"];
+const CACHE="wird-v379",KEEP=["wird-mushaf-v1","wird-push-seen-v1"];
+const ASSETS=["/", "/styles.css", "/app.js", "/data.js", "/ui.js", "/ui2.js", "/ui3.js"];
+const OPTIONAL=[
+ "/logo-word.png?v=4",
+ "/icon.svg?v=4",
+ "/icon-192.png?v=4",
+ "/icon-512.png?v=4",
+ "/icon-maskable-512.png?v=4",
+ "/apple-touch-icon.png?v=4",
+ "/index.html",
+ "/moon.jpg",
+ "/404.html",
+ "/manifest.webmanifest",
+ "/icon.svg",
+ "/icon-192.png",
+ "/icon-512.png",
+ "/apple-touch-icon.png",
+ "/about.html",
+ "/privacy.html",
+ "/contact.html",
+ "/fonts/tajawal-arabic-400-normal.woff2",
+ "/fonts/tajawal-arabic-700-normal.woff2",
+ "/fonts/tajawal-arabic-800-normal.woff2",
+ "/fonts/tajawal-latin-400-normal.woff2",
+ "/fonts/tajawal-latin-700-normal.woff2",
+ "/fonts/amiri-arabic-400-normal.woff2",
+ "/fonts/amiri-arabic-700-normal.woff2",
+ "/quran.js",
+ "/mushaf/meta.json",
+ "/icon-maskable-512.png",
+ "/favicon.ico",
+ "/art/dhikr-morning.webp",
+ "/art/dhikr-evening.webp",
+ "/art/dhikr-prayer.webp",
+ "/learn-data.js",
+ "/kids/lib/index.json",
+ "/art/riyadh-wide.webp",
+ "/art/drawer-kids.webp",
+ "/art/drawer-learn.webp",
+ "/art/drawer-names.webp",
+ "/art/drawer-hajj.webp",
+ "/fonts/plex-arabic-300.woff2",
+ "/fonts/plex-arabic-400.woff2",
+ "/fonts/plex-arabic-500.woff2",
+ "/art/sidebar-adhan.png",
+ "/art/sidebar-hadith.png",
+ "/art/sidebar-hajj.png",
+ "/art/sidebar-hijri.png",
+ "/art/sidebar-library.png",
+ "/art/sidebar-mushaf.png",
+ "/art/sidebar-names.png",
+ "/art/sidebar-prayer.png",
+ "/art/sidebar-qibla.png",
+ "/art/sidebar-tasbih.png",
+ "/art/sidebar-tools.png",
+ "/art/wird-adhkar.webp",
+ "/art/wird-daylight.webp",
+ "/art/wird-fajr.webp",
+ "/art/wird-maghrib.webp",
+ "/art/wird-mushaf.webp",
+ "/art/wird-night.webp",
+ "/art/wird-tasbih.webp"
+];
 const STATIC=/\.(?:js|css|woff2|png|svg|jpg|jpeg|webp|json|webmanifest|ico)$/;
-self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});
+// Install the complete shell atomically. A missing illustration must not block an update.
+self.addEventListener("install",e=>e.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ const fresh=url=>new Request(url,{cache:"reload"});
+ await cache.addAll(ASSETS.map(fresh));
+ await Promise.all(OPTIONAL.map(async url=>{
+  try{await cache.add(fresh(url))}
+  catch{console.warn("Offline asset unavailable",url)}
+ }));
+ await self.skipWaiting();
+})()));
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>/^wird-v\d+$/.test(k)&&k!==CACHE&&!KEEP.includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 const put=(req,res)=>{if(res&&res.ok&&res.type!=="opaque"){const cl=res.clone();caches.open(CACHE).then(c=>c.put(req,cl))}return res};
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
