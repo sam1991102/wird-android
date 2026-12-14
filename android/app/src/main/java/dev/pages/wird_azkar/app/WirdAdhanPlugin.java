@@ -136,7 +136,7 @@ public class WirdAdhanPlugin extends Plugin {
         r.put("adhanChannel", adhanChannelEnabled(c));
         r.put("exact", AdhanStore.canExact(c));
         PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
-        r.put("battery", Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(c.getPackageName()));
+        r.put("battery", pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName()));
         r.put("alarmMuted", AdhanService.isMuted(c));
         r.put("fullScreen", AdhanStore.canFullScreen(c));
         r.put("oem", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase(java.util.Locale.ROOT));

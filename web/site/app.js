@@ -78,10 +78,23 @@ function prayerWallTime(base,hour,zone){
  }
  return Number.isFinite(exact)?exact:forward;
 }
+// Cache only the astronomical result, never the current clock or user progress.
+const prayerDays=new Map();
 function prayerDay(days=0,now=Date.now()){
  const zone=P.tz,local=localParts(zone,new Date(now));
  const calendar=new Date(Date.UTC(local.y,local.m-1,local.d+days));
  const base=calendar.getTime(),y=calendar.getUTCFullYear(),m=calendar.getUTCMonth()+1,d=calendar.getUTCDate();
+ const key=JSON.stringify([base,zone,P.lat,P.lng,P.method,P.asr,P.adj]);
+ let day=prayerDays.get(key);
+ if(!day){
+  day=calculatePrayerDay(base,y,m,d,zone);
+  if(prayerDays.size>=40)prayerDays.delete(prayerDays.keys().next().value);
+  prayerDays.set(key,day);
+ }
+ const L={y,m,d,h:local.h,off:days===0?local.off:day.referenceOffset};
+ return {t:{...day.t},L,events:{...day.events},isFri:calendar.getUTCDay()===5,at:hour=>prayerWallTime(base,hour,zone)};
+}
+function calculatePrayerDay(base,y,m,d,zone){
  // A reference offset is needed by the astronomical calculation. The conversion
  // back to a displayed clock time uses the offset at each actual prayer instant.
  const referenceOffset=tzOffset(zone,new Date(base+12*3600000));
@@ -95,8 +108,8 @@ function prayerDay(days=0,now=Date.now()){
   events[key]=instant;
   t[key]=rounded/60+(tzOffset(zone,new Date(instant))-referenceOffset);
  }
- const L={y,m,d,h:local.h,off:days===0?local.off:referenceOffset};
- return {t,L,events,isFri:calendar.getUTCDay()===5,at:hour=>prayerWallTime(base,hour,zone)};
+ return {t,events,referenceOffset};
+
 }
 let toastT,prayerCache=null;function renderPrayer(){const now=Date.now(),day=prayerDay(0,now),{t:t,L:e,isFri:a,events}=day;prayerCache=day;const r=["fajr","sunrise","dhuhr","asr","maghrib","isha"];let n=r.find(a=>"sunrise"!==a&&events[a]>now)||"fajr";$("#prayerList").innerHTML=r.map(r=>`<li class="${r} ${events[r]<=now&&r!==n?"past":""} ${r===n?"next":""}"><span>${"dhuhr"===r&&a?"الجمعة":PNAMES[r]}</span><strong>${fmtT(t[r])}</strong></li>`).join(""),$("#prayerPlace").textContent=`حسب توقيت ${P.name}، بطريقة ${METHOD_NAMES[P.method]||""}`,tickPrayer()}function tickPrayer(){if(!prayerCache)return;const t=localParts(P.tz,new Date);if(t.d!==prayerCache.L.d&&!tickPrayer._d){tickPrayer._d=1;try{renderPrayer()}finally{tickPrayer._d=0}return}const e=prayerCache.events,a=["fajr","dhuhr","asr","maghrib","isha"],now=Date.now();let r,n=a.find(a=>e[a]>now);n?r=e[n]:(n="fajr",r=prayerDay(1,now).events.fajr),a.some(a=>Math.abs(e[a]-now)<1000)&&!tickPrayer._r&&(tickPrayer._r=1,setTimeout(()=>{tickPrayer._r=0},2000),renderPrayer());let s=Math.max(0,Math.round((r-now)/1000));const i=Math.floor(s/3600),o=Math.floor(s%3600/60),c=s%60;$("#nextName").textContent=pnFri(n,prayerCache.isFri),$("#countdown").textContent=`${pad(i)}:${pad(o)}:${pad(c)}`.replace(/\d/g,__ar),$("#nextPill").hidden=!1,$("#nextPillText").textContent=((m)=>`${pnFri(n,prayerCache.isFri)} ${m>=60?Math.floor(m/60)+"س":""}${m%60?(m>=60?" ":"")+m%60+"د":""}`)(Math.ceil(s/60)).replace(/\d/g,__ar);{const tom=!a.some(k=>e[k]>now),up=tom?prayerDay(1,now):prayerCache,mm=Math.ceil(s/60),sh=((mm>=60?Math.floor(mm/60)+"س":"")+(mm%60?(mm>=60?" ":"")+mm%60+"د":mm===0?"0د":"")).replace(/\d/g,__ar);window.__prayerClock={k:n,n:pnFri(n,up.isFri),tomorrow:tom,time:fmtT(up.t[n]).replace(/\d/g,__ar),seconds:s,count:$("#countdown").textContent,short:sh};try{window.dispatchEvent(new Event("wird-prayer-tick"))}catch(x){}}}function savePrayer(){
  const saved=window.__wReaderState?window.__wReaderState.savePrayer(P):store.set("wird-prayer",P);

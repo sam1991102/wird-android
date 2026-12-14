@@ -75,3 +75,19 @@ test('offline install tolerates missing extras but requires the full shell',asyn
  await assert.rejects(install(),/missing shell/);
  assert.equal(activated,1);
 });
+
+test('closing the reader cancels dwell and a later jump cannot count a skipped page',()=>{
+ const t=setup();
+ t.events['wird-mp-page']({detail:6});
+ t.events['wird-mp-leave']();
+ t.timers.filter(Boolean).forEach(f=>f());
+ t.events['wird-mp-page']({detail:7});
+ assert.equal(t.load().pos,5);
+});
+test('the next page starts its own dwell after a turn',()=>{
+ const t=setup();
+ for(const detail of [6,7])t.events['wird-mp-page']({detail});
+ assert.equal(t.load().pos,6);
+ t.timers.filter(Boolean).forEach(f=>f());
+ assert.equal(t.load().pos,7);
+});

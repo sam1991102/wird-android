@@ -86,7 +86,7 @@ final class SiteProxy {
             if (reqHeaders != null) for (Map.Entry<String, String> h : reqHeaders.entrySet()) {
                 String k = h.getKey();
                 if (k == null) continue;
-                String kl = k.toLowerCase();
+                String kl = k.toLowerCase(java.util.Locale.ROOT);
                 // الضغط بيفكّه HttpURLConnection بنفسه، وطلبات «اتغيّر ولا لأ» ممكن ترجع 304 والـ WebView مش بيفهمها هنا
                 if (kl.equals("host") || kl.equals("accept-encoding") || kl.startsWith("if-") || kl.equals("connection")) continue;
                 con.setRequestProperty(k, h.getValue());
@@ -102,13 +102,13 @@ final class SiteProxy {
             if (type != null) {
                 String[] parts = type.split(";");
                 mime = parts[0].trim();
-                for (String p : parts) { p = p.trim(); if (p.toLowerCase().startsWith("charset=")) enc = p.substring(8).replace("\"", ""); }
+                for (String p : parts) { p = p.trim(); if (p.toLowerCase(java.util.Locale.ROOT).startsWith("charset=")) enc = p.substring(8).replace("\"", ""); }
             }
             Map<String, String> headers = new HashMap<>();
             for (Map.Entry<String, List<String>> h : con.getHeaderFields().entrySet()) {
                 String k = h.getKey();
                 if (k == null || h.getValue() == null || h.getValue().isEmpty()) continue;
-                String kl = k.toLowerCase();
+                String kl = k.toLowerCase(java.util.Locale.ROOT);
                 if (kl.equals("content-encoding") || kl.equals("content-length") || kl.equals("transfer-encoding")
                         || kl.equals("connection") || kl.equals("set-cookie")) continue;
                 headers.put(k, h.getValue().get(0));

@@ -90,9 +90,21 @@ box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return
 const DWELL=25000;let dwellT=0;
 function advance(to){const k=load();if(!k||k.pos>=TOT||to!==k.pos+1)return;const before=k.pos>=plan(k).target;k.pos=to;if(k.pos>=TOT)k.count=(k.count||0)+1;
  if(!save(k))return;render();resync();if(!before&&k.pos>=plan(k).target)toast("أتممت وِرد الختمة اليوم، تقبّل الله")}
-addEventListener("wird-mp-page",e=>{clearTimeout(dwellT);const k=load();if(!k||k.pos>=TOT)return;const pg=+e.detail;
- if(pg===k.pos+2)advance(k.pos+1);
- else if(pg===k.pos+1)dwellT=setTimeout(()=>advance(pg),DWELL)});
+let trackedPage=0;
+function trackDwell(){
+ clearTimeout(dwellT);
+ const pg=trackedPage;
+ if(!pg||document.hidden||pg!==load()?.pos+1)return;
+ dwellT=setTimeout(()=>{if(!document.hidden&&trackedPage===pg)advance(pg)},DWELL);
+}
+addEventListener("wird-mp-page",e=>{
+ const pg=+e.detail;
+ if(trackedPage&&pg===trackedPage+1&&!document.hidden)advance(trackedPage);
+ trackedPage=pg;
+ trackDwell();
+});
+addEventListener("wird-mp-leave",()=>{trackedPage=0;trackDwell()});
+document.addEventListener("visibilitychange",trackDwell);
 render();document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
 __wOnView(()=>{if(document.documentElement.dataset.view==="mushaf")render()});
 /* بلاطة المصحف في الرئيسية */

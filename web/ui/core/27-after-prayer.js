@@ -224,6 +224,32 @@ function dl(file){
  try{a.click();T("بدأ تنزيل النسخة الاحتياطية. تأكد من حفظ الملف")}
  finally{a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
 }
+async function restoreLocked(apply){
+ if(!navigator.locks){apply();return true}
+ return navigator.locks.request("wird-restore",async()=>{
+  if(!await canRestore())return false;
+  apply();return true;
+ });
+}
+// Legacy domain transfers are untrusted. Reuse the backup schema and journal.
+async function migrate(fragment){
+ if(!fragment||window.__WIRD_NATIVE||working)return;
+ working=true;
+ try{
+  const data=JSON.parse(decodeURIComponent(fragment));
+  if(!record(data))throw Error("Invalid migration");
+  const missing=()=>Object.fromEntries(Object.entries(data).filter(([key])=>portable(key)&&localStorage.getItem(key)===null));
+  if(!Object.keys(missing()).length)return;
+  checked(missing());
+  if(!await canRestore())return;
+  if(!confirm("هل انتقلت من رابط وِرد القديم وتريد استيراد بياناتك؟ لن تُستبدل البيانات الموجودة على هذا الجهاز."))return;
+  if(await restoreLocked(()=>{
+   const values=missing();
+   if(Object.keys(values).length)window.__wReaderState.restore(checked(values));
+  }))location.reload();
+ }catch(_){T("تعذّر نقل البيانات. احتفظ بالنسخة الموجودة على الرابط القديم.")}
+ finally{working=false}
+}
 function importB(){
  if(working)return;
  const input=document.createElement("input");input.type="file";input.accept=".json,application/json,text/plain";
@@ -241,14 +267,7 @@ function importB(){
     const merged=mergeSaved(values);
     if(Object.keys(merged).length)window.__wReaderState.restore(merged);
    };
-   if(navigator.locks){
-    const applied=await navigator.locks.request("wird-restore",async()=>{
-     if(!await canRestore())return false;
-     apply();return true;
-    });
-    if(!applied)return;
-   }
-   else apply();
+   if(!await restoreLocked(apply))return;
    T("تم استرجاع بياناتك، جارٍ إعادة التحميل…");
    location.reload();
   }catch(error){
@@ -261,6 +280,9 @@ function importB(){
 }
 function bkUI(){var sec=document.getElementById("st-data");if(!sec||document.getElementById("bkBox"))return;var at=J("wird-backup-at",0);var b=document.createElement("div");b.id="bkBox";b.className="st-row";b.innerHTML='<div class="st-l"><strong>نسخة احتياطية</strong><small class="st-hint">احفظ تقدّمك وآياتك وملاحظاتك وإعداداتك في ملف. ملفات الصوت والتنزيلات لا تدخل في النسخة.'+(at?"<br>آخر نسخة: "+new Date(at).toLocaleDateString("ar-EG"):"")+'</small></div><div class="st-c" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-gold btn-sm" id="bkSave">حفظ نسخة</button><button type="button" class="btn btn-ghost btn-sm" id="bkLoad">استرجاع</button></div>';var h=sec.querySelector("h2");h?h.after(b):sec.prepend(b);b.querySelector("#bkSave").onclick=exportB;b.querySelector("#bkLoad").onclick=importB}
 window.__wirdBackup={export:exportB,import:importB};
+const fragment=window.__wIncomingMigration;
+delete window.__wIncomingMigration;
+if(fragment)migrate(fragment);
 function boot(){apUI();bkUI()}
 boot();__wOnDom(function(){clearTimeout(boot.t);boot.t=setTimeout(function(){apUI();bkUI()},250)});
 })();
