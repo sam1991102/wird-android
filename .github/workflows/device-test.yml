@@ -8,6 +8,11 @@ on:
       - 'android/app/src/main/java/**/WirdBackupPlugin.java'
       - 'android/app/src/main/java/**/ReaderState.java'
       - 'android/app/src/main/java/**/MainActivity.java'
+      - 'android/app/src/main/java/**/*Adhan*.java'
+      - 'android/app/src/main/java/**/AlarmPlan.java'
+      - 'android/app/src/main/java/**/ReminderSchedule.java'
+      - 'android/app/src/main/java/**/WNotify.java'
+      - 'android/app/src/test/**'
       - 'web/site/app.js'
       - 'web/ui/00h-reader-state.js'
       - 'web/ui/core/27-after-prayer.js'
@@ -50,7 +55,7 @@ jobs:
         run: |
           node web/app-bundle.mjs
           (npm ci || npm install) && npx cap sync android
-          cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug
+          cd android && chmod +x gradlew && ./gradlew --no-daemon -q :app:testDebugUnitTest assembleDebug
           cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/new.apk"
 
       - name: Free disk space for the emulator
