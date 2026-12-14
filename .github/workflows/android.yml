@@ -78,10 +78,10 @@ jobs:
             echo "::error::Official builds require a signing key"; exit 1
           fi
           if [ -n "$KEYSTORE_FILE" ]; then
-            ./gradlew --no-daemon assembleRelease bundleRelease
+            "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon assembleRelease bundleRelease
           else
             echo "::warning::No signing key secrets yet - building a test (debug) APK only"
-            ./gradlew --no-daemon assembleDebug
+            "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon assembleDebug
           fi
 
       - name: Collect outputs

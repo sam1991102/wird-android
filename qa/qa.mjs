@@ -33,7 +33,8 @@ async function open(ls, fresh = false) {
   const origin = u => { try { return new URL(u).origin } catch (e) { return '' } };
   const party = u => origin(u) === new URL(SITE).origin ? 'داخلي' : 'خارجي';
   const label = (r, what) => `${what} ${r.method()} ${r.url().slice(0, 160)} [${r.resourceType()}، ${party(r.url())}] بعد ${Date.now() - t0}ms`;
-  page.on('requestfailed', r => errs.push(label(r, 'فشل طلب: ' + (r.failure() || {}).errorText)));
+  // ERR_ABORTED = المتصفح ألغى الطلب بنفسه (إغلاق الصفحة أو تنقّل أثناء إرسال إشارة)، وليس فشلًا في الخدمة، وكان لا يظهر كخطأ قبل تسجيل العناوين.
+  page.on('requestfailed', r => { const why = (r.failure() || {}).errorText || ''; if (!/ERR_ABORTED/.test(why)) errs.push(label(r, 'فشل طلب: ' + why)) });
   page.on('response', r => { if (r.status() >= 400) errs.push(label(r.request(), 'ردّ ' + r.status() + ' على')) });
   page.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errs.push(m.text().slice(0, 200)) });
   await page.goto(SITE, { waitUntil: 'load', timeout: 60000 });
