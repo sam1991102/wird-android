@@ -144,6 +144,32 @@ public final class AdhanStore {
         return reconcile(c, events, false);
     }
 
+    /**
+     * صلوات الأذان التي ثُبّت لها تنبيه بموعد دقيق فعلًا: من الجدول المحفوظ والمعرّفات المثبّتة،
+     * وبشرط أن آخر تثبيت اكتمل دقيقًا. أي حالة غير مؤكدة ترجع مجموعة فارغة بدل ادعاء الجدولة.
+     */
+    static synchronized java.util.Set<String> exactPrayers(Context c) {
+        java.util.Set<String> prayers = new java.util.HashSet<>();
+        SharedPreferences p = prefs(c);
+        if (!canExact(c) || !p.getBoolean("armedExact", false)) return prayers;
+        try {
+            JSONArray armed = new JSONArray(p.getString("armed", "[]"));
+            java.util.Set<Integer> ids = new java.util.HashSet<>();
+            for (int i = 0; i < armed.length(); i++) ids.add(armed.optInt(i));
+            JSONArray events = load(c);
+            for (int i = 0; i < events.length(); i++) {
+                JSONObject event = events.optJSONObject(i);
+                if (event == null || !ids.contains(event.optInt("id"))) continue;
+                String tag = event.optString("tag");
+                if (tag.startsWith("adhan-")) prayers.add(tag.substring(6));
+            }
+        } catch (org.json.JSONException | IllegalStateException unreadable) {
+            android.util.Log.w("WirdAdhan", "Exact prayer report unavailable", unreadable);
+            prayers.clear();
+        }
+        return prayers;
+    }
+
     private static JSONArray load(Context c) {
         try {
             return new JSONArray(prefs(c).getString(KEY_EVENTS, "[]"));

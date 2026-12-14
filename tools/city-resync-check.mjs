@@ -41,12 +41,12 @@ function setup(android){
    assert.equal(android,false,'Android request escaped native bridge');
    assert.equal(url,'/api/push/sync');
    requests.push(JSON.parse(options.body).events);
-   return new Response('{}');
+   return Response.json({ok:true,n:requests.at(-1).length});
   }
  };
  scope.window=scope;
  scope.store={set:(k,v)=>store.set(k,JSON.stringify(v))};
- if(android)scope.Capacitor={Plugins:{WirdAdhan:{schedule:async({events})=>{requests.push(events);return {armed:events.length}}}}};
+ if(android)scope.Capacitor={Plugins:{WirdAdhan:{schedule:async({events})=>{requests.push(events);return {armed:events.length,prayers:[...new Set(events.filter(e=>e.tag.startsWith('adhan-')).map(e=>e.tag.slice(6)))]}}}}};
  scope.prayerDay=k=>{
   const {lat,adj}=scope.P,offset=lat/100+(adj?.fajr||0)/60,t={fajr:5+offset,sunrise:6,dhuhr:12,asr:15,maghrib:18,isha:20};
   const midnight=base+k*86400000,at=h=>midnight+Math.round(h*3600000);
