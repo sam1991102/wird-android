@@ -73,8 +73,10 @@ public class AdhanScheduleTest {
     @Test public void silentPrayersRenewWithoutSoundAndKeepPrayerOffsetsAcrossDst() throws Exception {
         long[] src = PrayerCalc.day(city,0,NOW).t;
         JSONArray events = new JSONArray();
-        events.put(event(1,src[2],"notif","adhan-dhuhr").put("title","أذان الظهر").put("body","١٢:٠١ م • test"));
-        events.put(event(2,src[2]-20*MIN,"notif","pre-dhuhr"));
+        events.put(event(1,src[2],"notif","adhan-dhuhr").put("title","أذان الظهر").put("body","١٢:٠١ م • test")
+                .put("tpl",new JSONObject().put("n","dhuhr").put("t","أذان {n}").put("b","{t} • test").put("at",src[2]).put("ar",true)));
+        events.put(event(2,src[2]-20*MIN,"notif","pre-dhuhr").put("title","اقترب وقت الظهر")
+                .put("tpl",new JSONObject().put("n","dhuhr").put("t","اقترب وقت {n}").put("b","بعد ٢٠ دقائق — {t}").put("at",src[2]).put("ar",true)));
         events.put(event(3,src[2]+10*MIN,"notif","iq-dhuhr"));
         events.put(event(4,src[2]+15*MIN,"notif","after-dhuhr"));
         assertTrue(ReminderSchedule.extend(events,city,NOW));
@@ -91,14 +93,38 @@ public class AdhanScheduleTest {
             int d=(int)Math.round((t-src[2])/86400000.0);
             PrayerCalc.Day target=PrayerCalc.day(city,d,NOW);
             assertEquals(target.t[2]+offset*MIN,t);
-            if(offset==0 && target.fri) {
-                friday=true;
-                assertEquals("أذان الجمعة",e.getString("title"));
-                assertTrue(e.getString("body").endsWith(" • test"));
+            if(tag.startsWith("adhan-")||tag.startsWith("pre-")){
+                String name=target.fri?"الجمعة":"الظهر";
+                assertEquals((tag.startsWith("adhan-")?"أذان ":"اقترب وقت ")+name,e.getString("title"));
+                String clock=clock(target.t[2],true);
+                assertEquals(tag.startsWith("adhan-")?clock+" • test":"بعد ٢٠ دقائق — "+clock,e.getString("body"));
+                assertEquals(target.t[2],e.getJSONObject("tpl").getLong("at"));
+                if(offset==0&&target.fri)friday=true;
             }
         }
         assertTrue(friday);
         assertFalse(ReminderSchedule.extend(events,city,NOW));
+    }
+
+    private String clock(long at, boolean arabic) {
+        java.util.Calendar c=java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("America/New_York"));
+        c.setTimeInMillis(at);
+        int h=c.get(java.util.Calendar.HOUR_OF_DAY);
+        String text=String.format(java.util.Locale.ROOT,"%d:%02d %s",(h+11)%12+1,c.get(java.util.Calendar.MINUTE),h<12?"ص":"م");
+        if(!arabic)return text;
+        StringBuilder out=new StringBuilder();
+        for(char ch:text.toCharArray())out.append(ch>='0'&&ch<='9'?(char)('٠'+ch-'0'):ch);
+        return out.toString();
+    }
+
+    @Test public void eventWithoutTemplateKeepsItsText() throws Exception {
+        long[] src=PrayerCalc.day(city,0,NOW).t;
+        JSONArray events=new JSONArray().put(event(1,src[2],"notif","adhan-dhuhr").put("title","أذان الظهر").put("body","نص قديم"));
+        assertTrue(ReminderSchedule.extend(events,city,NOW));
+        for(int i=1;i<events.length();i++){
+            assertEquals("أذان الظهر",events.getJSONObject(i).getString("title"));
+            assertEquals("نص قديم",events.getJSONObject(i).getString("body"));
+        }
     }
 
     @Test public void earlyAlarmAndLateReminderUseCorrectPrayerDay() throws Exception {

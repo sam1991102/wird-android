@@ -15,6 +15,9 @@ const standalone=matchMedia("(display-mode: standalone)").matches||navigator.sta
 const supported=("serviceWorker"in navigator)&&("PushManager"in window)&&("Notification"in window);
 const u8=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s);return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const PN=(k,fri)=>k==="dhuhr"&&fri?"الجمعة":(typeof PNAMES!=="undefined"?PNAMES[k]:k);
+/* قالب النص: {n} اسم الصلاة و{t} الساعة. الأندرويد بيعبّيه من وقت الصلاة (at) لما بيمدّ المواعيد من غير ما يتفتح التطبيق */
+const AR=()=>/[٠-٩]/.test(fmt(13.5));
+const TPL=(n,t,b,at,ar)=>({n,t,b,at,ar:!!ar});
 const fmt=h=>{try{return fmtT(h)}catch(e){const m=Math.round(h*60);return ar(Math.floor(m/60)%24+":"+String(m%60).padStart(2,"0"))}};
 
 /* ---- جدول الأحداث للأيام القادمة ---- */
@@ -25,8 +28,8 @@ function buildEvents(days=21){
     let d;try{d=prayerDay(k)}catch(e){break}
     const {t,L,isFri,events,at}=d,base=Date.UTC(L.y,L.m-1,L.d);
     for(const p of PR){if(!S.pr[p]||!isFinite(t[p]))continue;const name=PN(p,isFri);
-      var C=(S.cfg&&S.cfg[p])||{},PRE=C.pre!=null?+C.pre:(+S.pre||0),IQ=+C.iq||0;if(PRE>0)ev.push({t:events[p]-PRE*60e3,title:"اقترب وقت "+name,body:"بعد "+ar(PRE)+" دقائق — "+fmt(t[p]),tag:"pre-"+p,url:"/#prayer"});
-      ev.push({t:events[p],title:"أذان "+name,body:ar(fmt(t[p]))+(city?" • "+city:"")+"\n"+(p==="fajr"?"الصلاة خير من النوم":"حيّ على الصلاة"),tag:"adhan-"+p,url:"/?adhan="+p+"#prayer"});if(IQ>0)ev.push({t:events[p]+Math.max(0,IQ-5)*60e3,title:"إقامة صلاة "+name+(IQ>5?" بعد ٥ دقائق":""),body:"الإقامة "+fmt(t[p]+IQ/60)+" — استعدّ للصلاة",tag:"iq-"+p,url:"/#prayer"});}
+      var C=(S.cfg&&S.cfg[p])||{},PRE=C.pre!=null?+C.pre:(+S.pre||0),IQ=+C.iq||0;if(PRE>0)ev.push({t:events[p]-PRE*60e3,title:"اقترب وقت "+name,body:"بعد "+ar(PRE)+" دقائق — "+fmt(t[p]),tag:"pre-"+p,url:"/#prayer",tpl:TPL(p,"اقترب وقت {n}","بعد "+ar(PRE)+" دقائق — {t}",events[p],AR())});
+      ev.push({t:events[p],title:"أذان "+name,body:ar(fmt(t[p]))+(city?" • "+city:"")+"\n"+(p==="fajr"?"الصلاة خير من النوم":"حيّ على الصلاة"),tag:"adhan-"+p,url:"/?adhan="+p+"#prayer",tpl:TPL(p,"أذان {n}","{t}"+(city?" • "+city:"")+"\n"+(p==="fajr"?"الصلاة خير من النوم":"حيّ على الصلاة"),events[p],AR())});if(IQ>0)ev.push({t:events[p]+Math.max(0,IQ-5)*60e3,title:"إقامة صلاة "+name+(IQ>5?" بعد ٥ دقائق":""),body:"الإقامة "+fmt(t[p]+IQ/60)+" — استعدّ للصلاة",tag:"iq-"+p,url:"/#prayer",tpl:TPL(p,"إقامة صلاة {n}"+(IQ>5?" بعد ٥ دقائق":""),"الإقامة {t} — استعدّ للصلاة",events[p]+IQ*60e3,AR())});}
     if(S.sunrise&&isFinite(t.sunrise))ev.push({t:events.sunrise-15*60e3,title:"الشروق بعد ١٥ دقيقة",body:"أدرك صلاة الفجر قبل خروج وقتها — "+fmt(t.sunrise),tag:"sunrise",url:"/#prayer"});
     if(S.duha&&isFinite(t.sunrise)&&isFinite(t.dhuhr))ev.push({t:at((t.sunrise+t.dhuhr)/2),title:"صلاة الضحى",body:"صلاة الأوّابين، ولو ركعتين",tag:"duha",url:"/#prayer"});
     if(S.lastthird&&isFinite(t.maghrib)&&isFinite(t.fajr)){const ln=(t.fajr+24)-t.maghrib,h3=t.maghrib+ln*2/3;ev.push({t:at(h3),title:"الثلث الأخير من الليل",body:"ينزل ربنا إلى السماء الدنيا: هل من داعٍ فأستجيب له؟",tag:"third",url:"/"})}

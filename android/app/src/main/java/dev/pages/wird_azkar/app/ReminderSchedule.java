@@ -17,8 +17,8 @@ import java.util.TreeMap;
 /** Rolling schedules for recurring reminders. Calendar-specific one-off events are never copied. */
 final class ReminderSchedule {
     private static final long DAY = 86_400_000L;
-    private static final java.util.regex.Pattern CLOCK =
-            java.util.regex.Pattern.compile("([0-9٠-٩]{1,2}):([0-9٠-٩]{2}) ([صم])");
+    private static final String[] PRAYER_NAMES = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
+    private static final java.util.regex.Pattern SLOT = java.util.regex.Pattern.compile("\\{([nt])\\}");
     private static final int QURAN_PAGES = 604;
 
     private ReminderSchedule() {}
@@ -59,17 +59,7 @@ final class ReminderSchedule {
                 for (JSONObject sample : samples) {
                     JSONObject reminder = new JSONObject(sample.toString());
                     long time = move(sample, source, day, today, prayer, zone, now);
-                    if (group.getKey().startsWith("adhan-") || group.getKey().startsWith("pre-")
-                            || group.getKey().startsWith("iq-")) {
-                        refreshTime(reminder, time, zone);
-                    }
-                    if (group.getKey().endsWith("-dhuhr")) {
-                        Calendar date = Calendar.getInstance(zone);
-                        date.setTimeInMillis(time);
-                        String title = reminder.optString("title");
-                        reminder.put("title", date.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
-                                ? title.replace("الظهر", "الجمعة") : title.replace("الجمعة", "الظهر"));
-                    }
+                    fillTemplate(reminder, time - sample.optLong("t"), zone);
                     if (time <= now || !updateKhatma(reminder, day)) continue;
                     while (!ids.add(id)) id++;
                     reminder.put("id", id++);
@@ -127,26 +117,38 @@ final class ReminderSchedule {
         return target + (time - original);
     }
 
-    private static void refreshTime(JSONObject event, long time, TimeZone zone) throws JSONException {
-        String body = event.optString("body");
-        java.util.regex.Matcher clock = CLOCK.matcher(body);
-        if (!clock.find()) return;
+    /**
+     * The web app sends each prayer-bound text as a template: {n} is the prayer name and {t} its clock time,
+     * with the prayer's own time in tpl.at. The text is rebuilt from the shifted time, never parsed.
+     * An event without a template keeps its text.
+     */
+    private static void fillTemplate(JSONObject event, long shift, TimeZone zone) throws JSONException {
+        JSONObject tpl = event.optJSONObject("tpl");
+        if (tpl == null || !tpl.has("at")) return;
+        int index = java.util.Arrays.asList(PrayerCalc.KEYS).indexOf(tpl.optString("n"));
+        if (index < 0) return;
+        long at = tpl.optLong("at") + shift;
         Calendar date = Calendar.getInstance(zone);
-        date.setTimeInMillis(time);
-        String tag = event.optString("tag");
-        if (tag.startsWith("pre-") || tag.startsWith("iq-")) {
-            // The displayed prayer/iqama can follow the notification by several minutes.
-            Calendar old = Calendar.getInstance(zone);
-            old.setTimeInMillis(event.optLong("t"));
-            int shown = (Integer.parseInt(clock.group(1)) % 12 + ("م".equals(clock.group(3)) ? 12 : 0)) * 60
-                    + Integer.parseInt(clock.group(2));
-            int delta = (shown - old.get(Calendar.HOUR_OF_DAY) * 60 - old.get(Calendar.MINUTE) + 1440) % 1440;
-            if (delta <= 180) date.add(Calendar.MINUTE, delta);
-        }
+        date.setTimeInMillis(at);
+        String name = "dhuhr".equals(tpl.optString("n")) && date.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY
+                ? "الجمعة" : PRAYER_NAMES[index];
         int hour = date.get(Calendar.HOUR_OF_DAY);
-        String label = String.format(Locale.ROOT, "%d:%02d %s", (hour + 11) % 12 + 1, date.get(Calendar.MINUTE), hour < 12 ? "ص" : "م");
-        if (clock.group(1).charAt(0) >= '٠') label = arabic(label);
-        event.put("body", clock.replaceFirst(label));
+        String clock = String.format(Locale.ROOT, "%d:%02d %s", (hour + 11) % 12 + 1, date.get(Calendar.MINUTE), hour < 12 ? "ص" : "م");
+        if (tpl.optBoolean("ar")) clock = arabic(clock);
+        event.put("title", fill(tpl.optString("t"), name, clock));
+        event.put("body", fill(tpl.optString("b"), name, clock));
+        tpl.put("at", at);
+    }
+
+    private static String fill(String template, String name, String clock) {
+        java.util.regex.Matcher slot = SLOT.matcher(template);
+        StringBuilder text = new StringBuilder();
+        int end = 0;
+        while (slot.find()) {
+            text.append(template, end, slot.start()).append("n".equals(slot.group(1)) ? name : clock);
+            end = slot.end();
+        }
+        return text.append(template, end, template.length()).toString();
     }
 
     private static boolean updateKhatma(JSONObject event, long day) throws JSONException {
