@@ -39,12 +39,58 @@ function request(state,params,chunk){
  if(xhr.status!==200)throw Error("Reader state unavailable");
  return JSON.parse(xhr.responseText);
 }
-var nativeReady=false;
+var nativeReady=false,prayerKey="wird-prayer",bookmarkKey="wird-bm";
+var pendingPrayer="wird-prayer-pending";
+function nativePrayer(state){
+ if(request(null,{collection:"prayer",state:JSON.stringify(state)})!==true)throw Error("Prayer write failed");
+}
+function updateNative(values){
+ if("state" in values)request(values.state);
+ if("prayer" in values)nativePrayer(values.prayer);
+ if("bookmarks" in values)sendBookmarks(values.bookmarks);
+ for(const k of Object.keys(values)){
+  const actual=k==="state"?request():request(null,{collection:k});
+  if(JSON.stringify(actual)!==JSON.stringify(values[k]))throw Error("Native verification failed");
+ }
+}
+function recover(){
+ var journal=window.__wRestoreJournal,raw=localStorage.getItem(journal.key);
+ if(!raw)return;
+ var pending=JSON.parse(raw);
+ if(!pending.localDone){
+  journal.undo(pending.previous);
+  if(pending.native){
+   // A failed bridge retry must not undo edits made after the local rollback.
+   pending.localDone=true;
+   localStorage.setItem(journal.key,JSON.stringify(pending));
+  }
+ }else if(pending.native){
+  const changed=k=>k in pending.previous&&localStorage.getItem(k)!==pending.previous[k];
+  if("state" in pending.native){
+   const current=local();
+   if(Object.values(keys).some(changed)||current.readAt>pending.native.state.readAt)pending.native.state=current;
+  }
+  if("prayer" in pending.native&&changed(prayerKey))pending.native.prayer=JSON.parse(localStorage.getItem(prayerKey));
+  if("bookmarks" in pending.native&&changed(bookmarkKey)){
+   const list=localBookmarks();
+   if(!list)throw Error("Unreadable bookmarks during recovery");
+   pending.native.bookmarks=list;
+  }
+ }
+ if(pending.native){
+  if(!window.__WIRD_NATIVE)throw Error("Native recovery unavailable");
+  updateNative(pending.native);
+ }
+ localStorage.removeItem(journal.key);
+}
+var recoveryBlocked=false;
+try{recover()}catch(e){recoveryBlocked=true;console.warn("Backup recovery incomplete",e)}
+
 function persist(state){
  if(nativeReady)try{request(state)}catch(e){console.warn("Android reader state could not be written",e)}
  mirror(state);
 }
-if(window.__WIRD_NATIVE)try{
+if(window.__WIRD_NATIVE&&!recoveryBlocked)try{
  var stored=request(),legacy=local();
  nativeReady=true;
  if(stored&&legacy.readAt>stored.readAt){
@@ -53,25 +99,30 @@ if(window.__WIRD_NATIVE)try{
  }else if(stored)mirror(stored);
  else if(legacy.page||legacy.night!=null)persist(legacy);
 }catch(e){}
-var prayerKey="wird-prayer";
+// A failed Android write must not replace a newer local city on restart.
 function savePrayer(state){
- if(nativeReady)try{
-  return request(null,{collection:"prayer",state:JSON.stringify(state)})===true;
- }catch(e){console.warn("Android prayer settings could not be written",e);return false}
- return true;
+ var text=JSON.stringify(state);
+ try{
+  const mark=window.__WIRD_NATIVE&&!localStorage.getItem(pendingPrayer);
+  if(mark)localStorage.setItem(pendingPrayer,"1");
+  try{localStorage.setItem(prayerKey,text)}
+  catch(error){if(mark)localStorage.removeItem(pendingPrayer);throw error}
+  if(nativeReady){nativePrayer(state);localStorage.removeItem(pendingPrayer)}
+  return true;
+ }catch(e){console.warn("Prayer settings not fully synchronized",e);return false}
 }
 if(nativeReady)try{
+ var existingPrayer=localStorage.getItem(prayerKey);
  var storedPrayer=request(null,{collection:"prayer"});
- if(storedPrayer){
+ if(existingPrayer&&(!storedPrayer||localStorage.getItem(pendingPrayer))){
+  savePrayer(JSON.parse(existingPrayer));
+ }else if(storedPrayer){
   P=storedPrayer;
   localStorage.setItem(prayerKey,JSON.stringify(P));
   renderPrayer();
- }else{
-  var existingPrayer=localStorage.getItem(prayerKey);
-  if(existingPrayer)savePrayer(JSON.parse(existingPrayer));
  }
-}catch(e){}
-var bookmarkKey="wird-bm",nativeBookmarks=false;
+}catch(e){console.warn("Prayer settings unavailable",e)}
+var nativeBookmarks=false;
 function localBookmarks(){
  try{
   var list=JSON.parse(localStorage.getItem(bookmarkKey));
@@ -79,18 +130,18 @@ function localBookmarks(){
  }catch(e){return null}
 }
 var bookmarks=localBookmarks()||[];
+function sendBookmarks(list){
+ var encoded=encodeURIComponent(JSON.stringify(list)),size=12000,parts=Math.ceil(encoded.length/size);
+ var id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+ for(var part=0;part<parts;part++){
+  if(request(null,{collection:"bookmarks",write:id,part:part,parts:parts},
+   encoded.slice(part*size,(part+1)*size))!==true)throw Error("Bookmark write failed");
+ }
+}
 function writeBookmarks(list){
  var text=JSON.stringify(list);
- if(nativeBookmarks){
-  var encoded=encodeURIComponent(text),size=12000,parts=Math.ceil(encoded.length/size);
-  var id=Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
-  try{
-   for(var part=0;part<parts;part++){
-    if(request(null,{collection:"bookmarks",write:id,part:part,parts:parts},
-     encoded.slice(part*size,(part+1)*size))!==true)return false;
-   }
-  }catch(e){console.warn("Android Quran bookmarks could not be written",e);return false}
- }
+ if(nativeBookmarks)try{sendBookmarks(list)}
+ catch(e){console.warn("Android Quran bookmarks could not be written",e);return false}
  try{if(localStorage.getItem(bookmarkKey)!==text)localStorage.setItem(bookmarkKey,text)}
  catch(e){if(!nativeBookmarks)return false}
  bookmarks=list;
@@ -110,8 +161,46 @@ window.__wReaderState={
   var state=local();state.page=page;state.sura=sura;state.readAt=Date.now();persist(state);
  },
  saveNight:function(on){var state=local();state.night=on;persist(state);dispatchEvent(new CustomEvent("wird-reader-night",{detail:on}))},
+ nativeBookmarksReady:function(){return nativeBookmarks},
  getBookmarks:function(){return (nativeBookmarks?bookmarks:localBookmarks()||[]).map(function(item){return Object.assign({},item)})},
  saveBookmarks:writeBookmarks,
- syncBackup:function(){var state=local();if(window.__WIRD_NATIVE&&(!nativeReady||!nativeBookmarks))throw Error("Native reader storage unavailable");if(nativeReady){request(state);if(!savePrayer(JSON.parse(localStorage.getItem(prayerKey)||"null")))throw Error("Prayer settings restore failed")}if(!writeBookmarks(localBookmarks()||[]))throw Error("Bookmark restore failed");mirror(state)}
+ restore:function(values){
+  const journal=window.__wRestoreJournal;
+  if(recoveryBlocked||localStorage.getItem(journal.key))throw Error("Recovery pending");
+  const previous={},native=window.__WIRD_NATIVE?{}:null;
+  if(native){
+   if(!nativeReady||!nativeBookmarks)throw Error("Native storage unavailable");
+   if(Object.values(keys).some(k=>k in values))native.state=request()||local();
+   if(prayerKey in values){
+    native.prayer=request(null,{collection:"prayer"});
+    values[pendingPrayer]=null;
+   }
+   if(bookmarkKey in values)native.bookmarks=request(null,{collection:"bookmarks"})||bookmarks;
+  }
+  for(const k of Object.keys(values))previous[k]=localStorage.getItem(k);
+  // Reserve rollback space before modifying a single preference.
+  const raw=JSON.stringify({previous,native,localDone:false});
+  localStorage.setItem(journal.key,raw);
+  if(localStorage.getItem(journal.key)!==raw)throw Error("Journal unavailable");
+  try{
+   for(const [k,v] of Object.entries(values)){
+    if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);
+    if(localStorage.getItem(k)!==v)throw Error("Storage verification failed");
+   }
+   if(native){
+    const next={};
+    if("state" in native)next.state=local();
+    if("prayer" in native)next.prayer=JSON.parse(values[prayerKey]);
+    if("bookmarks" in native)next.bookmarks=JSON.parse(values[bookmarkKey]);
+    updateNative(next);
+   }
+   localStorage.removeItem(journal.key);
+   if(bookmarkKey in values)bookmarks=JSON.parse(values[bookmarkKey]);
+  }catch(error){
+   try{recover()}catch(failure){recoveryBlocked=true;console.warn("Retry recovery at launch",failure)}
+   throw error;
+  }
+ }
+
 };
 })();

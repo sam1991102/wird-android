@@ -41,7 +41,7 @@ function place(){ensure();var v=document.documentElement.dataset.view||"home",kh
  if(hp&&el.previousElementSibling!==hp){hp.after(el);el.classList.add("container")}
  el.hidden=v!=="home";if(!el.hidden)sync()}
 
- var mq=matchMedia("(display-mode: browser) and (min-width:1100px)");
+ var mq=matchMedia("(display-mode: browser) and (min-width:761px)");
  function enabled(){return mq.matches&&!window.__WIRD_NATIVE&&!document.documentElement.matches(".native-app,.is-app")}
  function discover(card){
   var drawer=window.__wDrawer;

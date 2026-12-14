@@ -10,6 +10,8 @@ function build(){
  var used=false;try{var hh=JSON.parse(localStorage.getItem("wird-history"))||{};used=Object.keys(hh).some(function(k){return hh[k]&&hh[k].n>0})}catch(e){}
  /* اللي استخدم وِرد قبل كده مش محتاج تعريف: الرئيسية تبدأ بأذكاره على طول */
  if(R.classList.contains("is-app")||off()||used){s.remove();return}
+ /* أول زيارة بس: بعد ما يظهر مرة، الزيارات اللي بعدها تبدأ من الرئيسية على طول */
+ try{if(localStorage.getItem("wird-ww-seen")==="1"){s.remove();return}localStorage.setItem("wird-ww-seen","1")}catch(e){}
  if(s.dataset.on)return;s.dataset.on="1";
  s.querySelectorAll("[data-ww=lib]").forEach(function(button){button.textContent="كل الأذكار ("+__ar(adhkar.length)+")"});
  var hs=document.getElementById("heroStart"),cat=(hs&&hs.dataset.focus)||"morning",lbl=(document.getElementById("heroStartText")||{}).textContent||"ابدأ أذكار الصباح";
@@ -25,22 +27,29 @@ function build(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(build,0)});else setTimeout(build,0);
 })();
 /*homeprayers*/(function(){
-/* الكمبيوتر: مواقيت اليوم كلها تحت السما في الرئيسية — نسخة من #prayerList (نفس الحساب ونفس المدينة)، بتتحدث كل دقيقة */
-/* بتشتغل كمان لو الشاشة كبرت بعد ما الصفحة فتحت صغيرة */var MQ=matchMedia("(min-width:1100px)"),browser=matchMedia("(display-mode: browser)");
-function paint(){if(!MQ.matches)return;var src=document.getElementById("prayerList"),sky=document.getElementById("skyCard");if(!src||!sky)return;
+/* مواقيت اليوم تحت كارت اليوم في الرئيسية — نسخة من #prayerList (نفس الحساب ونفس المدينة)، بتتحدث كل دقيقة.
+   الويب (متصفح): من عرض 761، كارت مستقل بعد كارت اليوم والـCSS هو اللي بيرتّبه.
+   التطبيق (متثبت/أندرويد): من عرض 1100، جوه عمود جانبي #homeAside مع كارت اليوم. بتشتغل كمان لو الشاشة كبرت بعد ما الصفحة فتحت صغيرة */
+var R=document.documentElement,browser=matchMedia("(display-mode: browser)"),
+  WIDE_WEB=matchMedia("(min-width:761px)"),WIDE_APP=matchMedia("(min-width:1100px)");
+function isWeb(){return browser.matches&&!window.__WIRD_NATIVE&&!R.matches(".native-app,.is-app")}
+function paint(){var web=isWeb();if(!(web?WIDE_WEB:WIDE_APP).matches)return;var src=document.getElementById("prayerList"),sky=document.getElementById("skyCard");if(!src||!sky)return;
  var box=document.getElementById("homePrayers");
  if(!box){box=document.createElement("section");box.id="homePrayers";box.className="hpr container";box.dataset.v="home";box.setAttribute("aria-labelledby","hprH");
   box.innerHTML='<div class="hpr-h"><h2 id="hprH">مواقيت اليوم</h2><a href="/مواقيت-الصلاة" data-hpr="go">كل المواقيت</a></div><ol class="hpr-l"></ol>';
-  /* عمود جانبي ثابت فيه السما ومواقيت اليوم (الكمبيوتر بس؛ الموبايل ما بيوصلش هنا) */
-  var aside=document.createElement("aside");aside.id="homeAside";aside.dataset.v="home";aside.setAttribute("aria-label","اليوم والمواقيت");
-  sky.before(aside);aside.append(sky,box);box.addEventListener("click",function(e){if(e.target.closest("[data-hpr]")){e.preventDefault();window.__goTab&&__goTab("prayer")}})}
- var as=document.getElementById("homeAside");if(as){if(box.previousElementSibling!==sky)sky.after(box);[].slice.call(as.children).forEach(function(x){if(x!==sky&&x!==box)as.after(x)})}
- var desktop=browser.matches&&!window.__WIRD_NATIVE&&!document.documentElement.matches(".native-app,.is-app");
+  box.addEventListener("click",function(e){if(e.target.closest("[data-hpr]")){e.preventDefault();window.__goTab&&__goTab("prayer")}})}
+ var as=document.getElementById("homeAside");
+ if(web){/* كارت مستقل: لو فيه عمود جانبي قديم نفكّه */
+  if(as){sky.before(as);as.remove()}
+  if(box.previousElementSibling!==sky)sky.after(box)}
+ else{/* التطبيق: عمود جانبي ثابت فيه السما والمواقيت */
+  if(!as){as=document.createElement("aside");as.id="homeAside";as.dataset.v="home";as.setAttribute("aria-label","اليوم والمواقيت");sky.before(as);as.append(sky,box)}
+  else if(box.previousElementSibling!==sky||box.parentNode!==as)as.append(sky,box)}
  var html=[].map.call(src.children,function(li){var n=(li.querySelector("span:not(.pl-ic)")||{}).textContent||"",t=(li.querySelector("strong")||{}).textContent||"";
-  var icon=desktop&&li.querySelector(".pl-ic svg");
+  var icon=web&&li.querySelector(".pl-ic svg");
   var k=(li.className.match(/^(\w+)/)||[])[1]||"";return '<li class="'+k+(/\bnext\b/.test(li.className)?" next":"")+(/\bpast\b/.test(li.className)?" past":"")+'">'+(icon?icon.outerHTML:"")+'<span>'+n+'</span><b>'+t+'</b></li>'}).join("");
  var ol=box.querySelector(".hpr-l");if(ol.innerHTML!==html)ol.innerHTML=html}
-__wOnDom(paint);__wEvery(60,paint);try{MQ.addEventListener("change",paint)}catch(e){}
+__wOnDom(paint);__wEvery(60,paint);try{WIDE_WEB.addEventListener("change",paint);WIDE_APP.addEventListener("change",paint)}catch(e){}
 })();
 /*surahday*/(function(){
 /* سورة اليوم في الرئيسية: الكهف يوم الجمعة، والملك بعد المغرب. نص الفضل من site/quran.js نفسه (SURAHS.kahf.when وSURAHS.mulk.when) */

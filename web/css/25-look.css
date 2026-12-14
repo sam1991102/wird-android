@@ -308,8 +308,6 @@ html.dark .mp-line.mp-sura{opacity:.88}
 #skyCard:has(#homeAlerts) .sk-scene .sk-moon{left:var(--hx,30%);top:var(--hy,var(--s24));margin:-32px 0 0 -32px}
 /* قبل الشروق وبعد الغروب الشمس نفسها مش في السما: النور في الأفق بس من لون السما */
 #skyCard .sk-sun.sk-dawn,#skyCard .sk-sun.sk-twilight{opacity:0}
-/* الكمبيوتر: لو كارت الترحيب مش موجود، عمود كارت اليوم يبدأ من أول صف بدل ما يسيب فراغ فوقه */
-@media (min-width:1100px){main:not(:has(>#webWelcome)) >#homeAside{grid-row:1 / span 30}}
 .season.season-home .season-art{flex:none;height:76px;width:auto;margin-block:calc(var(--s8) * -1)}
 .tq-ov{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:var(--s24);background:color-mix(in srgb,var(--brand-deep,var(--primary)) 70%,transparent);backdrop-filter:blur(3px);animation:tqIn .3s ease both}
 .tq-ov.tq-out{animation:tqIn .25s ease reverse both}

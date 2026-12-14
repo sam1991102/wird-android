@@ -12,27 +12,252 @@ window.__hijriEvents=function(days){var out=[];try{out=prevH?(prevH(days)||[]):[
 function apUI(){var sec=document.getElementById("st-adhan");if(!sec||document.getElementById("apOn"))return;var s=AP();var r=document.createElement("div");r.className="st-row";r.innerHTML='<div class="st-l"><strong>تذكير بأذكار بعد الصلاة</strong><small class="st-hint">إشعار بعد كل صلاة يفتح لك أذكار بعد الصلاة مباشرة</small></div><div class="st-c" style="display:flex;gap:8px;align-items:center"><select id="apMin" aria-label="وقت التذكير بأذكار بعد الصلاة">'+[5,10,15,20,30].map(function(m){return'<option value="'+m+'"'+(m===s.min?" selected":"")+'>بعد '+ar(m)+' د</option>'}).join("")+'</select><label class="st-sw"><input type="checkbox" id="apOn" aria-label="تفعيل تذكير أذكار بعد الصلاة"'+(s.on?" checked":"")+'><span></span></label></div>';var anchor=sec.querySelector(".st-row:last-of-type");(anchor&&anchor.parentElement===sec?anchor.after(r):sec.appendChild(r));
  var sv=function(){var o=AP();o.on=r.querySelector("#apOn").checked;o.min=+r.querySelector("#apMin").value;SV("wird-after",o);try{__wirdPush.sync(true)}catch(e){}T(o.on?"سيصلك تذكير بعد كل صلاة":"أُوقف تذكير ما بعد الصلاة")};r.querySelector("#apOn").onchange=sv;r.querySelector("#apMin").onchange=sv}
 /* ========== ٢) نسخة احتياطية ========== */
-function dump(){var d={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^wird/.test(k)&&!/wird-deep|wird-native-perm/.test(k))d[k]=localStorage.getItem(k)}return{app:"wird",v:1,at:new Date().toISOString(),data:d}}
-function exportB(){var j=JSON.stringify(dump());var name="wird-backup-"+new Date().toISOString().slice(0,10)+".json";var blob=new Blob([j],{type:"application/json"});var f;try{f=new File([blob],name,{type:"application/json"})}catch(e){}
- if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:"نسخة وِرد الاحتياطية"}).catch(function(){dl(blob,name)})}else dl(blob,name);SV("wird-backup-at",Date.now())}
-function dl(b,n){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);T("تم حفظ النسخة الاحتياطية")}
-function importB(){
- var input=document.createElement("input");input.type="file";input.accept=".json,application/json,text/plain";
- input.onchange=async function(){
-  var file=input.files[0];if(!file)return;
-  var data;try{var raw=JSON.parse(await file.text());data=raw&&raw.app==="wird"&&raw.data;
-   if(!data||typeof data!=="object"||Array.isArray(data))throw Error("Invalid backup");
-  }catch(e){T("هذا الملف ليس نسخة احتياطية من وِرد");return}
-  var accepted=await (window.__wConfirm?__wConfirm:function(m){return Promise.resolve(confirm(m))})("استرجاع النسخة الاحتياطية؟ ستستبدل البيانات والإعدادات الحالية بما في الملف.",{ok:"استرجاع",danger:true});
-  if(!accepted)return;
-  var previous=dump().data;
-  function apply(values){Object.keys(dump().data).forEach(k=>localStorage.removeItem(k));
-   Object.keys(values).forEach(k=>{if(/^wird-/.test(k)&&!/wird-deep|wird-native-perm/.test(k)&&typeof values[k]==="string")localStorage.setItem(k,values[k])});
-   window.__wReaderState.syncBackup();
+// Only portable settings and user records belong in a backup. Never transfer
+// download flags, device identity, permission state, update gates or caches.
+const records=new Set(("after alarm badges ch day dr hijri history iqama khatma kids-read kplan look prayer push qada ratb rem2 remind resume salah tasbih zakat").split(" "));
+const lists=new Set(["favorites","bm","mine-order","radio-fav","rahim"]);
+const prefs=new Set(("calm ch-remind dark digits fs khatma-count kids-last large-text last-surah look-i2 look-f2 look-a2 mp-night mp-rep mp-spread mp-zoom mushaf-at mushaf-page mushaf-sura ongoing qari respect-silent sb sepia skin swipe theme theme-mode theme-v2 vib web-quran-fold wx-off").split(" "));
+const MAX_BYTES=16*1024*1024;
+const record=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+const int=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
+function portable(k){
+ if(!k.startsWith("wird-"))return false;
+ const name=k.slice(5);
+ return records.has(name)||lists.has(name)||prefs.has(name)||/^hjl?-[a-z0-9-]+$/.test(name);
+}
+function valid(name,text){
+ if(typeof text!=="string")return false;
+ if(name==="mushaf-page"||name==="last-surah")return /^\d+$/.test(text)&&int(+text,1,name==="last-surah"?114:604);
+ if(name==="mushaf-at"||name==="khatma-count")return /^\d+$/.test(text)&&Number.isSafeInteger(+text);
+ if(name==="mushaf-sura")return text.length<=160;
+ if(name==="mp-night")return text==="1"||text==="0";
+ if(name==="mp-zoom")return +text>=1&&+text<=2.4;
+ if(name==="fs")return int(+text,0,4);
+ if(prefs.has(name))return text.length<=1024;
+ const x=JSON.parse(text);
+ if(records.has(name)&&!record(x)||lists.has(name)&&!Array.isArray(x))return false;
+ switch(name){
+  case "bm":return x.every(b=>record(b)&&int(b.s,1,114)&&int(b.a,1,286)&&
+   ["t","n","note"].every(k=>b[k]==null||typeof b[k]==="string"));
+  case "mine-order":case "radio-fav":case "favorites":return x.every(v=>typeof v==="string"||Number.isSafeInteger(v));
+  case "rahim":return x.every(v=>record(v)&&typeof v.n==="string"&&Number.isSafeInteger(v.d));
+  case "prayer":return typeof x.name==="string"&&!!x.name.trim()&&Number.isFinite(x.lat)&&Math.abs(x.lat)<=90&&Number.isFinite(x.lng)&&Math.abs(x.lng)<=180&&text.length<=8192;
+  case "khatma":return (x.count==null||int(x.count,0,Number.MAX_SAFE_INTEGER))&&int(x.d0,0,1000000)&&int(x.days,1,365)&&int(x.sp,1,604)&&int(x.pos,x.sp-1,604);
+  case "day":return /^\d{4}-\d{2}-\d{2}$/.test(x.date)&&(x.tasbih==null||int(x.tasbih,0,Number.MAX_SAFE_INTEGER))&&record(x.counts)&&Object.values(x.counts).every(n=>Number.isSafeInteger(n)&&n>=0);
+  case "history":return Object.values(x).every(v=>record(v)&&Array.isArray(v.done));
+  case "tasbih":return Number.isSafeInteger(x.count)&&x.count>=0&&Number.isSafeInteger(x.target)&&x.target>=0;
+  case "ch":return Object.values(x).every(Array.isArray);
+  case "salah":return Object.values(x).every(record);
+  default:return true;
+ }
+}
+function checked(data){
+ if(!record(data))throw Error("Invalid records");
+ const values={};
+ for(const [key,text] of Object.entries(data)){
+  if(!portable(key))continue;
+  if(!valid(key.slice(5),text))throw Error("Invalid backup value");
+  values[key]=text;
+ }
+ if(!Object.keys(values).length)throw Error("No restorable data");
+ return values;
+}
+async function digest(data){
+ const bytes=new TextEncoder().encode(JSON.stringify(data));
+ const hash=await crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");
+}
+async function readFile(file){
+ if(!file.size||file.size>MAX_BYTES)throw Error("Invalid size");
+ const raw=JSON.parse(await file.text());
+ if(!record(raw)||raw.app!=="wird"||![1,2].includes(raw.v))throw Error("Unsupported format");
+ if(raw.v===2&&raw.sha256!==await digest(raw.data))throw Error("Checksum mismatch");
+ return checked(raw.data);
+}
+// A partial or older export must not erase newer saved items.
+function mergeSaved(values){
+ // A saved reading position belongs to its own timestamp and title.
+ if("wird-mushaf-page" in values&&"wird-mushaf-at" in values&&
+    Number(localStorage.getItem("wird-mushaf-at"))>Number(values["wird-mushaf-at"])){
+  for(const k of ["wird-mushaf-page","wird-mushaf-sura","wird-mushaf-at"])delete values[k];
+ }
+ if("wird-bm" in values&&!window.__wReaderState.nativeBookmarksReady()){
+  const raw=localStorage.getItem("wird-bm");
+  if(raw!==null&&!valid("bm",raw))throw Error("Unreadable local bookmarks");
+ }
+ for(const key of ["wird-favorites","wird-radio-fav","wird-bm"]){
+  if(!(key in values))continue;
+  const current=key==="wird-bm"?window.__wReaderState.getBookmarks():JSON.parse(localStorage.getItem(key)||"[]");
+  if(!Array.isArray(current))throw Error("Unreadable saved items");
+  const incoming=JSON.parse(values[key]);
+  if(key!=="wird-bm"){
+   values[key]=JSON.stringify([...new Set([...current,...incoming])]);
+   continue;
   }
-  try{apply(data)}catch(error){try{apply(previous)}catch(ignored){}T("تعذّر استرجاع النسخة كاملة، حاول مرة أخرى");return}
-  T("تم استرجاع بياناتك، جارٍ إعادة التحميل…");setTimeout(()=>location.reload(),900);
- };input.click();
+  const byVerse=new Map(current.map(b=>[b.s+"-"+b.a,b]));
+  for(const item of incoming){
+   const id=item.s+"-"+item.a,old=byVerse.get(id);
+   if(!old){current.push(item);byVerse.set(id,item);continue}
+   const note=item.n||item.note,existing=old.n||old.note||"";
+   if(note&&!("\n\n"+existing+"\n\n").includes("\n\n"+note+"\n\n")){
+    old.n=existing?existing+"\n\n"+note:note;
+   }
+  }
+  values[key]=JSON.stringify(current);
+ }
+ if("wird-khatma-count" in values){
+  values["wird-khatma-count"]=String(Math.max(+values["wird-khatma-count"],Number(localStorage.getItem("wird-khatma-count"))||0));
+ }
+ if("wird-khatma" in values){
+  const current=JSON.parse(localStorage.getItem("wird-khatma")||"null");
+  const plan=JSON.parse(values["wird-khatma"]);
+  if(current){
+   const best=Math.max(plan.count||0,current.count||0,current.pos>=604?1:0);
+   if(current.d0>plan.d0)Object.assign(plan,current);
+   else if(current.d0===plan.d0&&current.sp===plan.sp)plan.pos=Math.max(plan.pos,current.pos);
+   if(best)plan.count=best;
+   values["wird-khatma"]=JSON.stringify(plan);
+  }
+ }
+ if("wird-day" in values){
+  const current=JSON.parse(localStorage.getItem("wird-day")||"null");
+  const day=JSON.parse(values["wird-day"]);
+  if(current&&current.date===dayKey()){
+   if(day.date===current.date){
+    for(const [id,n] of Object.entries(current.counts))day.counts[id]=Math.max(n,day.counts[id]||0);
+    day.tasbih=Math.max(day.tasbih||0,current.tasbih||0);
+    values["wird-day"]=JSON.stringify(day);
+   }else delete values["wird-day"];
+  }
+ }
+ for(const key of ["wird-kids-read","wird-badges","wird-salah","wird-ch"]){
+  if(!(key in values))continue;
+  const present=JSON.parse(localStorage.getItem(key)||"{}"),incoming=JSON.parse(values[key]);
+  if(!record(present))throw Error("Invalid local progress");
+  if(key==="wird-salah"||key==="wird-ch"){
+   for(const [date,items] of Object.entries(present)){
+    if(!Object.hasOwn(incoming,date))continue;
+    const merged=key==="wird-ch"?incoming[date].slice():{...incoming[date]};
+    for(const [id,value] of Object.entries(items))if(value||!Object.hasOwn(merged,id))merged[id]=value;
+    present[date]=merged;
+   }
+  }
+  values[key]=JSON.stringify({...incoming,...present});
+ }
+ if("wird-rahim" in values){
+  const reminders=JSON.parse(localStorage.getItem("wird-rahim")||"[]");
+  const names=new Set(reminders.map(x=>x.n));
+  for(const item of JSON.parse(values["wird-rahim"])){
+   if(!names.has(item.n)){reminders.push(item);names.add(item.n)}
+  }
+  values["wird-rahim"]=JSON.stringify(reminders);
+ }
+ if("wird-history" in values){
+  const past=JSON.parse(localStorage.getItem("wird-history")||"{}");
+  const incoming=JSON.parse(values["wird-history"]);
+  for(const [day,old] of Object.entries(past)){
+   const entry=incoming[day];
+   if(!entry)incoming[day]=old;
+   else if(Array.isArray(old.done)){
+    entry.done=[...new Set([...entry.done,...old.done])];
+    entry.n=Math.max(old.n||0,entry.n||0);
+   }
+  }
+  values["wird-history"]=JSON.stringify(incoming);
+ }
+ if("wird-push" in values){
+  const push=JSON.parse(values["wird-push"]);
+  push.last=0;push.sig="";
+  values["wird-push"]=JSON.stringify(push);
+ }
+ return Object.keys(values).length?checked(values):values;
+}
+function snapshot(){
+ if(localStorage.getItem(window.__wRestoreJournal.key))throw Error("Recovery pending");
+ const data={};
+ for(let i=0;i<localStorage.length;i++){
+  const k=localStorage.key(i);
+  if(k&&portable(k))data[k]=localStorage.getItem(k);
+ }
+ // Android can hold a newer note than the local mirror when storage is full.
+ const list=window.__wReaderState.getBookmarks();
+ if(list.length||data["wird-bm"]&&window.__WIRD_NATIVE&&window.__wReaderState.nativeBookmarksReady())data["wird-bm"]=JSON.stringify(list);
+ return checked(data);
+}
+async function canRestore(){
+ if(!navigator.locks||window.__WIRD_NATIVE)return true;
+ const tabs=async()=> (await navigator.locks.query()).held.filter(lock=>lock.name===window.__wRestoreJournal.tabLock).length;
+ if(await tabs()===1){
+  // Recheck across a short navigation gap before committing.
+  await new Promise(resolve=>setTimeout(resolve,150));
+  if(await tabs()===1)return true;
+ }
+ T("أغلق تبويبات وِرد الأخرى ثم أعد الاسترجاع لحماية تقدّمك");
+ return false;
+}
+let working=false;
+async function exportB(){
+ if(working)return;
+ working=true;
+ try{
+  const data=snapshot(),at=new Date().toISOString();
+  const payload=JSON.stringify({app:"wird",v:2,at,data,sha256:await digest(data)});
+  const file=new File([payload],"wird-backup-"+at.slice(0,10)+".json",{type:"application/json"});
+  if(file.size>MAX_BYTES)throw Error("Oversize");
+  const android=window.__WIRD_NATIVE&&window.Capacitor?.Plugins?.WirdBackup;
+  if(android?.choose&&android.write){
+   const {token}=await android.choose({name:file.name});
+   if(!token)return;
+   await android.write({token,payload});
+   SV("wird-backup-at",Date.now());
+   T("تم حفظ النسخة الاحتياطية");
+  }else if(navigator.canShare?.({files:[file]})){
+   await navigator.share({files:[file],title:"نسخة وِرد الاحتياطية"});
+   SV("wird-backup-at",Date.now());
+  }else dl(file);
+ }catch(e){if(e.name!=="AbortError")T("تعذّر إنشاء النسخة الاحتياطية. بياناتك لم تتغيّر")}
+ finally{working=false}
+}
+function dl(file){
+ const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;
+ document.body.appendChild(a);
+ try{a.click();T("بدأ تنزيل النسخة الاحتياطية. تأكد من حفظ الملف")}
+ finally{a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+}
+function importB(){
+ if(working)return;
+ const input=document.createElement("input");input.type="file";input.accept=".json,application/json,text/plain";
+ input.onchange=async function(){
+  const file=input.files[0];if(!file||working)return;
+  working=true;
+  try{
+   let values;
+   try{values=await readFile(file)}
+   catch(e){T("النسخة فارغة أو تالفة أو غير مدعومة. لم تتغيّر بياناتك");return}
+   if(!await canRestore())return;
+   const ask=window.__wConfirm||((m)=>Promise.resolve(confirm(m)));
+   if(!await ask("استرجاع النسخة؟ سنضمّ المحفوظات والمفضلة والسجل، ونستبدل الإعدادات والتقدّم الواردين في الملف. ستبقى البيانات غير المذكورة كما هي.",{ok:"استرجاع",danger:true}))return;
+   const apply=()=>{
+    const merged=mergeSaved(values);
+    if(Object.keys(merged).length)window.__wReaderState.restore(merged);
+   };
+   if(navigator.locks){
+    const applied=await navigator.locks.request("wird-restore",async()=>{
+     if(!await canRestore())return false;
+     apply();return true;
+    });
+    if(!applied)return;
+   }
+   else apply();
+   T("تم استرجاع بياناتك، جارٍ إعادة التحميل…");
+   location.reload();
+  }catch(error){
+   let pending=true;
+   try{pending=!!localStorage.getItem(window.__wRestoreJournal.key)}catch(e){console.warn("Storage unavailable",e)}
+   T(pending?"تعذّر إكمال الاسترجاع. أعد فتح وِرد لاستعادة البيانات السابقة":"لم يتم الاسترجاع. بياناتك السابقة محفوظة، تحقق من مساحة التخزين");
+  }finally{working=false}
+ };
+ input.click();
 }
 function bkUI(){var sec=document.getElementById("st-data");if(!sec||document.getElementById("bkBox"))return;var at=J("wird-backup-at",0);var b=document.createElement("div");b.id="bkBox";b.className="st-row";b.innerHTML='<div class="st-l"><strong>نسخة احتياطية</strong><small class="st-hint">احفظ تقدّمك وآياتك وملاحظاتك وإعداداتك في ملف. ملفات الصوت والتنزيلات لا تدخل في النسخة.'+(at?"<br>آخر نسخة: "+new Date(at).toLocaleDateString("ar-EG"):"")+'</small></div><div class="st-c" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-gold btn-sm" id="bkSave">حفظ نسخة</button><button type="button" class="btn btn-ghost btn-sm" id="bkLoad">استرجاع</button></div>';var h=sec.querySelector("h2");h?h.after(b):sec.prepend(b);b.querySelector("#bkSave").onclick=exportB;b.querySelector("#bkLoad").onclick=importB}
 window.__wirdBackup={export:exportB,import:importB};

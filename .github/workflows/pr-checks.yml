@@ -64,6 +64,12 @@ jobs:
         run: npm install --no-save --ignore-scripts playwright-core@1.65.2
       - name: Build web files
         run: npm test
+      - name: Check backup and recovery on web and simulated Android storage
+        run: |
+          node web/app-bundle.mjs
+          node qa/backup-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
       - name: Check dhikr reader layout
         run: node tools/focus-layout-check.mjs
         env:

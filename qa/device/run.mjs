@@ -3,12 +3,14 @@
 // الاستخدام (جوه android-emulator-runner): node qa/device/run.mjs old.apk new.apk
 import { execSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const [OLD, NEW] = process.argv.slice(2);
 const PKG = 'dev.pages.wird_azkar.app', OUT = 'qa/device/out';
 fs.mkdirSync(OUT, { recursive: true });
 const sh = (c, ok) => { try { return execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 }).trim() } catch (e) { if (ok) return (e.stdout || '') + (e.stderr || ''); throw e } };
 const adb = (c, ok) => sh('adb ' + c, ok);
+const activePlayers = uid => adb('shell dumpsys audio', true).split('\n').filter(l => /AudioPlaybackConfiguration/.test(l) && new RegExp('u/pid:' + uid + '/|uid:' + uid + '\\b').test(l) && /state:started/.test(l)).length;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const rows = []; let shot = 0;
 const res = (name, pass, detail = '') => { rows.push({ name, pass, detail }); console.log((pass ? '✓ ' : '✗ ') + name + (detail ? ' — ' + detail : '')) };
@@ -46,10 +48,10 @@ async function connect() {
   throw new Error('WebView DevTools not reachable');
 }
 function cdp(method, params = {}) { return new Promise((ok, no) => { const id = ++mid; pend.set(id, ok); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (pend.has(id)) { pend.delete(id); no(new Error('cdp timeout ' + method)) } }, 30000) }) }
-async function js(expr, retry = 1) {
+async function js(expr, retry = 1, userGesture = false) {
   let r;
-  try { r = await cdp('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }) }
-  catch (e) { if (!retry) throw e; adb('reconnect', true); adb('wait-for-device', true); adb('shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS', true); await sleep(5000); await connect(); return js(expr, 0) }
+  try { r = await cdp('Runtime.evaluate', { expression: expr, userGesture, awaitPromise: true, returnByValue: true }) }
+  catch (e) { if (!retry) throw e; adb('reconnect', true); adb('wait-for-device', true); adb('shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS', true); await sleep(5000); await connect(); return js(expr, 0, userGesture) }
   if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || 'eval error'); return r.result?.result?.value }
 // نوافذ النظام (أذونات أندرويد) مش جوه الـ WebView: بنقراها بـ uiautomator ونضغط بالنص زي المستخدم
 const tapText = async (re, tries = 6) => {
@@ -137,6 +139,78 @@ try {
     res('fresh: morning adhkar screen is steady (no shaking)', shake <= 4, 'class changes in 2s: ' + shake);
     for (let i = 0; i < 3; i++) { await js(`document.getElementById('fStage').click();true`); await sleep(400) }
     await snap('fresh-10-counted');
+    // Exercise the real system document picker on the disposable emulator.
+    // Read back the actual file instead of trusting a resolved plugin call.
+    try {
+      const filename = await js(`(()=>{
+        if(!Capacitor.isPluginAvailable('WirdBackup'))return null;
+        localStorage.setItem('wird-favorites','[1,3]');
+        localStorage.removeItem('wird-backup-at');
+        __wirdBackup.export();
+        return 'wird-backup-'+new Date().toISOString().slice(0,10)+'.json';
+      })()`, 0, true);
+      if (!/^wird-backup-\d{4}-\d{2}-\d{2}\.json$/.test(filename)) throw Error('Backup plugin missing');
+      if (!await tapText(/^(save|حفظ)$/i)) throw Error('Document picker did not open');
+      for (let i = 0; i < 15 && !await js("!!localStorage.getItem('wird-backup-at')"); i++) await sleep(500);
+      const backup = JSON.parse(adb('exec-out cat /sdcard/Download/' + filename));
+      const hash = createHash('sha256').update(JSON.stringify(backup.data)).digest('hex');
+      res('native backup: file content, checksum and excluded identity',
+        backup.app === 'wird' && backup.v === 2 && hash === backup.sha256 &&
+        backup.data['wird-favorites'] === '[1,3]' && !('wird-anon' in backup.data) &&
+        await js("!!localStorage.getItem('wird-backup-at')"));
+      await js(`(()=>{
+        localStorage.setItem('wird-favorites','[5]');
+        window.__wConfirm=async()=>true;
+        __wirdBackup.import();
+        return true;
+      })()`, 0, true);
+      if (!await tapText(/^wird-backup-\d{4}-\d{2}-\d{2}(\.json)?$/)) throw Error('Saved file missing from picker');
+      let restored = false;
+      for (let i = 0; i < 20 && !restored; i++) {
+        await sleep(750);
+        restored = await js(`!!window.__wirdBackup && localStorage['wird-favorites']==='[5,1,3]' &&
+          !localStorage.getItem('restore:wird:v1')`, 0).catch(()=>false);
+      }
+      res('native backup: reopen saved file and merge favorites', restored);
+    } catch (error) {
+      res('native backup: document round trip', false, error.message.slice(0,120));
+    }
+
+    // Disposable fresh install only. Use a one-off alarm, not the direct test() call.
+    try {
+      await sleep(3500);
+      const plan = await js(`Capacitor.Plugins.WirdAdhan.schedule({events:[
+        {id:731111,kind:'alarm',tag:'qa-once',t:Date.now()+15000,title:'اختبار المنبّه',sound:''}
+      ]})`, 0);
+      res('background: one exact alarm armed', plan?.armed === 1 && plan.exact === true);
+      adb('shell input keyevent KEYCODE_HOME');
+      adb('shell input keyevent KEYCODE_SLEEP');
+      await sleep(3000);
+      res('background: screen off before alarm', /mWakefulness=Asleep|mWakefulness=Dozing/.test(adb('shell dumpsys power')));
+      const alarmUid = (adb(`shell dumpsys package ${PKG}`, true).match(/(?:userId|appId)=(\d+)/) || [])[1];
+      const awake = () => /PARTIAL_WAKE_LOCK[^\n]*wird:adhan/.test(adb('shell dumpsys power'));
+      const running = () => /AdhanService/.test(adb(`shell dumpsys activity services ${PKG}`));
+      let fired = false;
+      for (let i = 0; i < 25 && !fired; i++) {
+        await sleep(1000);
+        fired = running() && awake();
+      }
+      res('background: scheduled alarm started and held CPU', fired);
+      await sleep(2000);
+      res('background: scheduled alarm has one active player', !!alarmUid && activePlayers(alarmUid) === 1);
+      adb('shell input keyevent KEYCODE_WAKEUP');
+      adb('shell wm dismiss-keyguard', true);
+      await launch();
+      await js('Capacitor.Plugins.WirdAdhan.stop().then(()=>true)');
+      await sleep(2500);
+      res('background: stop releases service and wake lock', !running() && !awake() && activePlayers(alarmUid) === 0);
+    } catch (error) {
+      res('background: scheduled alarm', false, error.message.slice(0,160));
+    } finally {
+      adb('shell input keyevent KEYCODE_WAKEUP', true);
+      adb('shell wm dismiss-keyguard', true);
+    }
+
     stopApp(); adb(`uninstall ${PKG}`, true);
   }
 
@@ -199,7 +273,7 @@ try {
   await js(`try{__closeOverlays()}catch(e){};true`);
   // نعدّ الأصوات الشغالة بتاعة تطبيقنا بس (بالـ uid)، مش أصوات النظام
   const uid = (adb(`shell dumpsys package ${PKG}`, true).match(/(?:userId|appId)=(\d+)/) || [])[1];
-  const players = () => adb('shell dumpsys audio', true).split('\n').filter(l => /AudioPlaybackConfiguration/.test(l) && new RegExp('u/pid:' + uid + '/|uid:' + uid + '\\b').test(l) && /state:started/.test(l)).length;
+  const players = () => activePlayers(uid);
   const p0 = players();
   const svc = () => /AdhanService/.test(adb(`shell dumpsys activity services ${PKG}`, true));
   await js(`Capacitor.Plugins.WirdAdhan.test({kind:'alarm',sound:''}).then(()=>1)`); await sleep(4000);

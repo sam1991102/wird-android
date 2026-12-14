@@ -1,0 +1,217 @@
+// Run after node web/app-bundle.mjs with playwright-core and PW_CHROME.
+// Uses isolated profiles and an in-memory stand-in for the Android storage bridge.
+import { strict as assert } from 'node:assert';
+import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+const require=createRequire(import.meta.url);
+const { chromium }=require('playwright-core');
+const browser=await chromium.launch({executablePath:process.env.PW_CHROME,args:['--no-sandbox']});
+const origin='https://wird-azkar.pages.dev';
+const city={name:'Riyadh',lat:24.71,lng:46.67,tz:'Asia/Riyadh',method:'uq',asr:1};
+const prior={'wird-favorites':'[1,3]','wird-prayer':JSON.stringify(city),'wird-khatma':'{"pos":127,"days":30,"d0":20790,"sp":1}','wird-mushaf-page':'50','wird-mushaf-at':'1700000000000','wird-mushaf-sura':'آل عمران','wird-bm':JSON.stringify([{s:3,a:1,n:'ملاحظة'.repeat(600)}]),'wird-tasbih':'{"p":0,"target":0,"count":18}','wird-anon':'private','wird-apk-min-required':'0','wird-mushaf-offline':'2','another-app':'keep'};
+const v1=data=>({app:'wird',v:1,data});
+const keys=Object.keys(prior);
+const journal='restore:wird:v1';
+async function run(native){
+ const c=await browser.newContext({serviceWorkers:'block'});
+ const page=await c.newPage(),errors=[];
+ let failure='',buffer='',confirm=true;
+ const db={};
+ page.setDefaultTimeout(15000);
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',async route=>{
+  const r=route.request(),url=new URL(r.url()),q=url.searchParams;
+  if(url.origin!==origin)return route.abort();
+  if(url.pathname==='/__wird_reader_state'){
+   const k=q.get('collection')||'state';
+   if(q.has('write')||q.has('state')){
+    if(failure==='persistent'&&k==='bookmarks')return route.fulfill({status:500,body:'{}'});
+    if(failure===k){failure='';return route.fulfill({status:500,body:'{}'})}
+    if(q.has('write')){
+     if(q.get('part')==='0')buffer='';
+     buffer+=r.headers()['x-wird-bookmark-chunk'];
+     if(Number(q.get('part'))+1===Number(q.get('parts')))db[k]=JSON.parse(decodeURIComponent(buffer));
+    }else db[k]=JSON.parse(q.get('state'));
+    return route.fulfill({json:k==='state'?db[k]:true});
+   }
+   return route.fulfill({body:JSON.stringify(db[k]??null),contentType:'application/json'});
+  }
+  const path=resolve('www',url.pathname.slice(1)||'index.html');
+  return path.startsWith(resolve('www')+'/')&&existsSync(path)?route.fulfill({path}):route.fulfill({status:404,body:'{}'});
+ });
+ await page.addInitScript(({native,prior})=>{
+  const click=HTMLInputElement.prototype.click;
+  HTMLInputElement.prototype.click=function(){
+   if(this.type==='file'&&this.onchange){
+    const handler=this.onchange;
+    window.importDone=false;
+    this.onchange=async(...args)=>{try{return await handler.apply(this,args)}finally{window.importDone=true}};
+   }
+   return click.call(this);
+  };
+  if(native)window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}};
+  if(!localStorage.getItem('fixture')){
+   Object.assign(localStorage,prior,{'fixture':'1','wird-setup-done':'1','wird-onboarded':'1','wird-ww-off':'1'});
+  }
+ },{native,prior});
+ const ready=async()=>{
+  await page.waitForLoadState('load');
+  await page.waitForFunction(()=>!!window.__wirdBackup);
+ };
+ const read=()=>page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),keys);
+ await page.goto(origin,{waitUntil:'commit'});await ready();
+ const before=await read();
+ assert.equal(before['wird-favorites'],prior['wird-favorites']);
+ const original=structuredClone(db);
+ async function load(raw,success=false){
+  await page.evaluate(confirm=>{window.__wConfirm=async()=>{window.asked=true;return confirm};window.asked=false;window.notices=[];window.toast=m=>notices.push(m)},confirm);
+  const [file]=await Promise.all([page.waitForEvent('filechooser'),page.evaluate(()=>__wirdBackup.import())]);
+  const nav=success?page.waitForEvent('framenavigated',f=>f===page.mainFrame()):null;
+  await file.setFiles({name:'test.json',mimeType:'application/json',buffer:Buffer.from(typeof raw==='string'?raw:JSON.stringify(raw))});
+  if(nav){await nav;await ready()}
+  else await page.waitForFunction(()=>window.importDone,null,{polling:50});
+ }
+ async function unchanged(){
+  assert.deepEqual(await read(),before);
+  assert.deepEqual(db,original);
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),journal),null);
+ }
+ for(const bad of ['', '{',v1({}),v1({'wird-anon':'x'}),{app:'other',v:1,data:prior},{...v1(prior),v:90},v1({'wird-favorites':{}}),v1({'wird-bm':'[{"s":115,"a":1}]'}),v1({'wird-mushaf-page':'605'}),v1({'wird-khatma':'{}'}),v1({'wird-prayer':'{"name":"X","lat":92,"lng":20}'}),v1({'wird-history':'{"x":null}'}),v1({'wird-favorites':'[4]','wird-bm':'oops'})]){
+  await load(bad);assert.equal(await page.evaluate(()=>window.asked),false);await unchanged();
+ }
+ console.log('invalid files rejected before confirmation');
+ confirm=false;await load(v1({'wird-favorites':'[4]'}));await unchanged();confirm=true;
+ assert.equal(await page.evaluate(async()=>{
+  Object.defineProperties(navigator,{canShare:{value:()=>true,configurable:true},share:{value:async()=>{throw new DOMException('cancel','AbortError')},configurable:true}});
+  await __wirdBackup.export();return localStorage.getItem('wird-backup-at');
+ }),null);
+ if(native){
+  const result=await page.evaluate(async()=>{
+   const plugin=Capacitor.Plugins.WirdBackup={choose:async()=>({}),write:async()=>{throw Error('full')}};
+   const ts=()=>localStorage.getItem('wird-backup-at');
+   await __wirdBackup.export();const cancel=ts();
+   plugin.choose=async()=>({token:'selected'});
+   await __wirdBackup.export();const fail=ts();
+   let captured;
+   plugin.write=async({token,payload})=>{if(token==='selected')captured=JSON.parse(payload)};
+   await __wirdBackup.export();delete Capacitor.Plugins.WirdBackup;
+   return [cancel,fail,!!ts(),captured.v,captured.data['wird-favorites']];
+  });
+  assert.deepEqual(result,[null,null,true,2,prior['wird-favorites']]);
+  console.log('document picker cancellation, write failure and save passed');
+ }
+ const share=await page.evaluate(async()=>{
+  Object.defineProperties(navigator,{canShare:{value:()=>true,configurable:true},share:{value:async({files})=>window.payload=await files[0].text(),configurable:true}});
+  await __wirdBackup.export();return window.payload;
+ });
+ assert.ok(share,await page.evaluate(()=>JSON.stringify([window.notices,Object.keys(localStorage)])));
+ const backup=JSON.parse(share);
+ assert.equal(backup.v,2);
+ for(const k of ['wird-anon','wird-apk-min-required','wird-mushaf-offline','another-app'])assert.equal(k in backup.data,false);
+ for(const k of ['wird-favorites','wird-bm','wird-khatma','wird-prayer','wird-tasbih'])assert.equal(backup.data[k],before[k]);
+ await load({...backup,data:{...backup.data,'wird-favorites':'[99]'}});await unchanged();
+ console.log('cancellation, export, private key filtering and checksum passed');
+ if(!native){
+  const other=await c.newPage();
+  await other.route('**/*',async route=>{
+   const url=new URL(route.request().url());
+   const path=resolve('www',url.pathname.slice(1)||'index.html');
+   return url.origin===origin&&path.startsWith(resolve('www')+'/')&&existsSync(path)?route.fulfill({path}):route.abort();
+  });
+  await other.goto(origin,{waitUntil:'commit'});
+  await other.waitForFunction(()=>!!window.__wirdBackup);await other.waitForLoadState('load');
+  await page.waitForFunction(async()=> (await navigator.locks.query()).held.filter(x=>x.name==='wird-open-reader').length===2);
+  await page.bringToFront();await load(v1({'wird-favorites':'[7]'}));
+  assert.ok(await page.evaluate(()=>notices.some(m=>m.includes('تبويبات'))));
+  await unchanged();
+  const reload=other.reload({waitUntil:'load'});
+  await load(v1({'wird-favorites':'[7]'}));
+  await reload;
+  assert.ok(await page.evaluate(()=>notices.some(m=>m.includes('تبويبات'))));
+  await unchanged();await other.close();
+  await page.waitForFunction(async()=> (await navigator.locks.query()).held.filter(x=>x.name==='wird-open-reader').length===1);
+  console.log('second tab prevents conflicting restore');
+ }
+ const change=v1({'wird-favorites':'[4]','wird-mushaf-page':'53','wird-prayer':JSON.stringify({...city,name:'Test'}),'wird-bm':'[{"s":4,"a":5,"n":"test"}]'});
+ for(const key of [journal,'wird-prayer']){
+  await page.evaluate(key=>{const fn=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===key){Storage.prototype.setItem=fn;throw new DOMException('full','QuotaExceededError')}return fn.call(this,k,v)}},key);
+  await load(change);await page.waitForFunction(()=>window.notices.length);await unchanged();
+ }
+ if(native){
+  for(const step of ['state','prayer','bookmarks']){
+   failure=step;await load(change);await page.waitForFunction(()=>window.notices.length);assert.equal(failure,'');await unchanged();
+  }
+ }
+ if(native){
+  failure='persistent';await load(change);
+  assert.deepEqual(await read(),before);
+  assert.ok(await page.evaluate(k=>localStorage.getItem(k),journal));
+  failure='';await page.reload({waitUntil:'commit'});await ready();await unchanged();
+  failure='persistent';await load(change);
+  await page.evaluate(()=>{
+   localStorage['wird-favorites']='[1,3,8]';
+   __wReaderState.savePage(55,'آل عمران');
+  });
+  failure='';await page.reload({waitUntil:'commit'});await ready();
+  assert.equal((await read())['wird-favorites'],'[1,3,8]');
+  assert.equal(db.state.page,55);
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),journal),null);
+  await page.evaluate(prior=>{
+   for(const key of ['wird-favorites','wird-mushaf-page','wird-mushaf-at'])localStorage[key]=prior[key];
+  },before);
+  db.state=structuredClone(original.state);
+  await page.reload({waitUntil:'commit'});await ready();await unchanged();
+  console.log('retry after persistent bridge outage preserves subsequent changes');
+ }
+ console.log('quota and write failure rollback passed');
+ await page.evaluate(key=>{
+  const previous={'wird-favorites':localStorage['wird-favorites'],'wird-mushaf-page':localStorage['wird-mushaf-page']};
+  localStorage.setItem(key,JSON.stringify({previous,native:window.__WIRD_NATIVE?{state:{page:50,sura:'آل عمران',readAt:1700000000000,night:null}}:null}));
+  localStorage.setItem('wird-favorites','[4]');localStorage.setItem('wird-mushaf-page','53');
+ },journal);
+ if(native)db.state.page=53;
+ await page.reload({waitUntil:'commit'});await ready();await unchanged();
+ await load(v1({'wird-mushaf-page':'52','wird-anon':'other','wird-mushaf-offline':'0'}),true);
+ assert.deepEqual(await read(),{...before,'wird-mushaf-page':'52'});
+ await load(backup,true);await unchanged();
+ console.log('startup recovery, legacy partial restore and round trip passed');
+ if(native){
+  failure='prayer';
+  await page.evaluate(()=>{P.name='TestCity';savePrayer()});
+  await page.reload({waitUntil:'commit'});await ready();
+  assert.equal(db.prayer.name,'TestCity');assert.equal(await page.evaluate(()=>P.name),'TestCity');
+  console.log('prayer retry passed');
+ }
+ await load(v1({'wird-mushaf-page':'1','wird-mushaf-sura':'test','wird-mushaf-at':'12345'}),true);
+ assert.equal((await read())['wird-mushaf-page'],'50');
+ assert.equal((await read())['wird-mushaf-sura'],'آل عمران');
+ console.log('older timestamp cannot replace the current reader position');
+ const mixed=v1({'wird-khatma':'{"pos":8,"days":30,"d0":20790,"sp":1}','wird-favorites':'[3,7]','wird-bm':JSON.stringify([{s:3,a:1,n:'older'},{s:2,a:1,n:'new'}])});
+ await load(mixed,true);await load(mixed,true);
+ const saved=await read(),notes=JSON.parse(saved['wird-bm']);
+ assert.equal(JSON.parse(saved['wird-khatma']).pos,127);
+ assert.deepEqual(JSON.parse(saved['wird-favorites']),[1,3,7]);
+ assert.equal(notes.length,2);assert.equal(notes[0].n,JSON.parse(prior['wird-bm'])[0].n+'\n\nolder');
+ assert.equal(notes[1].n,'new');
+ console.log('repeated restore preserves both notes and favorites');
+ const date=await page.evaluate(()=>{
+  const date=dayKey();
+  localStorage['wird-day']=JSON.stringify({date,counts:{1:9},tasbih:14});
+  localStorage['wird-history']=JSON.stringify({[date]:{done:['morning'],n:23}});
+  localStorage['wird-salah']=JSON.stringify({[date]:{fajr:true}});
+  return date;
+ });
+ await load(v1({'wird-day':'{"date":"2000-01-01","counts":{}}'}),true);
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage['wird-day']).tasbih),14);
+ await load(v1({'wird-day':JSON.stringify({date,counts:{1:2,2:4},tasbih:4}),
+  'wird-salah':JSON.stringify({[date]:{fajr:false,asr:true}}),
+  'wird-history':JSON.stringify({[date]:{done:['evening'],n:5}})}),true);
+ const progress=await page.evaluate(()=>['day','history','salah'].map(k=>JSON.parse(localStorage['wird-'+k])));
+ assert.deepEqual(progress[0],{date,counts:{1:9,2:4},tasbih:14});
+ assert.deepEqual(progress[1][date],{done:['evening','morning'],n:23});
+ assert.deepEqual(progress[2][date],{fajr:true,asr:true});
+ console.log('daily counts, prayer records and history preserved');
+ assert.deepEqual(errors,[]);await c.close();
+}
+try{for(const native of [false,true]){console.log(native?'Android bridge simulation':'Web');await run(native)}}finally{await browser.close()}
