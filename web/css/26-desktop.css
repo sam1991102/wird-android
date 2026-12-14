@@ -80,14 +80,16 @@
 #homePrayers,#webDiscover,.wd-plan{display:none}
 @media (display-mode:browser){
  html[data-view="home"]:not(.is-app):not(.native-app) main{
-  --o-sky:1;--o-season:2;--o-welcome:3;--o-ay:4;--o-quran:5;--o-ratb:6;--o-daily:7;--o-discover:8;--o-prayers:0;
+  --o-sky:1;--o-season:2;--o-welcome:3;--o-ay:4;--o-quran:5;--o-ratb:6;--o-daily:7;--o-stats:8;--o-discover:9;--o-prayers:0;--o-rest:50;
+  & > *{order:var(--o-rest)}
   & > #skyCard{order:var(--o-sky);width:100%;max-width:none;margin-inline:0}
   & > #season{order:var(--o-season)}
   & > #webWelcome{order:var(--o-welcome)}
-  & > :is(#surahDay,#ayCard){order:var(--o-ay)}
+  & > :is(#surahDay,#ayCard,.ayah-day){order:var(--o-ay)}
   & > #quranCard{order:var(--o-quran)}
   & > #ratbCard{order:var(--o-ratb)}
   & > #dailyCardSection{order:var(--o-daily)}
+  & > #stats{order:var(--o-stats)}
   & > #webDiscover{order:var(--o-discover)}
   & > #homePrayers{order:var(--o-prayers)}
  }
@@ -98,12 +100,12 @@
 /* تابلت وكمبيوتر: شبكة بعمود واحد، وعمودين من 1100 */
 @media (display-mode:browser) and (min-width:761px){
  html[data-view="home"]:not(.is-app):not(.native-app) main{
-  --o-sky:1;--o-prayers:2;--o-season:3;--o-welcome:4;--o-quran:5;--o-ratb:6;--o-discover:7;--o-ay:8;--o-daily:9;
+  --o-sky:1;--o-prayers:2;--o-season:3;--o-welcome:4;--o-quran:5;--o-ratb:6;--o-stats:7;--o-discover:8;--o-ay:9;--o-daily:10;
   display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:min-content;align-content:start;align-items:start;
   gap:var(--s20);max-width:none;padding-inline:var(--s24);
   & > *{grid-column:1/-1;min-width:0}
   /* بالـid عشان تغلب قواعد الكروت القديمة (#season / #webWelcome / .container) من غير !important */
-  & > :is(#skyCard,#homePrayers,#season,#webWelcome,#surahDay,#ayCard,#quranCard,#ratbCard,#dailyCardSection,#webDiscover){grid-column:1/-1;width:auto;max-width:none;margin:0}
+  & > :is(#skyCard,#homePrayers,#season,#webWelcome,#surahDay,#ayCard,#quranCard,#ratbCard,#dailyCardSection,#stats,#webDiscover){grid-column:1/-1;width:auto;max-width:none;margin:0}
   & > #webWelcome{padding:var(--s16) var(--s48)}
   & > #webWelcome .ww-p{margin-top:var(--s4);font-size:var(--t-md)}
   & > #webWelcome .ww-act{margin-top:var(--s8)}
@@ -119,6 +121,9 @@
  html[data-view="home"]:not(.is-app):not(.native-app) main{
   grid-template-columns:repeat(2,minmax(0,1fr));
   & > :is(#quranCard,#ratbCard,#ayCard,#dailyCardSection){grid-column:auto}
+  /* كارت لوحده في صفّه (شريكه مش موجود) ياخد العرض كله بدل ما يسيب نص الصف فاضي */
+  &:not(:has(> #ratbCard)) > #quranCard,&:not(:has(> #quranCard)) > #ratbCard,
+  &:not(:has(> :is(#ayCard,.ayah-day))) > #dailyCardSection,&:not(:has(> #dailyCardSection)) > :is(#ayCard,.ayah-day){grid-column:1/-1}
   & #homePrayers .hpr-l{grid-template-columns:repeat(6,minmax(0,1fr))}
  }
 }
