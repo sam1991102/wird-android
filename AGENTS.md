@@ -17,8 +17,8 @@
 
 ## الشغل
 - اللغة: عامية مصرية، مباشرة.
-- قبل أي commit: معاينة قصيرة للتغيير واستنى «ارفع».
-- قبل الرفع لازم ينجح: build و ui-lint و theme-lint و `npm run -s lint:types` و `node web/app-bundle.mjs`.
+- push على `main`: معاينة قصيرة للتغيير واستنى «ارفع». فرع جديد + Pull Request مفتوح بدون «ارفع»، والدمج بكلمة «ادمج» من إسلام.
+- قبل الرفع لازم تنجح فحوصات [pr-checks.yml](.github/workflows/pr-checks.yml) كلها (هو المرجع الوحيد للقائمة، يبدأ بـ`npm test` وفيه build و ui-lint و theme-lint و`npm run -s lint:types` و`node web/app-bundle.mjs` وفحوصات `tools/` و`qa/mushaf-reader.mjs`). اختبارات Android والمحاكي بتشتغل في الـCI على الـPR، وتتسجّل نتيجتها في التسليم.
 - ممنوع `git checkout` فوق شغل موجود؛ استخدم `git worktree`.
 - النشر بيعمله Sam بنفسه من Action deploy-web.
 
@@ -31,7 +31,7 @@
 
 ## Codex
 - فرع `chatgpt/<name>` + Pull Request، ممنوع push على main.
-- ممنوع لمس المحتوى الديني (المصحف، الأذكار، الأحاديث) — ده مراجعة Claude فقط.
+- ممنوع لمس المحتوى الديني (المصحف، الأذكار، الأحاديث). Claude بيراجعه بس، ولا Codex ولا Claude يغيّر أو ينشئ نصًا دينيًا؛ التعديل لإسلام.
 
 ## قرارات ثابتة
 - خلفية التطبيق لون الثيم بس، والمصحف بالخط المدني (QCF).
