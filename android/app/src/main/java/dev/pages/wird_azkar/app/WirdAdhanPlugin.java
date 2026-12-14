@@ -115,11 +115,10 @@ public class WirdAdhanPlugin extends Plugin {
         JSArray arr = call.getArray("events");
         final Context c = getContext();
         try {
-            JSONArray events = arr == null ? new JSONArray() : new JSONArray(arr.toString());
-            AdhanStore.save(c, events);
-            int n = AdhanStore.armAll(c);
-            WirdWidget.refreshAll(c);
-            new Thread(() -> AdhanStore.cacheSounds(c, events)).start();
+            if (arr == null) { call.reject("Missing alarm schedule"); return; }
+            JSONArray events = new JSONArray(arr.toString());
+            int n = AdhanStore.replace(c, events);
+            AdhanStore.prepareSounds(c, events);
             JSObject r = new JSObject();
             r.put("armed", n);
             r.put("exact", AdhanStore.canExact(c));

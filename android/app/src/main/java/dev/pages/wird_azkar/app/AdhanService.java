@@ -66,9 +66,10 @@ public class AdhanService extends Service {
 
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "wird:adhan");
-        wake.acquire(isAlarm ? ALARM_MAX_MS + 10_000 : 6 * 60_000L);
+        wake.acquire((isAlarm ? ALARM_MAX_MS : ADHAN_MAX_MS) + 10_000L);
 
         play(isAlarm);
+        if (player == null) return START_NOT_STICKY;
         if (isAlarm) {
             vibrate();
             handler.postDelayed(this::stopAll, ALARM_MAX_MS);
@@ -140,34 +141,58 @@ public class AdhanService extends Service {
                     player.setDataSource(this, def);
                 }
             }
-            player.setLooping(isAlarm);
-            player.setOnCompletionListener(mp -> { if (!isAlarm) stopAll(); });
-            player.setOnErrorListener((mp, w, e) -> { fallback(isAlarm); return true; });
-            final int stopMs = parseEndMs(current.optString("sound", ""));
-            player.setOnPreparedListener(mp -> { mp.start(); if (stopMs > 0 && !isAlarm) handler.postDelayed(this::stopAll, stopMs); });
-            player.prepareAsync();
+            prepare(player, isAlarm, false);
         } catch (Exception e) {
             fallback(isAlarm);
         }
     }
 
+    private void prepare(MediaPlayer source, boolean alarm, boolean backup) {
+        int stopMs = backup ? 30_000 : parseEndMs(current.optString("sound", ""));
+        Runnable failed = () -> {
+            if (source != player) return;
+            if (backup) stopAll(); else fallback(alarm);
+        };
+        source.setLooping(alarm);
+        source.setOnCompletionListener(mp -> { if (player == mp && !alarm) stopAll(); });
+        source.setOnErrorListener((mp, what, extra) -> {
+            handler.removeCallbacks(failed);
+            failed.run();
+            return true;
+        });
+        source.setOnPreparedListener(mp -> {
+            if (mp != player) return;
+            handler.removeCallbacks(failed);
+            try { mp.start(); }
+            catch (RuntimeException error) { failed.run(); return; }
+            if (stopMs > 0 && !alarm) handler.postDelayed(() -> {
+                if (player == mp) stopAll();
+            }, stopMs);
+        });
+        // Limit silent waits on a stalled connection. The fallback is local.
+        handler.postDelayed(failed, backup ? 5_000 : 12_000);
+        source.prepareAsync();
+    }
+
     private void fallback(boolean isAlarm) {
+        releasePlayer();
         try {
-            if (player != null) player.release();
             player = new MediaPlayer();
             player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
             player.setDataSource(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));
-            player.setLooping(isAlarm);
-            player.setOnCompletionListener(mp -> { if (!isAlarm) stopAll(); });
-            player.prepare();
-            player.start();
-            if (!isAlarm) handler.postDelayed(this::stopAll, 30_000);
+            prepare(player, isAlarm, true);
         } catch (Exception ignored) {
             stopAll();
         }
     }
 
-    /** الهزّاز: من VibratorManager على أندرويد ١٢ وأحدث، ومن الخدمة القديمة على الأقدم. */
+    private void releasePlayer() {
+        MediaPlayer old = player;
+        player = null;
+        // release() is valid while preparing. stop() in that state can throw.
+        if (old != null) try { old.release(); } catch (RuntimeException ignored) {}
+    }
+
     @SuppressWarnings("deprecation")
     private Vibrator vibrator() {
         if (Build.VERSION.SDK_INT >= 31) {
@@ -189,19 +214,15 @@ public class AdhanService extends Service {
     /** يوقف الصوت والاهتزاز ويحرّر القفل، من غير ما يقفل الخدمة. */
     private void release() {
         handler.removeCallbacksAndMessages(null);
-        try { if (player != null) { player.stop(); player.release(); } } catch (Exception ignored) {}
-        player = null;
+        releasePlayer();
+        current = null;
         try { Vibrator v = vibrator(); if (v != null) v.cancel(); } catch (Exception ignored) {}
         try { if (wake != null && wake.isHeld()) wake.release(); } catch (Exception ignored) {}
         wake = null;
     }
 
     private void stopAll() {
-        handler.removeCallbacksAndMessages(null);
-        try { if (player != null) { player.stop(); player.release(); } } catch (Exception ignored) {}
-        player = null;
-        try { Vibrator v = vibrator(); if (v != null) v.cancel(); } catch (Exception ignored) {}
-        try { if (wake != null && wake.isHeld()) wake.release(); } catch (Exception ignored) {}
+        release();
         stopFg();
         stopSelf();
     }
@@ -212,7 +233,7 @@ public class AdhanService extends Service {
     }
 
     @Override public void onDestroy() {
-        try { if (player != null) player.release(); } catch (Exception ignored) {}
+        release();
         super.onDestroy();
     }
 
