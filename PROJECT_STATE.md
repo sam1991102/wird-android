@@ -14,6 +14,7 @@
 - إيه المشاكل المسجلة؟ [سجل المشاكل](docs/BUG_REGISTER.md) و[القيود المعروفة](docs/KNOWN_LIMITATIONS.md). راجع تاريخ كل تدقيق قبل تطبيقه على نسخة أحدث.
 - ليه اتخذنا القرار؟ [تدقيق المعمارية](docs/ARCHITECTURE_AUDIT.md) و[الدين التقني](docs/TECHNICAL_DEBT.md). سجّل أي قرار جديد وبدائله وأثر الرجوع عنه في طلب الدمج المعني.
 - إيه اللي اتاختبر؟ [خطة الاختبار](docs/TEST_PLAN.md) و[سجل التشغيل](https://github.com/sam1991102/wird-android/actions).
+- إزاي بنصدر؟ [إجراء الإصدار](docs/RELEASE.md).
 - إيه اللي اتغيّر؟ [الطلبات المدمجة](https://github.com/sam1991102/wird-android/pulls?q=is%3Apr+is%3Amerged) و[الإصدارات](https://github.com/sam1991102/wird-android/releases).
 
 حدّث اللقطة عند تغير الإصدار أو نتيجة التحقق المنشور، مع التاريخ ورابط الدليل. لا تنقل حالة قيد التنفيذ إلى هنا مع كل خطوة.
