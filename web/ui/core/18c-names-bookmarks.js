@@ -18,22 +18,22 @@
  const saveBM=l=>{const ok=window.__wReaderState.saveBookmarks(l);if(!ok)T("تعذّر حفظ المحفوظات، حاول مرة أخرى");return ok};
  const sname=s=>{try{const x=window.__MUSHAF_IDX[s-1];return String(x[0]||"").replace(/^سُ?و?رَ?ةُ?\s*/,"")}catch(e){return String(s)}};
  const bmSheet=()=>{const s=open("bm-sheet",'<div class="tl-h">آياتي المحفوظة</div><div class="bm-list"></div>');const L=s.querySelector(".bm-list");
-  const draw=()=>{const l=BM();L.innerHTML=l.length?l.map((b,i)=>'<div class="du-item" data-i="'+i+'"><button type="button" class="du-t bm-go" data-b="go">﴿'+esc(b.t)+'﴾</button><div class="du-f"><span class="wd-meta">'+esc(sname(b.s))+' — '+ar(b.a)+'</span><span><button type="button" class="btn btn-ghost btn-sm" data-b="go">افتح</button><button type="button" class="btn btn-ghost btn-sm" data-b="del">حذف</button></span></div><textarea class="bm-n" placeholder="أضف ملاحظة أو تدبّرًا…" rows="2">'+esc(b.n||"")+'</textarea></div>').join(""):'<p class="wd-meta" style="text-align:center;padding:1.5rem 0">لا توجد آيات محفوظة بعد.<br>اضغط على أي كلمة في المصحف، ثم «حفظ الآية».</p>'};
+  const draw=()=>{const l=BM();L.innerHTML=l.length?l.map((b,i)=>'<div class="du-item" data-i="'+i+'"><button type="button" class="du-t bm-go" data-b="go">﴿'+esc(b.t)+'﴾</button><div class="du-f"><span class="wd-meta">'+esc(sname(b.s))+' — '+ar(b.a)+'</span><span><button type="button" class="btn btn-ghost btn-sm" data-b="go">افتح</button><button type="button" class="btn btn-ghost btn-sm" data-b="del">حذف</button></span></div><details><summary>'+(b.n?'<span class="bm-note-preview">'+esc(b.n.split(/\r?\n/)[0])+'</span>':"أضف ملاحظة")+'</summary><textarea class="bm-n" aria-label="ملاحظة الآية" placeholder="أضف ملاحظة أو تدبّرًا…" rows="2">'+esc(b.n||"")+'</textarea></details></div>').join(""):'<p class="wd-meta" style="text-align:center;padding:1.5rem 0">لا توجد آيات محفوظة بعد.<br>اضغط على أي كلمة في المصحف، ثم «حفظ الآية».</p>'};
   draw();L.addEventListener("click",async e=>{
    const b=e.target.closest("[data-b]");if(!b)return;
    const i=+b.closest("[data-i]").dataset.i,l=BM(),x=l[i];if(!x)return;
    if(b.dataset.b==="del"){l.splice(i,1);if(saveBM(l)){draw();T("تم الحذف")}return}
    b.disabled=true;
-   const opened=window.__openAyah&&await window.__openAyah(x.s,x.a);
+   const opened=window.__openAyah&&await window.__openAyah(x.s,x.a,b);
    if(opened){const close=s.querySelector(".wp-back,.wd-x");if(close)close.click();else s.remove()}
    else{b.disabled=false;T("تعذّر فتح الآية المحفوظة، حاول مرة أخرى")}
   });
-  L.addEventListener("input",e=>{if(!e.target.classList.contains("bm-n"))return;const i=+e.target.closest("[data-i]").dataset.i,l=BM();l[i].n=e.target.value;saveBM(l)})};
+  L.addEventListener("input",e=>{if(!e.target.classList.contains("bm-n"))return;const i=+e.target.closest("[data-i]").dataset.i,l=BM();if(!l[i])return;l[i].n=e.target.value;if(saveBM(l)){const summary=e.target.closest("details")?.querySelector("summary");if(summary)summary.textContent=l[i].n.split(/\r?\n/)[0]||"أضف ملاحظة"}})};
  window.__openBookmarks=bmSheet;
  /* ===== تكرار الآية للحفظ + حفظ الآية في نافذة الكلمة ===== */
  let rp=null;const stopRep=()=>{if(rp){rp.a.pause();rp=null}document.querySelectorAll(".wd-rep").forEach(b=>b.textContent="تكرار للحفظ")};
- const addWd=()=>{const card=document.querySelector(".wd-sheet:not([hidden]) .wd-card"),act=card&&card.querySelector(".wd-act");if(!act||act.querySelector(".wd-bm"))return;const ay=card.querySelector(".wd-ayah"),meta=card.querySelector(".wd-meta"),aud=act.querySelector('[data-wd="a"]');if(!ay||!aud)return;
-  const m=aud.dataset.u.match(/\/(\d+)\.mp3/);const gid=m&&+m[1];const ref=(meta.textContent.match(/الآية\s*([٠-٩\d]+)/)||[])[1];const a=ref?+String(ref).replace(/[٠-٩]/g,__en):0;const sEl=document.querySelector(".mp-w.wd-on");const s=sEl?+sEl.dataset.s:0;
+ const addWd=()=>{const card=document.querySelector(".wd-sheet:not([hidden]) .wd-card"),act=card&&card.querySelector(".wd-act");if(!act||act.querySelector(".wd-bm"))return;const ay=card.querySelector(".wd-ayah"),aud=act.querySelector('[data-wd="a"]');if(!ay||!aud)return;
+  const m=aud.dataset.u.match(/\/(\d+)\.mp3/);const gid=m&&+m[1];const sheet=card.closest(".wd-sheet");const s=+sheet.dataset.s,a=+sheet.dataset.a;
   const txt=ay.textContent.replace(/[﴿﴾]/g,"").trim();const has=()=>BM().some(b=>b.s===s&&b.a===a);
   const b1=document.createElement("button");b1.type="button";b1.className="btn btn-ghost btn-sm wd-bm";
   const mark=on=>{b1.textContent=on?"✓ محفوظة":"حفظ الآية";b1.setAttribute("aria-pressed",String(on))};mark(has());
@@ -41,7 +41,28 @@
    if(on)l.unshift({s,a,t:txt.slice(0,400),n:"",at:Date.now()});else l.splice(k,1);
    if(saveBM(l)){mark(on);T(on?"تم حفظ الآية":"أُزيلت من المحفوظات")}};
   const b2=document.createElement("button");b2.type="button";b2.className="btn btn-ghost btn-sm wd-rep";b2.textContent="تكرار للحفظ";const startRep=n=>{const au=new Audio(window.__qariUrl?__qariUrl(gid):aud.dataset.u);rp={a:au,left:Math.min(n,100)};b2.textContent="إيقاف ("+ar(rp.left)+")";au.onended=()=>{if(!rp)return;rp.left--;if(rp.left<=0){stopRep();T("انتهى التكرار");return}b2.textContent="إيقاف ("+ar(rp.left)+")";setTimeout(()=>{if(rp){au.currentTime=0;au.play().catch(stopRep)}},600)};au.play().catch(()=>{stopRep();T("تعذّر التشغيل")})};b2.onclick=()=>{if(rp){stopRep();return}let ch=act.querySelector(".rep-ch");if(ch){ch.remove();return}ch=document.createElement("div");ch.className="rep-ch";ch.innerHTML='<span>عدد مرات التكرار:</span>'+[3,5,7,10,20].map(n=>'<button type="button" data-n="'+n+'">'+ar(n)+'</button>').join("");ch.onclick=e=>{const x=e.target.closest("[data-n]");if(!x)return;ch.remove();startRep(+x.dataset.n)};act.after(ch)};
-  if(s&&a)act.appendChild(b1);if(gid)act.appendChild(b2)};
+  if(s&&a){
+   act.appendChild(b1);
+   const note=document.createElement("button");
+   note.type="button";note.className="btn btn-ghost btn-sm";note.textContent="ملاحظة";
+   note.onclick=()=>{
+    const existing=card.querySelector(".bm-n");
+    if(existing){existing.focus();return}
+    const input=document.createElement("textarea");
+    input.className="bm-n";input.rows=2;input.placeholder="اكتب ملاحظتك…";input.setAttribute("aria-label","ملاحظة الآية");
+    input.value=BM().find(b=>b.s===s&&b.a===a)?.n||"";
+    input.addEventListener("input",()=>{
+     const l=BM(),saved=l.find(b=>b.s===s&&b.a===a);
+     if(saved)saved.n=input.value;
+     else if(input.value)l.unshift({s,a,t:txt.slice(0,400),n:input.value,at:Date.now()});
+     else return;
+     if(saveBM(l))mark(true);
+    });
+    act.after(input);input.focus();
+   };
+   act.appendChild(note);
+  }
+  if(gid)act.appendChild(b2)};
  document.addEventListener("click",e=>{if(e.target.closest(".wd-sheet")&&(e.target.classList.contains("wd-sheet")||e.target.closest("[data-x]")))stopRep()},true);
  /* ===== ربط بالقائمة والأدوات ===== */
  const addUI=()=>{const g=document.querySelector(".tools-day .tl-grid");if(g&&!g.querySelector('[data-t="n"]')){g.insertAdjacentHTML("beforeend",'<button type="button" class="tl-tile" data-t="n"><span class="tl-ic">✨</span><b>أسماء الله الحسنى</b><small>مع المعاني</small></button><button type="button" class="tl-tile" data-t="b"><span class="tl-ic">🔖</span><b>آياتي المحفوظة</b><small>وملاحظاتي</small></button>');g.querySelector('[data-t="n"]').addEventListener("click",e=>{e.stopPropagation();namesSheet()});g.querySelector('[data-t="b"]').addEventListener("click",e=>{e.stopPropagation();bmSheet()})}

@@ -76,7 +76,6 @@ final class WNotify {
         String raw = in.getStringExtra("ev");
         int nid = in.getIntExtra("nid", 1);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        nm.cancel(nid);
         if (raw == null) return;
         Intent fire = new Intent(c, AdhanReceiver.class);
         fire.putExtra("ev", raw);
@@ -84,9 +83,12 @@ final class WNotify {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         long at = System.currentTimeMillis() + LATER_MS;
         try {
-            if (AdhanStore.canExact(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-        } catch (Exception e) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); }
+            try {
+                if (AdhanStore.canExact(c)) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            } catch (SecurityException revoked) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); }
+            nm.cancel(nid);
+        } catch (RuntimeException error) { android.util.Log.w("WirdAdhan", "Reminder not postponed", error); }
     }
 
     /* ===== ذكر الساعة ===== */
@@ -168,7 +170,8 @@ final class WNotify {
         }
         b.addAction(0, "لاحقًا", laterIntent(c, AdhanStore.prefs(c).getString(P_EV, ""), DHIKR_NID));
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        nm.notify(DHIKR_NID, b.build());
+        try { nm.notify(DHIKR_NID, b.build()); }
+        catch (SecurityException denied) { android.util.Log.w("WirdAdhan", "Dhikr notifications unavailable"); }
     }
 
     /** ضغطة «قلتها» أو «+١٠»: تتحسب لعدّاد اليوم، وتقفل الإشعار لو خلص العدد */

@@ -15,7 +15,7 @@ var G=function(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e
 var juzOf=function(p){var j=1;for(var i=0;i<30;i++)if(p>=JUZ[i])j=i+1;return j};
 var page=function(){var v=parseInt(String(G("wird-mushaf-page","")).replace(/\D/g,""),10);return v>=1&&v<=TOT?v:0};
 var meta=window.__loadMushafMeta;
-var TXT={};function sura(s){return TXT[s]?Promise.resolve(TXT[s]):fetch("/mushaf/"+s+".json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){return TXT[s]=d})}
+var TXT={};function sura(s){return TXT[s]?Promise.resolve(TXT[s]):window.__mushafText(s).then(function(d){return TXT[s]=d})}
 /* آيات صفحة: [[سورة، آية]...] من meta.p */
 function onPage(m,p){var out=[];for(var s=0;s<114;s++){var P=m.p[s];if(!P||P[0]>p||P[P.length-1]<p)continue;for(var a=0;a<P.length;a++)if(P[a]===p)out.push([s+1,a+1])}return out}
 function leafText(p){return meta().then(function(m){var v=onPage(m,p);if(!v.length)return{s:0,t:""};var s=v[0][0];
@@ -41,11 +41,11 @@ function build(){v=document.getElementById("mushafView");if(!v||built)return;bui
   '<div class="mh-under"><div class="mh-t"><b data-k="ut"></b><small data-k="us"></small></div><button type="button" class="mh-go" data-a="go"><span data-k="gl">أكمل</span>'+svg(I.go)+'</button></div>'+
  '</div>'+
  '<div class="mh-mini" aria-hidden="true"><div class="mh-t"><b data-k="mt"></b><small data-k="ms"></small></div><button type="button" class="mh-go" data-a="go" tabindex="-1"><span data-k="gl2">أكمل</span>'+svg(I.go)+'</button></div>'+
- '<div class="mh-jz"><div class="mh-lb"><button type="button" data-a="kh" data-k="kl"></button><span data-k="kr"></span></div><div class="mh-strip" role="group" aria-label="الأجزاء"></div><button type="button" class="mh-khc" data-a="kh"><span class="mh-khr"><b data-k="kt"></b><small data-k="ks"></small></span><span class="mh-khb" data-k="kb"></span></button></div>'+
+ '<div class="mh-jz"><div class="mh-lb"><button type="button" data-a="kh" data-k="kl"></button><span data-k="kr"></span></div><div class="mh-sec mh-jh"><b>الأجزاء الثلاثون</b><small>اضغط على الجزء للانتقال إليه</small></div><div class="mh-strip" role="group" aria-label="الأجزاء الثلاثون"></div><button type="button" class="mh-khc" data-a="kh"><span class="mh-khr"><b data-k="kt"></b><small data-k="ks"></small></span><span class="mh-khb" data-k="kb"></span></button></div>'+
  '<label class="mh-find">'+svg(I.search)+'<input type="search" enterkeyhint="go" autocomplete="off" placeholder="سورة، صفحة، ٢:٢٥٥، أو كلمة" aria-label="بحث في المصحف"></label><p class="mh-msg" aria-live="polite"></p>'+
  '<div class="mh-sec"><b>سور اليوم</b><small data-k="tl"></small></div><div class="mh-grid" data-k="today"></div>'+
  '<div class="mh-sec"><b>كل السور</b><small>'+ar(114)+' سورة</small></div><div class="mh-grid" data-k="all">'+IDX.map(function(m,i){return tile(i+1,(m[1]==="m"?"مكية":"مدنية")+" · "+ar(m[2]))}).join("")+'</div>';
- var strip=v.querySelector(".mh-strip");strip.innerHTML=JUZ.map(function(p,i){return'<button type="button" data-j="'+(i+1)+'" aria-label="الجزء '+ar(i+1)+'"><b>'+ar(i+1)+'</b><small class="mh-js"></small></button>'}).join("");var JS="الفاتحة البقرة البقرة آل_عمران النساء النساء المائدة الأنعام الأعراف الأنفال التوبة هود يوسف الحجر الإسراء الكهف الأنبياء المؤمنون الفرقان النمل العنكبوت الأحزاب يس الزمر فصلت الأحقاف الذاريات المجادلة الملك النبأ".split(" ");[].forEach.call(strip.children,function(b,i){var n=JS[i].replace("_"," ");b.querySelector(".mh-js").textContent=n;b.setAttribute("aria-label","الجزء "+ar(i+1)+"، يبدأ في سورة "+n)});
+ var strip=v.querySelector(".mh-strip");strip.innerHTML=JUZ.map(function(p,i){return'<button type="button" data-j="'+(i+1)+'" aria-label="الجزء '+ar(i+1)+'"><b>الجزء '+ar(i+1)+'</b><small class="mh-js"></small></button>'}).join("");var JS="الفاتحة البقرة البقرة آل_عمران النساء النساء المائدة الأنعام الأعراف الأنفال التوبة هود يوسف الحجر الإسراء الكهف الأنبياء المؤمنون الفرقان النمل العنكبوت الأحزاب يس الزمر فصلت الأحقاف الذاريات المجادلة الملك النبأ".split(" ");[].forEach.call(strip.children,function(b,i){var n=JS[i].replace("_"," ");b.querySelector(".mh-js").textContent=n;b.setAttribute("aria-label","الجزء "+ar(i+1)+"، يبدأ في سورة "+n)});
  v.addEventListener("click",click);
  var inp=v.querySelector(".mh-find input"),msg=v.querySelector(".mh-msg");
  var surahTiles=Array.from(v.querySelectorAll('[data-k="all"] .mh-sc'),function(b){return [b,searchName(nm(+b.dataset.s-1))]});
@@ -53,7 +53,7 @@ function build(){v=document.getElementById("mushafView");if(!v||built)return;bui
  inp.form||inp.addEventListener("keydown",function(e){if(e.key!=="Enter")return;e.preventDefault();var q=inp.value.trim();if(!q)return;
   (window.__mvResolve?__mvResolve(q):Promise.resolve(null)).then(function(r){
    if(inp.value.trim()!==q)return;
-   if(r&&r.p){inp.blur();__openPage(r.p,inp);return}
+   if(r&&r.p){inp.blur();if(r.s&&r.a)return window.__openAyah(r.s,r.a,inp).then(function(ok){if(!ok)msg.textContent="تعذّر فتح الآية. حاول مرة أخرى."});__openPage(r.p,inp,{side:true});return}
    if(r&&r.err){msg.textContent=r.err;return}
    if(window.__openMushaf)window.__openMushaf(inp,q);
    else msg.textContent="لا توجد نتائج";
@@ -68,18 +68,23 @@ function click(e){var b=e.target.closest("[data-a],[data-s],[data-j]");if(!b||!v
  else if(a==="find"){var i=v.querySelector(".mh-find input");i.scrollIntoView({block:"center",behavior:__wScrollBehavior()});setTimeout(function(){i.focus()},250)}
  else if(a==="bm")window.__openBookmarks&&__openBookmarks();
  else if(a==="kh")window.__openKhatma&&__openKhatma()}
-var mq=0;function mini(){if(mq||!v)return;mq=requestAnimationFrame(function(){mq=0;var st=v.querySelector(".mh-stage");if(!st)return;var on=document.documentElement.dataset.view==="mushaf"&&st.getBoundingClientRect().bottom<70;v.classList.toggle("mh-scrolled",on)})}
+var drawVersion=0,mq=0;function mini(){if(mq||!v)return;mq=requestAnimationFrame(function(){mq=0;var st=v.querySelector(".mh-stage");if(!st)return;var on=document.documentElement.dataset.view==="mushaf"&&st.getBoundingClientRect().bottom<70;v.classList.toggle("mh-scrolled",on)})}
 function put(k,t){var e=v.querySelector('[data-k="'+k+'"]');if(e&&e.textContent!==t)e.textContent=t}
-function draw(){if(!v)return;var p=page(),start=!p,P=p||1,R=P%2===0?P-1:P,Lp=Math.min(TOT,R+1);
+function draw(){if(!v)return;var version=++drawVersion,p=page(),start=!p,P=p||1,R=P%2===0?P-1:P,Lp=Math.min(TOT,R+1);
+ if(window.__webMushafPreview&&document.documentElement.dataset.view==="mushaf"&&!window.__WIRD_NATIVE){
+  var book=v.querySelector(".mh-book");
+  book.dataset.right=String(R);
+  window.__webMushafPreview(book,R,Lp);
+ }
  v.querySelector(".mh-book").setAttribute("aria-label",start?"ابدأ من الفاتحة":"أكمل القراءة من صفحة "+ar(P));
  /* صفحة اليمين فردية واللي على الشمال بعدها، زي المصحف الحقيقي؛ العلامة على الصفحة اللي وقفت عندها */
  v.querySelector(".mh-mark").style.display=P===Lp&&P!==R?"":"none";v.querySelector(".mh-leaf.r").classList.toggle("cur",P===R);
  put("rpn",ar(R));put("lpn",ar(Lp));put("lsh","الجزء "+ar(juzOf(Lp)));
- leafText(R).then(function(x){put("rsh",x.s?"سورة "+nm(x.s-1):"");put("rtx",x.t)});
- leafText(Lp).then(function(x){put("ltx",x.t)});
- leafText(P).then(function(x){var s=x.s?nm(x.s-1):"";
+ leafText(R).then(function(x){if(version!==drawVersion)return;put("rsh",x.s?"سورة "+nm(x.s-1):"");put("rtx",x.t)});
+ leafText(Lp).then(function(x){if(version!==drawVersion)return;put("ltx",x.t)});
+ leafText(P).then(function(x){if(version!==drawVersion)return;var s=x.s?nm(x.s-1):"";
   if(start){put("ut","ابدأ من الفاتحة");put("us","صفحة ١ · الجزء ١");put("mt","ابدأ من الفاتحة");put("ms","صفحة ١")}
-  else{put("ut","أكمل من "+(s||"صفحة "+ar(P)));put("us",(x.a?"آية "+ar(x.a)+" · ":"")+(when(G("wird-mushaf-at",""))||"صفحة "+ar(P)));put("mt","أكمل من "+(s||"المصحف"));put("ms","صفحة "+ar(P)+" · الجزء "+ar(juzOf(P)))}});
+  else{put("ut","أكمل من "+(s||"صفحة "+ar(P)));put("us","صفحة "+ar(P)+" · الجزء "+ar(juzOf(P))+(when(G("wird-mushaf-at",""))?" · "+when(G("wird-mushaf-at","")):""));put("mt","أكمل من "+(s||"المصحف"));put("ms","صفحة "+ar(P)+" · الجزء "+ar(juzOf(P)))}});
  put("gl",start?"ابدأ":"أكمل");put("gl2",start?"ابدأ":"أكمل");
  /* الختمة */
  var k=window.__khatma&&__khatma.load(),strip=v.querySelectorAll(".mh-strip [data-j]");

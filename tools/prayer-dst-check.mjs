@@ -77,3 +77,26 @@ if (baselineRef) {
     console.log(city + ': 365 dates, ' + count + ' unchanged prayer times and instants at the noon sampling point');
   }
 }
+
+// A cached schedule must never share writable data or freeze the current clock.
+{
+  const now = { value: Date.UTC(2026, 11, 14, 8) };
+  const settings = { tz:'Asia/Riyadh', lat:24.71, lng:46.67, method:'uq', asr:1, adj:{fajr:0} };
+  const day = engine(source,settings,now);
+  const first = day(), fajr = first.events.fajr, hour = first.t.fajr;
+  first.events.fajr = 0;
+  first.t.fajr = 0;
+  now.value += 3600000;
+  const next = day();
+  assert.equal(next.events.fajr,fajr);
+  assert.equal(next.t.fajr,hour);
+  assert.notEqual(first.L.h,next.L.h);
+  settings.adj.fajr = 7;
+  assert.equal(day().events.fajr,fajr+420000);
+  for(const changes of [{asr:2},{method:'mwl'},{lat:30.04,lng:31.23,tz:'Africa/Cairo'}]){
+    Object.assign(settings,changes);
+    const fresh = engine(source,settings,now);
+    assert.equal(JSON.stringify(day()),JSON.stringify(fresh()));
+  }
+  console.log('Prayer cache follows the live clock, manual offsets, juristic method and location');
+}

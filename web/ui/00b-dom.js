@@ -24,8 +24,16 @@ window.__wOnView=function(fn){views.push(fn)};
 var secs=[];
 function sec(){streak=0;if(document.hidden)return;for(var i=0;i<secs.length;i++){try{secs[i]()}catch(e){console.error(e)}}}
 /* نبدأ على أول الثانية لكي كل العدّادات تتغيّر مع بعض */
-setTimeout(function(){sec();setInterval(sec,1000)},1000-Date.now()%1000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden)sec()});
+let tickTimer;
+function schedule(){
+ clearTimeout(tickTimer);
+ if(!document.hidden)tickTimer=setTimeout(function(){
+  tickTimer=setInterval(sec,1000);
+  sec();
+ },1000-Date.now()%1000);
+}
+schedule();
+document.addEventListener("visibilitychange",function(){if(!document.hidden)sec();schedule()});
 window.__wEverySec=function(fn){secs.push(fn)};
 /* __wEvery(ثواني, fn): مؤقّت أبطأ على نفس الساعة؛ بيقف في الخلفية، وأول ما الصفحة ترجع ينادي اللي فات ميعاده */
 var slow=[];secs.push(function(){var t=Date.now();for(var i=0;i<slow.length;i++){var o=slow[i];if(t>=o.due){o.due=t+o.ms;try{o.fn()}catch(e){console.error(e)}}}});

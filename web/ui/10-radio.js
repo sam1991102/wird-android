@@ -26,12 +26,13 @@ function st(id){return ST.filter(function(s){return s.id===id})[0]}
 function toastx(m){try{toast(m)}catch(e){}}
 function play(id){var s=st(id);if(!s)return;if(cur===id&&A&&!A.paused){stop();return}
  stopAudio();cur=id;ui=0;tries=0;start();}
-function start(){var s=st(cur);if(!A){A=new (window.__BgAudio||Audio)();A.addEventListener("playing",function(){state="live";tries=0;clearTimeout(A._w);render()});A.addEventListener("waiting",function(){if(state!=="live")return;state="buf";render();clearTimeout(A._w);A._w=setTimeout(function(){if(state==="buf")retry()},20000)});A.addEventListener("error",retry);A.preload="auto"}
+function start(){var s=st(cur);if(!A){A=new (window.__BgAudio||Audio)();A.addEventListener("playing",function(){state="live";tries=0;clearTimeout(A._w);render()});A.addEventListener("waiting",function(){if(state!=="live")return;state="buf";render();clearTimeout(A._w);A._w=setTimeout(function(){if(state==="buf")retry()},20000)});A.addEventListener("error",retry);A.addEventListener("superseded",stop);A.preload="auto"}
+ window.__wAudioFocus.claim(A,stop);
  state="load";render();var url=new URL(s.u[ui],location.origin);url.searchParams.set("t",String(Date.now()));A.src=url.href;A.play().catch(function(){if(A.src===url.href)retry()});
  if("mediaSession" in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:s.name,artist:"وِرد — بث مباشر",artwork:[{src:"/icon-512.png",sizes:"512x512",type:"image/png"}]});navigator.mediaSession.setActionHandler("pause",stop);navigator.mediaSession.setActionHandler("stop",stop);navigator.mediaSession.setActionHandler("play",function(){start()})}catch(e){}}
 function retry(){if(state==="idle"||!cur||retryT)return;var id=cur,s=st(id);tries++;if(tries>6){state="err";render();toastx("تعذّر الاتصال بالبث، حاول لاحقًا");return}ui=(ui+1)%s.u.length;retryT=setTimeout(function(){retryT=0;if(state!=="idle"&&cur===id)start()},1500)}
 function stopAudio(){clearTimeout(retryT);retryT=0;if(A){clearTimeout(A._w);try{A.pause();A.removeAttribute("src");A.load()}catch(e){}}}
-function stop(){stopAudio();state="idle";cur=null;setSleep(0);render()}
+function stop(){window.__wAudioFocus.release(A);stopAudio();state="idle";cur=null;setSleep(0);render()}
 function setSleep(m){clearTimeout(sleepT);sleepAt=0;if(m>0){sleepAt=Date.now()+m*60000;sleepT=setTimeout(function(){stop();toastx("توقفت الإذاعة (مؤقت النوم)")},m*60000)}render()}
 var AR=__ar;
 /* شريط التشغيل المصغّر */

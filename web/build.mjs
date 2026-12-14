@@ -23,7 +23,6 @@ export function build() {
     /* ui.js متقسّم لـ٣ ملفات بنفس الترتيب (uiSplit = أول وحدة في كل ملف جديد): كل سكريبت بيتنفّذ في مهمة لوحده،
        فالمتصفح بيقدر يرسم ويستجيب بينهم بدل مهمة واحدة طويلة (TBT) */
     if (/^ui[23]?\.js$/.test(f.name)) { const cut = [0, ...m.uiSplit.map(x => m.ui.indexOf(x)), m.ui.length]; if (cut.includes(-1)) throw new Error('uiSplit: وحدة مش في ui'); const k = f.name === 'ui.js' ? 0 : +f.name[2] - 1; F[f.name] = [f.type, m.ui.slice(cut[k], cut[k + 1]).map(p => read('ui/' + p)).join('')]; }
-    else if (f.name === 'kids-data.js') F[f.name] = [f.type, m.kids.map(p => read('ui/' + p)).join('')];
     else if (f.name === 'styles.css') F[f.name] = [f.type, m.css.map(p => read('css/' + p)).join('')];
     // الصور والخطوط محفوظة base64؛ العنصر التالت (1) بيقول للـ Worker يفكّها لبايتات قبل ما يبعتها
     else F[f.name] = isBin(f.type) ? [f.type, read('site/' + f.name), 1] : [f.type, read('site/' + f.name)];
@@ -41,5 +40,8 @@ export function build() {
     F['sw.js'][1] = sw.replace(q, '"/' + k + '?v=' + ver + '"');
   }
   F['sw.js'][1] = F['sw.js'][1].replace('"/learn-data.js"', '"/learn-data.js?v=' + ver + '"');
+  // Keep a new installation separate from the shell serving existing tabs.
+  const revision = createHash('sha256').update(F['sw.js'][1]).update(F['index.html'][1]).digest('hex').slice(0,16);
+  F['sw.js'][1] = F['sw.js'][1].replace('wird-shell-REVISION', 'wird-shell-' + revision);
   return F;
 }

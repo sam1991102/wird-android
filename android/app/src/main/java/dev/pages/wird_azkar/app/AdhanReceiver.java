@@ -29,16 +29,7 @@ public class AdhanReceiver extends BroadcastReceiver {
             /* إعادة الجدولة وحساب أيام جديدة ممكن تاخد وقت على موبايل ضعيف: تتعمل في خيط خلفي
                مع goAsync عشان الـ Receiver ما يعدّيش حد الـ ANR (١٠ ثواني) */
             final PendingResult pr = goAsync();
-            final Context app = c.getApplicationContext();
-            new Thread(() -> {
-                try {
-                    AdhanStore.armAll(app);
-                    /* التمديد بيقرا بيانات الويدجت، ودي مش متاحة قبل فتح القفل: نسيبه لـBOOT_COMPLETED */
-                    try { AdhanStore.extendIfNeeded(app); } catch (Exception ignored) {}
-                } catch (Exception e) {
-                    android.util.Log.w("WirdAdhan", "rearm failed: " + e.getClass().getSimpleName());
-                } finally { pr.finish(); }
-            }, "wird-rearm").start();
+            AdhanStore.enqueue(c, true, pr::finish);
             return;
         }
 
@@ -49,8 +40,16 @@ public class AdhanReceiver extends BroadcastReceiver {
         JSONObject ev;
         try { ev = new JSONObject(raw); } catch (Exception e) { return; }
         String kind = ev.optString("kind", "notif");
-        try { WirdWidget.refreshAll(c); } catch (IllegalStateException ignored) { /* Before unlock. */ }
-        AdhanStore.extendIfNeeded(c);
+        // WidgetTick owns prayer/midnight updates. Never wait for schedule
+        // calculations before delivering the sound or notification.
+        try { deliver(c, ev, kind, raw); }
+        finally {
+            final PendingResult work = goAsync();
+            AdhanStore.enqueue(c, false, work::finish);
+        }
+    }
+
+    private void deliver(Context c, JSONObject ev, String kind, String raw) {
         if (kind.equals("dhikr")) { WNotify.dhikr(c, ev, raw); return; }
         boolean alarm = kind.equals("alarm");
         boolean adhan = WNotify.isAdhan(ev);
@@ -87,6 +86,7 @@ public class AdhanReceiver extends BroadcastReceiver {
                 .addAction(0, "ذكّرني بعد ١٥ دقيقة", WNotify.laterIntent(c, raw, ev.optInt("id", 1)));
         if (adhan || alarm) b.setSilent(true);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        nm.notify(ev.optInt("id", 1), b.build());
+        try { nm.notify(ev.optInt("id", 1), b.build()); }
+        catch (SecurityException denied) { android.util.Log.w("WirdAdhan", "Notification permission denied"); }
     }
 }

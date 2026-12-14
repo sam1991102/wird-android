@@ -64,6 +64,12 @@ jobs:
         run: npm install --no-save --ignore-scripts playwright-core@1.65.2
       - name: Build web files
         run: npm test
+      - name: Check backup and recovery on web and simulated Android storage
+        run: |
+          node web/app-bundle.mjs
+          node qa/backup-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
       - name: Check dhikr reader layout
         run: node tools/focus-layout-check.mjs
         env:
@@ -74,5 +80,43 @@ jobs:
           PW_CHROME: /usr/bin/google-chrome
       - name: Check settings tab and setup wizard navigation
         run: node tools/settings-nav-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check kids story library data
+        run: node tools/kids-lib.mjs check
+      - name: Check kids story library UI
+        run: node tools/kids-lib-ui-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check prayer now/next state
+        run: node tools/prayer-state-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check next-prayer clock
+        run: node tools/prayer-clock-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check theme sync
+        run: node tools/theme-sync-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check library cards, header and search
+        run: node tools/library-cards-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check sidebar button names
+        run: node tools/sidebar-names-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check QCF lines, zoom, gestures and page requests
+        run: node qa/mushaf-reader.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check Mushaf back navigation and first visit
+        run: node tools/mushaf-back-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check Qibla compass states
+        run: node tools/qibla-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome

@@ -1,8 +1,25 @@
 name: Android device test
 
-# بيجرّب التطبيق الحقيقي على محاكي أندرويد ١٢: ترقية من غير ضياع بيانات، من غير إنترنت، الأذان والمنبّه،
+# بيجرّب التطبيق الحقيقي على محاكي أندرويد ١٤: ترقية من غير ضياع بيانات، من غير إنترنت، الأذان والمنبّه،
 # روابط الإشعارات، وأخطاء JS والانهيارات. النتيجة والصور في نتائج التشغيل (Artifacts).
 on:
+  pull_request:
+    paths:
+      - 'android/app/src/main/java/**/WirdBackupPlugin.java'
+      - 'android/app/src/main/java/**/WirdMediaPlugin.java'
+      - 'android/app/src/main/java/**/MediaService.java'
+      - 'android/app/src/main/java/**/ReaderState.java'
+      - 'android/app/src/main/java/**/MainActivity.java'
+      - 'android/app/src/main/java/**/*Adhan*.java'
+      - 'android/app/src/main/java/**/AlarmPlan.java'
+      - 'android/app/src/main/java/**/ReminderSchedule.java'
+      - 'android/app/src/main/java/**/WNotify.java'
+      - 'android/app/src/test/**'
+      - 'web/site/app.js'
+      - 'web/ui/00h-reader-state.js'
+      - 'web/ui/core/27-after-prayer.js'
+      - 'qa/device/**'
+      - '.github/workflows/device-test.yml'
   workflow_run:
     workflows: ["Build Android"]
     types: [completed]
@@ -23,7 +40,7 @@ jobs:
       OLD_REF: 174da6e   # آخر نسخة كانت بتفتح الموقع من الإنترنت (1.0.82)
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with: { fetch-depth: 0 }
+        with: { fetch-depth: 0, persist-credentials: false }
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with: { distribution: temurin, java-version: '21' }
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -36,11 +53,26 @@ jobs:
           cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug
           cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/old.apk"
 
+      - name: Build previous release sources with the same debug key
+        run: |
+          git worktree add --detach ../previous bec88c6dbdb0c1d67e4b2f38610ca347d32d7998
+          cd ../previous
+          npm ci
+          GITHUB_RUN_NUMBER=306 REL=3 node web/app-bundle.mjs
+          npx cap sync android
+          cd android && chmod +x gradlew
+          VERSION_CODE=306 VERSION_NAME=3.0 ./gradlew --no-daemon -q assembleDebug
+          cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/previous.apk"
+          cd "$GITHUB_WORKSPACE"
+          git worktree remove --force ../previous
+
       - name: Build NEW debug APK (site bundled inside)
         run: |
+          export VERSION_CODE=$((306 + GITHUB_RUN_NUMBER))
+          export GITHUB_RUN_NUMBER=$VERSION_CODE
           node web/app-bundle.mjs
           (npm ci || npm install) && npx cap sync android
-          cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug
+          cd android && chmod +x gradlew && ./gradlew --no-daemon -q :app:testDebugUnitTest assembleDebug
           cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/new.apk"
 
       - name: Free disk space for the emulator
@@ -70,7 +102,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu guest -no-boot-anim -camera-back none -camera-front none -no-snapshot-save
-          script: node qa/device/run.mjs old.apk new.apk
+          script: node qa/device/run.mjs old.apk new.apk previous.apk
 
       - name: Host memory diagnostics
         if: always()
