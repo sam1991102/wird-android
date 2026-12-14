@@ -100,12 +100,17 @@
 /* تابلت وكمبيوتر: شبكة بعمود واحد، وعمودين من 1100 */
 @media (display-mode:browser) and (min-width:761px){
  html[data-view="home"]:not(.is-app):not(.native-app) main{
-  --o-sky:1;--o-prayers:2;--o-season:3;--o-welcome:4;--o-quran:5;--o-ratb:6;--o-stats:7;--o-discover:8;--o-ay:9;--o-daily:10;
-  display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:min-content;align-content:start;align-items:start;
+  --o-sky:1;--o-prayers:2;--o-season:3;--o-welcome:4;--o-quran:5;--o-ratb:6;--o-ay:7;--o-daily:8;--o-stats:9;--o-discover:10;
+  --cols:1;--half:1/-1;--hpr:3;
+  display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:min-content;align-content:start;align-items:start;
   gap:var(--s20);max-width:none;padding-inline:var(--s24);
   & > *{grid-column:1/-1;min-width:0}
   /* بالـid عشان تغلب قواعد الكروت القديمة (#season / #webWelcome / .container) من غير !important */
   & > :is(#skyCard,#homePrayers,#season,#webWelcome,#surahDay,#ayCard,#quranCard,#ratbCard,#dailyCardSection,#stats,#webDiscover){grid-column:1/-1;width:auto;max-width:none;margin:0}
+  & > :is(#quranCard,#ratbCard,#ayCard,#dailyCardSection){grid-column:var(--half)}
+  /* كارت لوحده في صفّه (شريكه مش موجود) ياخد العرض كله بدل ما يسيب نص الصف فاضي */
+  &:not(:has(> #ratbCard)) > #quranCard,&:not(:has(> #quranCard)) > #ratbCard,
+  &:not(:has(> :is(#ayCard,.ayah-day))) > #dailyCardSection,&:not(:has(> #dailyCardSection)) > :is(#ayCard,.ayah-day){grid-column:1/-1}
   & > #webWelcome{padding:var(--s16) var(--s48)}
   & > #webWelcome .ww-p{margin-top:var(--s4);font-size:var(--t-md)}
   & > #webWelcome .ww-act{margin-top:var(--s8)}
@@ -113,28 +118,27 @@
   & > #season{flex-wrap:nowrap}
   & #season .season-txt{flex:1;min-width:0}
   & #season .season-btn{flex:none}
-  & #homePrayers .hpr-l{grid-template-columns:repeat(3,minmax(0,1fr))}
+  & #homePrayers .hpr-l{grid-template-columns:repeat(var(--hpr),minmax(0,1fr))}
   & #homePrayers .hpr-l li{flex-direction:row;justify-content:center;gap:var(--s10);flex-wrap:wrap}
  }
 }
+/* عمودين: من 1100، ومن 1372 لما الشريط الجانبي مفتوح (بياخد حوالي ٢٧٠ بكسل من العرض) */
 @media (display-mode:browser) and (min-width:1100px){
- html[data-view="home"]:not(.is-app):not(.native-app) main{
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  & > :is(#quranCard,#ratbCard,#ayCard,#dailyCardSection){grid-column:auto}
-  /* كارت لوحده في صفّه (شريكه مش موجود) ياخد العرض كله بدل ما يسيب نص الصف فاضي */
-  &:not(:has(> #ratbCard)) > #quranCard,&:not(:has(> #quranCard)) > #ratbCard,
-  &:not(:has(> :is(#ayCard,.ayah-day))) > #dailyCardSection,&:not(:has(> #dailyCardSection)) > :is(#ayCard,.ayah-day){grid-column:1/-1}
-  & #homePrayers .hpr-l{grid-template-columns:repeat(6,minmax(0,1fr))}
- }
+ html[data-view="home"]:not(.is-app):not(.native-app,.sb-full) main{--cols:2;--half:auto;--hpr:6}
+}
+@media (display-mode:browser) and (min-width:1372px){
+ html.sb-full[data-view="home"]:not(.is-app):not(.native-app) main{--cols:2;--half:auto;--hpr:6}
 }
 /* One live card. Browser styles reuse the existing clock, scene and action buttons. */
 @media (display-mode:browser) and (min-width:761px){
  html[data-view="home"]:not(.is-app):not(.native-app) main #skyCard.w-sky{
   --art-size:min(46vw,calc(var(--s48)*13));
+  /* ارتفاع البانر ثابت تقريبًا (مش نسبة من العرض) عشان النص ما يتقصش لما الشريط الجانبي يتفتح */
+  --banner-h:clamp(calc(var(--s48)*6),24vw,calc(var(--s48)*6.5));
   --side:clamp(var(--s24),5vw,calc(var(--s48)*2));
   --side-tone:var(--deep);
   isolation:isolate;
-  & .sk-info{display:grid;grid-template-columns:1fr 1fr;align-content:center;min-height:clamp(calc(var(--s48)*7),30vw,calc(var(--s40)*10));padding:var(--s24) var(--side);gap:var(--s8)}
+  & .sk-info{display:grid;grid-template-columns:1fr 1fr;align-content:center;min-height:var(--banner-h);padding:var(--s24) var(--side);gap:var(--s8)}
   & .sk-day,& .sk-dates{grid-column:1;flex-direction:row;align-items:baseline;justify-content:start;flex-wrap:wrap;gap:var(--s12);border:none;padding:0}
   & .sk-day{flex-direction:row-reverse;justify-content:flex-end}
   & .sk-wd,& .sk-city{font:inherit;font-size:var(--t-xl);opacity:1}
@@ -180,17 +184,17 @@
   & .sk-bg::after{mask-image:linear-gradient(90deg,transparent calc(50% - var(--art-size)*.5),black calc(50% - var(--art-size)*.28),black calc(50% + var(--art-size)*.39),transparent calc(50% + var(--art-size)*.5))}
   /* Two stacked panoramas. Keep the seam outside the visible panel. */
   &[data-landmark="riyadh"]{
-   --panel:top;
+   --panel:8%;
    --banner-edge:color-mix(in srgb,var(--shade) 30%,transparent);
-   & .sk-info{min-height:0;aspect-ratio:3.22}
+   & .sk-info{min-height:var(--banner-h)}
    & .sk-info{text-shadow:0 var(--s2) var(--s12) color-mix(in srgb,var(--shade) 85%,transparent),0 0 var(--s4) color-mix(in srgb,var(--shade) 60%,transparent)}
    & .sk-bg{background:none}
    & .sk-bg::before{display:none}
    & .sk-bg::after{
-    mask-image:none;bottom:auto;aspect-ratio:3.22;
-    background:linear-gradient(90deg,var(--banner-edge),transparent 24% 76%,var(--banner-edge)),url(/art/riyadh-wide.webp) center var(--panel)/100% 202% no-repeat
+    mask-image:none;
+    background:linear-gradient(90deg,var(--banner-edge),transparent 24% 76%,var(--banner-edge)),url(/art/riyadh-wide.webp) center var(--panel)/max(100%,calc(var(--banner-h)*3.22)) auto no-repeat
    }
-   &:is([data-ph="night"],[data-ph="dusk"]){--panel:bottom}
+   &:is([data-ph="night"],[data-ph="dusk"]){--panel:92%}
    &:is([data-ph="dawn"],[data-ph="sunset"]) .sk-bg::after{filter:sepia(.28) saturate(1.35) brightness(.8)}
    & .sk-meta{bottom:auto;top:calc(50% + clamp(var(--s48),7vw,calc(var(--s48)*2)))}
    & .sk-scene :is(.sk-sun,.sk-moon){left:calc(29% + var(--hx,41%)*.17)!important}
