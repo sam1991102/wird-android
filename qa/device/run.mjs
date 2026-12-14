@@ -3,6 +3,7 @@
 // الاستخدام (جوه android-emulator-runner): node qa/device/run.mjs old.apk new.apk
 import { execSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const [OLD, NEW] = process.argv.slice(2);
 const PKG = 'dev.pages.wird_azkar.app', OUT = 'qa/device/out';
@@ -46,10 +47,10 @@ async function connect() {
   throw new Error('WebView DevTools not reachable');
 }
 function cdp(method, params = {}) { return new Promise((ok, no) => { const id = ++mid; pend.set(id, ok); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (pend.has(id)) { pend.delete(id); no(new Error('cdp timeout ' + method)) } }, 30000) }) }
-async function js(expr, retry = 1) {
+async function js(expr, retry = 1, userGesture = false) {
   let r;
-  try { r = await cdp('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }) }
-  catch (e) { if (!retry) throw e; adb('reconnect', true); adb('wait-for-device', true); adb('shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS', true); await sleep(5000); await connect(); return js(expr, 0) }
+  try { r = await cdp('Runtime.evaluate', { expression: expr, userGesture, awaitPromise: true, returnByValue: true }) }
+  catch (e) { if (!retry) throw e; adb('reconnect', true); adb('wait-for-device', true); adb('shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS', true); await sleep(5000); await connect(); return js(expr, 0, userGesture) }
   if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || 'eval error'); return r.result?.result?.value }
 // نوافذ النظام (أذونات أندرويد) مش جوه الـ WebView: بنقراها بـ uiautomator ونضغط بالنص زي المستخدم
 const tapText = async (re, tries = 6) => {
@@ -137,6 +138,43 @@ try {
     res('fresh: morning adhkar screen is steady (no shaking)', shake <= 4, 'class changes in 2s: ' + shake);
     for (let i = 0; i < 3; i++) { await js(`document.getElementById('fStage').click();true`); await sleep(400) }
     await snap('fresh-10-counted');
+    // Exercise the real system document picker on the disposable emulator.
+    // Read back the actual file instead of trusting a resolved plugin call.
+    try {
+      const filename = await js(`(()=>{
+        if(!Capacitor.isPluginAvailable('WirdBackup'))return null;
+        localStorage.setItem('wird-favorites','[1,3]');
+        localStorage.removeItem('wird-backup-at');
+        __wirdBackup.export();
+        return 'wird-backup-'+new Date().toISOString().slice(0,10)+'.json';
+      })()`, 0, true);
+      if (!/^wird-backup-\d{4}-\d{2}-\d{2}\.json$/.test(filename)) throw Error('Backup plugin missing');
+      if (!await tapText(/^(save|حفظ)$/i)) throw Error('Document picker did not open');
+      for (let i = 0; i < 15 && !await js("!!localStorage.getItem('wird-backup-at')"); i++) await sleep(500);
+      const backup = JSON.parse(adb('exec-out cat /sdcard/Download/' + filename));
+      const hash = createHash('sha256').update(JSON.stringify(backup.data)).digest('hex');
+      res('native backup: file content, checksum and excluded identity',
+        backup.app === 'wird' && backup.v === 2 && hash === backup.sha256 &&
+        backup.data['wird-favorites'] === '[1,3]' && !('wird-anon' in backup.data) &&
+        await js("!!localStorage.getItem('wird-backup-at')"));
+      await js(`(()=>{
+        localStorage.setItem('wird-favorites','[5]');
+        window.__wConfirm=async()=>true;
+        __wirdBackup.import();
+        return true;
+      })()`, 0, true);
+      if (!await tapText(/^wird-backup-\d{4}-\d{2}-\d{2}(\.json)?$/)) throw Error('Saved file missing from picker');
+      let restored = false;
+      for (let i = 0; i < 20 && !restored; i++) {
+        await sleep(750);
+        restored = await js(`!!window.__wirdBackup && localStorage['wird-favorites']==='[5,1,3]' &&
+          !localStorage.getItem('restore:wird:v1')`, 0).catch(()=>false);
+      }
+      res('native backup: reopen saved file and merge favorites', restored);
+    } catch (error) {
+      res('native backup: document round trip', false, error.message.slice(0,120));
+    }
+
     stopApp(); adb(`uninstall ${PKG}`, true);
   }
 
