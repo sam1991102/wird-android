@@ -1,12 +1,12 @@
 # وِرد | نقطة البداية
 
-لقطة مراجعة ١٤ ديسمبر ٢٠٢٦ عند [dfb2f03](https://github.com/sam1991102/wird-android/commit/dfb2f03d7d145a1b94e8ff38f10f605d34ea219a). راجع [آخر دمج](https://github.com/sam1991102/wird-android/commits/main/) و[طلبات الدمج المفتوحة](https://github.com/sam1991102/wird-android/pulls) قبل الاعتماد عليها.
+لقطة مراجعة ١٥ ديسمبر ٢٠٢٦ عند [7c9836f](https://github.com/sam1991102/wird-android/commit/7c9836f). راجع [آخر دمج](https://github.com/sam1991102/wird-android/commits/main/) و[طلبات الدمج المفتوحة](https://github.com/sam1991102/wird-android/pulls) قبل الاعتماد عليها.
 
 | النطاق | آخر دليل في المراجعة | حدود التحقق |
 |---|---|---|
 | أندرويد | [إصدار 3.1 بناء 314](https://github.com/sam1991102/wird-android/releases/tag/v3-b314) | تطابقت بصمة ملف التنزيل مع الإصدار. لا دليل هنا على تثبيته لدى كل المستخدمين. |
 | الترقية والإذاعة | [نجح اختبار المحاكي](https://github.com/sam1991102/wird-android/actions/runs/49313426416) | الترقية من 306 إلى بناء اختبار 569. [Firebase](https://github.com/sam1991102/wird-android/actions/runs/49313426408) تخطّى التنفيذ لنفاد الحصة. |
-| الويب | [نجح النشر](https://github.com/sam1991102/wird-android/actions/runs/49315540123) | [الفحص اللاحق](https://github.com/sam1991102/wird-android/actions/runs/49315640546) سجّل مهلة تحميل في الوضع الداكن. |
+| الويب | [نجح النشر](https://github.com/sam1991102/wird-android/actions/runs/49390814523) على 7c9836f | [فحص QA live site #271](https://github.com/sam1991102/wird-android/actions/runs/49390958063) نجح بصفر مشاكل بعد معالجة مهلة الطقس (#68). |
 
 ## اختر المرجع حسب السؤال
 
