@@ -53,6 +53,10 @@ jobs:
             --device model=oriole,version=33 \
             --timeout 5m 2>&1 | tee robo.txt || true
           # الحصة المجانية (أجهزة حقيقية قليلة في اليوم) لو خلصت: ملاحظة مش فشل
-          if grep -q "TEST_QUOTA_EXCEEDED" robo.txt; then echo "::notice::Test Lab daily free quota used up - skipped"; exit 0; fi
+          if grep -q "TEST_QUOTA_EXCEEDED" robo.txt; then
+            echo "::warning title=Firebase Test Lab لم يُنفَّذ::الحصة المجانية خلصت، لم يُشغَّل أي اختبار على جهاز. اللون الأخضر هنا لا يعني نجاح اختبار."
+            echo "### ⚠️ لم يُنفَّذ اختبار Firebase (الحصة اليومية خلصت). هذه الجولة لا تُعدّ دليل نجاح." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           grep -E "Passed|Failed|Inconclusive|Crash" robo.txt | tee -a "$GITHUB_STEP_SUMMARY" || true
           ! grep -qE "Failed|Crash|ERROR:" robo.txt

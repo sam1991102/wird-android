@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
-        with: { distribution: temurin, java-version: '21' }
+        with: { distribution: temurin, java-version: '21', cache: gradle }
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with: { node-version: '22' }
 
@@ -50,7 +50,7 @@ jobs:
         run: |
           git worktree add ../old "$OLD_REF"
           cd ../old && (npm ci || npm install) && npx cap sync android
-          cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug
+          cd android && chmod +x gradlew && "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon -q assembleDebug
           cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/old.apk"
 
       - name: Build previous release sources with the same debug key
@@ -61,7 +61,7 @@ jobs:
           GITHUB_RUN_NUMBER=306 REL=3 node web/app-bundle.mjs
           npx cap sync android
           cd android && chmod +x gradlew
-          VERSION_CODE=306 VERSION_NAME=3.0 ./gradlew --no-daemon -q assembleDebug
+          VERSION_CODE=306 VERSION_NAME=3.0 "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon -q assembleDebug
           cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/previous.apk"
           cd "$GITHUB_WORKSPACE"
           git worktree remove --force ../previous
@@ -72,7 +72,7 @@ jobs:
           export GITHUB_RUN_NUMBER=$VERSION_CODE
           node web/app-bundle.mjs
           (npm ci || npm install) && npx cap sync android
-          cd android && chmod +x gradlew && ./gradlew --no-daemon -q :app:testDebugUnitTest assembleDebug
+          cd android && chmod +x gradlew && "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon -q :app:testDebugUnitTest assembleDebug
           cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/new.apk"
 
       - name: Free disk space for the emulator
