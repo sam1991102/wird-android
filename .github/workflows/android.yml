@@ -100,6 +100,7 @@ jobs:
         if: env.REL != '0'
         run: |
           # Every check runs and prints what it found, so a failure names its cause.
+          set +e # GitHub runs bash -e by default; keep going so every check reports
           fail=0
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           echo "build-tools: $tools"; ls "$tools" | grep -E '^(apksigner|aapt)$' || { echo "::error::apksigner or aapt missing in $tools"; fail=1; }
