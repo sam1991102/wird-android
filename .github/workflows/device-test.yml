@@ -6,6 +6,8 @@ on:
   pull_request:
     paths:
       - 'android/app/src/main/java/**/WirdBackupPlugin.java'
+      - 'android/app/src/main/java/**/WirdMediaPlugin.java'
+      - 'android/app/src/main/java/**/MediaService.java'
       - 'android/app/src/main/java/**/ReaderState.java'
       - 'android/app/src/main/java/**/MainActivity.java'
       - 'android/app/src/main/java/**/*Adhan*.java'
@@ -51,8 +53,23 @@ jobs:
           cd android && chmod +x gradlew && ./gradlew --no-daemon -q assembleDebug
           cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/old.apk"
 
+      - name: Build previous release sources with the same debug key
+        run: |
+          git worktree add --detach ../previous bec88c6dbdb0c1d67e4b2f38610ca347d32d7998
+          cd ../previous
+          npm ci
+          GITHUB_RUN_NUMBER=306 REL=3 node web/app-bundle.mjs
+          npx cap sync android
+          cd android && chmod +x gradlew
+          VERSION_CODE=306 VERSION_NAME=3.0 ./gradlew --no-daemon -q assembleDebug
+          cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/previous.apk"
+          cd "$GITHUB_WORKSPACE"
+          git worktree remove --force ../previous
+
       - name: Build NEW debug APK (site bundled inside)
         run: |
+          export VERSION_CODE=$((306 + GITHUB_RUN_NUMBER))
+          export GITHUB_RUN_NUMBER=$VERSION_CODE
           node web/app-bundle.mjs
           (npm ci || npm install) && npx cap sync android
           cd android && chmod +x gradlew && ./gradlew --no-daemon -q :app:testDebugUnitTest assembleDebug
@@ -85,7 +102,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu guest -no-boot-anim -camera-back none -camera-front none -no-snapshot-save
-          script: node qa/device/run.mjs old.apk new.apk
+          script: node qa/device/run.mjs old.apk new.apk previous.apk
 
       - name: Host memory diagnostics
         if: always()

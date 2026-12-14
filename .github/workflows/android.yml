@@ -6,6 +6,11 @@ on:
     # الموقع متحزّم جوه التطبيق (web/app-bundle.mjs)، فأي تعديل في web/ لازم يطلع في نسخة أندرويد جديدة
     paths-ignore: ['qa/**', 'worker/**', '.github/workflows/deploy-web.yml', '.github/workflows/qa.yml']
   workflow_dispatch:
+    inputs:
+      release_version:
+        description: 'رقم الإصدار المطلوب نشره بعد الاختبار، مثل 3.1. اتركه فارغًا للسلوك المعتاد.'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -33,14 +38,8 @@ jobs:
       - name: Release or test build?
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          # الإصدار الرسمي بيطلع لما يتضاف ملف ملاحظات جديد .github/release-notes/r<N>.md ولسه مفيش إصدار v<N>-b*
-          N=$(ls .github/release-notes/ 2>/dev/null | sed -n 's/^r\([0-9]\+\)\.md$/\1/p' | sort -n | tail -1)
-          if [ -n "$N" ] && [ "$GITHUB_REF" = refs/heads/main ] && ! gh release list -L 200 --json tagName -q '.[].tagName' | grep -q "^v$N-b"; then
-            echo "REL=$N" >> "$GITHUB_ENV"; echo "VNAME=$N.0" >> "$GITHUB_ENV"; echo "::notice::إصدار رسمي $N"
-          else
-            echo "REL=0" >> "$GITHUB_ENV"; echo "VNAME=0.test.${{ github.run_number }}" >> "$GITHUB_ENV"
-          fi
+          REQUESTED_RELEASE: ${{ inputs.release_version }}
+        run: node tools/android-release.mjs
 
       - name: Bundle the website inside the app (works offline)
         run: node web/app-bundle.mjs
@@ -75,6 +74,9 @@ jobs:
           KEY_ALIAS: wird
         run: |
           chmod +x gradlew
+          if [ "$REL" != "0" ] && [ -z "$KEYSTORE_FILE" ]; then
+            echo "::error::Official builds require a signing key"; exit 1
+          fi
           if [ -n "$KEYSTORE_FILE" ]; then
             ./gradlew --no-daemon assembleRelease bundleRelease
           else
@@ -94,6 +96,16 @@ jobs:
             cp android/app/build/outputs/apk/debug/*.apk out/wird-${{ github.run_number }}-test.apk
           fi
 
+      - name: Verify upgrade identity against official build 306
+        if: env.REL != '0'
+        run: |
+          set -euo pipefail
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          test -s "out/wird-$GITHUB_RUN_NUMBER.aab"
+          "$tools/apksigner" verify --print-certs out/wird.apk | grep -Fx 'Signer #1 certificate SHA-256 digest: a846d98203cad00380d197c91a7e56da05c1dcc2ef231bc7f348f24581a43ad5'
+          "$tools/aapt" dump badging out/wird.apk | grep -F "package: name='dev.pages.wird_azkar.app' versionCode='$GITHUB_RUN_NUMBER' versionName='$VNAME'"
+          unzip -p out/wird.apk assets/public/app-version.json | jq -e --argjson code "$GITHUB_RUN_NUMBER" --argjson rel "$REL" '.code == $code and .rel == $rel'
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: wird-android-${{ github.run_number }}
@@ -105,8 +117,8 @@ jobs:
         if: env.REL != '0'
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
-          tag_name: v${{ env.REL }}-b${{ github.run_number }}
-          name: وِرد — إصدار ${{ env.REL }}
+          tag_name: v${{ env.SERIES }}-b${{ github.run_number }}
+          name: وِرد — إصدار ${{ env.VNAME }}
           # كسر توافق يتطلب تحديثًا: أضف إلى ملف ملاحظات الإصدار سطرًا مستقلًا wird-min-app-code: <VERSION_CODE>.
           body_path: .github/release-notes/r${{ env.REL }}.md
           make_latest: true

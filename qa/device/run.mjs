@@ -5,7 +5,7 @@ import { execSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 
-const [OLD, NEW] = process.argv.slice(2);
+const [OLD, NEW, PREVIOUS] = process.argv.slice(2);
 const PKG = 'dev.pages.wird_azkar.app', OUT = 'qa/device/out';
 fs.mkdirSync(OUT, { recursive: true });
 const sh = (c, ok) => { try { return execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 }).trim() } catch (e) { if (ok) return (e.stdout || '') + (e.stderr || ''); throw e } };
@@ -232,9 +232,39 @@ try {
   res('old app keeps data after reopen (control)', reopened === 'keep-me-123', String(reopened));
   adb('shell input keyevent KEYCODE_HOME', true); await sleep(5000); stopApp();
 
+  // Preserve the legacy-origin test and verify a bundled 306 upgrade too.
+  const upgradeKeys = ['wird-mushaf-page','wird-favorites','wird-khatma','wird-mp-zoom','wird-tasbih'];
+  const snapshot = () => js('JSON.stringify('+JSON.stringify(upgradeKeys)+'.map(k=>localStorage.getItem(k)))');
+  let persisted;
+  if(PREVIOUS){
+    adb(`install -r -g ${PREVIOUS}`);
+    await launch();
+    const code=await js("fetch('/app-version.json').then(r=>r.json()).then(v=>v.code)");
+    res('prior bundled app is build 306',code===306,String(code));
+    await js(`(()=>{
+      __wReaderState.savePage(192,'التوبة');
+      localStorage.setItem('wird-favorites','[1,3]');
+      localStorage.setItem('wird-khatma',JSON.stringify({pos:127,days:30,d0:20790,sp:1}));
+      localStorage.setItem('wird-mp-zoom','1.4');
+      localStorage.setItem('wird-tasbih',JSON.stringify({count:18,target:33}));
+      return true;
+    })()`);
+    persisted=await snapshot();
+    res('306 seeded reader and progress',JSON.parse(persisted)[0]==='192'&&JSON.parse(persisted).every(Boolean));
+    adb('shell input keyevent KEYCODE_HOME');await sleep(2500);stopApp();
+    await launch();
+    res('306 data persisted before upgrade',await snapshot()===persisted);
+    stopApp();
+  }
+
   // ٢) الترقية للنسخة الجديدة (الموقع جوه التطبيق)
   adb(`install -r -g ${NEW}`);
   u = await launch();
+  if(PREVIOUS){
+    const code=await js("fetch('/app-version.json').then(r=>r.json()).then(v=>v.code)");
+    res('candidate versionCode increased',code>306,String(code));
+    res('306 reader, favorites, khatma, zoom and tasbih survived update',await snapshot()===persisted);
+  }
   const after = await js(`JSON.stringify({m:localStorage.getItem('wird-test-marker'),n:localStorage.length,fav:localStorage.getItem('wird-fav'),n2:localStorage.length})`);
   const A = JSON.parse(after), B = JSON.parse(before);
   res('upgrade keeps user data (localStorage)', A.m === 'keep-me-123' && A.fav === JSON.stringify(['m1','e3']), `before ${before} after ${after}`);
@@ -299,8 +329,16 @@ try {
   // أندرويد ١٤ بيكتب الحالة «PLAYING(3)» بدل «3»
   { const i = sess.indexOf(PKG), part = i < 0 ? '' : sess.slice(i, i + 2500);
     res('lock-screen media controls exist', /state=PlaybackState \{state=(3|PLAYING)/.test(part), (part.match(/state=PlaybackState \{state=[^,]+/) || ['no session for ' + PKG])[0]) }
-  await launch(); await js(`Capacitor.Plugins.WirdMedia.stop().then(()=>1)`).catch(() => { }); await sleep(3000);
-  res('radio stop really stops', players() === 0, 'players ' + players());
+  await launch();
+  let accepted=false;
+  try{
+    accepted=await js('Capacitor.Plugins.WirdMedia.stop().then(()=>true)',0);
+  }catch(e){res('radio stop bridge',false,e.message)}
+  await sleep(3000);
+  const remaining=players();
+  const media=await js('Capacitor.Plugins.WirdMedia.state()',0);
+  res('radio stop really stops',accepted===true&&remaining===0&&media.playing===false&&media.playWhenReady===false&&media.items===0,
+      'players '+remaining+', stop '+accepted+', playing '+media.playing+', intent '+media.playWhenReady+', items '+media.items);
   // من الصفحة نفسها، بنفس محطات الإذاعة اللي في التطبيق
   adb('logcat -c', true);
   for (const src of ['https://stream.radiojar.com/4wqre23fytzuv', 'https://backup.qurango.net/radio/mohammed_siddiq_alminshawi']) {
