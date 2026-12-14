@@ -59,3 +59,27 @@ html.native-app .mp .mp-page .mp-line.mp-sura{--sura-ink:#123e36;opacity:1;backg
  html.native-app .mp .mp-page .mp-sura i{width:20.333%}
  html.native-app .mp .mp-page .mp-sura i b{color:var(--sura-ink);font-family:Amiri;font-size:.37em;line-height:1}
  html.native-app .mp .mp-page .mp-sura span{color:var(--sura-ink)!important;font-family:Amiri!important;font-size:.76em;line-height:1.2;padding-top:.12em;text-shadow:none}
+
+html:not(.native-app) :is(.mp,.mh-book){--qw-ink:#123e36}
+html:not(.native-app) .mp .mp-page .mp-lines{min-height:0;text-rendering:geometricPrecision}
+/* Web reader: keep every original line intact at all zoom levels. */
+html:not(.native-app) :is(.mp .mp-book .mp-page,.mh-book .qw-sheet) .mp-line.mp-sura{--sura-ink:#123e36;opacity:1;container-type:inline-size;padding:0!important;white-space:nowrap;background:url("/art/sura-native.svg") center/100% 100% no-repeat!important}
+ html:not(.native-app) :is(.mp .mp-book .mp-page,.mh-book .qw-sheet) .mp-sura i{width:20.333%}
+ html:not(.native-app) :is(.mp .mp-book .mp-page,.mh-book .qw-sheet) .mp-sura i b{color:var(--sura-ink)!important;font-family:Amiri;font-size:.37em;line-height:1}
+ html:not(.native-app) :is(.mp .mp-book .mp-page,.mh-book .qw-sheet) .mp-sura span{color:var(--sura-ink)!important;font-family:Amiri!important;font-size:min(.76em,6cqi);line-height:1.2;padding-top:.12em;text-shadow:none}
+
+html:not(.native-app) .mp.qw-zoom .mp-stage{overflow:auto;justify-content:safe center;align-items:flex-start;direction:rtl;perspective:none;touch-action:pan-x pan-y}
+html:not(.native-app) .mp.qw-zoom :is(.mp-stage,.mp-book,.mp-page,.mp-lines,.mp-line,.mp-w){touch-action:pan-x pan-y}
+html:not(.native-app) .mp.qw-zoom :is(.mp-edge,.qw-side,.qw-toggle){display:none!important}
+html:not(.native-app) .mp .mp-page:not(.mp-out){backface-visibility:visible}
+html:not(.native-app) .mp.mp-night .mp-page .mp-lines :is(.mp-w,.mp-basm span){color:var(--on-dark-1)!important}
+html:not(.native-app) .mp.mp-night .mp-title small{opacity:1;color:var(--gold-3)}
+html:not(.native-app) .mp.mp-night .mp-bar .r-play:not(.on),html:not(.native-app) .mp.mp-night .mp-bar .r-play:not(.on) svg{color:var(--qw-ink)!important;background:var(--gold-3)}
+
+html:not(.native-app) .mp.mp-night .mp-book .mp-page .mp-lines .mp-w.mp-e,
+html:not(.native-app) .mp.mp-night .mp-page :is(.mp-head,.mp-num){color:var(--gold-3)!important}
+html:not(.native-app) .mp.mp-night .mp-title small{font-size:var(--t-sm)}
+html:not(.native-app) .mp.mp-night .qw-side{
+ --paper:#191915;--bg:var(--mp-paper);--ink:var(--on-dark-1);--ink-2:var(--on-dark-1);
+ --muted:#ccc5b4;--primary-ink:var(--gold-3);--line:#484335;--tint:#312e23;color-scheme:dark
+}
