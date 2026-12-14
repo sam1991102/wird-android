@@ -107,8 +107,13 @@ try {
       await sleep(3000); await snap('fresh-5-settings-' + id);
       const top = adb('shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"', true);
       res(`fresh: «${id}» opens the right Android settings page`, /settings/i.test(top) && !/wird_azkar/.test(top), top.trim().slice(0, 140));
-      adb(grant, true); adb('shell input keyevent KEYCODE_BACK', true); await sleep(3500);
-      const ok = await js(`(()=>{const L=__wirdReady.steps();const s=L.find(x=>x.id==='${id}');return !s||s.ok})()`);
+      adb(grant, true); adb('shell input keyevent KEYCODE_BACK', true);
+      // التطبيق يحدّث حالة الخطوة وحده عند العودة؛ ننتظر الحالة نفسها (حتى ١٥ ثانية) بدل مهلة ثابتة، دون استدعاء refresh يدويًا.
+      let ok = false;
+      for (let i = 0; i < 30 && !ok; i++) {
+        await sleep(500);
+        ok = await js(`(()=>{const L=__wirdReady.steps();const s=L.find(x=>x.id==='${id}');return !s||s.ok})()`).catch(() => false);
+      }
       res(`fresh: step «${id}» ticks ✓ by itself after coming back`, ok); await snap('fresh-6-back-' + id);
     }
     t = await suText(); if (/أذونات الأذان/.test(t)) await su('fin'); await sleep(1500); await snap('fresh-7-done');
@@ -116,7 +121,12 @@ try {
     await su('end'); await sleep(2000); await snap('fresh-8-home');
     res('fresh: wizard closes to home', await js(`!document.querySelector('.su-ov')`));
     const rd = await js(`__wirdReady.refresh().then(L=>L.map(x=>x.id+':'+(x.ok?'ok':'NO')).join(' '))`);
-    res('fresh: adhan fully ready after the wizard', !/NO/.test(rd), rd);
+    // المعالج يغطي الخطوات الأساسية فقط (التفعيل، الإشعارات، القناة، المواعيد الدقيقة). البطارية تُضبط من صفحة الأذان.
+    const required = await js(`__wirdReady.setupSteps().every(x=>x.ok)`);
+    res('fresh: required adhan steps are ready after the wizard', required === true, rd);
+    adb(`shell dumpsys deviceidle whitelist +${PKG}`, true);
+    const rd2 = await js(`__wirdReady.refresh().then(L=>L.map(x=>x.id+':'+(x.ok?'ok':'NO')).join(' '))`);
+    res('fresh: adhan fully ready once battery is allowed from settings', !/NO/.test(rd2), rd2);
     // رحلات المستخدم اليومية
     await js(`try{__closeOverlays(true)}catch(e){};__openPage(300);true`); await sleep(3000); await snap('fresh-11-mushaf-300');
     await js(`try{__closeOverlays(true)}catch(e){};__openSurahN(18,null,{side:true});true`); await sleep(3000); await snap('fresh-12-kahf');
