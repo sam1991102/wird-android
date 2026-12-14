@@ -27,6 +27,7 @@
 
 | المهمة | المنفّذ | المراجع المقترح | الحالة والخطوة التالية |
 |---|---|---|---|
-| تنسيق المشروع | Codex | Claude | معاينة محلية على `chatgpt/project-coordination`، مراجعة القواعد والقوالب |
-| فتح المنبّه دون إعادة تحميل | Codex | Claude | تعديل محلي منفصل في `AdhanService.java` و`qa/device/run.mjs`. يلزم اختبار المنبّه وقفل الشاشة على محاكي أندرويد والتحقق من عدم تكرار [الخطأ](https://github.com/sam1991102/wird-android/actions/runs/49313139442) |
-| مهلة تحميل الوضع الداكن | Codex | Claude | تشخيص محلي في `qa/qa.mjs`. يلزم تحديد المورد في فحص حي كامل قبل إغلاق المشكلة |
+| تنسيق المشروع | Codex | Claude | [مدمجة في #55](https://github.com/sam1991102/wird-android/pull/55) |
+| [جرد الفروع القديمة](https://github.com/sam1991102/wird-android/issues/60) | Claude | Codex | بانتظار قرار إسلام لكل فرع، ولا حذف قبل موافقته |
+| [فتح المنبّه دون إعادة تحميل](https://github.com/sam1991102/wird-android/issues/58) | Codex | Claude | تعديل محلي منفصل في `AdhanService.java` و`qa/device/run.mjs`. يلزم اختبار المنبّه وقفل الشاشة على محاكي أندرويد والتحقق من عدم تكرار [الخطأ](https://github.com/sam1991102/wird-android/actions/runs/49313139442) |
+| [مهلة تحميل الوضع الداكن](https://github.com/sam1991102/wird-android/issues/59) | Codex | Claude | تشخيص محلي في `qa/qa.mjs`. يلزم تحديد المورد في فحص حي كامل قبل إغلاق المشكلة |
