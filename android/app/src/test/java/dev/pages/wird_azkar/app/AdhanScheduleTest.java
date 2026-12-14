@@ -73,9 +73,9 @@ public class AdhanScheduleTest {
     @Test public void silentPrayersRenewWithoutSoundAndKeepPrayerOffsetsAcrossDst() throws Exception {
         long[] src = PrayerCalc.day(city,0,NOW).t;
         JSONArray events = new JSONArray();
-        events.put(event(1,src[2],"notif","adhan-dhuhr").put("title","أذان الظهر").put("body","١٢:٠١ م • test")
+        events.put(event(1,src[2],"notif","adhan-dhuhr").put("title","أذان الظهر").put("body",clock(src[2],true)+" • test")
                 .put("tpl",new JSONObject().put("n","dhuhr").put("t","أذان {n}").put("b","{t} • test").put("at",src[2]).put("ar",true)));
-        events.put(event(2,src[2]-20*MIN,"notif","pre-dhuhr").put("title","اقترب وقت الظهر")
+        events.put(event(2,src[2]-20*MIN,"notif","pre-dhuhr").put("title","اقترب وقت الظهر").put("body","بعد ٢٠ دقائق — "+clock(src[2],true))
                 .put("tpl",new JSONObject().put("n","dhuhr").put("t","اقترب وقت {n}").put("b","بعد ٢٠ دقائق — {t}").put("at",src[2]).put("ar",true)));
         events.put(event(3,src[2]+10*MIN,"notif","iq-dhuhr"));
         events.put(event(4,src[2]+15*MIN,"notif","after-dhuhr"));
