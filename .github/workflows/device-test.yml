@@ -1,8 +1,18 @@
 name: Android device test
 
-# بيجرّب التطبيق الحقيقي على محاكي أندرويد ١٢: ترقية من غير ضياع بيانات، من غير إنترنت، الأذان والمنبّه،
+# بيجرّب التطبيق الحقيقي على محاكي أندرويد ١٤: ترقية من غير ضياع بيانات، من غير إنترنت، الأذان والمنبّه،
 # روابط الإشعارات، وأخطاء JS والانهيارات. النتيجة والصور في نتائج التشغيل (Artifacts).
 on:
+  pull_request:
+    paths:
+      - 'android/app/src/main/java/**/WirdBackupPlugin.java'
+      - 'android/app/src/main/java/**/ReaderState.java'
+      - 'android/app/src/main/java/**/MainActivity.java'
+      - 'web/site/app.js'
+      - 'web/ui/00h-reader-state.js'
+      - 'web/ui/core/27-after-prayer.js'
+      - 'qa/device/**'
+      - '.github/workflows/device-test.yml'
   workflow_run:
     workflows: ["Build Android"]
     types: [completed]
@@ -23,7 +33,7 @@ jobs:
       OLD_REF: 174da6e   # آخر نسخة كانت بتفتح الموقع من الإنترنت (1.0.82)
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with: { fetch-depth: 0 }
+        with: { fetch-depth: 0, persist-credentials: false }
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with: { distribution: temurin, java-version: '21' }
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
