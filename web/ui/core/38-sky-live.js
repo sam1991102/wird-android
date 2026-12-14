@@ -108,8 +108,10 @@ function off(){try{return Date.now()<+(localStorage.getItem(BACK)||0)}catch(e){r
 function coords(){try{if(typeof P==="undefined"||P.lat==null)return null;return[(+P.lat).toFixed(1),(+P.lng).toFixed(1)]}catch(e){return null}}
 function cached(c){try{var v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.k===c.join(","))return v}catch(e){}return null}
 function load(){var c=coords();if(!c)return;var v=cached(c);if(v)show(v);if((v&&Date.now()-v.at<TTL)||busy||!navigator.onLine||off())return;busy=1;
- fetch("https://api.open-meteo.com/v1/forecast?latitude="+c[0]+"&longitude="+c[1]+"&current=temperature_2m,weather_code,is_day&timezone=auto").then(function(r){if(!r.ok){try{localStorage.setItem(BACK,String(Date.now()+12*36e5))}catch(e){}return null}return r.json()}).then(function(j){busy=0;if(!j||!j.current)return;
-  var o={k:c.join(","),at:Date.now(),t:Math.round(j.current.temperature_2m),w:j.current.weather_code,d:j.current.is_day};try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}show(o)}).catch(function(){busy=0})}
+ /* مهلة ٨ ثوانٍ: الخدمة الخارجية لو علّقت ما نسيبش الطلب مفتوح نص دقيقة، ونسكت ١٥ دقيقة بعد الفشل بدل إعادة الطلب في كل فتحة */
+ var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},8000):0;
+ fetch("https://api.open-meteo.com/v1/forecast?latitude="+c[0]+"&longitude="+c[1]+"&current=temperature_2m,weather_code,is_day&timezone=auto",ac?{signal:ac.signal}:undefined).then(function(r){clearTimeout(tm);if(!r.ok){try{localStorage.setItem(BACK,String(Date.now()+12*36e5))}catch(e){}return null}return r.json()}).then(function(j){busy=0;if(!j||!j.current)return;
+  var o={k:c.join(","),at:Date.now(),t:Math.round(j.current.temperature_2m),w:j.current.weather_code,d:j.current.is_day};try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}show(o)}).catch(function(){clearTimeout(tm);busy=0;try{localStorage.setItem(BACK,String(Date.now()+15*6e4))}catch(e){}})}
 var lastWx=null;
 function show(o){lastWx=o;cards().forEach(function(el){showOn(el,o)})}
 function showOn(el,o){var m=WX[o.w]||WX[0],kind=m[0];
