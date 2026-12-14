@@ -99,12 +99,23 @@ jobs:
       - name: Verify upgrade identity against official build 306
         if: env.REL != '0'
         run: |
-          set -euo pipefail
+          # Every check runs and prints what it found, so a failure names its cause.
+          set +e # GitHub runs bash -e by default; keep going so every check reports
+          fail=0
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
-          test -s "out/wird-$GITHUB_RUN_NUMBER.aab"
-          "$tools/apksigner" verify --print-certs out/wird.apk | grep -Fx 'Signer #1 certificate SHA-256 digest: a846d98203cad00380d197c91a7e56da05c1dcc2ef231bc7f348f24581a43ad5'
-          "$tools/aapt" dump badging out/wird.apk | grep -F "package: name='dev.pages.wird_azkar.app' versionCode='$GITHUB_RUN_NUMBER' versionName='$VNAME'"
-          unzip -p out/wird.apk assets/public/app-version.json | jq -e --argjson code "$GITHUB_RUN_NUMBER" --argjson rel "$REL" '.code == $code and .rel == $rel'
+          echo "build-tools: $tools"; ls "$tools" | grep -E '^(apksigner|aapt)$' || { echo "::error::apksigner or aapt missing in $tools"; fail=1; }
+          ls -l out/
+          [ -s "out/wird-$GITHUB_RUN_NUMBER.aab" ] || { echo "::error::AAB missing"; fail=1; }
+          certs=$("$tools/apksigner" verify --print-certs out/wird.apk 2>&1) || { echo "::error::apksigner verify failed"; fail=1; }
+          echo "$certs" | grep -E 'Signer|WARNING|ERROR|DOES NOT'
+          echo "$certs" | grep -Fxq 'Signer #1 certificate SHA-256 digest: a846d98203cad00380d197c91a7e56da05c1dcc2ef231bc7f348f24581a43ad5' || { echo "::error::Signing key does not match build 306"; fail=1; }
+          badging=$("$tools/aapt" dump badging out/wird.apk 2>&1 | grep -E "^package:") || true
+          echo "$badging"
+          echo "$badging" | grep -Fq "package: name='dev.pages.wird_azkar.app' versionCode='$GITHUB_RUN_NUMBER' versionName='$VNAME'" || { echo "::error::Package, versionCode or versionName mismatch"; fail=1; }
+          version=$(unzip -p out/wird.apk assets/public/app-version.json 2>&1)
+          echo "app-version.json: $version"
+          echo "$version" | jq -e --argjson code "$GITHUB_RUN_NUMBER" --argjson rel "$REL" '.code == $code and .rel == $rel' >/dev/null || { echo "::error::app-version.json mismatch"; fail=1; }
+          exit $fail
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
