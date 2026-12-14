@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     # الموقع متحزّم جوه التطبيق (web/app-bundle.mjs)، فأي تعديل في web/ لازم يطلع في نسخة أندرويد جديدة
-    paths-ignore: ['qa/**', 'worker/**', '.github/workflows/deploy-web.yml', '.github/workflows/qa.yml']
+    paths-ignore: ['qa/**', 'worker/**', '.github/workflows/deploy-web.yml', '.github/workflows/qa.yml', 'docs/**', 'AGENTS.md', 'CLAUDE.md', 'PROJECT_STATE.md', 'TASKS.md', '.github/ISSUE_TEMPLATE/**', '.github/pull_request_template.md']
   workflow_dispatch:
     inputs:
       release_version:
