@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "lint:types": "node web/ts-lint.mjs",
-    "test": "node --test qa/khatma.test.mjs qa/runtime.test.mjs && node --input-type=module -e \"import { build } from './web/build.mjs'; console.log('Built', Object.keys(build()).length, 'site files');\""
+    "test": "node --test qa/khatma.test.mjs qa/runtime.test.mjs qa/android-release.test.mjs && node --input-type=module -e \"import { build } from './web/build.mjs'; console.log('Built', Object.keys(build()).length, 'site files');\""
   },
   "keywords": [],
   "author": "",

@@ -202,7 +202,21 @@ public class WirdMediaPlugin extends Plugin {
 
     @PluginMethod
     public void stop(PluginCall call) {
-        with(call, () -> { ctl.stop(); ctl.clearMediaItems(); call.resolve(); });
+        with(call, () -> {
+            // Stop also clears the intent to play. A later prepare or focus
+            // change must not restart a stream the user explicitly stopped.
+            ctl.pause();
+            ctl.stop();
+            ctl.clearMediaItems();
+            if (ctl.getPlayWhenReady() || ctl.isPlaying() || ctl.getMediaItemCount() != 0) {
+                call.reject("Player did not accept stop");
+                return;
+            }
+            owner = "";
+            lastPlaying = false;
+            updateActive();
+            call.resolve();
+        });
     }
 
     @PluginMethod
@@ -219,6 +233,8 @@ public class WirdMediaPlugin extends Plugin {
             long d = ctl.getDuration();
             r.put("d", d > 0 ? d / 1000.0 : 0);
             r.put("playing", ctl.isPlaying());
+            r.put("playWhenReady", ctl.getPlayWhenReady());
+            r.put("items", ctl.getMediaItemCount());
             r.put("owner", owner);
             call.resolve(r);
         });
