@@ -40,5 +40,8 @@ export function build() {
     F['sw.js'][1] = sw.replace(q, '"/' + k + '?v=' + ver + '"');
   }
   F['sw.js'][1] = F['sw.js'][1].replace('"/learn-data.js"', '"/learn-data.js?v=' + ver + '"');
+  // Keep a new installation separate from the shell serving existing tabs.
+  const revision = createHash('sha256').update(F['sw.js'][1]).update(F['index.html'][1]).digest('hex').slice(0,16);
+  F['sw.js'][1] = F['sw.js'][1].replace('wird-shell-REVISION', 'wird-shell-' + revision);
   return F;
 }

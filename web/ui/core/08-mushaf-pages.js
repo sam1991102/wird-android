@@ -3,45 +3,53 @@
 /* ===== المصحف المدني: نفس صفحات مصحف المدينة سطرًا بسطر (خطوط مجمع الملك فهد QCF) ===== */
 const IDX=window.__MUSHAF_IDX||[];if(!IDX.length)return;
 const AR=__ar;
-const API=window.__mushafPageUrl;
-const FONT=n=>"https://static.qurancdn.com/fonts/quran/hafs/v2/woff2/p"+n+".woff2";
+const FONT=window.__wMushafFiles.font;
 const CACHE={},FONTS={},PENDING={};
 const meta=window.__loadMushafMeta;
 function data(n){
+ touch(n);
  if(CACHE[n])return Promise.resolve(CACHE[n]);
- return PENDING[n]||(PENDING[n]=fetchPage(n).finally(()=>{delete PENDING[n]}));
-}
-async function readPage(response,n){
- if(!response?.ok)throw Error("Page unavailable");
- const page=await response.json();
- if(!Array.isArray(page?.verses)||!page.verses.length||!page.verses.every(v=>v.verse_key&&Array.isArray(v.words))||
-    !page.verses.some(v=>v.words.some(w=>(w.page_number==null||+w.page_number===n)&&w.code_v2)))throw Error("Invalid QCF page");
- return page;
+ return PENDING[n]||(PENDING[n]=fetchPage(n).then(page=>CACHE[n]=page).finally(()=>{delete PENDING[n];touch(n)}));
 }
 async function fetchPage(n){
- if(window.__WIRD_NATIVE)try{return CACHE[n]=await readPage(await fetch("/qdata/p/"+n+".json"),n)}catch(_){}
- const url=API(n);
- let cache;
- try{
-  cache=await caches.open("wird-mushaf-v1");
-  const hit=await cache.match(url);
-  if(hit)return CACHE[n]=await readPage(hit,n);
- }catch(_){/* Retry a damaged entry from the original source. */}
- const response=await fetch(url),copy=cache&&response.clone();
- const page=await readPage(response,n);
- if(copy)cache.put(url,copy).catch(()=>{});
- return CACHE[n]=page;
+ const files=window.__wMushafFiles;
+ if(window.__WIRD_NATIVE)try{return await files.readPage(await fetch("/qdata/p/"+n+".json"),n)}catch(_){}
+ return files.page(n);
+}
+// Keep rendered pages and the Basmala font pinned. Disk copies are independent.
+const recent=new Map(),faces=new Map();
+function touch(n){
+ recent.delete(n);recent.set(n,true);
+ if(recent.size<=12)return;
+ const pinned=new Set([1,cur,n,navigation.target]);
+ document.querySelectorAll(".mp-page[data-p],.qw-sheet[data-p]").forEach(p=>pinned.add(+p.dataset.p));
+ for(const k of recent.keys()){
+  if(recent.size<=12)break;
+  if(pinned.has(k)||PENDING[k]||(FONTS[k]&&!faces.has(k)))continue;
+  if(faces.has(k))document.fonts.delete(faces.get(k));
+  faces.delete(k);recent.delete(k);delete CACHE[k];delete FONTS[k];
+ }
 }
 function font(n){
+ touch(n);
  if(FONTS[n])return FONTS[n];
  FONTS[n]=(async()=>{
   const url=FONT(n);
   let source=(window.__WIRD_NATIVE?"url(/qdata/f/p"+n+".woff2) format(\"woff2\"),":"")+"url("+url+")";
   if(!window.__WIRD_NATIVE)try{
-   const cache=await caches.open("wird-mushaf-v1"),cached=await cache.match(url);
+   const cache=await window.__wMushafFiles.open(),cached=await cache.match(url);
    if(cached)source=await cached.arrayBuffer();
   }catch(e){}
-  const face=await new FontFace("qcf"+n,source,{display:"block"}).load();
+  const load=src=>new FontFace("qcf"+n,src,{display:"block"}).load();
+  let face;
+  try{face=await load(source)}
+  catch(error){
+   if(typeof source==="string")throw error;
+   const cache=await window.__wMushafFiles.open();
+   await cache.delete(url);
+   face=await load("url("+url+")");
+  }
+  faces.set(n,face);touch(n);
   document.fonts.add(face);return face;
  })().catch(e=>{delete FONTS[n];throw e});
  return FONTS[n]
@@ -373,6 +381,7 @@ async function go(n,dir){
   book.replaceChildren(el,old);
   Promise.allSettled(old.getAnimations().map(animation=>animation.finished)).then(()=>old.remove());
  }else book.replaceChildren(el);
+ if(pl.paused)stopPlay();
  cur=n;
  syncSpread();
  book.parentElement.scrollTo(0,0);
@@ -382,16 +391,74 @@ async function go(n,dir){
  for(const k of [n+1,n-1])if(k>=1&&k<=604){data(k).catch(()=>{});font(k).catch(()=>{})}
  return true;
 }
-let pl={on:false,list:[],i:0};const AU=id=>window.__qariUrl?__qariUrl(id):"https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+id+".mp3";
+const pl={on:false,paused:false,list:[],i:0,c:1};const AU=id=>window.__qariUrl?__qariUrl(id):"https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+id+".mp3";
 function setBtn(on){const b=ov&&ov.querySelector(".r-play");if(!b)return;b.classList.toggle("on",on);b.setAttribute("aria-label",on?"إيقاف التلاوة":"استماع")}
 function unmark(){ov&&ov.querySelectorAll(".ayah-play").forEach(e=>e.classList.remove("ayah-play"))}
 function mark(v){unmark();const[s,a]=v.verse_key.split(":");const ws=ov.querySelectorAll('.mp-w[data-s="'+s+'"][data-a="'+a+'"]');ws.forEach(e=>e.classList.add("ayah-play"));if(ws[0]&&ws[0].scrollIntoView)ws[0].scrollIntoView({block:"nearest",behavior:__wScrollBehavior()})}
-function ensureAudio(){if(audio)return;audio=new (window.__BgAudio||Audio)();audio.preload="auto";audio.onended=()=>{if(!pl.on)return;const RP=+(localStorage.getItem("wird-mp-rep")||1);pl.c=(pl.c||1)+1;if(RP>1&&pl.c<=RP){audio.currentTime=0;audio.play().catch(()=>stopPlay());repLbl();return}pl.c=1;pl.i++;playI();repLbl()};audio.onerror=()=>{if(!pl.on)return;stopPlay();typeof toast==="function"&&toast("تعذّر تشغيل التلاوة، تأكد من الاتصال بالإنترنت")}}
-let pre;function playI(){if(!pl.on)return;const v=pl.list[pl.i];if(!v){if(cur<604)go(cur+1,1);else stopPlay();return}ensureAudio();audio.src=AU(v.id);audio.play().then(()=>setBtn(true)).catch(()=>{stopPlay()});mark(v);const nx=pl.list[pl.i+1];if(nx){pre=pre||new Audio();pre.preload="auto";pre.src=AU(nx.id)}}
-function startPage(){const c=CACHE[cur];if(!c||!c.verses){return}pl.list=c.verses;pl.i=0;playI()}
+let playback=0,pre;
+function audioError(){
+ if(!pl.on)return;
+ stopPlay();
+ if(typeof toast==="function")toast("تعذّر تشغيل التلاوة، تأكد من الاتصال بالإنترنت");
+}
+function ensureAudio(){
+ if(audio)return;
+ audio=new (window.__BgAudio||Audio)();
+ audio.preload="auto";
+ audio.addEventListener("superseded",stopPlay);
+ audio.onended=()=>{
+  if(!pl.on||navigation.target!==cur)return;
+  const repeat=+(localStorage.getItem("wird-mp-rep")||1);
+  if(pl.c<repeat){pl.c++;audio.currentTime=0;playI(true)}
+  else{pl.c=1;pl.i++;playI()}
+  repLbl();
+ };
+ audio.onerror=audioError;
+}
+function clearPreload(){
+ if(!pre)return;
+ pre.removeAttribute("src");pre.load();pre=null;
+}
+function playI(resume=false){
+ if(!pl.on)return;
+ const v=pl.list[pl.i];
+ if(!v){if(cur<604)go(cur+1,1);else stopPlay();return}
+ ensureAudio();
+ window.__wAudioFocus.claim(audio,stopPlay);
+ const token=++playback;
+ if(!resume)audio.src=AU(v.id);
+ audio.play().then(()=>{
+  if(token===playback&&pl.on)setBtn(true);
+ }).catch(()=>{if(token===playback)audioError()});
+ mark(v);
+ const next=pl.list[pl.i+1];
+ if(window.__BgAudio||!next||navigator.connection?.saveData){clearPreload();return}
+ if(!resume){
+  pre=pre||new Audio();pre.preload="auto";pre.src=AU(next.id);
+ }
+}
+function startPage(){
+ if(!CACHE[cur])return;
+ pl.paused=false;pl.list=CACHE[cur].verses;pl.i=0;pl.c=1;
+ playI();
+}
 function repLbl(){const b=ov&&ov.querySelector(".mp-rep");if(!b)return;const v=+(localStorage.getItem("wird-mp-rep")||1);b.classList.toggle("on",v>1);b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg><span>'+(v>1?(pl.on&&pl.c>1?AR(pl.c)+"/":"")+AR(v):"")+'</span>';b.setAttribute("aria-label",v>1?"تكرار الآية "+v+" مرات":"تكرار الآية: متوقف")}
-function stopPlay(){pl.on=false;pl.c=1;repLbl&&repLbl();if(audio)audio.pause();setBtn(false);unmark()}
-function play(){if(pl.on){stopPlay();return}pl.on=true;setBtn(true);startPage()}
+function stopPlay(){
+ playback++;pl.on=false;pl.c=1;pl.list=[];pl.paused=false;
+ window.__wAudioFocus.release(audio);
+ if(audio){audio.pause();audio.removeAttribute("src");audio.load()}
+ clearPreload();repLbl();setBtn(false);unmark();
+}
+function play(){
+ if(pl.on){
+  playback++;pl.on=false;pl.paused=true;
+  audio.pause();clearPreload();setBtn(false);unmark();return;
+ }
+ if(!cur||navigation.target!==cur)return;
+ pl.on=true;setBtn(true);
+ if(pl.paused&&pl.list===CACHE[cur]?.verses&&audio.src===AU(pl.list[pl.i]?.id)){pl.paused=false;playI(true)}
+ else startPage();
+}
 window.__mpReplay=()=>{if(pl.on)playI()};
 /* side: فتح سورة من «سور اليوم» أو كروت السور: بتقرا من غير ما يتغيّر مكان «أكمل القراءة» ولا تتحسب في الختمة */
 const wideScreen=matchMedia("(min-width:1100px)");

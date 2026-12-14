@@ -2,6 +2,11 @@
 
 (function(){
  const ar=__ar;let snd,request=0;
+ function stopPreview(){
+  if(!snd)return;
+  window.__wAudioFocus.release(snd);
+  snd.pause();snd.removeAttribute("src");snd.load();snd=null;
+ }
  const nm=s=>{try{const x=window.__MUSHAF_IDX&&__MUSHAF_IDX[s-1];return x?String(x[0]||x.n||"").replace(/^سُ?و?رَ?ةُ?\s*/,"").replace(/^سورة\s*/,""):""}catch(e){return""}};
  document.addEventListener("click",e=>{
   const w=e.target.closest(".mp .mp-w");if(!w||!+w.dataset.s||!+w.dataset.a)return;
@@ -12,10 +17,21 @@
   const isEnd=w.classList.contains("mp-e");const pg=w.closest(".mp-page")||document;const same=[...pg.querySelectorAll('.mp-w[data-s="'+s+'"][data-a="'+a+'"]:not(.mp-e)')];const pos=expand||isEnd?0:same.indexOf(w)+1;
   document.querySelectorAll(".mp-w.wd-on").forEach(x=>x.classList.remove("wd-on"));same.forEach(x=>x.classList.add("wd-on"));
   let sh=document.querySelector(".wd-sheet");if(!sh){sh=document.createElement("div");sh.className="wd-sheet";sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");document.body.appendChild(sh);
-   sh.addEventListener("click",ev=>{if(ev.target===sh||ev.target.closest("[data-x]")){sh.hidden=true;document.querySelectorAll(".mp-w.wd-on").forEach(x=>x.classList.remove("wd-on"));snd&&snd.pause();return}
+   sh.addEventListener("click",ev=>{if(ev.target===sh||ev.target.closest("[data-x]")){sh.hidden=true;document.querySelectorAll(".mp-w.wd-on").forEach(x=>x.classList.remove("wd-on"));stopPreview();return}
     const b=ev.target.closest("[data-wd]");if(!b)return;const k=b.dataset.wd;
-    if(k==="w"||k==="a"){snd=snd||new Audio();snd.src=b.dataset.u;snd.play().catch(()=>typeof toast==="function"&&toast("تعذّر التشغيل"))}
+    if(k==="w"||k==="a"){
+     stopPreview();
+     const player=snd=new Audio();
+     window.__wAudioFocus.claim(player,stopPreview);
+     player.src=b.dataset.u;
+     player.onended=()=>{if(snd===player)stopPreview()};
+     player.play().catch(()=>{
+      if(snd!==player)return;
+      stopPreview();if(typeof toast==="function")toast("تعذّر التشغيل");
+     });
+    }
     else if(k==="c"){const t=sh.dataset.copy;navigator.clipboard&&navigator.clipboard.writeText(t);typeof toast==="function"&&toast("تم النسخ")}})}
+  stopPreview();
   const current=++request;sh.dataset.s=String(s);sh.dataset.a=String(a);
   sh.hidden=false;sh.innerHTML='<div class="wd-card"><button type="button" class="wd-x" data-x aria-label="إغلاق">×</button><div class="wd-load">جارٍ التحميل…</div></div>';
   try{const[vr,tf]=await (window.__qLocal?__qLocal(s,a):Promise.reject()).catch(()=>Promise.all([fetch("https://api.quran.com/api/v4/verses/by_key/"+s+":"+a+"?words=true&word_fields=text_uthmani&fields=text_uthmani").then(r=>r.json()),fetch("https://api.quran.com/api/v4/tafsirs/16/by_ayah/"+s+":"+a).then(r=>r.json())]));

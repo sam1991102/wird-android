@@ -1,4 +1,4 @@
-const CACHE="wird-v380",KEEP=["wird-mushaf-v1","wird-push-seen-v1"];
+const CACHE="wird-shell-REVISION",KEEP=["wird-mushaf-v1","wird-push-seen-v1"];
 const ASSETS=["/", "/styles.css", "/app.js", "/data.js", "/ui.js", "/ui2.js", "/ui3.js"];
 const OPTIONAL=[
  "/logo-word.png?v=4",
@@ -74,17 +74,57 @@ self.addEventListener("install",e=>e.waitUntil((async()=>{
  }));
  await self.skipWaiting();
 })()));
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>/^wird-v\d+$/.test(k)&&k!==CACHE&&!KEEP.includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-const put=(req,res)=>{if(res&&res.ok&&res.type!=="opaque"){const cl=res.clone();caches.open(CACHE).then(c=>c.put(req,cl))}return res};
-self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
- if(u.hostname==="static.qurancdn.com"){e.respondWith(caches.open("wird-mushaf-v1").then(c=>c.match(r).then(m=>m||fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res}))));return}
- if(u.hostname==="api.quran.com"||(u.hostname==="cdn.jsdelivr.net"&&u.pathname.includes("hadith-api"))){e.respondWith(caches.open("wird-mushaf-v1").then(c=>fetch(r).then(res=>{if(res.ok)c.put(r,res.clone());return res}).catch(()=>c.match(r).then(m=>m||Response.error()))));return}
- if(u.origin!==location.origin)return;
- /* الصفحات التعريفية (التنزيل وعن وِرد والخصوصية والمقالات والإنجليزي) من الشبكة على طول؛ باقي الروابط هي التطبيق */
- if(r.mode==="navigate"&&/^\/(download|privacy|about|contact|en(\/|$)|%D9%85%D9%82%D8%A7%D9%84%D8%A7%D8%AA|%D9%85%D8%A7-)/i.test(u.pathname))return;
- if(r.mode==="navigate"){e.respondWith(new Promise(resolve=>{let done=false;const fb=()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match("/"));const t=setTimeout(()=>fb().then(m=>{if(m&&!done){done=true;resolve(m)}}),2500);fetch(r).then(res=>{put(r,res.clone());if(!done){done=true;clearTimeout(t);resolve(res)}}).catch(()=>fb().then(m=>{if(!done){done=true;clearTimeout(t);resolve(m||Response.error())}}))}));return}
- if(STATIC.test(u.pathname)){e.respondWith(caches.match(r).then(m=>{const net=fetch(r).then(res=>put(r,res)).catch(()=>m);if(m){e.waitUntil(net);return m}return net}));return}
- e.respondWith(fetch(r).then(res=>put(r,res)).catch(()=>caches.match(r)));
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>/^wird-(?:v\d+|shell-[a-f0-9]{16})$/.test(k)&&k!==CACHE&&!KEEP.includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+// A response and its cache write share one fetch and one event lifetime.
+function serve(event,name,cacheFirst){
+ const r=event.request;
+ const store=caches.open(name).catch(()=>null);
+ const hit=store.then(c=>c?.match(r)).catch(()=>null);
+ const task=(async()=>{
+  const cached=cacheFirst?await hit:null;
+  if(cached)return {response:cached};
+  try{
+   const response=await fetch(r);
+   if(response.status>=500)return {response:await hit||response};
+   if(response.status!==200||response.redirected||/no-store|private/i.test(response.headers.get("cache-control")||""))return {response};
+   const copy=response.clone();
+   const write=store.then(c=>c?.put(r,copy)).catch(()=>{});
+   return {response,write};
+  }catch(_){return {response:await hit||Response.error()}}
+ })();
+ event.waitUntil(task.then(result=>result.write));
+ event.respondWith(task.then(result=>result.response));
+}
+async function navigate(r){
+ let timer;
+ const fallback=caches.open(CACHE).then(c=>c.match("/")).catch(()=>null);
+ const network=fetch(r).catch(()=>null);
+ try{
+  const response=await Promise.race([network,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),2500)})]);
+  if(response&&response.status<500)return response;
+  return await fallback||await network||Response.error();
+ }finally{clearTimeout(timer)}
+}
+self.addEventListener("fetch",e=>{
+ const r=e.request,u=new URL(r.url);
+ if(r.method!=="GET"||r.headers.has("authorization")||r.headers.has("range")||r.cache==="no-store")return;
+ if(u.origin!==location.origin){
+  if(u.protocol!=="https:")return;
+  // The reader validates page JSON before persisting it.
+  if(u.hostname==="api.quran.com"&&u.pathname.includes("/verses/by_page/"))return;
+  if(u.hostname==="static.qurancdn.com"){
+   if(r.cache!=="reload")serve(e,"wird-mushaf-v1",true);
+  }else if(u.hostname==="api.quran.com"||(u.hostname==="cdn.jsdelivr.net"&&u.pathname.includes("hadith-api")))serve(e,"wird-mushaf-v1",false);
+  return;
+ }
+ if(/^\/(?:api(?:\/|$)|__|admin(?:[/.]|$))/i.test(u.pathname))return;
+ if(r.mode==="navigate"){
+  if(/^\/(download|privacy|about|contact|en(\/|$)|%D9%85%D9%82%D8%A7%D9%84%D8%A7%D8%AA|%D9%85%D8%A7-)/i.test(u.pathname))return;
+  e.respondWith(navigate(r));return;
+ }
+ if(!STATIC.test(u.pathname))return;
+ if([...u.searchParams.keys()].some(key=>key!=="v"))return;
+ serve(e,CACHE,r.cache!=="reload"&&(u.searchParams.has("v")||/\.(woff2|png|webp|jpg|svg)$/i.test(u.pathname)));
 });
 
 // Serialize push display and keep short-lived receipts after dismissal.

@@ -3,10 +3,42 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {existsSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
 const {chromium}=createRequire(import.meta.url)('playwright-core');
 const root=resolve(process.env.READER_BUILD||'www');
-const browser=await chromium.launch({executablePath:process.env.PW_CHROME,args:['--no-sandbox']});
 const origin='https://wird-azkar.pages.dev';
+// Use packaged files as the only network source and an isolated Cache API.
+async function verifyOffline(){
+ const window={},data=new Map(),key=path=>new URL(path,origin).href;
+ const cache={
+  keys:async()=>Array.from(data.keys(),url=>({url})),
+  match:async path=>data.get(key(path))?.clone(),
+  put:async(path,res)=>data.set(key(path),res)
+ };
+ let online=true,count=0;
+ async function fetch(url){
+  assert.ok(online,'Unexpected network access while offline');
+  count++;
+  const page=url.match(/by_page\/(\d+)/),font=url.match(/\/p(\d+)\.woff2/);
+  const path=page?'qdata/p/'+page[1]+'.json':font?'qdata/f/p'+font[1]+'.woff2':url.slice(1);
+  return new Response(readFileSync(resolve(root,path)));
+ }
+ const src=readFileSync(new URL('../web/ui/00d-qlocal.js',import.meta.url),'utf8');
+ runInNewContext(src,{window,caches:{open:async()=>cache},fetch,location:{origin},URL});
+ const files=window.__wMushafFiles;
+ await files.download(new AbortController().signal,()=>{});
+ assert.equal(data.size,1323);
+ online=false;
+ for(let n=1;n<=604;n++)assert.ok((await files.page(n)).verses.length);
+ for(let n=1;n<=114;n++)assert.ok((await window.__mushafText(n)).length);
+ data.delete(key(files.font(86)));
+ online=true;
+ await files.download(new AbortController().signal,()=>{});
+ assert.equal(count,1324);
+ console.log('Offline pages, surahs and single-file recovery passed');
+}
+await verifyOffline();
+const browser=await chromium.launch({executablePath:process.env.PW_CHROME,args:['--no-sandbox']});
 const issues=[];
 async function run(native){
  const mode=native?'Android WebView simulation':'web';
@@ -29,6 +61,17 @@ async function run(native){
  await page.addInitScript(native=>{
   if(native)window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}};
   for(const key of ['setup-done','onboarded','ww-off'])localStorage['wird-'+key]='1';
+  // No audio leaves the test browser. Track the media element and its cursor.
+  window.tracks=[];
+  window.Audio=class extends EventTarget{
+   constructor(){super();this.currentTime=0;this.paused=true;this.starts=0;tracks.push(this)}
+   set src(value){this.url=value;this.currentTime=0}
+   get src(){return this.url}
+   play(){this.starts++;this.paused=false;return Promise.resolve()}
+   pause(){this.paused=true}
+   removeAttribute(){this.src=""}
+   load(){}
+  };
   window.seen=[];addEventListener('wird-mp-page',e=>seen.push(e.detail));
  },native);
  await page.goto(origin);await page.waitForFunction(()=>!!window.__openPage);
@@ -41,6 +84,15 @@ async function run(native){
  });
  const check=(ok,desc,s)=>{if(!ok)issues.push(mode+' '+desc+' '+JSON.stringify(s))};
  const click=m=>page.evaluate(m=>document.querySelector('.mp [data-m="'+m+'"]').click(),m);
+ await open(3);
+ await click('play');
+ await page.evaluate(()=>{window.track=tracks.find(t=>!t.paused&&t.onended);track.currentTime=8});
+ await click('play');await click('play');
+ check(await page.evaluate(()=>track.currentTime===8&&track.starts===2&&!track.paused),'resume cursor',await state());
+ await page.evaluate(()=>track.onended());
+ check(await page.evaluate(()=>track.starts===3&&track.currentTime===0),'advance recitation',await state());
+ await click('close');
+ check(await page.evaluate(()=>track.paused&&!track.src),'release on close',await state());
  await open(3);
  const start=await state();
  for(let i=0;i<7;i++)await click('zin');
@@ -112,6 +164,10 @@ async function run(native){
   await page.setViewportSize({width:844,height:390});
   await open(3);await verify(3);
  }
+ for(let n=10;n<=25;n++)await open(n);
+ await open(1);await verify(1);
+ const resident=await page.evaluate(()=>[...document.fonts].filter(f=>f.family.startsWith('qcf')).length);
+ check(resident<=12,'font retention',{resident});
  console.log(mode,issues.filter(x=>x.startsWith(mode)));
  await page.close();
 }
