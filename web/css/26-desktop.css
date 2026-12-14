@@ -1,9 +1,15 @@
-/* الكمبيوتر (≥1100px): نفس التطبيق، بس الرئيسية عمودين — السما واليوم ثابتين على جنب، والأذكار والأدوات على الجنب التاني */
+/* ===== الرئيسية =====
+   الويب (متصفح): موبايل ≤760 ← عمود واحد بترتيب التطبيق | تابلت 761–1099 ← عمود واحد بتصميم الويب | كمبيوتر ≥1100 ← عمودين.
+   التطبيق (متثبت أو أندرويد): موبايل، وعلى الشاشة العريضة (≥1100) عمود جانبي ثابت للسما والمواقيت. */
 @media (min-width:1100px){
-  html[data-view="home"] main{padding-top:var(--s16);display:grid;grid-auto-rows:min-content;align-content:start;grid-template-columns:minmax(0,500px) minmax(0,1fr);column-gap:var(--s24);max-width:1240px;margin-inline:auto;padding-inline:var(--s24);align-items:start}
-  html[data-view="home"] main>*{grid-column:2;width:auto;max-width:none;margin-inline:0}
-  html[data-view="home"] main>#skyCard{grid-column:1;grid-row:1 / span 30;position:sticky;top:calc(var(--tb-h,100px) + var(--s16));margin-top:var(--s16)}
-  html[data-view="home"] main>.container:not(#skyCard){min-width:0}
+  html[data-view="home"]:is(.is-app,.native-app) main{padding-top:var(--s16);display:grid;grid-auto-rows:min-content;align-content:start;grid-template-columns:minmax(0,500px) minmax(0,1fr);column-gap:var(--s24);max-width:1240px;margin-inline:auto;padding-inline:var(--s24);align-items:start}
+  html[data-view="home"]:is(.is-app,.native-app) main>*{grid-column:2;width:auto;max-width:none;margin-inline:0}
+  html[data-view="home"]:is(.is-app,.native-app) main>.container{min-width:0}
+  html[data-view="home"]:is(.is-app,.native-app) main>#homeAside{grid-column:1;grid-row:1 / span 30;display:grid;gap:var(--s16);margin-top:var(--s16);align-content:start;align-self:stretch}
+  html[data-view="home"]:is(.is-app,.native-app) #homeAside>#skyCard{width:auto;max-width:none;margin:0}
+  html[data-view="home"]:is(.is-app,.native-app) #homeAside>#homePrayers{display:block;width:auto;max-width:none;margin:0;position:sticky;top:calc(var(--s16)*5);align-self:start}
+  html[data-view="home"]:is(.is-app,.native-app) main>#ratbCard{margin-top:var(--s16)}
+  html:not([data-view="home"]) #homeAside{display:none}
 }
 /* باقي الشاشات على الكمبيوتر: عرض مريح للقراية في النص */
 @media (min-width:1100px){
@@ -19,12 +25,7 @@
 .ww-c:hover{border-color:var(--primary)}
 .ww-x{position:absolute;inset-inline-end:var(--s8);top:var(--s8)}
 @media (max-width:640px){.ww-p{display:none}.ww-cats{display:none}.ww{padding:var(--s16)}.ww-h{padding-inline-end:var(--s40)}}
-@media (min-width:1100px){
-  .ww{grid-template-columns:1.2fr 1fr;align-items:center;padding:var(--s32)}
-  html[data-view="home"] main>#webWelcome{grid-column:1 / -1;grid-row:1;width:auto;max-width:none;margin:0 0 var(--s8)}
-  html[data-view="home"] main>#skyCard{grid-row:2 / span 30}
-  html[data-view="home"] main>#ratbCard{margin-top:var(--s16)}
-}
+@media (min-width:1100px){.ww{grid-template-columns:1.2fr 1fr;align-items:center;padding:var(--s32)}}
 /* مواقيت اليوم في الرئيسية على الكمبيوتر */
 .hpr{background:var(--card);border:1px solid var(--line);border-radius:var(--rd-l);padding:var(--s16) var(--s20)}
 .hpr-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s8)}.hpr-h h2{font-size:var(--t-lg);margin:0}.hpr-h a{color:var(--primary);font-weight:700;text-decoration:none;font-size:var(--t-sm)}
@@ -32,14 +33,6 @@
 .hpr-l li{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s10) var(--s6);border-radius:var(--rd-m);background:var(--paper)}
 .hpr-l li span{color:var(--muted);font-size:var(--t-sm)}.hpr-l li b{font-size:var(--t-md)}
 .hpr-l li.past{opacity:1}.hpr-l li.past b,.hpr-l li.past span{color:var(--muted)}.hpr-l li.next{background:var(--primary);color:var(--on-primary);opacity:1}.hpr-l li.next span{color:inherit}
-@media (min-width:1100px){
-  html[data-view="home"] main>#homeAside{grid-column:1;grid-row:2 / span 30;display:grid;gap:var(--s16);margin-top:var(--s16)}
-  #homeAside>#skyCard{width:auto;max-width:none;margin:0}
-  html[data-view="home"] main>#homeAside{align-content:start;align-self:stretch}
-  #homeAside>#homePrayers{width:auto;max-width:none;margin:0;position:sticky;top:calc(var(--s16)*5);align-self:start}
-  html:not([data-view="home"]) #homeAside{display:none}
-}
-@media (max-width:1099px){#homePrayers{display:none}}
 /* الشاشات الفوقية (الهجري، ركن الأطفال، التعليم، القبلة، القارئ، العدّاد) على التابلت والكمبيوتر: بتسيب مكان الشريط الجانبي،
    فالتنقل يفضل ظاهر ومتاح والضغط عليه بيقفل الشاشة الفوقية ويروح للمكان المطلوب (ui/core/10-shell.js go) */
 @media (min-width:761px){.wp-page,.qx,.reader,#focus{inset-inline-start:118px!important;width:auto!important}}
@@ -82,36 +75,55 @@
 }
 
 /* Browser home only. Keep installed apps and all other views unchanged. */
-@media (display-mode: browser){
- html[data-view="home"]:not(.is-app):not(.native-app) main > #webWelcome{order:2}
- html[data-view="home"]:not(.is-app):not(.native-app) main :is(#skyCard,#homeAside){order:-10}
- html[data-view="home"]:not(.is-app):not(.native-app) main #skyCard{width:100%;max-width:none;margin-inline:0}
+/* ===== الرئيسية على الويب (متصفح فقط؛ التطبيق المتثبت وأندرويد ما بيتأثروش) =====
+   ترتيب الكروت: غيّر الأرقام هنا بس (رقم أقل = أعلى). الموبايل بنفس ترتيب التطبيق. */
+#homePrayers,#webDiscover,.wd-plan{display:none}
+@media (display-mode:browser){
+ html[data-view="home"]:not(.is-app):not(.native-app) main{
+  --o-sky:1;--o-season:2;--o-welcome:3;--o-ay:4;--o-quran:5;--o-ratb:6;--o-daily:7;--o-discover:8;--o-prayers:0;
+  & > #skyCard{order:var(--o-sky);width:100%;max-width:none;margin-inline:0}
+  & > #season{order:var(--o-season)}
+  & > #webWelcome{order:var(--o-welcome)}
+  & > :is(#surahDay,#ayCard){order:var(--o-ay)}
+  & > #quranCard{order:var(--o-quran)}
+  & > #ratbCard{order:var(--o-ratb)}
+  & > #dailyCardSection{order:var(--o-daily)}
+  & > #webDiscover{order:var(--o-discover)}
+  & > #homePrayers{order:var(--o-prayers)}
+ }
 }
-@media (display-mode: browser) and (min-width:1100px){
- html[data-view="home"]:not(.is-app):not(.native-app) main{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s20)}
- html[data-view="home"]:not(.is-app):not(.native-app) main > *{grid-column:auto;margin-block:0}
- html[data-view="home"]:not(.is-app):not(.native-app) main > #homeAside{display:contents}
- html[data-view="home"]:not(.is-app):not(.native-app) main #skyCard{grid-column:1/-1;grid-row:1;order:-10;position:relative;top:auto;margin:0}
- html[data-view="home"]:not(.is-app):not(.native-app) main > #webWelcome{grid-column:1/-1;grid-row:auto;margin:0;order:-4}
- html[data-view="home"]:not(.is-app):not(.native-app) main #homePrayers{order:-5;position:static;grid-column:1/-1}
- html[data-view="home"]:not(.is-app):not(.native-app) main > #ratbCard{order:2;margin:0}
-
- html[data-view="home"]:not(.is-app):not(.native-app) #homePrayers .hpr-l{grid-template-columns:repeat(6,minmax(0,1fr))}
- html[data-view="home"]:not(.is-app):not(.native-app) #homePrayers .hpr-l li{flex-direction:row;justify-content:center;gap:var(--s10);flex-wrap:wrap}
- html[data-view="home"]:not(.is-app):not(.native-app) main > :is(#dailyCardSection,#ayCard,#quranCard,#ratbCard){margin-block:0!important;min-width:0}
- html[data-view="home"]:not(.is-app):not(.native-app) main > #dailyCardSection{order:3!important}
- html[data-view="home"]:not(.is-app):not(.native-app) main > #ayCard{order:2!important}
- html[data-view="home"]:not(.is-app):not(.native-app) main > #webWelcome{padding:var(--s16) var(--s48)}
- html[data-view="home"]:not(.is-app):not(.native-app) main > #webWelcome .ww-p{margin-top:var(--s4);font-size:var(--t-md)}
- html[data-view="home"]:not(.is-app):not(.native-app) main > #webWelcome .ww-act{margin-top:var(--s8)}
+@media (display-mode:browser) and (max-width:760px){
+ html[data-view="home"]:not(.is-app):not(.native-app) main #skyCard{width:calc(100% - var(--s14) * 2);margin-inline:auto;margin-bottom:var(--s12)}
 }
-@media (display-mode: browser) and (max-width:1099px){
- html[data-view="home"]:not(.is-app):not(.native-app) main #skyCard{
-  width:calc(100% - var(--s14) * 2);margin-inline:auto;margin-bottom:var(--s12)
+/* تابلت وكمبيوتر: شبكة بعمود واحد، وعمودين من 1100 */
+@media (display-mode:browser) and (min-width:761px){
+ html[data-view="home"]:not(.is-app):not(.native-app) main{
+  --o-sky:1;--o-prayers:2;--o-season:3;--o-welcome:4;--o-quran:5;--o-ratb:6;--o-discover:7;--o-ay:8;--o-daily:9;
+  display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:min-content;align-content:start;align-items:start;
+  gap:var(--s20);max-width:none;padding-inline:var(--s24);
+  & > *{grid-column:1/-1;min-width:0}
+  /* بالـid عشان تغلب قواعد الكروت القديمة (#season / #webWelcome / .container) من غير !important */
+  & > :is(#skyCard,#homePrayers,#season,#webWelcome,#surahDay,#ayCard,#quranCard,#ratbCard,#dailyCardSection,#webDiscover){grid-column:1/-1;width:auto;max-width:none;margin:0}
+  & > #webWelcome{padding:var(--s16) var(--s48)}
+  & > #webWelcome .ww-p{margin-top:var(--s4);font-size:var(--t-md)}
+  & > #webWelcome .ww-act{margin-top:var(--s8)}
+  & > #homePrayers{display:block}
+  & > #season{flex-wrap:nowrap}
+  & #season .season-txt{flex:1;min-width:0}
+  & #season .season-btn{flex:none}
+  & #homePrayers .hpr-l{grid-template-columns:repeat(3,minmax(0,1fr))}
+  & #homePrayers .hpr-l li{flex-direction:row;justify-content:center;gap:var(--s10);flex-wrap:wrap}
+ }
+}
+@media (display-mode:browser) and (min-width:1100px){
+ html[data-view="home"]:not(.is-app):not(.native-app) main{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  & > :is(#quranCard,#ratbCard,#ayCard,#dailyCardSection){grid-column:auto}
+  & #homePrayers .hpr-l{grid-template-columns:repeat(6,minmax(0,1fr))}
  }
 }
 /* One live card. Browser styles reuse the existing clock, scene and action buttons. */
-@media (display-mode:browser) and (min-width:1100px){
+@media (display-mode:browser) and (min-width:761px){
  html[data-view="home"]:not(.is-app):not(.native-app) main #skyCard.w-sky{
   --art-size:min(46vw,calc(var(--s48)*13));
   --side:clamp(var(--s24),5vw,calc(var(--s48)*2));
@@ -181,8 +193,7 @@
  }
 }
 
-#webDiscover,.wd-plan{display:none}
-@media (display-mode:browser) and (min-width:1100px){
+@media (display-mode:browser) and (min-width:761px){
  html[data-view="home"]:not(.is-app):not(.native-app) main{
   & > :is(#ratbCard,#quranCard,#dailyCardSection,#ayCard),& #homePrayers{
    background:var(--paper);border:1px solid var(--line);border-radius:var(--rd-l);align-self:stretch;
@@ -218,9 +229,7 @@
   & .wd-plan progress::-moz-progress-bar{background:var(--primary)}
   & #ratbCard .rt-k,& #quranCard h2,& #dailyCardTitle{font:700 var(--t-lg)/1.6 var(--font-body,sans-serif);color:var(--primary-ink)}
   & #ratbCard .rt-t{font-size:var(--t-2xl);margin:var(--s12) auto var(--s4)}
-  & > #quranCard{order:1}
-  & > #ratbCard{order:2}
-  & > #webDiscover{display:block;grid-column:1/-1;order:3;container-type:inline-size}
+  & > #webDiscover{display:block;container-type:inline-size}
   & #discoverTitle{font-size:var(--t-xl);display:flex;align-items:center;gap:var(--s12);margin:0 0 var(--s12)}
   & #discoverTitle::after{content:"";height:1px;flex:1;background:var(--line)}
   & .wd-grid{display:grid;gap:var(--s16);grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -236,7 +245,7 @@
   & .wd-icon svg{width:var(--s24);height:var(--s24)}
   & .wd-grid b{font-size:var(--t-lg)}
   & .wd-grid small{font-size:var(--t-md);color:var(--ink-2);max-width:78%}
-  & > #ayCard,& > #dailyCardSection{order:4!important;display:flex;flex-direction:column}
+  & > #ayCard,& > #dailyCardSection{display:flex;flex-direction:column}
   & #ayCard .ay-tabs{background:none;padding:0;border:0;display:flex;justify-content:start;gap:var(--s16);margin:0}
   & #ayCard .ay-tabs button{background:none;box-shadow:none;flex:none;padding:0 var(--s4);font-size:var(--t-base);border-radius:0}
   & #ayCard .ay-tabs button[aria-selected=true]{border-bottom:2px solid var(--primary);color:var(--primary-ink);font-weight:700}
@@ -249,7 +258,7 @@
   & #dailyCardSection .daily-source{margin:0}
   & :is(.dy-act,.card-actions){display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s8);border-top:1px solid var(--line);padding-top:var(--s12);margin:0}
   & :is(#dailyCardSection,#ayCard) .btn{font-size:var(--t-md);border-radius:var(--rd-m)}
-  & > :is(#surahDay,#season){order:5!important;align-self:stretch;width:auto;margin:0!important}
+  & > :is(#surahDay,#season){align-self:stretch}
  }
 }
 
