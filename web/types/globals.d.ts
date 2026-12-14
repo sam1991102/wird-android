@@ -25,8 +25,6 @@ declare var __iqama: any;
 declare var __khTile: any;
 declare var __khatma: any;
 declare var __khatmaEvents: any;
-declare var __kidsArt: any;
-declare var __kidsStories: any;
 declare var __lastCat: any;
 declare var __learnData: any;
 declare var __mpBlk: any;
@@ -37,7 +35,8 @@ declare var __mushafJuz: any;
 declare var __mushafLeaf: any;
 declare var __mvResolve: any;
 declare var __nearMethod: any;
-declare var __nextPrayer: any;
+declare var __wLibCards: { add(card: { key: string; order: number; title: string; sub: string | (() => string); icon: string; open: () => void; on?: () => void }): void };
+interface Window { __prayerClock?: { k: string; n: string; tomorrow: boolean; time: string; seconds: number; count: string; short: string } }
 declare var __noInt: any;
 declare var __openAdhanSettings: any;
 declare var __openAlarm: any;

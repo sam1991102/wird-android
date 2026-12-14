@@ -1,0 +1,174 @@
+// Run after app-bundle.mjs. Serve the same bundled QCF pages to both renderers.
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {existsSync,readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
+const {chromium}=createRequire(import.meta.url)('playwright-core');
+const root=resolve(process.env.READER_BUILD||'www');
+const origin='https://wird-azkar.pages.dev';
+// Use packaged files as the only network source and an isolated Cache API.
+async function verifyOffline(){
+ const window={},data=new Map(),key=path=>new URL(path,origin).href;
+ const cache={
+  keys:async()=>Array.from(data.keys(),url=>({url})),
+  match:async path=>data.get(key(path))?.clone(),
+  put:async(path,res)=>data.set(key(path),res)
+ };
+ let online=true,count=0;
+ async function fetch(url){
+  assert.ok(online,'Unexpected network access while offline');
+  count++;
+  const page=url.match(/by_page\/(\d+)/),font=url.match(/\/p(\d+)\.woff2/);
+  const path=page?'qdata/p/'+page[1]+'.json':font?'qdata/f/p'+font[1]+'.woff2':url.slice(1);
+  return new Response(readFileSync(resolve(root,path)));
+ }
+ const src=readFileSync(new URL('../web/ui/00d-qlocal.js',import.meta.url),'utf8');
+ runInNewContext(src,{window,caches:{open:async()=>cache},fetch,location:{origin},URL});
+ const files=window.__wMushafFiles;
+ await files.download(new AbortController().signal,()=>{});
+ assert.equal(data.size,1323);
+ online=false;
+ for(let n=1;n<=604;n++)assert.ok((await files.page(n)).verses.length);
+ for(let n=1;n<=114;n++)assert.ok((await window.__mushafText(n)).length);
+ data.delete(key(files.font(86)));
+ online=true;
+ await files.download(new AbortController().signal,()=>{});
+ assert.equal(count,1324);
+ console.log('Offline pages, surahs and single-file recovery passed');
+}
+await verifyOffline();
+const browser=await chromium.launch({executablePath:process.env.PW_CHROME,args:['--no-sandbox']});
+const issues=[];
+async function run(native){
+ const mode=native?'Android WebView simulation':'web';
+ const page=await browser.newPage({viewport:native?{width:390,height:844}:{width:1366,height:850},hasTouch:true,serviceWorkers:'block'});
+ page.setDefaultTimeout(10000);
+ page.on('pageerror',e=>issues.push(mode+' '+e.message));
+ let rejectPage=true;
+ let hold,slow=new Promise(r=>hold=r);
+ await page.route('**/*',async route=>{
+  const url=new URL(route.request().url());
+  const p=url.pathname.match(/\/(?:by_page|qdata\/p)\/(\d+)/),f=url.pathname.match(/\/p(\d+)\.woff2$/);
+  if(p?.[1]==='111'&&rejectPage)return route.fulfill({json:{verses:[]},headers:{'access-control-allow-origin':'*'}});
+  if(p?.[1]==='301')await slow;
+  if(url.pathname==='/__wird_reader_state')return route.fulfill({json:null});
+  const path=p?'qdata/p/'+p[1]+'.json':f?'qdata/f/p'+f[1]+'.woff2':url.origin===origin?url.pathname.slice(1)||'index.html':null;
+  const file=path&&resolve(root,path);
+  if(!file?.startsWith(root+'/')||!existsSync(file))return route.abort();
+  return route.fulfill({path:file,headers:{'access-control-allow-origin':'*'}});
+ });
+ await page.addInitScript(native=>{
+  if(native)window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}};
+  for(const key of ['setup-done','onboarded','ww-off'])localStorage['wird-'+key]='1';
+  // No audio leaves the test browser. Track the media element and its cursor.
+  window.tracks=[];
+  window.Audio=class extends EventTarget{
+   constructor(){super();this.currentTime=0;this.paused=true;this.starts=0;tracks.push(this)}
+   set src(value){this.url=value;this.currentTime=0}
+   get src(){return this.url}
+   play(){this.starts++;this.paused=false;return Promise.resolve()}
+   pause(){this.paused=true}
+   removeAttribute(){this.src=""}
+   load(){}
+  };
+  window.seen=[];addEventListener('wird-mp-page',e=>seen.push(e.detail));
+ },native);
+ await page.goto(origin);await page.waitForFunction(()=>!!window.__openPage);
+ const open=n=>page.evaluate(n=>window.__openPage(n),n);
+ const state=()=>page.evaluate(()=>{
+  const p=document.querySelector('.mp-page:not(.mp-out):not(.mp-companion)'),s=document.querySelector('.mp-stage');
+  return {n:Number(p?.dataset.p),saved:Number(localStorage['wird-mushaf-page']),seen:window.seen.slice(-4),
+   rows:p?.querySelectorAll('.mp-line').length,wrap:p?[...p.querySelectorAll('.mp-line')].filter(l=>new Set([...l.querySelectorAll('.mp-w')].map(w=>Math.round(w.getBoundingClientRect().top))).size>1).length:-1,
+   width:p?.getBoundingClientRect().width,scroll:s.scrollWidth-s.clientWidth,top:s.scrollTop,zoom:localStorage['wird-mp-zoom']};
+ });
+ const check=(ok,desc,s)=>{if(!ok)issues.push(mode+' '+desc+' '+JSON.stringify(s))};
+ const click=m=>page.evaluate(m=>document.querySelector('.mp [data-m="'+m+'"]').click(),m);
+ await open(3);
+ await click('play');
+ await page.evaluate(()=>{window.track=tracks.find(t=>!t.paused&&t.onended);track.currentTime=8});
+ await click('play');await click('play');
+ check(await page.evaluate(()=>track.currentTime===8&&track.starts===2&&!track.paused),'resume cursor',await state());
+ await page.evaluate(()=>track.onended());
+ check(await page.evaluate(()=>track.starts===3&&track.currentTime===0),'advance recitation',await state());
+ await click('close');
+ check(await page.evaluate(()=>track.paused&&!track.src),'release on close',await state());
+ await open(3);
+ const start=await state();
+ for(let i=0;i<7;i++)await click('zin');
+ let s=await state();
+ check(s.wrap===0&&s.rows===15&&Math.abs(s.width/start.width-2.4)<.02,'240% layout',s);
+ for(let i=0;i<7;i++)await click('zout');
+ await page.evaluate(()=>{__mpFlip(1);__mpFlip(1);__mpFlip(1)});
+ await page.waitForSelector('.mp-page[data-p="6"]:not(.mp-out)');
+ s=await state();check(s.n===6&&s.saved===6,'three turns',s);
+ await page.evaluate(()=>{window.pendingOpen=window.__openPage(301)});
+ await click('close');await open(80);hold();
+ await page.evaluate(()=>window.pendingOpen);
+ s=await state();check(s.n===80&&s.saved===80&&!s.seen.includes(301),'stale load',s);
+ check(!await open(111)&& (await state()).saved===80,'failed page changed progress',await state());
+ rejectPage=false;
+ check(await open(111),'retry',await state());
+ const verify=async n=>{
+  const data=JSON.parse(readFileSync(resolve(root,'qdata/p/'+n+'.json'),'utf8'));
+  const rows=Array(15).fill('');
+  for(const v of data.verses)for(const w of v.words){
+   if(w.page_number==null||+w.page_number===n)rows[w.line_number-1]+=w.code_v2;
+  }
+  const actual=await page.evaluate(async n=>{
+   await document.fonts.ready;
+   const p=document.querySelector('.mp-page[data-p="'+n+'"]'),box=p.querySelector('.mp-lines');
+   const font=[...document.fonts].some(f=>f.family==='qcf'+n&&f.status==='loaded')&&getComputedStyle(box).fontFamily==='qcf'+n;
+   const lines=[...box.children].map(l=>[...l.querySelectorAll('.mp-w')].map(w=>w.textContent).join('')).filter(Boolean);
+   const titles=[...box.querySelectorAll('.mp-sura span')].every(t=>t.scrollWidth<=t.clientWidth+1&&t.offsetHeight<=t.parentElement.clientHeight+1);
+   return {font,lines,titles};
+  },n);
+  const st=await state();
+  check(actual.font&&actual.titles&&st.wrap===0&&JSON.stringify(actual.lines)===JSON.stringify(rows.filter(Boolean)),'QCF '+n,{...st,font:actual.font,titles:actual.titles,lines:actual.lines.length});
+ };
+ for(const n of [1,2,3,30,177,582,600,604]){
+  await open(n);await verify(n);
+  for(let i=0;i<7;i++)await click('zin');
+  await verify(n);
+  for(let i=0;i<7;i++)await click('zout');
+ }
+ await open(1);
+ if(!native){
+  await click('spread');
+  await page.waitForSelector('.mp-companion[data-p="2"]');
+  await verify(2);
+  await click('zin');
+  check(!await page.locator('.mp-companion').count(),'single zoom',await state());
+  await click('zout');
+  await page.waitForSelector('.mp-companion[data-p="2"]');
+  await click('next');
+  await page.waitForSelector('.mp-companion[data-p="4"]');
+  await verify(3);await verify(4);
+ }else{
+  const gesture=(start,end)=>page.evaluate(({start,end})=>{
+   const target=document.querySelector('.mp-stage');
+   function send(type,xs){
+    const points=xs.map((clientX,identifier)=>new Touch({target,identifier,clientX,clientY:250}));
+    target.dispatchEvent(new TouchEvent(type,{touches:type==='touchend'?[]:points,changedTouches:points,bubbles:true,cancelable:true}));
+   }
+   send('touchstart',start);send('touchmove',end);send('touchend',end);
+  },{start,end});
+  await gesture([100,200],[50,250]);
+  await gesture([10],[155]);
+  s=await state();
+  check(s.zoom==='2'&&s.n===1&&s.scroll>0,'pinch and pan',s);
+  await gesture([50,250],[100,200]);
+  await gesture([10],[155]);
+  await page.waitForSelector('.mp-page[data-p="2"]:not(.mp-out)');
+  check((await state()).n===2,'one edge swipe',await state());
+  await page.setViewportSize({width:844,height:390});
+  await open(3);await verify(3);
+ }
+ for(let n=10;n<=25;n++)await open(n);
+ await open(1);await verify(1);
+ const resident=await page.evaluate(()=>[...document.fonts].filter(f=>f.family.startsWith('qcf')).length);
+ check(resident<=12,'font retention',{resident});
+ console.log(mode,issues.filter(x=>x.startsWith(mode)));
+ await page.close();
+}
+try{await run(true);await run(false);assert.deepEqual(issues,[])}finally{await browser.close()}

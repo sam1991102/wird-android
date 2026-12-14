@@ -48,6 +48,7 @@ public class MediaService extends MediaSessionService {
 
     @Nullable
     @Override
+    @OptIn(markerClass = UnstableApi.class)
     public MediaSession onGetSession(MediaSession.ControllerInfo controllerInfo) {
         // الخدمة لازم تكون exported عشان شاشة القفل والبلوتوث، لكن نسمح بس للنظام وللتطبيق نفسه
         if (controllerInfo.isTrusted() || getPackageName().equals(controllerInfo.getPackageName())) return session;

@@ -60,7 +60,7 @@
 .sb-ov.closing{opacity:0;transition:opacity .18s}
 .sb-glass.sb-sheet{display:flex;flex-direction:column;position:absolute;top:0;bottom:0;right:0;width:min(86vw,340px);gap:var(--s4);
  padding:calc(var(--s16) + env(safe-area-inset-top,0px)) var(--s12) calc(var(--s12) + env(safe-area-inset-bottom,0px));
- border-radius:var(--rd-xl) 0 0 var(--rd-xl);background:color-mix(in srgb,var(--deep) 90%,transparent);border:1px solid var(--sb-edge);border-inline-end:0;color:var(--on-dark);
+ border-radius:var(--rd-xl) 0 0 var(--rd-xl);background:var(--deep);border:1px solid var(--sb-edge);border-inline-end:0;color:var(--on-dark);
  -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);box-shadow:inset 0 1px 0 var(--sb-hi),var(--sh-3);overflow:hidden;animation:sb-in .22s var(--ease-out-ios,ease-out)}
 .sb-ov.closing .sb-sheet{transform:translateX(100%);transition:transform .18s ease-in}
 .sb-x{position:absolute;top:calc(var(--s12) + env(safe-area-inset-top,0px));left:var(--s12);width:var(--s32);height:var(--s32);border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:var(--sb-hi);color:var(--on-dark)}
@@ -74,8 +74,9 @@
 
 /* Keep the light glass green and temper the tint so gold stays legible. */
 html:not(.dark) .sb-glass{
- background:color-mix(in srgb,color-mix(in srgb,var(--deep) 68%,var(--ink)) 89%,transparent);
+ background:color-mix(in srgb,var(--deep) 68%,var(--ink));
 }
+html.ios .sb-glass{--sb-lime:var(--on-dark)}
 html:not(.dark) .sb-h{opacity:.85}
 html .sb-glass .sb-k{background:none;color:var(--sb-lime)}
 html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
@@ -87,21 +88,21 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
  -webkit-mask:var(--sb-art) center / contain no-repeat;
  mask:var(--sb-art) center / contain no-repeat;
 }
-.sb-i:is([data-n="adhan"],[data-n="names"]) .sb-symbol{width:36px;height:36px}
+.sb-k-original:is([data-sidebar-icon="adhan"],[data-sidebar-icon="names"]) .sb-symbol{width:36px;height:36px}
 .sb-k-original{filter:drop-shadow(0 0 .4px currentColor)}
-.sb-i[data-n="tasbih"]{--sb-art:url("/art/sidebar-tasbih.png?v=6")}
-.sb-i[data-n="prayer"]{--sb-art:url("/art/sidebar-prayer.png?v=6")}
-.sb-i[data-n="qibla"]{--sb-art:url("/art/sidebar-qibla.png?v=6")}
-.sb-i[data-n="hijri"]{--sb-art:url("/art/sidebar-hijri.png?v=6")}
-.sb-i[data-n="hajj"]{--sb-art:url("/art/sidebar-hajj.png?v=6")}
-.sb-i[data-n="names"]{--sb-art:url("/art/sidebar-names.png?v=6")}
-.sb-i[data-n="hadith"]{--sb-art:url("/art/sidebar-hadith.png?v=6")}
-.sb-i[data-n="adhan"]{--sb-art:url("/art/sidebar-adhan.png?v=6")}
-.sb-i[data-n="tools"]{--sb-art:url("/art/sidebar-tools.png?v=6")}
+.sb-k-original[data-sidebar-icon="tasbih"]{--sb-art:url("/art/sidebar-tasbih.png?v=6")}
+.sb-k-original[data-sidebar-icon="prayer"]{--sb-art:url("/art/sidebar-prayer.png?v=6")}
+.sb-k-original[data-sidebar-icon="qibla"]{--sb-art:url("/art/sidebar-qibla.png?v=6")}
+.sb-k-original[data-sidebar-icon="hijri"]{--sb-art:url("/art/sidebar-hijri.png?v=6")}
+.sb-k-original[data-sidebar-icon="hajj"]{--sb-art:url("/art/sidebar-hajj.png?v=6")}
+.sb-k-original[data-sidebar-icon="names"]{--sb-art:url("/art/sidebar-names.png?v=6")}
+.sb-k-original[data-sidebar-icon="hadith"]{--sb-art:url("/art/sidebar-hadith.png?v=6")}
+.sb-k-original[data-sidebar-icon="adhan"]{--sb-art:url("/art/sidebar-adhan.png?v=6")}
+.sb-k-original[data-sidebar-icon="tools"]{--sb-art:url("/art/sidebar-tools.png?v=6")}
 
-.sb-i[data-n="library"]{--sb-art:url("/art/sidebar-library.png")}
-.sb-i[data-n="mushaf"]{--sb-art:url("/art/sidebar-mushaf.png")}
-.sb-i[data-n="mushaf"] .sb-symbol{width:36px;height:36px;mask-mode:luminance}
+.sb-k-original[data-sidebar-icon="library"]{--sb-art:url("/art/sidebar-library.png")}
+.sb-k-original[data-sidebar-icon="mushaf"]{--sb-art:url("/art/sidebar-mushaf.png")}
+.sb-k-original[data-sidebar-icon="mushaf"] .sb-symbol{width:36px;height:36px;mask-mode:luminance}
 
 /* Distinguish tabs by hue while keeping their contrast consistent. */
 @media (max-width:899px){
@@ -148,5 +149,43 @@ html.ic-wird body .bottom-nav.nav5.nav5>.is-lit .ni>svg.w-tab-outline{
  html.ic-wird body .bottom-nav.nav5.nav5>[aria-current="page"] .ni{
   background:color-mix(in srgb,var(--bottom-tab-ink,var(--gold-ink)) 16%,transparent)!important;
   border-radius:var(--rd-xs)!important;
+ }
+}
+
+#lib2 .l2-si:has(.sb-k){background:none;color:var(--gold-ink)}
+#lib2 .l2-si .sb-k{background:none;color:inherit}
+#lib2 .l2-si .sb-k svg{width:24px;height:24px}
+
+/* الشريط المكتبي فقط، مع الاحتفاظ بمساحة الشريط في الصفحات الفرعية */
+@media (display-mode:browser) and (min-width:900px){
+ html.sb-on:not(.is-app):not(.native-app){
+  --sb-w:var(--s48);--sb-wf:calc(var(--s40)*5 + var(--s14));
+  & .sb-glass.sb-web{
+   inset:0 0 0 auto;width:calc(var(--sb-w) + var(--s32));border-radius:0;border:0;
+   background:linear-gradient(color-mix(in srgb,var(--deep) 69%,var(--shade)),color-mix(in srgb,var(--deep) 53%,var(--shade)));
+   box-shadow:none;padding:var(--s12);gap:var(--s8);
+   &.full{width:calc(var(--sb-wf) + var(--s32))}
+   & .sb-hd{background:none;color:inherit;border:0;text-align:start;min-height:var(--s48);padding:0;max-width:calc(100% - var(--s40));cursor:pointer}
+   & .sb-t{min-width:0}
+   & .sb-t small{color:var(--sb-lime);opacity:1}
+   & .sb-t b{font:inherit;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit}
+   & .sb-tog{background:none;box-shadow:none;color:var(--sb-lime);width:var(--s40);height:var(--s40);left:var(--s12);top:var(--s16)}
+   & .sb-tog svg{width:var(--s20);height:var(--s20)}
+   & .sb-list{min-height:0;gap:0;scrollbar-width:thin;scrollbar-color:var(--sb-edge) transparent}
+   & .sb-h{color:var(--sb-lime);opacity:1;font-size:var(--t-sm);margin:var(--s10) var(--s12) var(--s4)}
+   & .sb-i{min-height:var(--s40);padding:var(--s4) var(--s12);gap:var(--s12);flex:none;font-size:var(--t-base)}
+   & .sb-i.on{box-shadow:inset 0 0 0 1px var(--sb-lime)}
+   & .sb-search{box-shadow:inset 0 0 0 1px var(--sb-edge);font-size:var(--t-md)}
+   & .sb-ft{flex:none}
+   & .sb-symbol{width:var(--s28);height:var(--s28)}
+   &:not(.full){
+    & .sb-tog{position:static;flex:none}
+    & .sb-hd{display:none}
+    & .sb-i{padding:var(--s6) var(--s8)}
+    & .sb-list{width:100%;scrollbar-width:none}
+    & .sb-h:not(:first-child){display:block;border-top:1px solid var(--sb-edge);width:80%;height:0;overflow:hidden;flex:none;margin:var(--s8) 0}
+   }
+  }
+  & .sb-tip{right:calc(var(--sb-w) + var(--s40))!important}
  }
 }

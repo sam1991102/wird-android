@@ -34,30 +34,74 @@ public class WirdMediaPlugin extends Plugin {
     private final Handler main = new Handler(Looper.getMainLooper());
     private ListenableFuture<MediaController> future;
     private MediaController ctl;
-    private final List<Runnable> pending = new ArrayList<>();
+    private final List<Command> pending = new ArrayList<>();
+    private boolean destroyed;
+    private final Runnable timeout = () -> disconnect("Media connection timed out");
+
+    private static final class Command {
+        final PluginCall call;
+        final Runnable action;
+
+        Command(PluginCall call, Runnable action) {
+            this.call = call;
+            this.action = action;
+        }
+
+        void run() {
+            try { action.run(); }
+            catch (RuntimeException failure) { call.reject("Media command failed"); }
+        }
+    }
     private String owner = "";
     private boolean lastPlaying = false;
 
-    private void with(Runnable r) {
+    // Run only on the main looper. Every queued bridge call must settle once.
+    private void disconnect(String reason) {
+        main.removeCallbacks(timeout);
+        ListenableFuture<MediaController> prior = future;
+        future = null;
+        if (ctl != null) {
+            ctl.removeListener(listener);
+            ctl.release();
+            ctl = null;
+        } else if (prior != null) {
+            MediaController.releaseFuture(prior);
+        }
+        for (Command command : pending) command.call.reject(reason);
+        pending.clear();
+        owner = "";
+        lastPlaying = false;
+    }
+
+    private void with(PluginCall call, Runnable action) {
         main.post(() -> {
-            if (ctl != null) { r.run(); return; }
-            pending.add(r);
+            if (destroyed) { call.reject("Media controller closed"); return; }
+            Command command = new Command(call, action);
+            if (ctl != null && ctl.isConnected()) { command.run(); return; }
+            if (ctl != null) disconnect("Media disconnected");
+            pending.add(command);
             if (future != null) return;
-            SessionToken tok = new SessionToken(getContext(), new ComponentName(getContext(), MediaService.class));
-            future = new MediaController.Builder(getContext(), tok).buildAsync();
-            future.addListener(() -> {
-                try {
-                    ctl = future.get();
-                    ctl.addListener(listener);
-                    for (Runnable p : pending) p.run();
+            try {
+                SessionToken token = new SessionToken(getContext(), new ComponentName(getContext(), MediaService.class));
+                ListenableFuture<MediaController> attempt = new MediaController.Builder(getContext(), token).buildAsync();
+                future = attempt;
+                main.postDelayed(timeout, 20000);
+                attempt.addListener(() -> {
+                    if (attempt != future || destroyed) return;
+                    main.removeCallbacks(timeout);
+                    try {
+                        ctl = attempt.get();
+                        ctl.addListener(listener);
+                    } catch (Exception failure) {
+                        disconnect("Media connection failed");
+                        return;
+                    }
+                    for (Command queued : pending) queued.run();
                     pending.clear();
-                } catch (Exception e) {
-                    future = null;
-                    pending.clear();
-                    android.util.Log.e("WirdMedia", "controller connect failed", e);
-                    emit("error", "connect: " + e.getMessage());
-                }
-            }, ContextCompat.getMainExecutor(getContext()));
+                }, ContextCompat.getMainExecutor(getContext()));
+            } catch (RuntimeException failure) {
+                disconnect("Media connection unavailable");
+            }
         });
     }
 
@@ -107,8 +151,8 @@ public class WirdMediaPlugin extends Plugin {
 
         @Override
         public void onPlayerError(@NonNull PlaybackException error) {
-            android.util.Log.e("WirdMedia", "player error", error);
-            emit("error", error.getErrorCodeName() + ": " + error.getMessage());
+            android.util.Log.e("WirdMedia", error.getErrorCodeName());
+            emit("error", error.getErrorCodeName());
         }
     };
 
@@ -118,15 +162,15 @@ public class WirdMediaPlugin extends Plugin {
         if (src == null || src.isEmpty()) { call.reject("no src"); return; }
         /* الصوت من روابط مشفّرة بس؛ http مسموح لبث الإذاعة على radiojar (نفس network_security_config) */
         Uri su = Uri.parse(src);
-        String sch = su.getScheme() == null ? "" : su.getScheme().toLowerCase();
-        String host = su.getHost() == null ? "" : su.getHost().toLowerCase();
+        String sch = su.getScheme() == null ? "" : su.getScheme().toLowerCase(java.util.Locale.ROOT);
+        String host = su.getHost() == null ? "" : su.getHost().toLowerCase(java.util.Locale.ROOT);
         if (!(sch.equals("https") || (sch.equals("http") && (host.equals("radiojar.com") || host.endsWith(".radiojar.com"))))) {
             call.reject("unsupported src"); return;
         }
         String title = call.getString("title", "وِرد");
         String artist = call.getString("artist", "");
         String who = call.getString("owner", "");
-        with(() -> {
+        with(call, () -> {
             if (!owner.isEmpty() && !owner.equals(who)) emit("pause");
             owner = who;
             MediaItem item = new MediaItem.Builder()
@@ -143,7 +187,7 @@ public class WirdMediaPlugin extends Plugin {
 
     @PluginMethod
     public void resume(PluginCall call) {
-        with(() -> {
+        with(call, () -> {
             if (ctl.getPlaybackState() == Player.STATE_IDLE) ctl.prepare();
             if (ctl.getPlaybackState() == Player.STATE_ENDED) ctl.seekTo(0);
             ctl.play();
@@ -153,28 +197,44 @@ public class WirdMediaPlugin extends Plugin {
 
     @PluginMethod
     public void pause(PluginCall call) {
-        with(() -> { ctl.pause(); call.resolve(); });
+        with(call, () -> { ctl.pause(); call.resolve(); });
     }
 
     @PluginMethod
     public void stop(PluginCall call) {
-        with(() -> { ctl.stop(); ctl.clearMediaItems(); call.resolve(); });
+        with(call, () -> {
+            // Stop also clears the intent to play. A later prepare or focus
+            // change must not restart a stream the user explicitly stopped.
+            ctl.pause();
+            ctl.stop();
+            ctl.clearMediaItems();
+            if (ctl.getPlayWhenReady() || ctl.isPlaying() || ctl.getMediaItemCount() != 0) {
+                call.reject("Player did not accept stop");
+                return;
+            }
+            owner = "";
+            lastPlaying = false;
+            updateActive();
+            call.resolve();
+        });
     }
 
     @PluginMethod
     public void seek(PluginCall call) {
         double t = call.getDouble("t", 0.0);
-        with(() -> { ctl.seekTo((long) (t * 1000)); call.resolve(); });
+        with(call, () -> { ctl.seekTo((long) (t * 1000)); call.resolve(); });
     }
 
     @PluginMethod
     public void state(PluginCall call) {
-        with(() -> {
+        with(call, () -> {
             JSObject r = new JSObject();
             r.put("t", ctl.getCurrentPosition() / 1000.0);
             long d = ctl.getDuration();
             r.put("d", d > 0 ? d / 1000.0 : 0);
             r.put("playing", ctl.isPlaying());
+            r.put("playWhenReady", ctl.getPlayWhenReady());
+            r.put("items", ctl.getMediaItemCount());
             r.put("owner", owner);
             call.resolve(r);
         });
@@ -183,9 +243,8 @@ public class WirdMediaPlugin extends Plugin {
     @Override
     protected void handleOnDestroy() {
         main.post(() -> {
-            if (ctl != null) { ctl.removeListener(listener); ctl.release(); ctl = null; }
-            else if (future != null) MediaController.releaseFuture(future);
-            future = null;
+            destroyed = true;
+            disconnect("Media controller closed");
         });
     }
 }

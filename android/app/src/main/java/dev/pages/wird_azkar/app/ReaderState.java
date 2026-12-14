@@ -19,6 +19,7 @@ import java.util.Map;
 final class ReaderState {
     static final String PATH = "/__wird_reader_state";
     private static final String KEY = "state";
+    private static final String PRAYER = "prayer";
     private static final String BOOKMARKS = "bookmarks";
     private static final int CHUNK_SIZE = 12_000;
     /* المفضلة والملاحظات في SharedPreferences بتتحمّل كلها في الذاكرة: حد ٤ ميجا كفاية لآلاف العلامات */
@@ -49,7 +50,9 @@ final class ReaderState {
         }
 
         SharedPreferences preferences = context.getSharedPreferences("wird_reader", Context.MODE_PRIVATE);
-        if (BOOKMARKS.equals(request.getUrl().getQueryParameter("collection"))) {
+        String collection = request.getUrl().getQueryParameter("collection");
+        if (PRAYER.equals(collection)) return prayer(preferences, request.getUrl());
+        if (BOOKMARKS.equals(collection)) {
             return bookmarks(preferences, request.getUrl(), header(headers, "X-Wird-Bookmark-Chunk"));
         }
         String stored = preferences.getString(KEY, null);
@@ -74,6 +77,32 @@ final class ReaderState {
                 return response(500, "Storage Error", "{}");
             }
             return response(200, "OK", state);
+        } catch (JSONException e) {
+            return response(400, "Bad Request", "{}");
+        }
+    }
+
+    private static WebResourceResponse prayer(SharedPreferences preferences, Uri uri) {
+        String payload = uri.getQueryParameter(KEY);
+        String stored = preferences.getString(PRAYER, null);
+        if (payload == null) return response(200, "OK", stored == null ? "null" : stored);
+        if (payload.length() > 8192) return response(400, "Bad Request", "{}");
+        try {
+            if (!"null".equals(payload)) {
+                JSONObject state = new JSONObject(payload);
+                double lat = state.optDouble("lat"), lng = state.optDouble("lng");
+                if (!(lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180)
+                        || state.optString("name").isEmpty()) {
+                    return response(400, "Bad Request", "{}");
+                }
+            }
+            if ("null".equals(payload) && stored == null || payload.equals(stored)) {
+                return response(200, "OK", "true");
+            }
+            SharedPreferences.Editor editor = preferences.edit();
+            if ("null".equals(payload)) editor.remove(PRAYER);
+            else editor.putString(PRAYER, payload);
+            return editor.commit() ? response(200, "OK", "true") : response(500, "Storage Error", "{}");
         } catch (JSONException e) {
             return response(400, "Bad Request", "{}");
         }

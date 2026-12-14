@@ -5,8 +5,8 @@
  const R=document.documentElement;
  const hijri=()=>{try{return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long"}).format(new Date())}catch(e){return""}};
  const build=()=>{const tb=document.querySelector(".topbar"),inn=tb&&tb.querySelector(".topbar-in");if(!inn||inn.dataset.v2)return;const brand=inn.querySelector(".brand"),menu=document.getElementById("menuBtn"),search=document.getElementById("searchBtn"),pill=document.getElementById("nextPill");if(!brand||!menu||!search)return;
-  inn.dataset.v2=1;tb.classList.add("tb2");
-  brand.innerHTML='<img class="tb-logo" src="/logo-word.png?v=4" alt="وِرد" width="74" height="44"><span class="tb-date">'+hijri()+'</span>';
+  inn.dataset.v2=1;tb.classList.add("tb2");document.documentElement.classList.add("tb2-on");
+  brand.innerHTML='<img class="tb-logo" fetchpriority="high" src="/logo-word.png?v=4" alt="وِرد" width="74" height="44"><span class="tb-date">'+hijri()+'</span>';
   const r=document.createElement("div");r.className="tb-row";r.append(menu,brand,search);inn.prepend(r);
   if(pill){const s=document.createElement("a");s.className="tb-strip";s.href="#prayer";s.setAttribute("aria-label","الصلاة القادمة");s.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/></svg>';s.appendChild(pill);s.addEventListener("click",e=>{e.preventDefault();window.__wirdGo&&__wirdGo("prayer")});tb.appendChild(s)}};
  build();__wOnDom(()=>{if(!document.querySelector(".topbar-in[data-v2]"))build()});
@@ -16,11 +16,9 @@
 
 (function(){
  const ar=__ar;
- const upd=()=>{const s=document.querySelector(".tb-strip");if(!s)return;let box=s.querySelector(".tb-np");if(!box){box=document.createElement("span");box.className="tb-np";s.appendChild(box)}
-  const name=((document.getElementById("nextName")||{}).textContent||"").trim();const pill=((document.getElementById("nextPillText")||{}).textContent||"").trim();const tm=((document.querySelector("#prayerList li.next strong")||{}).textContent||"").trim();
-  const rem=name?pill.replace(name,"").trim():pill;const nm=name||pill.split(" ")[0];
-  const html='<span class="tb-np-k">الصلاة القادمة</span><b class="tb-np-n">'+nm+'</b>'+(rem?'<span class="tb-np-r">بعد '+String(rem).replace(/\d/g,__ar)+'</span>':'')+(tm?'<span class="tb-np-t">'+tm+'</span>':'');if(box.innerHTML!==html)box.innerHTML=html};
- upd();__wEverySec(upd);__wOnDom(upd);
+ const upd=()=>{const c=window.__prayerClock,s=document.querySelector(".tb-strip");if(!c||!s)return;let box=s.querySelector(".tb-np");if(!box){box=document.createElement("span");box.className="tb-np";s.appendChild(box)}
+  const html='<span class="tb-np-k">الصلاة القادمة</span><b class="tb-np-n">'+c.n+'</b><span class="tb-np-r">بعد '+c.short+'</span><span class="tb-np-t">'+c.time+(c.tomorrow?" غدًا":"")+'</span>';if(box.innerHTML!==html)box.innerHTML=html};
+ addEventListener("wird-prayer-tick",upd);__wOnDom(upd);upd();
 })();
 
 

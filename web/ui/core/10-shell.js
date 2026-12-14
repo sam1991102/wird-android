@@ -59,6 +59,16 @@ const OV="#focus,.mp,.reader,.st,.qx,.sheet,.ig-sheet,.install-sheet,.adhan-ov,.
 const vis=el=>{if(!el.isConnected||el.hidden||!el.getClientRects().length)return false;const s=getComputedStyle(el);return s.visibility!=="hidden"&&s.display!=="none"&&(s.animationName!=="none"||+s.opacity>0.05)&&s.pointerEvents!=="none"};
 const openOv=()=>[...document.querySelectorAll(OV)].filter(el=>vis(el)&&!el.parentElement.closest(OV));
 const closeOv=el=>{const b=el.querySelector("#fClose,[data-x],.close,[aria-label='إغلاق'],[aria-label='رجوع']");if(b)b.click();else el.hidden=true};
+window.__wAndroidBack=()=>{
+ if(window.__suBack&&window.__suBack())return true;
+ const drawer=document.querySelector(".sb-ov:not(.closing)");
+ if(drawer&&vis(drawer)){drawer.querySelector(".sb-x")?.click();return true}
+ const top=openOv().reduce((best,el)=>!best||(+getComputedStyle(el).zIndex||0)>=(+getComputedStyle(best).zIndex||0)?el:best,null);
+ if(top){closeOv(top);return true}
+ if(R.dataset.view==="library"&&R.dataset.lib==="list"){toGrid();push();return true}
+ if(R.dataset.view&&R.dataset.view!=="home"){go("home");return true}
+ return false
+};
 let lockY=0,locked=false;
 const lock=()=>{if(locked)return;locked=true;lockY=scrollY;const b=document.body.style;b.position="fixed";b.top=-lockY+"px";b.left="0";b.right="0";b.width="100%";R.classList.add("ov-lock")};
 const unlock=()=>{if(!locked)return;locked=false;const b=document.body.style;b.position=b.top=b.left=b.right=b.width="";R.classList.remove("ov-lock");scrollTo(0,lockY)};
