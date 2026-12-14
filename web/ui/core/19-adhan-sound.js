@@ -3,19 +3,6 @@
 (function(){try{const d=new Date().toISOString().slice(0,10);if(localStorage.getItem("wird-ping")===d)return;let id=localStorage.getItem("wird-anon");if(!id){id=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem("wird-anon",id)}const ua=navigator.userAgent;const os=/android/i.test(ua)?"android":/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)?"ios":/windows/i.test(ua)?"windows":/mac/i.test(ua)?"mac":/linux/i.test(ua)?"linux":"other";const sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;setTimeout(()=>fetch("/api/ping",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id,os,sa}),keepalive:true}).then(()=>localStorage.setItem("wird-ping",d)).catch(()=>{}),3000)}catch(e){}})();
 
 (function(){
- /* منع إيماءة الرجوع من حافة الشاشة داخل المصحف (آيفون/سفاري) وتحويلها لتقليب صفحة */
- const inMp=()=>{const m=document.querySelector(".mp");return m&&!m.hidden&&m.getClientRects().length>0&&!document.querySelector(".wd-sheet:not([hidden])")};
- document.addEventListener("touchstart",e=>{if(!inMp()||e.touches.length!==1)return;
-  if(window.__WIRD_NATIVE&&e.target instanceof Element&&e.target.closest(".mp-stage"))return;
-  if(e.target.closest&&e.target.closest("button,a,input,select,textarea,label,[role=button],header,.mp-bar,.mp-top,.mp-foot"))return;const x=e.touches[0].clientX,W=innerWidth;if(x<28||x>W-28){if(e.cancelable)e.preventDefault();window.__mpEdge={t:Date.now(),d:(x<28?1:-1)*(localStorage.getItem("wird-swipe")==="ltr"?-1:1)}}},{passive:false,capture:true});
- /* سحب الحافة: نكمل التقليب بأنفسنا لأن منع الإيماءة قد يمنع وصول اللمسة للمسرح */
- let sx=null,sy=0;document.addEventListener("touchstart",e=>{if(!inMp())return;const x=e.touches[0].clientX;if(x<28||x>innerWidth-28){sx=x;sy=e.touches[0].clientY}else sx=null},{capture:true,passive:true});
- document.addEventListener("touchend",e=>{if(sx==null||!inMp())return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;const st=document.querySelector(".mp-stage");sx=null;if(st&&st.contains(e.target))return;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2&&window.__mpFlip){let lt=false;try{lt=localStorage.getItem("wird-swipe")==="ltr"}catch(x){}const fw=lt?dx<0:dx>0;__mpFlip(fw?1:-1)}},{capture:true,passive:true});
- /* overscroll أفقي ممنوع داخل المصحف */
- const s=document.createElement("style");s.textContent=".mp,.mp-stage{overscroll-behavior:contain;touch-action:pan-y pinch-zoom}";document.head.appendChild(s);
-})();
-
-(function(){
  const T=m=>typeof toast==="function"&&toast(m);
  const db=()=>new Promise((res,rej)=>{const r=indexedDB.open("wird-files",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
  const get=k=>db().then(d=>new Promise(res=>{const q=d.transaction("f").objectStore("f").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}));
