@@ -104,3 +104,17 @@ test('same timestamp and history changes are not proof of navigation',()=>{
  s.page.emit('request',r);s.page.emit('framenavigated',s.page.mainFrame());
  s.fail(r,'net::ERR_ABORTED');assert.equal(s.errs.length,1);
 });
+
+test('a navigation already in flight when the ping starts excuses it once the page commits',()=>{
+ const s=setup(),nav=s.req(SITE+'/','document'),r=s.req(SITE+'/api/ping','fetch','POST');
+ s.page.emit('request',nav);s.clock.tick(100);s.page.emit('request',r);s.clock.tick(50);
+ s.page.emit('response',{status:()=>200,request:()=>nav});s.clock.tick(5);s.fail(r,'net::ERR_ABORTED');
+ assert.deepEqual(s.errs,[]);assert.match(s.notes[0],/تنقّل رئيسي.*ping/);
+});
+
+test('a navigation that finished before the ping started excuses nothing',()=>{
+ const s=setup(),nav=s.req(SITE+'/','document'),r=s.req(SITE+'/api/ping','fetch','POST');
+ s.page.emit('request',nav);s.page.emit('response',{status:()=>200,request:()=>nav});s.page.emit('requestfinished',nav);
+ s.clock.tick(3000);s.page.emit('request',r);s.clock.tick(170);s.fail(r,'net::ERR_ABORTED');
+ assert.equal(s.errs.length,1);assert.deepEqual(s.notes,[]);
+});

@@ -7,6 +7,7 @@ let nextReply;
 const nextRequested=new Promise(resolve=>nextReply=resolve);
 const srv=http.createServer((q,r)=>{
  if(q.url==='/next'){nextReply(r);return}
+ if(q.url==='/after'){setTimeout(()=>{r.setHeader('content-type','text/html');r.end('<p>after</p>')},900);return}
  if(q.url.startsWith('/api/ping')||q.url.startsWith('/slow.js'))return;
  r.setHeader('content-type','text/html');
  r.end('<p>network test</p>');
@@ -55,4 +56,20 @@ try{
  await navigation;
  assert.deepEqual(errs,[]);assert.equal(notes.length,1);assert.match(notes[0],/ping/);
  console.log('✓ navigation during pending ping');
+
+ // The navigation starts BEFORE the ping (as after a service-worker update reload) and commits while it is pending.
+ {
+  const page=await browser.newPage(),errs=[],notes=[];
+  watchNetwork(page,{errs,notes,siteOrigin:base});
+  await page.goto(base+'/');
+  await page.route(base+'/api/ping',async route=>{await new Promise(r=>setTimeout(r,4000));route.fulfill({status:200,body:'{}'}).catch(()=>{})});
+  // الصفحة القديمة تُرسل الـping بعد بدء التنقّل بقليل (مؤقّت داخلها)، فلا نعتمد على تنفيذ سكربت أثناء تنقّل معلّق.
+  await page.evaluate(()=>{setTimeout(()=>{fetch('/api/ping',{method:'POST'}).catch(()=>{})},300)});
+  const failed=page.waitForEvent('requestfailed',{predicate:r=>r.url().endsWith('/api/ping'),timeout:6000});
+  const navigation=page.goto(base+'/after',{timeout:8000});
+  await failed;await navigation;
+  assert.deepEqual(errs,[]);assert.equal(notes.length,1);assert.match(notes[0],/ping/);
+  console.log('✓ navigation already in flight before ping');
+  await page.close();
+ }
 }finally{await browser.close();srv.closeAllConnections();srv.close()}
