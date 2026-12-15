@@ -147,6 +147,18 @@ async function run(native){
   await verify(n);
   for(let i=0;i<7;i++)await click('zout');
  }
+ if(!native){
+  // زرار التقليب من الجنب شغّال والصفحة مكبّرة ومتمرّرة لتحت
+  await open(3);
+  for(let i=0;i<5;i++)await click('zin');
+  await page.evaluate(()=>document.querySelector('.mp-stage').scrollTo(0,400));
+  const edge=await page.evaluate(()=>{const e=document.querySelector('.mp-edge.mp-next'),r=e.getBoundingClientRect(),s=document.querySelector('.mp-stage').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,inside:r.top>=s.top-1&&r.bottom<=s.bottom+1}});
+  check(edge.w>0&&edge.inside,'edge buttons stay on the visible stage when zoomed',edge);
+  await page.mouse.click(edge.x,edge.y);
+  await page.waitForSelector('.mp-page[data-p="4"]:not(.mp-out)');
+  s=await state();check(s.n===4&&s.zoom==='2'&&s.top===0,'edge button turns the page while zoomed',s);
+  for(let i=0;i<5;i++)await click('zout');
+ }
  await open(1);
  if(!native){
   await click('spread');
@@ -219,13 +231,18 @@ async function run(native){
    send('touchstart',start);send('touchmove',end);send('touchend',end);
   },{start,end});
   await gesture([100,200],[50,250]);
-  await gesture([10],[155]);
   s=await state();
   check(s.zoom==='2'&&s.n===1&&s.scroll===0&&s.room>0&&s.out===0,'pinch zoom scrolls vertically only',s);
-  await gesture([50,250],[100,200]);
+  // التقليب بالسحب من الجنب شغّال والصفحة مكبّرة، والتكبير بيفضل ويرجع لأول الصفحة
+  await page.evaluate(()=>document.querySelector('.mp-stage').scrollTo(0,200));
   await gesture([10],[155]);
   await page.waitForSelector('.mp-page[data-p="2"]:not(.mp-out)');
-  check((await state()).n===2,'one edge swipe',await state());
+  s=await state();
+  check(s.n===2&&s.zoom==='2'&&s.top===0&&s.fs>0,'swipe turns the page while zoomed',s);
+  await gesture([50,250],[100,200]);
+  await gesture([10],[155]);
+  await page.waitForSelector('.mp-page[data-p="3"]:not(.mp-out)');
+  check((await state()).n===3,'one edge swipe',await state());
   await page.setViewportSize({width:844,height:390});
   await open(3);await verify(3);
  }

@@ -196,7 +196,7 @@ function build(){ov=document.createElement("div");ov.className="mp";ov.setAttrib
   }
  });
  window.__mpFlip=step;
- addEventListener("resize",()=>{if(!ov.hidden){setupDesktop();syncSpread();desktopPanels?.select()}});
+ addEventListener("resize",()=>{if(!ov.hidden){setupDesktop();syncSpread();desktopPanels?.select();if(getZ()>1)edgeBox()}});
 }
 let resetGesture=()=>{};
 function bindGestures(stage){
@@ -209,7 +209,7 @@ function bindGestures(stage){
    gesture={type:"pinch",distance:distance(e.touches),initial:getZ(),value:getZ()};
    return;
   }
-  if(e.touches.length!==1||getZ()>1){reset();return}
+  if(e.touches.length!==1){reset();return}
   const {clientX:x,clientY:y}=e.touches[0];
   let direction=1;
   try{if(localStorage.getItem("wird-swipe")==="ltr")direction=-1}catch(_){}
@@ -235,7 +235,7 @@ function bindGestures(stage){
   reset();
   if(!g)return;
   if(g.type==="pinch"){setZ(g.value);return}
-  if(e.touches.length||getZ()>1)return;
+  if(e.touches.length)return;
   const dx=e.changedTouches[0].clientX-g.x,dy=e.changedTouches[0].clientY-g.y;
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){
    if(e.cancelable)e.preventDefault();
@@ -341,7 +341,13 @@ function layout(p,preview=false){if(!p)return;
   line.style.justifyContent=opening||short?"center":"space-between";
   line.style.gap=short?Math.min(fs*.25,(W*.98-natural)/Math.max(1,line.childElementCount-1))+"px":"0";
  }
- if(z>1){ov.classList.add("qw-zoom");magnify(p,fs,z)}
+ if(z>1){ov.classList.add("qw-zoom");magnify(p,fs,z);edgeBox()}
+}
+/* أزرار تقليب الصفحة من الجنب: مع التكبير الصفحة بتتمرّر، فالأزرار بتتثبّت على حدود المسرح بدل ما تتحرك معاها */
+function edgeBox(){
+ const stage=ov.querySelector(".mp-stage"),r=stage.getBoundingClientRect(),st=stage.style;
+ st.setProperty("--mp-ey",r.top+"px");st.setProperty("--mp-eh",r.height+"px");
+ st.setProperty("--mp-ew",r.width+"px");st.setProperty("--mp-el",r.left+"px");st.setProperty("--mp-er",innerWidth-r.right+"px");
 }
 function widestWord(p){
  let w=0;
