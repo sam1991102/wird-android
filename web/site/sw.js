@@ -74,12 +74,28 @@ self.addEventListener("install",e=>e.waitUntil((async()=>{
  }));
  await self.skipWaiting();
 })()));
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>/^wird-(?:v\d+|shell-[a-f0-9]{16})$/.test(k)&&k!==CACHE&&!KEEP.includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+const SHELL=/^wird-(?:v\d+|shell-[a-f0-9]{16})$/;
+// Tabs opened before an update still ask for their own versioned files, so keep the one previous shell cache and drop only older ones.
+self.addEventListener("activate",e=>{e.waitUntil((async()=>{
+ const old=(await caches.keys()).filter(k=>SHELL.test(k)&&k!==CACHE&&!KEEP.includes(k));
+ await Promise.all(old.slice(0,-1).map(k=>caches.delete(k)));
+ await self.clients.claim();
+})())});
+// Exact-URL lookup in the current shell first, then the previous one (a versioned URL only exists where its own version put it).
+async function shellMatch(r){
+ const own=await caches.open(CACHE).then(c=>c.match(r)).catch(()=>null);
+ if(own)return own;
+ for(const k of (await caches.keys()).filter(k=>SHELL.test(k)&&k!==CACHE).reverse()){
+  const hit=await caches.open(k).then(c=>c.match(r)).catch(()=>null);
+  if(hit)return hit;
+ }
+ return null;
+}
 // A response and its cache write share one fetch and one event lifetime.
 function serve(event,name,cacheFirst){
  const r=event.request;
  const store=caches.open(name).catch(()=>null);
- const hit=store.then(c=>c?.match(r)).catch(()=>null);
+ const hit=(name===CACHE?shellMatch(r):store.then(c=>c?.match(r))).catch(()=>null);
  const task=(async()=>{
   const cached=cacheFirst?await hit:null;
   if(cached)return {response:cached};
