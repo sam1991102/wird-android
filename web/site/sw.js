@@ -74,12 +74,45 @@ self.addEventListener("install",e=>e.waitUntil((async()=>{
  }));
  await self.skipWaiting();
 })()));
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>/^wird-(?:v\d+|shell-[a-f0-9]{16})$/.test(k)&&k!==CACHE&&!KEEP.includes(k)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+const SHELL=/^wird-(?:v\d+|shell-[a-f0-9]{16})$/;
+// Snapshot possible owners once when a shell retires. Later tabs cannot pin it forever.
+// Missing metadata on upgrade is handled conservatively. Never prune on an I/O error.
+async function retireShells(){
+ const old=(await caches.keys()).filter(k=>SHELL.test(k)&&k!==CACHE&&!KEEP.includes(k));
+ if(!old.length)return;
+ const tabs=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+ const live=new Set(tabs.map(tab=>tab.id));
+ const marker="/.wird-shell-owners";
+ for(const name of old){
+  const shell=await caches.open(name);
+  const saved=await shell.match(marker);
+  const owners=saved?await saved.json():[...live];
+  if(name!==old.at(-1)&&!owners.some(id=>live.has(id))){
+   await caches.delete(name);
+  }else if(!saved){
+   await shell.put(marker,new Response(JSON.stringify(owners)));
+  }
+ }
+}
+self.addEventListener("activate",e=>e.waitUntil((async()=>{
+ try{await retireShells()}catch(error){console.warn("Shell cleanup deferred",error)}
+ await self.clients.claim();
+})()));
+// Prefer the current shell, then retained versions for exact versioned URLs.
+async function shellMatch(r){
+ const own=await caches.open(CACHE).then(c=>c.match(r)).catch(()=>null);
+ if(own)return own;
+ for(const k of (await caches.keys()).filter(k=>SHELL.test(k)&&k!==CACHE).reverse()){
+  const hit=await caches.open(k).then(c=>c.match(r)).catch(()=>null);
+  if(hit)return hit;
+ }
+ return null;
+}
 // A response and its cache write share one fetch and one event lifetime.
 function serve(event,name,cacheFirst){
  const r=event.request;
  const store=caches.open(name).catch(()=>null);
- const hit=store.then(c=>c?.match(r)).catch(()=>null);
+ const hit=(name===CACHE?shellMatch(r):store.then(c=>c?.match(r))).catch(()=>null);
  const task=(async()=>{
   const cached=cacheFirst?await hit:null;
   if(cached)return {response:cached};
