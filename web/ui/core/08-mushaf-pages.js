@@ -244,17 +244,48 @@ function bindGestures(stage){
  });
  return reset;
 }
+/* حبر بعض كلمات QCF (الكشيدة) بيمتد فوق الكلمة اللي بعدها: عند التكبير والكلام بيكمل في السطر اللي بعده، الكلمتين دول لازم يفضلوا جنب بعض */
+const inkCtx=document.createElement("canvas").getContext("2d");
+function markGlue(n,line){
+ try{
+  inkCtx.font="100px qcf"+n;inkCtx.direction="ltr";inkCtx.textAlign="left";
+  const ink=line.map(w=>{const m=inkCtx.measureText(w.c);return {tail:m.actualBoundingBoxLeft/100,head:(m.actualBoundingBoxRight-m.width)/100}});
+  for(let i=0;i<line.length-1;i++)if(ink[i].tail>.12||ink[i+1].head>.12)line[i].g=true;
+ }catch(_){}
+}
+function glue(p){
+ for(const line of p.querySelectorAll(".mp-line:not(.mp-sura):not(.mp-basm)")){
+  let run=[];
+  const flush=()=>{
+   if(run.length>1){
+    const unit=document.createElement("span");unit.className="mp-unit";
+    const last=run[run.length-1],spaces=run.map(w=>w.nextSibling);
+    run[0].before(unit);
+    run.forEach((w,i)=>{unit.append(w);if(w!==last&&spaces[i]?.nodeType===3)unit.append(spaces[i])});
+   }
+   run=[];
+  };
+  for(const w of [...line.children]){
+   if(!w.classList.contains("mp-w"))continue;
+   run.push(w);
+   if(!w.dataset.g)flush();
+  }
+  flush();
+ }
+}
+function unglue(p){for(const unit of p.querySelectorAll(".mp-unit"))unit.replaceWith(...unit.childNodes)}
 async function pageEl(n){const [j]=await Promise.all([data(n),font(n)]);
  /* الآية اللي بتبدأ في الصفحة اللي قبلها بترجع كاملة: نسيب كلمات الصفحة دي بس، وإلا كلمات الصفحة التانية بتطلع بحروف غلط في آخر الصفحة */
  const vs=j.verses.map(v=>({...v,words:v.words.filter(w=>w.page_number==null||+w.page_number===n)})).filter(v=>v.words.length);
  const L={};let first=null;for(const v of vs){const [s,a]=v.verse_key.split(":").map(Number);if(!first)first=[s,a,v.juz_number];
   for(const w of v.words){(L[w.line_number]=L[w.line_number]||[]).push({c:w.code_v2,s,a,end:w.char_type_name==="end"})}}
+ for(const line of Object.values(L))markGlue(n,line);
  const H={};for(const v of vs){const [s,a]=v.verse_key.split(":").map(Number);if(a!==1)continue;const ln=v.words[0].line_number;
   if(s===1||s===9){H[ln-1]={t:"h",s}}else{H[ln-1]={t:"b",s};H[ln-2]={t:"h",s}}}
  if(n>1&&Object.values(H).some(x=>x.t==="b"))await font(1);
  const div=document.createElement("article");div.className="mp-page"+(n<=2?" mp-open":"");div.dataset.p=n;
  let h='<div class="mp-head"><span>'+nm(first[0])+'</span><span>الجزء '+AR(first[2])+'</span></div><div class="mp-lines" style="font-family:qcf'+n+'">';
- for(let i=1;i<=15;i++){if(L[i]){h+='<div class="mp-line">'+L[i].map(w=>'<span class="mp-w'+(w.end?' mp-e':'')+'" data-s="'+w.s+'" data-a="'+w.a+'">'+w.c+'</span>').join("")+'</div>'}
+ for(let i=1;i<=15;i++){if(L[i]){h+='<div class="mp-line">'+L[i].map(w=>'<span class="mp-w'+(w.end?' mp-e':'')+'" data-s="'+w.s+'" data-a="'+w.a+'"'+(w.g?' data-g="1"':'')+'>'+w.c+'</span>').join(" ")+' </div>'}
   else if(H[i]&&H[i].t==="h"){{const X=IDX[H[i].s-1]||[];h+='<div class="mp-line mp-sura"><i class="ms-t"><b>'+(X[1]==="d"?"مدنية":"مكية")+'</b></i><span>سُورَةُ '+nm(H[i].s)+'</span><i class="ms-n" aria-label="'+AR(X[2]||0)+(X[2]>=3&&X[2]<=10?' آيات':' آية')+'"><b>'+AR(X[2]||0)+'</b></i></div>'}}
   else if(H[i]&&H[i].t==="b"){/* البسملة بنفس رسم مصحف المدينة: كلماتها من خط صفحة الفاتحة */h+='<div class="mp-line mp-basm" aria-label="بسم الله الرحمن الرحيم"><span style="font-family:qcf1">\ufc41 \ufc42 \ufc43 \ufc44</span></div>'}
   else if(n>2)h+='<div class="mp-line mp-empty"></div>'}
@@ -291,21 +322,11 @@ previewMedia.addEventListener?.("change",()=>{
  const right=Number(book.dataset.right);
  if(right)window.__webMushafPreview(book,right,right+1);
 });
-// Measure the original QCF rows before magnifying the whole sheet.
-function stagePadding(stage){const style=getComputedStyle(stage);return parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)}
-function prepareSheet(p){
- const book=p.parentElement,stage=book.parentElement,z=getZ();
- book.style.zoom="";
- book.style.removeProperty("height");
- book.style.removeProperty("width");
- ov.classList.toggle("qw-zoom",z>1);
- if(z<=1)return;
- const width=book.offsetWidth;
- book.style.setProperty("width",width+"px","important");
- book.style.height=(stage.clientHeight-stagePadding(stage))+"px";
-}
 function layout(p,preview=false){if(!p)return;
- if(!preview)prepareSheet(p);
+ const z=preview?1:getZ();
+ /* القياس دايمًا على الصفحة بحجمها الأصلي؛ التكبير بيتطبّق بعد القياس */
+ p.classList.remove("mp-zoom");p.style.removeProperty("--mp-fit");unglue(p);
+ if(!preview)ov.classList.remove("qw-zoom");
  const box=p.querySelector(".mp-lines"),lines=[...box.querySelectorAll(".mp-line")];const W=box.clientWidth;
  const test=18;box.style.fontSize=test+"px";let maxw=1;
  const wordLines=lines.filter(l=>!l.matches(".mp-sura,.mp-basm,.mp-empty"));
@@ -320,7 +341,34 @@ function layout(p,preview=false){if(!p)return;
   line.style.justifyContent=opening||short?"center":"space-between";
   line.style.gap=short?Math.min(fs*.25,(W*.98-natural)/Math.max(1,line.childElementCount-1))+"px":"0";
  }
- if(!preview&&getZ()>1)p.parentElement.style.zoom=String(getZ());
+ if(z>1){ov.classList.add("qw-zoom");magnify(p,fs,z)}
+}
+function widestWord(p){
+ let w=0;
+ for(const e of p.querySelectorAll(".mp-unit,.mp-line>.mp-w"))w=Math.max(w,e.getBoundingClientRect().width);
+ /* البسملة نص واحد بكلمات مفصولة بمسافات */
+ for(const span of p.querySelectorAll(".mp-basm span")){
+  const t=span.firstChild,r=document.createRange();let i=0;
+  for(const word of t.textContent.split(" ")){r.setStart(t,i);r.setEnd(t,i+word.length);w=Math.max(w,r.getBoundingClientRect().width);i+=word.length+1}
+ }
+ return w;
+}
+/* أكبر خط مسموح: أعرض كلمة (ومعاها هامش الحبر) لازم تفضل جوه عرض الصفحة (صفحتا الفاتحة والبقرة خطهما الأصلي كبير أصلًا) */
+function sizeZoomed(p,z){
+ const box=p.querySelector(".mp-lines"),fit=+p.dataset.fit,room=box.clientWidth/(+p.dataset.wordEm+.5);
+ const size=Math.min(fit*z,room);
+ box.style.fontSize=size+"px";
+ /* حبر بعض الكلمات يطلع برّه صندوقها: هامش جانبي بنسبة الخط (الشريط والبسملة بياخدوا نفس الهامش بالسالب فيفضلوا بعرضهم) */
+ p.style.setProperty("--mp-pad",size*.25+"px");
+}
+/* التكبير: الخط نفسه بيكبر والكلام بيكمل في السطر اللي بعده بنفس التنسيق. شريط السورة بيفضل بحجمه الأصلي (--mp-fit) */
+function magnify(p,fit,z){
+ glue(p);
+ p.dataset.fit=String(fit);
+ p.dataset.wordEm=String(widestWord(p)/fit);
+ p.style.setProperty("--mp-fit",fit+"px");
+ p.classList.add("mp-zoom");
+ sizeZoomed(p,z);
 }
 function normalizeZoom(z){return Math.round(Math.min(2.4,Math.max(1,z||1))*10)/10}
 let magnification=1;
@@ -330,16 +378,16 @@ function applyZoom(value){
  const z=normalizeZoom(value);
  if(z===magnification)return;
  const stage=ov.querySelector(".mp-stage");
- const ratio=(size,r)=>size>0?r/size:0;
- const x=ratio(stage.scrollWidth-stage.clientWidth,stage.scrollLeft);
- const y=ratio(stage.scrollHeight-stage.clientHeight,stage.scrollTop);
+ const room=stage.scrollHeight-stage.clientHeight;
+ const y=room>0?stage.scrollTop/room:0;
  const wasZoomed=magnification>1;
  magnification=z;
  if(wasZoomed&&z>1){
-  stage.querySelector(".mp-book").style.zoom=String(z);
+  /* مكبّرة أصلًا: يكفي تغيير حجم الخط (من غير إعادة قياس) */
+  ov.querySelectorAll(".mp-page.mp-zoom").forEach(p=>sizeZoomed(p,z));
   zoomControls();
  }else syncSpread();
- stage.scrollTo(x*(stage.scrollWidth-stage.clientWidth),y*(stage.scrollHeight-stage.clientHeight));
+ stage.scrollTop=y*Math.max(0,stage.scrollHeight-stage.clientHeight);
 }
 function zoomControls(){
  ov.querySelector("[data-m=zout]").disabled=getZ()<=1;
