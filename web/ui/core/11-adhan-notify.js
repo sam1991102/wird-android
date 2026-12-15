@@ -51,7 +51,10 @@ const prayerSignature=()=>typeof P==="undefined"?null:[
   P.lat,P.lng,P.method,P.asr,P.tz,
   ["fajr","sunrise","dhuhr","asr","maghrib","isha"].map(key=>+P.adj?.[key]||0)
 ];
-const sigNow=()=>JSON.stringify([S.pr,S.pre,S.morning,S.evening,S.kahf,S.sleep,prayerSignature()]);
+function alarmSettings(){
+  try{return JSON.parse(localStorage.getItem("wird-alarm")||"{}")||{}}catch(e){return {}}
+}
+const sigNow=()=>JSON.stringify([S.pr,S.pre,S.morning,S.evening,S.kahf,S.sleep,alarmSettings(),prayerSignature()]);
 
 async function getSub(create){
   /* التطبيق: الاشتراك محلي، من غير ما نستنى الـservice worker (ممكن ما يكونش جاهز من غير نت) */
@@ -61,17 +64,20 @@ async function getSub(create){
   return sub;
 }
 let syncQueue=Promise.resolve();
-function sync(force){
-  const next=syncQueue.then(()=>syncNow(force));
+function sync(force,alarmOnly=false){
+  const next=syncQueue.then(()=>syncNow(force,alarmOnly));
   syncQueue=next.catch(()=>{});
   return next;
 }
-async function syncNow(force){
+async function syncNow(force,alarmOnly){
   if(!S.on||!supported||Notification.permission!=="granted")return;
   if(!force&&S.sig===sigNow()&&Date.now()-S.last<12*3600e3)return;
   const sub=await getSub(true);if(!sub||!S.on)return;
   const sig=sigNow();if(!force&&S.sig===sig&&Date.now()-S.last<12*3600e3)return;
+  const alarm=alarmSettings();
   const events=buildEvents();
+  if(alarm.on&&(!events.some(e=>e.tag==="alarm-fajr")||
+      (alarm.after>0&&!events.some(e=>e.tag==="alarm-fajr2"))))return false;
   const r=await fetch("/api/push/sync",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({sub:sub.toJSON(),events})});
   if(!r.ok)return false;
   const receipt=await r.json();
@@ -79,18 +85,31 @@ async function syncNow(force){
   const scheduled=receipt.ok && selected.length>0 && (window.__WIRD_NATIVE
     ? selected.every(key=>receipt.prayers?.includes(key))
     : receipt.n===events.length && selected.every(key=>events.some(e=>e.tag==="adhan-"+key)));
-  if(scheduled||(!selected.length&&receipt.ok)){S.last=Date.now();S.sig=sig;save(S)}
-  return !!scheduled;
+  const alarms=events.filter(e=>e.tag.startsWith("alarm-"));
+  const alarmsConfirmed=receipt.ok && (window.__WIRD_NATIVE
+    ? alarms.every(e=>receipt.alarms?.includes(e.tag.slice(6)))
+    : receipt.n===events.length);
+  if(alarmsConfirmed&&(scheduled||!selected.length)){S.last=Date.now();S.sig=sig;save(S)}
+  return alarmOnly?!!alarmsConfirmed:!!scheduled;
 }
 async function enable(){
   if(!supported)throw new Error(isIOS&&!standalone?"ios":"unsupported");
   const perm=Notification.permission==="granted"?"granted":await Notification.requestPermission();
   if(perm!=="granted")throw new Error("denied");
-  S.on=true;save(S);await sync(true);
+  await syncQueue;S.on=true;save(S);await sync(true);
 }
-async function disable(){
-  S.on=false;save(S);
-  try{const sub=await getSub(false);if(sub){await fetch("/api/push/remove",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint})});await sub.unsubscribe()}}catch(e){}
+function disable(){
+  const next=syncQueue.then(async()=>{
+    const sub=window.__WIRD_NATIVE?window.__wirdNative.sub:await getSub(false);
+    if(sub){
+      const response=await fetch("/api/push/remove",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint})});
+      if(!response.ok||!(await response.json()).ok)throw new Error("remove failed");
+      await sub.unsubscribe();
+    }
+    S.on=false;S.last=0;S.sig="";save(S);
+  });
+  syncQueue=next.catch(()=>{});
+  return next;
 }
 window.__wirdPush={sync,enable,disable,buildEvents,state:()=>S};
 

@@ -125,6 +125,7 @@ public class WirdAdhanPlugin extends Plugin {
             JSObject r = new JSObject();
             r.put("armed", n);
             r.put("prayers", new JSONArray(AdhanStore.exactPrayers(c)));
+            r.put("alarms", new JSONArray(AdhanStore.exactTags(c, "alarm-")));
             r.put("exact", AdhanStore.canExact(c));
             call.resolve(r);
         } catch (Exception e) {

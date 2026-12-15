@@ -149,6 +149,10 @@ public final class AdhanStore {
      * وبشرط أن آخر تثبيت اكتمل دقيقًا. أي حالة غير مؤكدة ترجع مجموعة فارغة بدل ادعاء الجدولة.
      */
     static synchronized java.util.Set<String> exactPrayers(Context c) {
+        return exactTags(c, "adhan-");
+    }
+
+    static synchronized java.util.Set<String> exactTags(Context c, String prefix) {
         java.util.Set<String> prayers = new java.util.HashSet<>();
         SharedPreferences p = prefs(c);
         if (!canExact(c) || !p.getBoolean("armedExact", false)) return prayers;
@@ -161,7 +165,7 @@ public final class AdhanStore {
                 JSONObject event = events.optJSONObject(i);
                 if (event == null || !ids.contains(event.optInt("id"))) continue;
                 String tag = event.optString("tag");
-                if (tag.startsWith("adhan-")) prayers.add(tag.substring(6));
+                if (tag.startsWith(prefix)) prayers.add(tag.substring(prefix.length()));
             }
         } catch (org.json.JSONException | IllegalStateException unreadable) {
             android.util.Log.w("WirdAdhan", "Exact prayer report unavailable", unreadable);

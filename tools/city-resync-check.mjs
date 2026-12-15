@@ -91,3 +91,43 @@ for(const android of [false,true]){
  assert.equal(requests.length,4);
  console.log(name+': one sync after burst, updated prayer, no duplicate and respects disabled notifications');
 }
+
+// A saved alarm change must invalidate the 12-hour cache, even on an unchanged city.
+for(const android of [false,true]){
+ const {scope,requests}=setup(android);
+ const push=scope.__wirdPush;
+ await push.sync(true);
+ scope.__alarmEvents=()=>[{tag:'alarm-fajr',t:base+5*3600000,title:'alarm'}];
+ scope.store.set('wird-alarm',{on:true,off:5});
+ if(android){
+  const plugin=scope.Capacitor.Plugins.WirdAdhan;
+  const schedule=plugin.schedule;
+  plugin.schedule=async payload=>({...await schedule(payload),alarms:['fajr']});
+ }
+ assert.equal(await push.sync(false,true),true);
+ assert.equal(requests.length,2);
+ assert.ok(requests[1].some(e=>e.tag==='alarm-fajr'));
+ scope.__alarmEvents=()=>[{tag:'alarm-fajr',t:base+5*3600000,title:'alarm'},{tag:'alarm-fajr2',t:base+6*3600000,title:'second'}];
+ scope.store.set('wird-alarm',{on:true,off:5,after:15});
+ assert.equal(await push.sync(false,true),!android,'missing native confirmation cannot report success');
+ if(!android){
+  scope.Notification.permission='denied';
+  assert.equal(await push.sync(true,true),undefined);
+  assert.equal(requests.length,3);
+  continue;
+ }
+ const plugin=scope.Capacitor.Plugins.WirdAdhan;
+ plugin.schedule=async()=>{throw new Error('cancel failed')};
+ await assert.rejects(push.disable());
+ assert.equal(push.state().on,true);
+ plugin.schedule=async()=>({armed:1});
+ await assert.rejects(push.disable());
+ let finish;
+ plugin.schedule=()=>new Promise(resolve=>{finish=resolve});
+ const cancel=push.disable();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(push.state().on,true);
+ finish({armed:0});
+ await cancel;
+ assert.equal(push.state().on,false);
+}

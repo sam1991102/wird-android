@@ -65,7 +65,7 @@ function card(el,opt){
 }
 function bindCard(el,opt){opt=opt||{};var paint=function(){if(!el.isConnected&&el.dataset.rdyOn){var i=subs.indexOf(paint);i>=0&&subs.splice(i,1);return}card(el,opt)};el.dataset.rdyOn=1;subs.push(paint);paint();refresh();
  el.addEventListener("click",function(e){var b=e.target.closest("[data-rdyc]");if(!b)return;
-  if(b.dataset.rdyc==="off"){window.__wirdPush&&__wirdPush.disable().then(function(){window.toast&&toast("أُوقف الأذان");refresh()});return}
+  if(b.dataset.rdyc==="off"){window.__wirdPush&&__wirdPush.disable().then(function(){window.toast&&toast("أُوقف الأذان");refresh()},function(){window.toast&&toast("تعذّر تأكيد إيقاف الأذان، أعد المحاولة");refresh()});return}
   if(b.dataset.rdyc==="fix"){sheet();return}
   b.disabled=true;act(b.dataset.rdyc).finally(function(){b.disabled=false})})}
 
