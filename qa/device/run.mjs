@@ -338,15 +338,32 @@ try {
 
   // ٥ب) الإذاعة والتلاوة في الخلفية: تفضل شغالة بعد الخروج من التطبيق وقفل الشاشة
   const msvc = () => /MediaService/.test(adb(`shell dumpsys activity services ${PKG}`, true));
-  await js(`Capacitor.Plugins.WirdMedia.play({src:'https://backup.qurango.net/radio/mohammed_siddiq_alminshawi',title:'اختبار الإذاعة',owner:'qa'}).then(()=>1)`).catch(e => res('media plugin call', false, e.message));
-  await sleep(8000);
-  const m1 = players(); await snap('radio-playing');
+  await js(`Capacitor.Plugins.WirdMedia.play({src:'https://backup.qurango.net/radio/mohammed_siddiq_alminshawi',title:'اختبار الإذاعة',owner:'qa'}).then(()=>1)`, 0);
+  let m1 = 0;
+  const deadline = Date.now() + 40000;
+  while (Date.now() < deadline) {
+    await sleep(500);
+    const state = await js('Capacitor.Plugins.WirdMedia.state()', 0);
+    if (state?.error) {
+      console.log('Native radio error:', state.error);
+      break;
+    }
+    if (state?.playing && state.items === 1) {
+      m1 = players();
+      if (m1 === 1) break;
+    }
+  }
+  if (m1 !== 1) {
+    const errors = adb('logcat -d -s WirdMedia:E', true).match(/ERROR_CODE_[A-Z_]+/g);
+    console.log('Radio startup:', errors?.slice(-4) || 'no native error code');
+  }
+  await snap('radio-playing');
   adb('shell input keyevent KEYCODE_HOME', true); await sleep(5000);
   adb('shell input keyevent KEYCODE_SLEEP', true); await sleep(30000);
   const m2 = players(), ms2 = msvc(), sess = adb('shell dumpsys media_session', true);
   adb('shell input keyevent KEYCODE_WAKEUP', true); adb('shell wm dismiss-keyguard', true); await sleep(2000);
-  res('radio plays through the native service', m1 >= 1, 'players ' + m1);
-  res('radio keeps playing 30s after Home + screen off', m2 >= 1 && ms2, `players ${m2}, service ${ms2}`);
+  res('radio plays through the native service', m1 === 1, 'players ' + m1);
+  res('radio keeps playing 30s after Home + screen off', m2 === 1 && ms2, `players ${m2}, service ${ms2}`);
   // أندرويد ١٤ بيكتب الحالة «PLAYING(3)» بدل «3»
   { const i = sess.indexOf(PKG), part = i < 0 ? '' : sess.slice(i, i + 2500);
     res('lock-screen media controls exist', /state=PlaybackState \{state=(3|PLAYING)/.test(part), (part.match(/state=PlaybackState \{state=[^,]+/) || ['no session for ' + PKG])[0]) }
