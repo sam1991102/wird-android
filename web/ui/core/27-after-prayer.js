@@ -81,10 +81,7 @@ function mergeSaved(values){
     Number(localStorage.getItem("wird-mushaf-at"))>Number(values["wird-mushaf-at"])){
   for(const k of ["wird-mushaf-page","wird-mushaf-sura","wird-mushaf-at"])delete values[k];
  }
- if("wird-bm" in values&&!window.__wReaderState.nativeBookmarksReady()){
-  const raw=localStorage.getItem("wird-bm");
-  if(raw!==null&&!valid("bm",raw))throw Error("Unreadable local bookmarks");
- }
+ if("wird-bm" in values)window.__wReaderState.requireBookmarkBase();
  for(const key of ["wird-favorites","wird-radio-fav","wird-bm"]){
   if(!(key in values))continue;
   const current=key==="wird-bm"?window.__wReaderState.getBookmarks():JSON.parse(localStorage.getItem(key)||"[]");
@@ -180,8 +177,9 @@ function snapshot(){
   if(k&&portable(k))data[k]=localStorage.getItem(k);
  }
  // Android can hold a newer note than the local mirror when storage is full.
+ window.__wReaderState.requireBookmarkBase();
  const list=window.__wReaderState.getBookmarks();
- if(list.length||data["wird-bm"]&&window.__WIRD_NATIVE&&window.__wReaderState.nativeBookmarksReady())data["wird-bm"]=JSON.stringify(list);
+ if(list.length||data["wird-bm"]&&window.__WIRD_NATIVE)data["wird-bm"]=JSON.stringify(list);
  return checked(data);
 }
 async function canRestore(){

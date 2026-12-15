@@ -123,10 +123,15 @@ if(nativeReady)try{
  }
 }catch(e){console.warn("Prayer settings unavailable",e)}
 var nativeBookmarks=false;
+function bookmarkList(list){
+ return Array.isArray(list)&&list.every(item=>item&&Number.isInteger(item.s)&&item.s>=1&&item.s<=114&&
+  Number.isInteger(item.a)&&item.a>=1&&item.a<=286&&
+  ["t","n","note"].every(key=>item[key]==null||typeof item[key]==="string"));
+}
 function localBookmarks(){
  try{
   var list=JSON.parse(localStorage.getItem(bookmarkKey));
-  return Array.isArray(list)?list:null;
+  return bookmarkList(list)?list:null;
  }catch(e){return null}
 }
 var bookmarks=localBookmarks()||[];
@@ -138,22 +143,51 @@ function sendBookmarks(list){
    encoded.slice(part*size,(part+1)*size))!==true)throw Error("Bookmark write failed");
  }
 }
+// A mirror is enough for reading during a bridge outage, never proof that
+// it is safe to replace the entire Android collection. Retry on demand.
+function readNativeBookmarks(){
+ const saved=request(null,{collection:"bookmarks"});
+ if(saved!==null&&!bookmarkList(saved))throw Error("Invalid Android bookmarks");
+ return saved;
+}
+function requireBookmarkBase(){
+ if(recoveryBlocked||localStorage.getItem(window.__wRestoreJournal.key))throw Error("Recovery pending");
+ if(!window.__WIRD_NATIVE||!nativeBookmarks){
+  const raw=localStorage.getItem(bookmarkKey);
+  const mirror=raw===null?[]:JSON.parse(raw);
+  if(!bookmarkList(mirror))throw Error("Unreadable bookmarks");
+  if(!window.__WIRD_NATIVE)return;
+  const saved=readNativeBookmarks();
+  // Compare against the collection used to build the edit, before applying it.
+  // Never replace a newer native note (or an explicit empty list) with a stale mirror.
+  const expected=JSON.stringify(mirror);
+  if(JSON.stringify(bookmarks)!==expected||saved!==null&&JSON.stringify(saved)!==expected)throw Error("Bookmark conflict");
+  nativeBookmarks=true;
+ }
+}
 function writeBookmarks(list){
- var text=JSON.stringify(list);
- if(nativeBookmarks)try{sendBookmarks(list)}
- catch(e){console.warn("Android Quran bookmarks could not be written",e);return false}
- try{if(localStorage.getItem(bookmarkKey)!==text)localStorage.setItem(bookmarkKey,text)}
- catch(e){if(!nativeBookmarks)return false}
- bookmarks=list;
- return true;
+ try{
+  if(!bookmarkList(list))return false;
+  requireBookmarkBase();
+  const text=JSON.stringify(list);
+  if(nativeBookmarks)sendBookmarks(list);
+  try{
+   if(localStorage.getItem(bookmarkKey)!==text)localStorage.setItem(bookmarkKey,text);
+  }catch(e){if(!nativeBookmarks)throw e}
+  if(nativeBookmarks)bookmarks=JSON.parse(text);
+  return true;
+ }catch(e){return false}
 }
 if(nativeReady)try{
- var saved=request(null,{collection:"bookmarks"});
- nativeBookmarks=saved===null||Array.isArray(saved);
- if(Array.isArray(saved)){
+ const saved=readNativeBookmarks();
+ if(saved!==null){
+  nativeBookmarks=true;
   bookmarks=saved;
   try{localStorage.setItem(bookmarkKey,JSON.stringify(saved))}catch(e){}
- }else if(nativeBookmarks&&bookmarks.length)writeBookmarks(bookmarks);
+ }else if(bookmarks.length){
+  sendBookmarks(bookmarks);
+  nativeBookmarks=true;
+ }else if(localStorage.getItem(bookmarkKey)===null||localBookmarks())nativeBookmarks=true;
 }catch(e){}
 window.__wReaderState={
  savePrayer:savePrayer,
@@ -161,12 +195,21 @@ window.__wReaderState={
   var state=local();state.page=page;state.sura=sura;state.readAt=Date.now();persist(state);
  },
  saveNight:function(on){var state=local();state.night=on;persist(state);dispatchEvent(new CustomEvent("wird-reader-night",{detail:on}))},
+ requireBookmarkBase:requireBookmarkBase,
  nativeBookmarksReady:function(){return nativeBookmarks},
  getBookmarks:function(){return (nativeBookmarks?bookmarks:localBookmarks()||[]).map(function(item){return Object.assign({},item)})},
  saveBookmarks:writeBookmarks,
  restore:function(values){
   const journal=window.__wRestoreJournal;
   if(recoveryBlocked||localStorage.getItem(journal.key))throw Error("Recovery pending");
+  // Old exports can contain a page only. Keep its missing metadata inside
+  // the same rollback transaction, never inherit a different page’s title/time.
+  values={...values};
+  if(!(keys.page in values)){
+   delete values[keys.sura];delete values[keys.readAt];
+  }else if(values[keys.page]!==localStorage.getItem(keys.page)){
+   for(const key of [keys.sura,keys.readAt])if(!(key in values))values[key]=null;
+  }
   const previous={},native=window.__WIRD_NATIVE?{}:null;
   if(native){
    if(!nativeReady||!nativeBookmarks)throw Error("Native storage unavailable");
@@ -175,7 +218,11 @@ window.__wReaderState={
     native.prayer=request(null,{collection:"prayer"});
     values[pendingPrayer]=null;
    }
-   if(bookmarkKey in values)native.bookmarks=request(null,{collection:"bookmarks"})||bookmarks;
+   if(bookmarkKey in values){
+    const current=readNativeBookmarks();
+    if(current!==null&&JSON.stringify(current)!==JSON.stringify(bookmarks))throw Error("Bookmark conflict");
+    native.bookmarks=current||bookmarks;
+   }
   }
   for(const k of Object.keys(values))previous[k]=localStorage.getItem(k);
   // Reserve rollback space before modifying a single preference.

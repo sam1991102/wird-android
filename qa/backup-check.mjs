@@ -25,10 +25,16 @@ async function run(native){
   if(url.origin!==origin)return route.abort();
   if(url.pathname==='/__wird_reader_state'){
    const k=q.get('collection')||'state';
+   if(k==='bookmarks'&&!q.has('write')&&failure==='read-bookmarks'){
+    return route.fulfill({status:500,body:'{}'});
+   }
    if(q.has('write')||q.has('state')){
     if(failure==='persistent'&&k==='bookmarks')return route.fulfill({status:500,body:'{}'});
     if(failure===k){failure='';return route.fulfill({status:500,body:'{}'})}
     if(q.has('write')){
+     if(failure==='second-chunk'&&q.get('part')==='1'){
+      failure='';return route.fulfill({status:500,body:'{}'});
+     }
      if(q.get('part')==='0')buffer='';
      buffer+=r.headers()['x-wird-bookmark-chunk'];
      if(Number(q.get('part'))+1===Number(q.get('parts')))db[k]=JSON.parse(decodeURIComponent(buffer));
@@ -173,7 +179,15 @@ async function run(native){
  if(native)db.state.page=53;
  await page.reload({waitUntil:'commit'});await ready();await unchanged();
  await load(v1({'wird-mushaf-page':'52','wird-anon':'other','wird-mushaf-offline':'0'}),true);
- assert.deepEqual(await read(),{...before,'wird-mushaf-page':'52'});
+ const partial=await read();
+ console.log('page-only restore',partial['wird-mushaf-page'],partial['wird-mushaf-sura'],partial['wird-mushaf-at']);
+ assert.deepEqual(partial,{...before,'wird-mushaf-page':'52','wird-mushaf-sura':null,'wird-mushaf-at':null});
+ if(native)assert.deepEqual(db.state,{...original.state,page:52,sura:'',readAt:0});
+ const data={'wird-mushaf-sura':'unrelated','wird-mushaf-at':'1900000000000','wird-favorites':'[1]'};
+ const {createHash}=await import('node:crypto');
+ await load({app:'wird',v:2,data,sha256:createHash('sha256').update(JSON.stringify(data)).digest('hex')},true);
+ assert.deepEqual(await read(),partial);
+ console.log('v2 orphan metadata ignored');
  await load(backup,true);await unchanged();
  console.log('startup recovery, legacy partial restore and round trip passed');
  if(native){
@@ -212,6 +226,61 @@ async function run(native){
  assert.deepEqual(progress[1][date],{done:['evening','morning'],n:23});
  assert.deepEqual(progress[2][date],{fajr:true,asr:true});
  console.log('daily counts, prayer records and history preserved');
+ if(native){
+  const reload=async()=>{await page.reload({waitUntil:'commit'});await ready()};
+  const edit=note=>page.evaluate(note=>{
+   const list=__wReaderState.getBookmarks();
+   list[0].n=note;
+   return __wReaderState.saveBookmarks(list);
+  },note);
+  failure='read-bookmarks';await reload();failure='';
+  assert.equal(await edit('تعديل بعد انقطاع عابر'),true);
+  await reload();
+  const restored=await page.evaluate(()=>__wReaderState.getBookmarks()[0].n);
+  console.log('edit acknowledged, still present after restart',restored==='تعديل بعد انقطاع عابر');
+  assert.ok(restored==='تعديل بعد انقطاع عابر','acknowledged note lost on restart');
+  const committed=structuredClone(db.bookmarks);
+  failure='read-bookmarks';await reload();
+  assert.equal(await edit('unconfirmed'),false);
+  assert.deepEqual(db.bookmarks,committed);
+  assert.deepEqual(JSON.parse((await read())['wird-bm']),committed);
+  assert.equal(await page.evaluate(async()=>{
+   let picked=false;
+   Capacitor.Plugins.WirdBackup={choose:async()=>{picked=true;return {}},write:async()=>{}};
+   await __wirdBackup.export();return picked;
+  }),false);
+  failure='';db.bookmarks[0].n='نسخة أحدث على الجهاز';
+  assert.equal(await edit('stale'),false);
+  assert.equal(db.bookmarks[0].n,'نسخة أحدث على الجهاز');
+  await reload();
+  assert.equal(await page.evaluate(()=>__wReaderState.getBookmarks()[0].n),'نسخة أحدث على الجهاز');
+  console.log('unavailable and conflicting native storage block stale writes and exports');
+  const old=structuredClone(db.bookmarks);
+  failure='second-chunk';
+  assert.equal(await edit('م'.repeat(5000)),false);
+  assert.equal(failure,'');assert.deepEqual(db.bookmarks,old);
+  await reload();assert.deepEqual(JSON.parse((await read())['wird-bm']),old);
+  console.log('interrupted multi-part save retained original notes');
+  await page.evaluate(()=>{
+   const set=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(k,v){
+    if(k==='wird-bm')throw new DOMException('full','QuotaExceededError');
+    return set.call(this,k,v);
+   };
+  });
+  assert.equal(await edit('نسخة أصلية بعد امتلاء التخزين'),true);
+  await reload();
+  assert.equal(JSON.parse((await read())['wird-bm'])[0].n,'نسخة أصلية بعد امتلاء التخزين');
+  failure='read-bookmarks';await reload();failure='';db.bookmarks=[];
+  assert.equal(await edit('must not undo deletion'),false);
+  await reload();assert.deepEqual(JSON.parse((await read())['wird-bm']),[]);
+  console.log('native commit survives mirror quota and empty native list stays empty');
+ }else{
+  await page.evaluate(()=>localStorage.setItem('wird-bm','broken'));
+  assert.equal(await page.evaluate(()=>__wReaderState.saveBookmarks([])),false);
+  assert.equal((await read())['wird-bm'],'broken');
+  console.log('corrupt local collection protected from replacement');
+ }
  assert.deepEqual(errors,[]);await c.close();
 }
 try{for(const native of [false,true]){console.log(native?'Android bridge simulation':'Web');await run(native)}}finally{await browser.close()}
