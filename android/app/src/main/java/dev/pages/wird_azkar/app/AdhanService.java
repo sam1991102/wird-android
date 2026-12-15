@@ -83,7 +83,7 @@ public class AdhanService extends Service {
     private Notification buildNotification(boolean isAlarm) {
         Intent open = new Intent(this, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        String url = current.optString("url", "/");
+        String url = isAlarm ? "/?alarm=1#prayer" : current.optString("url", "/");
         open.setData(Uri.parse(AdhanStore.absolute(url)));
         open.putExtra("wird_alarm", isAlarm);
         if (isAlarm) open.putExtra("wird_alarm_key", AdhanStore.alarmKey(this)); // يثبت إن الطلب جاي من وِرد نفسه

@@ -190,6 +190,13 @@ try {
     // Disposable fresh install only. Use a one-off alarm, not the direct test() call.
     try {
       await sleep(3500);
+      await js(`(() => {
+        window.__qaAlarmSession = {pause:0, resume:0};
+        for (const name of ['pause','resume']) {
+          document.addEventListener(name, () => window.__qaAlarmSession[name]++, {once:true});
+        }
+        return true;
+      })()`, 0);
       const plan = await js(`Capacitor.Plugins.WirdAdhan.schedule({events:[
         {id:731111,kind:'alarm',tag:'qa-once',t:Date.now()+15000,title:'اختبار المنبّه',sound:''}
       ]})`, 0);
@@ -211,7 +218,10 @@ try {
       res('background: scheduled alarm has one active player', !!alarmUid && activePlayers(alarmUid) === 1);
       adb('shell input keyevent KEYCODE_WAKEUP');
       adb('shell wm dismiss-keyguard', true);
-      await launch();
+      await connect();
+      const wake = await js(`({screen:!!document.querySelector('.al-ov'), session:window.__qaAlarmSession})`, 0);
+      res('background: alarm opened without reloading the warm reader', wake?.screen && !!wake.session);
+      res('background: pause and resume reached the page', wake?.session?.pause === 1 && wake?.session?.resume === 1);
       await js('Capacitor.Plugins.WirdAdhan.stop().then(()=>true)');
       await sleep(2500);
       res('background: stop releases service and wake lock', !running() && !awake() && activePlayers(alarmUid) === 0);
