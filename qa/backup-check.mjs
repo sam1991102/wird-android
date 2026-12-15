@@ -13,7 +13,7 @@ const prior={'wird-favorites':'[1,3]','wird-prayer':JSON.stringify(city),'wird-k
 const v1=data=>({app:'wird',v:1,data});
 const keys=Object.keys(prior);
 const journal='restore:wird:v1';
-async function run(native){
+async function run(native,checkFavorites=false){
  const c=await browser.newContext({serviceWorkers:'block'});
  const page=await c.newPage(),errors=[];
  let failure='',buffer='',confirm=true;
@@ -67,6 +67,52 @@ async function run(native){
  };
  const read=()=>page.evaluate(keys=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])),keys);
  await page.goto(origin,{waitUntil:'commit'});await ready();
+ if(checkFavorites){
+  await page.setViewportSize({width:320,height:520});
+  await page.waitForFunction(()=>window.openFocus && document.querySelector('#fActs [data-a=fav]'));
+  for(const mode of ['daily','list','reader']){
+   if(mode==='reader'){
+    await page.evaluate(()=>window.openFocus('morning'));
+    await page.waitForSelector('#fActs [data-a=fav][aria-pressed]',{state:'attached'});
+   }
+   const result=await page.evaluate(mode=>{
+    const selector={daily:'#saveDaily',list:'button.favorite-button',reader:'#fActs [data-a=fav]'}[mode];
+    const button=()=>document.querySelector(selector);
+    const key='wird-favorites',original=Storage.prototype.setItem,notices=[];
+    const toast=window.toast;
+    let reject=true,attempts=0;
+    window.toast=msg=>notices.push(msg);
+    Storage.prototype.setItem=function(k,v){
+     if(k===key && reject){attempts++;throw new DOMException('full','QuotaExceededError')}
+     return original.call(this,k,v);
+    };
+    function state(){
+     return [localStorage.getItem(key),document.querySelector('#favCount').textContent,
+      button().getAttribute('aria-pressed'),button().classList.contains('saved')];
+    }
+    try{
+     const before=state();
+     button().click();
+     const failed=state();
+     reject=false;button().click();
+     const saved=state();
+     reject=true;button().click();
+     const failedAgain=state();
+     reject=false;button().click();
+     return {before,failed,saved,failedAgain,final:state(),attempts,notices};
+    }finally{Storage.prototype.setItem=original;window.toast=toast}
+   },mode);
+   assert.equal(result.attempts,2,mode);
+   assert.deepEqual(result.failed,result.before,mode);
+   assert.notEqual(result.saved[0],result.before[0],mode);
+   assert.deepEqual(result.failedAgain,result.saved,mode);
+   assert.equal(result.notices.filter(m=>m.includes('تعذّر حفظ التغيير')).length,2,mode);
+   assert.deepEqual(JSON.parse(result.final[0]).sort(),JSON.parse(result.before[0]).sort(),mode);
+   assert.deepEqual(result.final.slice(1),result.before.slice(1),mode);
+   console.log('Favorite storage failure and retry:',mode);
+  }
+  assert.deepEqual(errors,[]);await c.close();return;
+ }
  const before=await read();
  assert.equal(before['wird-favorites'],prior['wird-favorites']);
  const original=structuredClone(db);
@@ -368,4 +414,4 @@ async function legacy(native){
  await c.close();
  console.log('legacy rows, note editing, reload and mixed collection protection passed');
 }
-try{for(const native of [false,true]){console.log(native?'Android bridge simulation':'Web');await legacy(native);await run(native)}}finally{await browser.close()}
+try{await run(false,true);for(const native of [false,true]){console.log(native?'Android bridge simulation':'Web');await legacy(native);await run(native)}}finally{await browser.close()}
