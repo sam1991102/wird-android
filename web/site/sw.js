@@ -75,13 +75,30 @@ self.addEventListener("install",e=>e.waitUntil((async()=>{
  await self.skipWaiting();
 })()));
 const SHELL=/^wird-(?:v\d+|shell-[a-f0-9]{16})$/;
-// Tabs opened before an update still ask for their own versioned files, so keep the one previous shell cache and drop only older ones.
-self.addEventListener("activate",e=>{e.waitUntil((async()=>{
+// Snapshot possible owners once when a shell retires. Later tabs cannot pin it forever.
+// Missing metadata on upgrade is handled conservatively. Never prune on an I/O error.
+async function retireShells(){
  const old=(await caches.keys()).filter(k=>SHELL.test(k)&&k!==CACHE&&!KEEP.includes(k));
- await Promise.all(old.slice(0,-1).map(k=>caches.delete(k)));
+ if(!old.length)return;
+ const tabs=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+ const live=new Set(tabs.map(tab=>tab.id));
+ const marker="/.wird-shell-owners";
+ for(const name of old){
+  const shell=await caches.open(name);
+  const saved=await shell.match(marker);
+  const owners=saved?await saved.json():[...live];
+  if(name!==old.at(-1)&&!owners.some(id=>live.has(id))){
+   await caches.delete(name);
+  }else if(!saved){
+   await shell.put(marker,new Response(JSON.stringify(owners)));
+  }
+ }
+}
+self.addEventListener("activate",e=>e.waitUntil((async()=>{
+ try{await retireShells()}catch(error){console.warn("Shell cleanup deferred",error)}
  await self.clients.claim();
-})())});
-// Exact-URL lookup in the current shell first, then the previous one (a versioned URL only exists where its own version put it).
+})()));
+// Prefer the current shell, then retained versions for exact versioned URLs.
 async function shellMatch(r){
  const own=await caches.open(CACHE).then(c=>c.match(r)).catch(()=>null);
  if(own)return own;
