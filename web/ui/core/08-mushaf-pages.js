@@ -469,16 +469,23 @@ function updateNext(){
  const last=cur>=604||(cur===603&&!!ov.querySelector(".mp-companion"));
  ov.querySelectorAll("[data-m=next]").forEach(b=>b.disabled=last);
 }
-function step(dir){
+async function step(dir){
  if(!ov||ov.hidden||!navigation.target||![-1,1].includes(dir))return;
+ /* الصفحة المصاحبة لسه بتتحمّل: الخطوة بتستنى عرضها (أو فشلها) بدل ما تقفز فوق صفحة ما اتعرضتش */
+ if(spreadOn()&&ov.classList.contains("mp-spread")&&!ov.querySelector(".mp-companion")){
+  await spreadSettled();
+  if(!ov||ov.hidden||!navigation.target)return;
+ }
  const pair=spreadOn()&&ov.classList.contains("mp-spread");
  const target=navigation.target;
  if(dir>0&&pair&&target>=603)return;
  const n=Math.min(604,Math.max(1,target+dir*(pair?2:1)));
  if(n!==target)return go(n,dir);
 }
-let spreadRequest=0;
-async function syncSpread(){
+let spreadRequest=0,spreadPending=Promise.resolve();
+function syncSpread(){const run=spreadRun();spreadPending=run;return run}
+async function spreadSettled(){let run;do{run=spreadPending;await run}while(run!==spreadPending)}
+async function spreadRun(){
  if(!ov||ov.hidden)return;
  zoomControls();
  const token=++spreadRequest,book=ov.querySelector(".mp-book"),primary=book.querySelector(".mp-page:not(.mp-out):not(.mp-companion)");
