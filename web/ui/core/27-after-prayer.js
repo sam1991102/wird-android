@@ -37,8 +37,6 @@ function valid(name,text){
  const x=JSON.parse(text);
  if(records.has(name)&&!record(x)||lists.has(name)&&!Array.isArray(x))return false;
  switch(name){
-  case "bm":return x.every(b=>record(b)&&int(b.s,1,114)&&int(b.a,1,286)&&
-   ["t","n","note"].every(k=>b[k]==null||typeof b[k]==="string"));
   case "mine-order":case "radio-fav":case "favorites":return x.every(v=>typeof v==="string"||Number.isSafeInteger(v));
   case "rahim":return x.every(v=>record(v)&&typeof v.n==="string"&&Number.isSafeInteger(v.d));
   case "prayer":return typeof x.name==="string"&&!!x.name.trim()&&Number.isFinite(x.lat)&&Math.abs(x.lat)<=90&&Number.isFinite(x.lng)&&Math.abs(x.lng)<=180&&text.length<=8192;
@@ -56,6 +54,11 @@ function checked(data){
  const values={};
  for(const [key,text] of Object.entries(data)){
   if(!portable(key))continue;
+  if(key==="wird-bm"){
+   if(typeof text!=="string")throw Error("Invalid bookmarks");
+   values[key]=JSON.stringify(window.__wReaderState.completeBookmarks(JSON.parse(text)));
+   continue;
+  }
   if(!valid(key.slice(5),text))throw Error("Invalid backup value");
   values[key]=text;
  }
@@ -95,7 +98,7 @@ function mergeSaved(values){
   for(const item of incoming){
    const id=item.s+"-"+item.a,old=byVerse.get(id);
    if(!old){current.push(item);byVerse.set(id,item);continue}
-   const note=item.n||item.note,existing=old.n||old.note||"";
+   const note=item.n,existing=old.n||"";
    if(note&&!("\n\n"+existing+"\n\n").includes("\n\n"+note+"\n\n")){
     old.n=existing?existing+"\n\n"+note:note;
    }

@@ -226,6 +226,19 @@ async function run(native){
  assert.deepEqual(progress[1][date],{done:['evening','morning'],n:23});
  assert.deepEqual(progress[2][date],{fajr:true,asr:true});
  console.log('daily counts, prayer records and history preserved');
+ const legacyData={'wird-bm':JSON.stringify([{s:'٠٧',a:'12',note:'ملاحظة من نسخة قديمة',custom:17}])};
+ await load(v1(legacyData),true);
+ const fromV1=JSON.parse((await read())['wird-bm']);
+ assert.ok(fromV1.some(b=>b.s===7&&b.a===12&&b.n==='ملاحظة من نسخة قديمة'&&b.custom===17));
+ const v2data={'wird-bm':JSON.stringify([{s:'8',a:'20',note:'سطران\nمعًا'},...JSON.parse(legacyData['wird-bm'])])};
+ await load({app:'wird',v:2,data:v2data,sha256:createHash('sha256').update(JSON.stringify(v2data)).digest('hex')},true);
+ const fromV2=JSON.parse((await read())['wird-bm']);
+ assert.deepEqual(fromV2.slice(0,fromV1.length),fromV1);
+ assert.equal(fromV2.length,fromV1.length+1);
+ assert.equal(fromV2.at(-1).n,'سطران\nمعًا');
+ if(native)assert.deepEqual(db.bookmarks,fromV2);
+ console.log('legacy V1 and checksummed V2 notes merged without duplicates');
+
  if(native){
   const reload=async()=>{await page.reload({waitUntil:'commit'});await ready()};
   const edit=note=>page.evaluate(note=>{
@@ -283,4 +296,76 @@ async function run(native){
  }
  assert.deepEqual(errors,[]);await c.close();
 }
-try{for(const native of [false,true]){console.log(native?'Android bridge simulation':'Web');await run(native)}}finally{await browser.close()}
+async function legacy(native){
+ const c=await browser.newContext({serviceWorkers:'block'});
+ const page=await c.newPage(), errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const legacyRows=[
+  {s:3,a:1,t:'fixture',n:'نسخة ٣٠٦',at:100},
+  {s:'٢',a:'01',t:'legacy',note:'سطر أول\nسطر ثانٍ',extra:{source:'legacy'}},
+  {s:'4',a:'۳',t:'other',n:'ملاحظة أخرى'},
+  {s:5,a:2,n:'',note:'old value'}
+ ];
+ let stored=native?structuredClone(legacyRows):null,writes=0,buffer='';
+ await page.route('**/*',async route=>{
+  const r=route.request(),url=new URL(r.url()),q=url.searchParams;
+  if(url.origin!==origin)return route.abort();
+  if(url.pathname==='/__wird_reader_state'){
+   if(q.get('collection')!=='bookmarks')return route.fulfill({body:'null'});
+   if(q.has('write')){
+    writes++;
+    if(q.get('part')==='0')buffer='';
+    buffer+=r.headers()['x-wird-bookmark-chunk'];
+    if(+q.get('part')+1===+q.get('parts'))stored=JSON.parse(decodeURIComponent(buffer));
+    return route.fulfill({body:'true'});
+   }
+   return route.fulfill({body:JSON.stringify(stored)});
+  }
+  const path=resolve('www',url.pathname.slice(1)||'index.html');
+  return path.startsWith(resolve('www')+'/')&&existsSync(path)?route.fulfill({path}):route.fulfill({status:404,body:'{}'});
+ });
+ await page.addInitScript(({native,legacyRows})=>{
+  if(native)window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}};
+  if(!localStorage.fixture)Object.assign(localStorage,{fixture:'1','wird-setup-done':'1','wird-onboarded':'1','wird-bm':JSON.stringify(legacyRows)});
+ },{native,legacyRows});
+ const open=async()=>{
+  await page.waitForFunction(()=>typeof window.__openBookmarks==='function');
+  await page.evaluate(()=>window.__openBookmarks());
+  return page.locator('.bm-sheet .bm-n').evaluateAll(els=>els.map(e=>e.value));
+ };
+ await page.goto(origin);
+ const notes=await open();
+ console.log('legacy notes visible',native?'Android':'web',notes.length);
+ assert.deepEqual(notes,['نسخة ٣٠٦','سطر أول\nسطر ثانٍ','ملاحظة أخرى','']);
+ assert.equal(writes,0);
+ const raw=()=>page.evaluate(()=>localStorage.getItem('wird-bm'));
+ assert.equal(await raw(),JSON.stringify(legacyRows));
+ const rows=await page.evaluate(()=>__wReaderState.getBookmarks());
+ assert.equal(rows[1].note,legacyRows[1].note);
+ assert.deepEqual(rows.map(b=>[b.s,b.a]),[[3,1],[2,1],[4,3],[5,2]]);
+ await page.locator('.bm-sheet .bm-n').nth(1).evaluate(el=>{
+  el.value='بعد التحرير';el.dispatchEvent(new Event('input',{bubbles:true}));
+ });
+ await page.reload();
+ assert.equal((await open())[1],'بعد التحرير');
+ assert.deepEqual(JSON.parse(await raw())[1].extra,{source:'legacy'});
+ const mixed=[...legacyRows,null,{s:'2e1',a:4},{s:2,a:4,n:{invalid:true}}];
+ const seed=async data=>{
+  stored=native?data:null;writes=0;
+  await page.evaluate(data=>localStorage.setItem('wird-bm',JSON.stringify(data)),data);
+  await page.reload();
+ };
+ await seed(mixed);
+ assert.deepEqual(await open(),notes);
+ assert.equal(await page.locator('.bm-sheet [role="alert"]').count(),1);
+ assert.equal(await page.locator('.bm-sheet .bm-n[readonly]').count(),4);
+ assert.equal(await page.locator('.bm-sheet [data-b=del]:disabled').count(),4);
+ assert.equal(await page.evaluate(()=>__wReaderState.saveBookmarks([])),false);
+ assert.equal(await raw(),JSON.stringify(mixed));
+ assert.equal(writes,0);
+ if(native)assert.deepEqual(stored,mixed);
+ assert.deepEqual(errors,[]);
+ await c.close();
+ console.log('legacy rows, note editing, reload and mixed collection protection passed');
+}
+try{for(const native of [false,true]){console.log(native?'Android bridge simulation':'Web');await legacy(native);await run(native)}}finally{await browser.close()}

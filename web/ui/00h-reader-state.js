@@ -122,17 +122,47 @@ if(nativeReady)try{
   renderPrayer();
  }
 }catch(e){console.warn("Prayer settings unavailable",e)}
-var nativeBookmarks=false;
-function bookmarkList(list){
- return Array.isArray(list)&&list.every(item=>item&&Number.isInteger(item.s)&&item.s>=1&&item.s<=114&&
-  Number.isInteger(item.a)&&item.a>=1&&item.a<=286&&
-  ["t","n","note"].every(key=>item[key]==null||typeof item[key]==="string"));
+var nativeBookmarks=false,nativePartial=null;
+// Decode a copy only. Reading a legacy collection must not migrate it in place.
+function bookmarkNumber(value){
+ if(typeof value!=="string")return value;
+ const digits=value.trim().replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)&15));
+ return /^[0-9]+$/.test(digits)?Number(digits):NaN;
+}
+function decodeBookmarks(list){
+ const items=[];
+ if(!Array.isArray(list))return {items,partial:true};
+ for(const row of list){
+  if(!row||typeof row!=="object"||Array.isArray(row))continue;
+  const s=bookmarkNumber(row.s),a=bookmarkNumber(row.a);
+  if(!Number.isInteger(s)||s<1||s>114||!Number.isInteger(a)||a<1||a>286)continue;
+  if(["t","n","note"].some(k=>row[k]!=null&&typeof row[k]!=="string"))continue;
+  const item={...row,s,a};
+  // An explicitly cleared note must not reappear from its legacy alias.
+  if(item.n==null&&item.note!=null)item.n=item.note;
+  items.push(item);
+ }
+ return {items,partial:items.length!==list.length};
+}
+function completeBookmarks(list){
+ const decoded=decodeBookmarks(list);
+ if(decoded.partial)throw Error("Unreadable bookmarks");
+ return decoded.items;
+}
+function localCollection(){
+ try{
+  const raw=localStorage.getItem(bookmarkKey);
+  return decodeBookmarks(raw===null?[]:JSON.parse(raw));
+ }catch(e){return {items:[],partial:true}}
 }
 function localBookmarks(){
- try{
-  var list=JSON.parse(localStorage.getItem(bookmarkKey));
-  return bookmarkList(list)?list:null;
- }catch(e){return null}
+ const decoded=localCollection();
+ return decoded.partial?null:decoded.items;
+}
+function visibleCollection(){
+ if(nativePartial)return nativePartial;
+ if(nativeBookmarks)return {items:bookmarks,partial:false};
+ return localCollection();
 }
 var bookmarks=localBookmarks()||[];
 function sendBookmarks(list){
@@ -147,15 +177,13 @@ function sendBookmarks(list){
 // it is safe to replace the entire Android collection. Retry on demand.
 function readNativeBookmarks(){
  const saved=request(null,{collection:"bookmarks"});
- if(saved!==null&&!bookmarkList(saved))throw Error("Invalid Android bookmarks");
- return saved;
+ return saved===null?null:completeBookmarks(saved);
 }
 function requireBookmarkBase(){
  if(recoveryBlocked||localStorage.getItem(window.__wRestoreJournal.key))throw Error("Recovery pending");
  if(!window.__WIRD_NATIVE||!nativeBookmarks){
-  const raw=localStorage.getItem(bookmarkKey);
-  const mirror=raw===null?[]:JSON.parse(raw);
-  if(!bookmarkList(mirror))throw Error("Unreadable bookmarks");
+  const mirror=localBookmarks();
+  if(nativePartial||!mirror)throw Error("Unreadable bookmarks");
   if(!window.__WIRD_NATIVE)return;
   const saved=readNativeBookmarks();
   // Compare against the collection used to build the edit, before applying it.
@@ -167,7 +195,7 @@ function requireBookmarkBase(){
 }
 function writeBookmarks(list){
  try{
-  if(!bookmarkList(list))return false;
+  list=completeBookmarks(list);
   requireBookmarkBase();
   const text=JSON.stringify(list);
   if(nativeBookmarks)sendBookmarks(list);
@@ -179,15 +207,24 @@ function writeBookmarks(list){
  }catch(e){return false}
 }
 if(nativeReady)try{
- const saved=readNativeBookmarks();
+ const saved=request(null,{collection:"bookmarks"});
+ const mirror=localCollection();
  if(saved!==null){
+  const decoded=decodeBookmarks(saved);
+  if(decoded.partial||mirror.partial){
+   // Do not replace an unrecognised local or native record with the readable subset.
+   nativePartial={items:decoded.items.length?decoded.items:mirror.items,partial:true};
+  }else{
+   nativeBookmarks=true;
+   bookmarks=decoded.items;
+   if(JSON.stringify(mirror.items)!==JSON.stringify(bookmarks)){
+    try{localStorage.setItem(bookmarkKey,JSON.stringify(saved))}catch(e){}
+   }
+  }
+ }else if(!mirror.partial){
+  if(bookmarks.length)sendBookmarks(bookmarks);
   nativeBookmarks=true;
-  bookmarks=saved;
-  try{localStorage.setItem(bookmarkKey,JSON.stringify(saved))}catch(e){}
- }else if(bookmarks.length){
-  sendBookmarks(bookmarks);
-  nativeBookmarks=true;
- }else if(localStorage.getItem(bookmarkKey)===null||localBookmarks())nativeBookmarks=true;
+ }
 }catch(e){}
 window.__wReaderState={
  savePrayer:savePrayer,
@@ -197,7 +234,9 @@ window.__wReaderState={
  saveNight:function(on){var state=local();state.night=on;persist(state);dispatchEvent(new CustomEvent("wird-reader-night",{detail:on}))},
  requireBookmarkBase:requireBookmarkBase,
  nativeBookmarksReady:function(){return nativeBookmarks},
- getBookmarks:function(){return (nativeBookmarks?bookmarks:localBookmarks()||[]).map(function(item){return Object.assign({},item)})},
+ completeBookmarks:completeBookmarks,
+ bookmarksPartial:function(){return visibleCollection().partial},
+ getBookmarks:function(){return visibleCollection().items.map(item=>({...item}))},
  saveBookmarks:writeBookmarks,
  restore:function(values){
   const journal=window.__wRestoreJournal;
@@ -219,9 +258,10 @@ window.__wReaderState={
     values[pendingPrayer]=null;
    }
    if(bookmarkKey in values){
-    const current=readNativeBookmarks();
+    const original=request(null,{collection:"bookmarks"});
+    const current=original===null?null:completeBookmarks(original);
     if(current!==null&&JSON.stringify(current)!==JSON.stringify(bookmarks))throw Error("Bookmark conflict");
-    native.bookmarks=current||bookmarks;
+    native.bookmarks=original||bookmarks;
    }
   }
   for(const k of Object.keys(values))previous[k]=localStorage.getItem(k);
