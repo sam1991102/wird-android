@@ -212,13 +212,16 @@ try {
       await js(`(()=>{
         const original=window.__adhanFor;
         try {
-          window.__adhanFor=()=>'data:audio/wav;base64,${wav.toString('base64')}';
+          const pcm=Uint8Array.from(atob('${wav.toString('base64')}'),c=>c.charCodeAt(0));
+          const url=URL.createObjectURL(new Blob([pcm],{type:'audio/wav'}));
+          window.__adhanFor=()=>url;
           window.__wirdAdhan('maghrib',true);
         } finally { window.__adhanFor=original }
         return true;
       })()`,0);
       for (let i=0; i<20 && !activePlayers(alarmUid); i++) await sleep(250);
-      res('background: in-page adhan playing before alarm', activePlayers(alarmUid) === 1);
+      const initial = startedPlayers(alarmUid);
+      res('background: in-page adhan playing before alarm', initial.length === 1 && initial[0].includes('USAGE_MEDIA'));
       const plan = await js(`Capacitor.Plugins.WirdAdhan.schedule({events:[
         {id:731111,kind:'alarm',tag:'qa-once',t:Date.now()+15000,title:'اختبار المنبّه',sound:''}
       ]})`, 0);
