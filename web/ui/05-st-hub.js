@@ -32,11 +32,14 @@ function focusLayer(el,trigger){
  el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
  if(title){if(!title.id)title.id="wird-settings-title-"+(++serial);el.setAttribute("aria-labelledby",title.id)}
  if(parent)parent.inert=true;
- el.tabIndex=-1;(el.querySelector(".wp-back,[data-x]")||el).focus({preventScroll:true});
+ el.tabIndex=-1;
+ const back=Array.from(el.querySelectorAll(".wp-back,[data-x]")).find(b=>b.getClientRects().length&&getComputedStyle(b).visibility==="visible");
+ (back||el).focus({preventScroll:true});
 }
 window.__wSettingsFocus=focusLayer;window.__wSettingsClose=closeLayer;
 __wOnDom(function(){var lost=layers.find(function(x){return !x.el.isConnected||x.el.hidden});if(lost)closeLayer(lost.el)});
 document.addEventListener("keydown",function(e){
+ if(document.querySelector("dialog.wd-sheet[open]"))return;
  var top=settingsTop();if(!top)return;
  if(e.key==="Escape"){var close=top.querySelector(".wp-back,[data-x]");if(close){e.preventDefault();e.stopImmediatePropagation();close.click()}return}
  var row=e.target.closest?.(".sh-row[data-id]");

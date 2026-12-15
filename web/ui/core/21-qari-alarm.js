@@ -33,13 +33,13 @@
  const showAlarm=()=>{
   if(window.__WIRD_NATIVE)window.dispatchEvent(new Event("wird-native-alarm"));
   if(document.querySelector(".al-ov"))return;
-  const o=document.createElement("div");o.className="al-ov wd-sheet";o.setAttribute("role","alertdialog");o.setAttribute("aria-modal","true");const now=new Date();
-  o.innerHTML='<div class="al-in"><div class="al-time">'+ar(now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))+'</div><div class="al-t">منبّه الفجر</div><p class="al-p">الصلاة خير من النوم</p><button type="button" class="btn al-play" hidden>تشغيل الصوت</button><button type="button" class="btn al-up">استيقظت ✓</button><button type="button" class="btn btn-ghost al-snz">غفوة ١٠ دقائق</button></div>';
-  document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate([800,300,800,300,800,300,800])}catch(e){}
+  const o=document.createElement("dialog");o.className="al-ov wd-sheet";o.setAttribute("aria-labelledby","alarm-title");o.setAttribute("role","alertdialog");o.setAttribute("aria-modal","true");const now=new Date();
+  o.innerHTML='<div class="al-in"><div class="al-time">'+ar(now.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}))+'</div><div class="al-t" id="alarm-title">منبّه الفجر</div><p class="al-p">الصلاة خير من النوم</p><button type="button" class="btn al-play" hidden>تشغيل الصوت</button><button type="button" class="btn al-up">استيقظت ✓</button><button type="button" class="btn btn-ghost al-snz">غفوة ١٠ دقائق</button></div>';
+  const dismiss=window.__wShowSheet(o,".al-up");try{navigator.vibrate&&navigator.vibrate([800,300,800,300,800,300,800])}catch(e){}
   play().catch(()=>{o.querySelector(".al-play").hidden=false});
   o.querySelector(".al-play").onclick=e=>{e.target.hidden=true;play()};
-  o.querySelector(".al-up").onclick=()=>{stopSound();o.remove();T("تقبّل الله صلاتك")};
-  o.querySelector(".al-snz").onclick=()=>{stopSound();o.remove();clearTimeout(snzT);snzT=setTimeout(showAlarm,10*60e3);try{navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(s=>s&&fetch("/api/alarm/snooze",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:s.endpoint,min:10})}))}catch(e){}T("سيرنّ المنبّه بعد ١٠ دقائق")}};
+  o.querySelector(".al-up").onclick=()=>{stopSound();dismiss();T("تقبّل الله صلاتك")};
+  o.querySelector(".al-snz").onclick=()=>{stopSound();dismiss();clearTimeout(snzT);snzT=setTimeout(showAlarm,10*60e3);try{navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(s=>s&&fetch("/api/alarm/snooze",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:s.endpoint,min:10})}))}catch(e){}T("سيرنّ المنبّه بعد ١٠ دقائق")}};
  window.__showAlarm=showAlarm;
  if(/[?&]alarm=1/.test(location.search)){try{const u=new URL(location.href);u.searchParams.delete("alarm");history.replaceState(history.state,"",u.pathname+u.search+u.hash)}catch(e){}setTimeout(showAlarm,600)}
  /* داخل التطبيق: إن كان مفتوحًا وقت المنبّه */
