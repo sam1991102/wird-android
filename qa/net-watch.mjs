@@ -7,12 +7,11 @@ export function safeUrl(url, max = 120) {
 }
 
 // Exempt only optional requests with evidence. Navigation never excuses core resources.
-export function classifyAbort({ url, method, startedAt, endedAt, navigatedAt, closedAt, siteOrigin }) {
+export function classifyAbort({ url, method, startedAt, endedAt, navigated, closed, siteOrigin }) {
   let u; try { u = new URL(url); } catch { return null; }
-  const during = t => t != null && t >= startedAt && t <= endedAt;
   if (u.origin === siteOrigin && u.pathname === '/api/ping' && method === 'POST') {
-    if (during(navigatedAt)) return 'تنقّل رئيسي أثناء الطلب (إشارة ping)';
-    if (during(closedAt)) return 'إغلاق الصفحة أثناء الطلب (إشارة ping)';
+    if (navigated) return 'تنقّل رئيسي أثناء الطلب (إشارة ping)';
+    if (closed) return 'إغلاق الصفحة أثناء الطلب (إشارة ping)';
   }
   if (u.origin === 'https://api.open-meteo.com' && u.pathname === '/v1/forecast'
       && method === 'GET' && endedAt - startedAt >= WEATHER_TIMEOUT_MS - 300
@@ -21,31 +20,40 @@ export function classifyAbort({ url, method, startedAt, endedAt, navigatedAt, cl
 }
 
 export function watchNetwork(page, { errs, notes, siteOrigin, now = Date.now }) {
-  const started = new WeakMap(), reported = new WeakSet();
-  let navigationId = 0, navigatedAt = null, closedAt = null, seq = 0;
+  const started = new WeakMap(), startTick = new WeakMap(), reported = new WeakSet();
+  // الترتيب بالأحداث لا بالتوقيت: تنقّل ثبّت وثيقته أثناء حياة الطلب يُلغيه حتى لو بدأ طلب التنقّل قبله بقليل
+  // (مثل إعادة تحميل الصفحة تلقائيًا بعد تفعيل service worker جديد). تغيّر الـhistory ليس طلب تنقّل فلا يُحسب.
+  let tick = 0, closedTick = null, seq = 0;
+  const navs = new Map(); // طلب التنقّل الرئيسي -> { start, done }
   const ids = new WeakMap();
   const id = r => { if (!ids.has(r)) ids.set(r, ++seq); return ids.get(r); };
   const party = u => { try { return new URL(u).origin === siteOrigin ? 'داخلي' : 'خارجي'; } catch (e) { return 'خارجي'; } };
   const label = (r, what, ms) => `${what} ${r.method()} ${safeUrl(r.url())} [${r.resourceType()}، ${party(r.url())}] طلب#${id(r)} استغرق ${ms}ms`;
   const once = r => { if (reported.has(r)) return false; reported.add(r); return true; };
-  // المتصفح يلغي الطلبات المعلّقة لحظة بدء التنقّل (قبل تثبيت الصفحة الجديدة)، فنسجّل بداية طلب التنقّل نفسه لا حدث framenavigated فقط.
+  const isMainNav = r => r.isNavigationRequest && r.isNavigationRequest() && (!r.frame || !page.mainFrame || r.frame() === page.mainFrame());
+  const navDone = r => { const n = navs.get(r); if (n && n.done == null) n.done = ++tick; };
   page.on('request', r => {
-    started.set(r, now()); id(r);
-    if (r.isNavigationRequest && r.isNavigationRequest() && (!r.frame || !page.mainFrame || r.frame() === page.mainFrame())) { navigationId = id(r); navigatedAt = now(); }
+    started.set(r, now()); startTick.set(r, ++tick); id(r);
+    if (isMainNav(r)) navs.set(r, { start: tick, done: null });
   });
-  page.on('close', () => { closedAt = now(); });
+  page.on('requestfinished', navDone);
+  page.on('close', () => { closedTick = ++tick; });
   page.on('requestfailed', r => {
+    const endTick = ++tick; navDone(r);
     if (!once(r)) return;
     const end = now(), start = started.get(r) ?? end, ms = end - start, why = (r.failure() || {}).errorText || '';
     if (/ERR_ABORTED/.test(why)) {
-      const reason = classifyAbort({ url: r.url(), method: r.method(), startedAt: start, endedAt: end, navigatedAt: navigationId > id(r) ? navigatedAt : null, closedAt, siteOrigin });
+      const s = startTick.get(r) ?? endTick;
+      const inWindow = t => t != null && t > s && t <= endTick;
+      const navigated = [...navs.entries()].some(([n, v]) => n !== r && (inWindow(v.start) || inWindow(v.done)));
+      const reason = classifyAbort({ url: r.url(), method: r.method(), startedAt: start, endedAt: end, navigated, closed: inWindow(closedTick), siteOrigin });
       if (reason) { notes.push(`إلغاء متوقع: ${reason} — ${label(r, '', ms).trim()}`); return; }
     }
     errs.push(label(r, 'فشل طلب: ' + why, ms));
   });
   page.on('response', r => {
+    const req = r.request(); navDone(req);
     if (r.status() < 400) return;
-    const req = r.request();
     if (!once(req)) return;
     const end = now(), start = started.get(req) ?? end;
     errs.push(label(req, 'ردّ ' + r.status() + ' على', end - start));
