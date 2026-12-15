@@ -7,9 +7,10 @@ export function safeUrl(url, max = 120) {
 }
 
 // Exempt only optional requests with evidence. Navigation never excuses core resources.
-export function classifyAbort({ url, method, startedAt, endedAt, navigated, closed, siteOrigin }) {
+export function classifyAbort({ url, method, startedAt, endedAt, navigated, closed, noContent, siteOrigin }) {
   let u; try { u = new URL(url); } catch { return null; }
   if (u.origin === siteOrigin && u.pathname === '/api/ping' && method === 'POST') {
+    if (noContent) return 'وصل رد 204 قبل إلغاء المتصفح (إشارة ping)';
     if (navigated) return 'تنقّل رئيسي أثناء الطلب (إشارة ping)';
     if (closed) return 'إغلاق الصفحة أثناء الطلب (إشارة ping)';
   }
@@ -20,6 +21,7 @@ export function classifyAbort({ url, method, startedAt, endedAt, navigated, clos
 }
 
 export function watchNetwork(page, { errs, notes, siteOrigin, now = Date.now }) {
+  const noContent = new WeakSet();
   const started = new WeakMap(), startTick = new WeakMap(), reported = new WeakSet();
   // الترتيب بالأحداث لا بالتوقيت: تنقّل ثبّت وثيقته أثناء حياة الطلب يُلغيه حتى لو بدأ طلب التنقّل قبله بقليل
   // (مثل إعادة تحميل الصفحة تلقائيًا بعد تفعيل service worker جديد). تغيّر الـhistory ليس طلب تنقّل فلا يُحسب.
@@ -46,13 +48,14 @@ export function watchNetwork(page, { errs, notes, siteOrigin, now = Date.now }) 
       const s = startTick.get(r) ?? endTick;
       const inWindow = t => t != null && t > s && t <= endTick;
       const navigated = [...navs.entries()].some(([n, v]) => n !== r && (inWindow(v.start) || inWindow(v.done)));
-      const reason = classifyAbort({ url: r.url(), method: r.method(), startedAt: start, endedAt: end, navigated, closed: inWindow(closedTick), siteOrigin });
+      const reason = classifyAbort({ url: r.url(), method: r.method(), startedAt: start, endedAt: end, navigated, closed: inWindow(closedTick), noContent: noContent.has(r), siteOrigin });
       if (reason) { notes.push(`إلغاء متوقع: ${reason} — ${label(r, '', ms).trim()}`); return; }
     }
     errs.push(label(r, 'فشل طلب: ' + why, ms));
   });
   page.on('response', r => {
     const req = r.request(); navDone(req);
+    if (r.status() === 204) noContent.add(req);
     if (r.status() < 400) return;
     if (!once(req)) return;
     const end = now(), start = started.get(req) ?? end;
