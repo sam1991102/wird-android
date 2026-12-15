@@ -104,24 +104,38 @@ var IC={clear:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5
  storm:'<path d="M7 14h10.5a4 4 0 0 0 0-8 6 6 0 0 0-11.4 1.8A3.2 3.2 0 0 0 7 14z"/><path d="M12.5 15l-2 3.5h3l-2 3.5"/>'};
 /* الطقس زينة مش أساسي: يتحدّث كل ٣ ساعات بالكتير، ولو الخدمة رفضت (زحمة ٤٢٩ أو عطل) نسكت ١٢ ساعة — عشان آلاف الفتحات مايضربوش open-meteo */
 var KEY="wird-wx",TTL=3*36e5,BACK="wird-wx-off";
-function off(){try{return Date.now()<+(localStorage.getItem(BACK)||0)}catch(e){return false}}
+var CITY_BACK=BACK+"-cities";
+function failures(){
+ try{return JSON.parse(sessionStorage.getItem(CITY_BACK)||"[]").filter(function(v){return v.until>Date.now()})}catch(e){return []}
+}
+function off(key){try{return Date.now()<+(localStorage.getItem(BACK)||0)||failures().some(function(v){return v.key===key})}catch(e){return false}}
 function coords(){try{if(typeof P==="undefined"||P.lat==null)return null;return[(+P.lat).toFixed(1),(+P.lng).toFixed(1)]}catch(e){return null}}
 function cached(c){try{var v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.k===c.join(","))return v}catch(e){}return null}
 var req=null,seq=0;
 function stop(r){if(!r)return;r.gone=1;clearTimeout(r.tm);try{r.ac&&r.ac.abort()}catch(e){}}
-function load(){var c=coords();if(!c)return;var key=c.join(","),v=cached(c);
+function load(){var c=coords();if(req&&(!c||req.key!==c.join(","))){stop(req);req=null}
+ if(!c){hideWx();return}
+ var key=c.join(","),v=cached(c);
  if(v)show(v);else if(lastWx&&lastWx.k!==key)hideWx(); /* مدينة جديدة من غير طقس محفوظ: ما نسيبش طقس المدينة اللي قبلها معروض */
- if((v&&Date.now()-v.at<TTL)||!navigator.onLine||off())return;
+ if((v&&Date.now()-v.at<TTL)||!navigator.onLine||off(key))return;
  if(req&&req.key===key)return; /* نفس المدينة وطلبها شغال */
- stop(req); /* المدينة اتغيّرت: ألغِ الطلب القديم */
+
  var r=req={id:++seq,key:key,gone:0,ac:window.AbortController?new AbortController():null,tm:0};
  /* مهلة ٨ ثوانٍ على الطلب كله بما فيه قراءة الجسم: لو الرؤوس وصلت والجسم علّق بنلغي برضه */
  if(r.ac)r.tm=setTimeout(function(){r.timedOut=1;r.ac.abort()},8000);
- function back(ms){try{localStorage.setItem(BACK,String(Date.now()+ms))}catch(e){}}
+ function back(ms,global){
+  if(r.gone||req!==r)return;
+  try{
+   var until=Date.now()+ms;
+   if(global)localStorage.setItem(BACK,String(until));
+   else sessionStorage.setItem(CITY_BACK,JSON.stringify(failures().concat({key:key,until:until}).slice(-8)));
+  }catch(e){}
+ }
  fetch("https://api.open-meteo.com/v1/forecast?latitude="+c[0]+"&longitude="+c[1]+"&current=temperature_2m,weather_code,is_day&timezone=auto",r.ac?{signal:r.ac.signal}:undefined)
- .then(function(x){if(!x.ok){back(12*36e5);return null}return x.json()})
+ .then(function(x){if(!x.ok){back(x.status===429?12*36e5:15*6e4,x.status===429);return}return x.json()})
  .then(function(j){
-  if(r.gone||!j||!j.current)return;
+  if(r.gone||j===undefined)return;
+  if(!j||!j.current||!Number.isFinite(j.current.temperature_2m)||!Number.isFinite(j.current.weather_code))return back(15*6e4);
   var o={k:key,at:Date.now(),t:Math.round(j.current.temperature_2m),w:j.current.weather_code,d:j.current.is_day};
   if(!isFinite(o.t))return back(15*6e4);
   try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}

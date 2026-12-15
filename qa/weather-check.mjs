@@ -23,11 +23,29 @@ const ok=(t)=>({status:200,contentType:'application/json',body:JSON.stringify({c
 const results=[];const rec=(n,p,d='')=>{results.push(p);console.log((p?'✓ ':'✗ ')+n+(d?' — '+d:''))};
 // 1) ordinary success
 {const s=await session(r=>r.fulfill(ok(31)));await setCity(s.page,24.7,46.7);await s.page.waitForTimeout(1500);const b=await badge(s.page);rec('success shows weather',/٣١|31/.test(b),b);await s.ctx.close()}
-// 2) headers arrive then body hangs: request must be released after 8s and a retry must be possible after back-off clears
+// 2) timeout before receiving headers
 {const s=await session(async(route,n,u)=>{if(u.searchParams.get('latitude')==='24.7'){await new Promise(()=>{})}else return route.fulfill(ok(20))});
  await setCity(s.page,24.7,46.7);await s.page.waitForTimeout(9500);
- const busyReleased=await s.page.evaluate(()=>+localStorage['wird-wx-off']>Date.now());rec('hung request is aborted after 8s and backs off',busyReleased);
- await s.page.evaluate(()=>localStorage.removeItem('wird-wx-off'));const before=s.calls.length;await setCity(s.page,30.0,31.2);await s.page.waitForTimeout(1500);rec('a new city can request after a hung one',s.calls.length>before&&/٢٠|20/.test(await badge(s.page)),s.calls.join(' ')+' '+await badge(s.page));await s.ctx.close()}
+ const busyReleased=await s.page.evaluate(()=>JSON.parse(sessionStorage['wird-wx-off-cities']||'[]').some(v=>v.key==='24.7,46.7'&&v.until>Date.now()));rec('hung request is aborted after 8s and backs off',busyReleased);
+ const before=s.calls.length;await setCity(s.page,30.0,31.2);await s.page.waitForTimeout(1500);rec('a new city can request after a hung one',s.calls.length>before&&/٢٠|20/.test(await badge(s.page)),s.calls.join(' ')+' '+await badge(s.page));await s.ctx.close()}
+// Headers received, body never completes. Keep the request deadline through response.json().
+{const s=await session(r=>r.fulfill(ok(21)));
+ await s.page.evaluate(()=>{
+  const original=window.fetch;
+  window.fetch=(url,init)=>{
+   if(!String(url).includes('latitude=25.4'))return original(url,init);
+   const body=new ReadableStream({start(controller){
+    controller.enqueue(new TextEncoder().encode('{"current":'));
+    init.signal.addEventListener('abort',()=>{window.bodyAborted=true;controller.error(init.signal.reason)},{once:true});
+   }});
+   return Promise.resolve(new Response(body));
+  };
+ });
+ await setCity(s.page,25.4,46.7);
+ await s.page.waitForFunction(()=>window.bodyAborted,null,{timeout:13000,polling:100});
+ await setCity(s.page,30,31.2);await s.page.waitForTimeout(1200);
+ rec('partial body is aborted and next city works',/٢١|21/.test(await badge(s.page))&&!s.errs.length);
+ await s.ctx.close()}
 // 3) switching city during a slow request: old result is not shown, new one is
 {let releaseOld;const old=new Promise(r=>releaseOld=r);
  const s=await session(async(route,n,u)=>{if(u.searchParams.get('latitude')==='24.7'){await old;return route.fulfill(ok(40))}return route.fulfill(ok(10))});
@@ -36,8 +54,10 @@ const results=[];const rec=(n,p,d='')=>{results.push(p);console.log((p?'✓ ':'�
  rec('previous city result never replaces the current city',/١٠|10/.test(b)&&!/٤٠|40/.test(b),b+' calls '+s.calls.join(' '));
  rec('cancelled request does not trigger back-off',await s.page.evaluate(()=>!localStorage['wird-wx-off']));await s.ctx.close()}
 // 4) invalid JSON and http error
-{const s=await session(r=>r.fulfill({status:200,contentType:'application/json',body:'{oops'}));await setCity(s.page,24.7,46.7);await s.page.waitForTimeout(1200);
- rec('bad JSON: page works, back-off 15min',await s.page.evaluate(()=>{const d=+localStorage['wird-wx-off']-Date.now();return d>14*6e4&&d<=15*6e4})&&!s.errs.length,s.errs.join(','));await s.ctx.close()}
+{const s=await session((r,n,u)=>r.fulfill(u.searchParams.get('latitude')==='24.7'?{status:200,contentType:'application/json',body:'{oops'}:ok(22)));await setCity(s.page,24.7,46.7);await s.page.waitForTimeout(1200);
+ rec('bad JSON: page works, back-off 15min',await s.page.evaluate(()=>{const d=JSON.parse(sessionStorage['wird-wx-off-cities']||'[]').find(v=>v.key==='24.7,46.7')?.until-Date.now();return d>14*6e4&&d<=15*6e4})&&!s.errs.length,s.errs.join(','));
+ await setCity(s.page,30,31.2);await s.page.waitForTimeout(1200);
+ rec('bad JSON does not block another city',/٢٢|22/.test(await badge(s.page)));await s.ctx.close()}
 {const s=await session(r=>r.fulfill({status:429,body:'x'}));await setCity(s.page,24.7,46.7);await s.page.waitForTimeout(1200);
  rec('429: back-off 12h',await s.page.evaluate(()=>+localStorage['wird-wx-off']-Date.now()>11*36e5));await s.ctx.close()}
 // 5) offline then back online

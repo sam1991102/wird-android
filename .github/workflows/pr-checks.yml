@@ -104,16 +104,16 @@ jobs:
         run: node tools/library-cards-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Check weather request safety
+        run: node qa/weather-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
       - name: Check sidebar button names
         run: node tools/sidebar-names-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
       - name: Check QCF lines, zoom, gestures and page requests
         run: node qa/mushaf-reader.mjs
-        env:
-          PW_CHROME: /usr/bin/google-chrome
-      - name: Check weather request safety
-        run: node qa/weather-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
       - name: Check Mushaf back navigation and first visit
