@@ -102,8 +102,9 @@ function trackDwell(){
 }
 addEventListener("wird-mp-view",e=>{
  const pages=(e.detail?.pages||[]).map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=TOT).sort((a,b)=>a-b);
- /* قلبت للصفحة اللي بعد آخر صفحة معروضة: كل اللي كان معروضًا اتقرأ (بالتسلسل ومن غير تكرار) */
- if(shown.length&&pages.length&&pages[0]===shown[shown.length-1]+1&&!document.hidden)credit(shown);
+ /* لا تنسب للضغطة صفحة لم تكن ظاهرة وقتها. */
+ const eligible=e.detail?.turnPages??shown;
+ if(shown.length&&pages.length&&pages[0]===shown[shown.length-1]+1&&!document.hidden)credit(shown.filter(p=>eligible.includes(p)));
  shown=pages;
  trackDwell();
 });

@@ -163,6 +163,17 @@ async function run(native){
   await open(11);await watch();await click('next');await click('next');await settle(300);release();delays.delete('12');
   await page.waitForSelector('.mp-page[data-p="15"]:not(.mp-out)');
   check(/11\/12/.test(await views())&&(await state()).n===15,'two quick presses',{views:await views(),...await state()});
+  // A pending turn belongs to the old reader session.
+  delays.set('32',new Promise(r=>release=r));
+  await open(31);await click('next');await open(45);
+  await page.waitForSelector('.mp-companion[data-p="46"]');
+  release();delays.delete('32');await settle(600);
+  check((await state()).n===45,'jump cancels pending turn',await state());
+  delays.set('36',new Promise(r=>release=r));
+  await page.evaluate(()=>localStorage['wird-khatma']=JSON.stringify({d0:Math.floor(Date.now()/864e5)-1,days:30,sp:1,pos:34,count:0}));
+  await open(35);await click('next');release();delays.delete('36');
+  await page.waitForSelector('.mp-page[data-p="37"]');
+  check(await page.evaluate(()=>JSON.parse(localStorage['wird-khatma']).pos===35),'late companion gets no credit',await state());
   // Last spread: 604 loads late, the button waits and then stays disabled.
   delays.set('604',new Promise(r=>release=r));
   await open(603);await watch();await click('next');await settle(300);release();delays.delete('604');
