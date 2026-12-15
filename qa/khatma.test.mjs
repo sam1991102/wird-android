@@ -18,8 +18,8 @@ function setup(overrides={}){
  return {ctx,input,messages,events,timers,load:ctx.__khatma.load,press:k=>click({target:{closest:()=>({id:k,dataset:{k}})}})};
 }
 test('opening a page never completes it',()=>{
- const t=setup();t.events['wird-mp-page']?.({detail:6});assert.equal(t.load().pos,5);
- t.events['wird-mp-page']({detail:8});assert.equal(t.load().pos,5);
+ const t=setup();t.events['wird-mp-view']({detail:{pages:[6]}});assert.equal(t.load().pos,5);
+ t.events['wird-mp-view']({detail:{pages:[8]}});assert.equal(t.load().pos,5);
  t.press('mark');assert.equal(t.load().pos,41);
 });
 test('both reminders include overdue pages',()=>{
@@ -47,13 +47,13 @@ test('activation removes only obsolete app caches',async()=>{
 });
 
 test('turning to the next page counts the previous one',()=>{
- const t=setup();t.events['wird-mp-page']({detail:6});t.events['wird-mp-page']({detail:7});assert.equal(t.load().pos,6);
+ const t=setup();t.events['wird-mp-view']({detail:{pages:[6]}});t.events['wird-mp-view']({detail:{pages:[7]}});assert.equal(t.load().pos,6);
 });
 test('staying on a page long enough counts it',()=>{
- const t=setup();t.events['wird-mp-page']({detail:6});assert.equal(t.load().pos,5);t.timers.filter(Boolean).at(-1)();assert.equal(t.load().pos,6);
+ const t=setup();t.events['wird-mp-view']({detail:{pages:[6]}});assert.equal(t.load().pos,5);t.timers.filter(Boolean).at(-1)();assert.equal(t.load().pos,6);
 });
 test('leaving quickly cancels the dwell',()=>{
- const t=setup();t.events['wird-mp-page']({detail:6});t.events['wird-mp-page']({detail:1});t.timers.filter(Boolean).forEach(f=>f());assert.equal(t.load().pos,5);
+ const t=setup();t.events['wird-mp-view']({detail:{pages:[6]}});t.events['wird-mp-view']({detail:{pages:[1]}});t.timers.filter(Boolean).forEach(f=>f());assert.equal(t.load().pos,5);
 });
 
 test('offline install tolerates missing extras but requires the full shell',async()=>{
@@ -78,16 +78,50 @@ test('offline install tolerates missing extras but requires the full shell',asyn
 
 test('closing the reader cancels dwell and a later jump cannot count a skipped page',()=>{
  const t=setup();
- t.events['wird-mp-page']({detail:6});
+ t.events['wird-mp-view']({detail:{pages:[6]}});
  t.events['wird-mp-leave']();
  t.timers.filter(Boolean).forEach(f=>f());
- t.events['wird-mp-page']({detail:7});
+ t.events['wird-mp-view']({detail:{pages:[7]}});
  assert.equal(t.load().pos,5);
 });
 test('the next page starts its own dwell after a turn',()=>{
  const t=setup();
- for(const detail of [6,7])t.events['wird-mp-page']({detail});
+ for(const n of [6,7])t.events['wird-mp-view']({detail:{pages:[n]}});
  assert.equal(t.load().pos,6);
  t.timers.filter(Boolean).forEach(f=>f());
  assert.equal(t.load().pos,7);
+});
+
+const view=(t,...pages)=>t.events['wird-mp-view']({detail:{pages}});
+test('two-page turns count both visible pages, in order',()=>{
+ const t=setup({pos:0});view(t,1,2);assert.equal(t.load().pos,0);
+ view(t,3,4);assert.equal(t.load().pos,2);
+ view(t,5,6);assert.equal(t.load().pos,4);
+});
+test('a companion page that never rendered earns nothing',()=>{
+ const t=setup({pos:0});view(t,1);view(t,3);assert.equal(t.load().pos,0);
+ const u=setup({pos:0});view(u,1);view(u,1,2);u.timers.filter(Boolean).forEach(f=>f());assert.equal(u.load().pos,2);
+});
+test('dwell on a two-page view counts both pages once',()=>{
+ const t=setup({pos:0});view(t,1,2);t.timers.filter(Boolean).at(-1)();assert.equal(t.load().pos,2);
+ t.timers.filter(Boolean).forEach(f=>f());assert.equal(t.load().pos,2);
+});
+test('going back, changing layout or revisiting never duplicates or loses progress',()=>{
+ const t=setup({pos:0});view(t,1,2);view(t,3,4);assert.equal(t.load().pos,2);
+ view(t,1,2);view(t,1);view(t,1,2);view(t,3,4);assert.equal(t.load().pos,2);
+ view(t,5,6);assert.equal(t.load().pos,4);
+ view(t,3);assert.equal(t.load().pos,4);
+});
+test('a hidden tab does not credit a turn or a dwell',()=>{
+ const t=setup({pos:0});view(t,1,2);t.ctx.document.hidden=true;view(t,3,4);assert.equal(t.load().pos,0);
+ t.timers.filter(Boolean).forEach(f=>f());assert.equal(t.load().pos,0);
+});
+test('a jump over pages never credits skipped ones',()=>{
+ const t=setup({pos:0});view(t,1,2);view(t,9,10);assert.equal(t.load().pos,0);
+ const u=setup({pos:0});view(u,3,4);view(u,5,6);assert.equal(u.load().pos,0);
+});
+test('end of the Quran: 603 and 604 complete the khatma once',()=>{
+ const t=setup({pos:602,days:1});view(t,603,604);t.timers.filter(Boolean).at(-1)();
+ assert.equal(t.load().pos,604);assert.equal(t.load().count,3);
+ t.timers.filter(Boolean).forEach(f=>f());assert.equal(t.load().count,3);
 });

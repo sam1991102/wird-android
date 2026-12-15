@@ -90,20 +90,25 @@ box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return
 const DWELL=25000;let dwellT=0;
 function advance(to){const k=load();if(!k||k.pos>=TOT||to!==k.pos+1)return;const before=k.pos>=plan(k).target;k.pos=to;if(k.pos>=TOT)k.count=(k.count||0)+1;
  if(!save(k))return;render();resync();if(!before&&k.pos>=plan(k).target)toast("أتممت وِرد الختمة اليوم، تقبّل الله")}
-let trackedPage=0;
+/* الصفحات المعروضة فعلًا الآن (واحدة أو اتنين بجنب بعض). الصفحة المصاحبة ما بتتحسبش إلا لو اترسمت */
+let shown=[];
+const credit=pages=>{for(const p of pages)advance(p)};
+const sameView=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
 function trackDwell(){
  clearTimeout(dwellT);
- const pg=trackedPage;
- if(!pg||document.hidden||pg!==load()?.pos+1)return;
- dwellT=setTimeout(()=>{if(!document.hidden&&trackedPage===pg)advance(pg)},DWELL);
+ const pages=shown.slice(),next=(load()?.pos||0)+1;
+ if(!pages.length||document.hidden||!pages.includes(next))return;
+ dwellT=setTimeout(()=>{if(!document.hidden&&sameView(shown,pages))credit(pages)},DWELL);
 }
-addEventListener("wird-mp-page",e=>{
- const pg=+e.detail;
- if(trackedPage&&pg===trackedPage+1&&!document.hidden)advance(trackedPage);
- trackedPage=pg;
+addEventListener("wird-mp-view",e=>{
+ const pages=(e.detail?.pages||[]).map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=TOT).sort((a,b)=>a-b);
+ /* لا تنسب للضغطة صفحة لم تكن ظاهرة وقتها. */
+ const eligible=e.detail?.turnPages??shown;
+ if(shown.length&&pages.length&&pages[0]===shown[shown.length-1]+1&&!document.hidden)credit(shown.filter(p=>eligible.includes(p)));
+ shown=pages;
  trackDwell();
 });
-addEventListener("wird-mp-leave",()=>{trackedPage=0;trackDwell()});
+addEventListener("wird-mp-leave",()=>{shown=[];trackDwell()});
 document.addEventListener("visibilitychange",trackDwell);
 render();document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
 __wOnView(()=>{if(document.documentElement.dataset.view==="mushaf")render()});

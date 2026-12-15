@@ -169,6 +169,11 @@ async function run(native){
   await page.waitForSelector('.mp-companion[data-p="46"]');
   release();delays.delete('32');await settle(600);
   check((await state()).n===45,'jump cancels pending turn',await state());
+  delays.set('36',new Promise(r=>release=r));
+  await page.evaluate(()=>localStorage['wird-khatma']=JSON.stringify({d0:Math.floor(Date.now()/864e5)-1,days:30,sp:1,pos:34,count:0}));
+  await open(35);await click('next');release();delays.delete('36');
+  await page.waitForSelector('.mp-page[data-p="37"]');
+  check(await page.evaluate(()=>JSON.parse(localStorage['wird-khatma']).pos===35),'late companion gets no credit',await state());
   // Last spread: 604 loads late, the button waits and then stays disabled.
   delays.set('604',new Promise(r=>release=r));
   await open(603);await watch();await click('next');await settle(300);release();delays.delete('604');
@@ -181,6 +186,17 @@ async function run(native){
   failing.delete('61');
   await click('next');await page.waitForSelector('.mp-page[data-p="61"]:not(.mp-out)');
   check((await state()).n===61,'turn after failed companion',await state());
+  // Khatma progress follows the pages actually shown, two at a time in a spread.
+  const khatmaPos=()=>page.evaluate(()=>JSON.parse(localStorage['wird-khatma']).pos);
+  await page.evaluate(()=>{localStorage['wird-khatma']=JSON.stringify({d0:Math.floor(Date.now()/864e5)-1,days:30,sp:1,pos:0,count:0})});
+  await open(1);await page.waitForSelector('.mp-companion[data-p="2"]');
+  check(await khatmaPos()===0,'opening counts nothing',{pos:await khatmaPos()});
+  await click('next');await page.waitForSelector('.mp-companion[data-p="4"]');
+  check(await khatmaPos()===2,'spread turn counts 1 and 2',{pos:await khatmaPos()});
+  await click('next');await page.waitForSelector('.mp-companion[data-p="6"]');
+  check(await khatmaPos()===4,'second spread turn counts 3 and 4',{pos:await khatmaPos()});
+  await click('prev');await page.waitForSelector('.mp-companion[data-p="4"]');await click('next');await page.waitForSelector('.mp-companion[data-p="6"]');
+  check(await khatmaPos()===4,'going back never duplicates',{pos:await khatmaPos()});
  }else{
   const gesture=(start,end)=>page.evaluate(({start,end})=>{
    const target=document.querySelector('.mp-stage');
