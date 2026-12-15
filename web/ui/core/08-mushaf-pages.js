@@ -178,7 +178,7 @@ function build(){ov=document.createElement("div");ov.className="mp";ov.setAttrib
  '<footer class="mp-foot"><button type="button" class="r-btn" data-m="prev" aria-label="الصفحة السابقة"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" class="r-btn mp-z" data-m="zout" aria-label="تصغير الخط">أ−</button><label class="mp-jump"><span>صفحة</span><input type="text" inputmode="numeric" maxlength="3" aria-label="رقم الصفحة" onfocus="this.select()"><span class="mp-of">من ٦٠٤</span></label><button type="button" class="r-btn" data-m="next" aria-label="الصفحة التالية"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="r-btn mp-z" data-m="zin" aria-label="تكبير الخط">أ+</button></footer>';
  document.body.append(ov);
  ov.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;
-  if(m==="close")close();else if(m==="next")step(1);else if(m==="prev")step(-1);else if(m==="resume"&&CACHE[cur]){side=false;label()}else if(m==="spread"){if(getZ()>1){wide=true;setZ(1)}else{wide=!wide;syncSpread()}try{localStorage.setItem("wird-mp-spread",wide?"1":"0")}catch(_){}}else if(m==="index"){close();window.__openMushaf&&window.__openMushaf()}else if(m==="play")play();else if(m==="rep"){const L=[1,2,3,5,7,10],v=+(localStorage.getItem("wird-mp-rep")||1);const nx=L[(L.indexOf(v)+1)%L.length];try{localStorage.setItem("wird-mp-rep",nx)}catch(_){}pl.c=1;repLbl();typeof toast==="function"&&toast(nx>1?"تكرار كل آية "+AR(nx)+" مرات":"بدون تكرار")}else if(m==="zin"||m==="zout")setZ(getZ()+(m==="zin"?.2:-.2))});
+  if(m==="close")close();else if(m==="next")step(1);else if(m==="prev")step(-1);else if(m==="resume"&&CACHE[cur]){side=false;label()}else if(m==="spread"){if(getZ()>1){wide=true;setZ(1)}else{turnEpoch++;wide=!wide;syncSpread()}try{localStorage.setItem("wird-mp-spread",wide?"1":"0")}catch(_){}}else if(m==="index"){close();window.__openMushaf&&window.__openMushaf()}else if(m==="play")play();else if(m==="rep"){const L=[1,2,3,5,7,10],v=+(localStorage.getItem("wird-mp-rep")||1);const nx=L[(L.indexOf(v)+1)%L.length];try{localStorage.setItem("wird-mp-rep",nx)}catch(_){}pl.c=1;repLbl();typeof toast==="function"&&toast(nx>1?"تكرار كل آية "+AR(nx)+" مرات":"بدون تكرار")}else if(m==="zin"||m==="zout")setZ(getZ()+(m==="zin"?.2:-.2))});
  const inp=ov.querySelector(".mp-jump input");inp.addEventListener("change",()=>{
   const value=inp.value.trim().replace(/[٠-٩]/g,__en).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d));
   const n=Number(value);
@@ -346,6 +346,7 @@ function zoomControls(){
  ov.querySelector("[data-m=zin]").disabled=getZ()>=2.4;
 }
 function setZ(value){
+ turnEpoch++;
  applyZoom(value);
  try{localStorage.setItem("wird-mp-zoom",String(getZ()))}catch(_){}
  if(typeof toast==="function")toast(getZ()<=1?"حجم الصفحة الأصلي":"حجم الخط "+AR(Math.round(getZ()*100))+"٪");
@@ -354,8 +355,10 @@ function label(){const it=CACHE[cur].verses[0];const [s]=it.verse_key.split(":")
  ov.querySelector(".mp-resume").hidden=!side;
  if(!side){window.__wReaderState.savePage(cur,nm(s));dispatchEvent(new CustomEvent("wird-mp-page",{detail:cur}))}
  ov.querySelectorAll(".mp-edge.mp-prev,[data-m=prev]").forEach(b=>b.disabled=cur<=1);updateNext()}
-async function go(n,dir){
+let turnEpoch=0;
+async function go(n,dir,fromStep=false){
  if(!Number.isInteger(n)||n<1||n>604||ov.hidden)return false;
+ if(!fromStep)turnEpoch++;
  const revision=++navigation.revision;
  navigation.target=n;
  const book=ov.querySelector(".mp-book");
@@ -462,6 +465,7 @@ function play(){
 window.__mpReplay=()=>{if(pl.on)playI()};
 /* side: فتح سورة من «سور اليوم» أو كروت السور: بتقرا من غير ما يتغيّر مكان «أكمل القراءة» ولا تتحسب في الختمة */
 const wideScreen=matchMedia("(min-width:1100px)");
+wideScreen.addEventListener("change",()=>{turnEpoch++});
 let wide=false;
 try{wide=localStorage.getItem("wird-mp-spread")==="1"}catch(_){}
 function spreadOn(){return wide&&wideScreen.matches&&getZ()<=1}
@@ -471,20 +475,22 @@ function updateNext(){
 }
 async function step(dir){
  if(!ov||ov.hidden||!navigation.target||![-1,1].includes(dir))return;
+ const epoch=turnEpoch;
  /* الصفحة المصاحبة لسه بتتحمّل: الخطوة بتستنى عرضها (أو فشلها) بدل ما تقفز فوق صفحة ما اتعرضتش */
  if(spreadOn()&&ov.classList.contains("mp-spread")&&!ov.querySelector(".mp-companion")){
-  await spreadSettled();
+  await spreadSettled(epoch);
+  if(epoch!==turnEpoch)return;
   if(!ov||ov.hidden||!navigation.target)return;
  }
  const pair=spreadOn()&&ov.classList.contains("mp-spread");
  const target=navigation.target;
  if(dir>0&&pair&&target>=603)return;
  const n=Math.min(604,Math.max(1,target+dir*(pair?2:1)));
- if(n!==target)return go(n,dir);
+ if(n!==target)return go(n,dir,true);
 }
 let spreadRequest=0,spreadPending=Promise.resolve();
 function syncSpread(){const run=spreadRun();spreadPending=run;return run}
-async function spreadSettled(){let run;do{run=spreadPending;await run}while(run!==spreadPending)}
+async function spreadSettled(epoch){let run;do{run=spreadPending;await run}while(epoch===turnEpoch&&run!==spreadPending)}
 async function spreadRun(){
  if(!ov||ov.hidden)return;
  zoomControls();
@@ -509,6 +515,7 @@ async function spreadRun(){
 }
 let lf,side=false;
 function endSession(){
+ turnEpoch++;
  navigation.revision++;
  navigation.target=0;
  spreadRequest++;
