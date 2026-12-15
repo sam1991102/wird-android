@@ -19,7 +19,17 @@
  const sname=s=>{try{const x=window.__MUSHAF_IDX[s-1];return String(x[0]||"").replace(/^سُ?و?رَ?ةُ?\s*/,"")}catch(e){return String(s)}};
  const bmSheet=()=>{const s=open("bm-sheet",'<div class="tl-h">آياتي المحفوظة</div><div class="bm-list"></div>');const L=s.querySelector(".bm-list");
   const draw=()=>{const l=BM();L.innerHTML=l.length?l.map((b,i)=>'<div class="du-item" data-i="'+i+'"><button type="button" class="du-t bm-go" data-b="go">﴿'+esc(b.t)+'﴾</button><div class="du-f"><span class="wd-meta">'+esc(sname(b.s))+' — '+ar(b.a)+'</span><span><button type="button" class="btn btn-ghost btn-sm" data-b="go">افتح</button><button type="button" class="btn btn-ghost btn-sm" data-b="del">حذف</button></span></div><details><summary>'+(b.n?'<span class="bm-note-preview">'+esc(b.n.split(/\r?\n/)[0])+'</span>':"أضف ملاحظة")+'</summary><textarea class="bm-n" aria-label="ملاحظة الآية" placeholder="أضف ملاحظة أو تدبّرًا…" rows="2">'+esc(b.n||"")+'</textarea></details></div>').join(""):'<p class="wd-meta" style="text-align:center;padding:1.5rem 0">لا توجد آيات محفوظة بعد.<br>اضغط على أي كلمة في المصحف، ثم «حفظ الآية».</p>'};
-  draw();L.addEventListener("click",async e=>{
+  draw();
+  if(window.__wReaderState.bookmarksPartial()){
+   if(!L.querySelector(".du-item"))L.replaceChildren();
+   const warning=document.createElement("p");
+   warning.className="wd-meta";warning.setAttribute("role","alert");
+   warning.textContent="تعذّرت قراءة بعض المحفوظات. احتفظنا بالبيانات الأصلية وأوقفنا التعديل لحمايتها.";
+   L.prepend(warning);
+   L.querySelectorAll(".bm-n").forEach(input=>input.readOnly=true);
+   L.querySelectorAll('[data-b="del"]').forEach(button=>button.disabled=true);
+  }
+  L.addEventListener("click",async e=>{
    const b=e.target.closest("[data-b]");if(!b)return;
    const i=+b.closest("[data-i]").dataset.i,l=BM(),x=l[i];if(!x)return;
    if(b.dataset.b==="del"){l.splice(i,1);if(saveBM(l)){draw();T("تم الحذف")}return}

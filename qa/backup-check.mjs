@@ -25,10 +25,16 @@ async function run(native){
   if(url.origin!==origin)return route.abort();
   if(url.pathname==='/__wird_reader_state'){
    const k=q.get('collection')||'state';
+   if(k==='bookmarks'&&!q.has('write')&&failure==='read-bookmarks'){
+    return route.fulfill({status:500,body:'{}'});
+   }
    if(q.has('write')||q.has('state')){
     if(failure==='persistent'&&k==='bookmarks')return route.fulfill({status:500,body:'{}'});
     if(failure===k){failure='';return route.fulfill({status:500,body:'{}'})}
     if(q.has('write')){
+     if(failure==='second-chunk'&&q.get('part')==='1'){
+      failure='';return route.fulfill({status:500,body:'{}'});
+     }
      if(q.get('part')==='0')buffer='';
      buffer+=r.headers()['x-wird-bookmark-chunk'];
      if(Number(q.get('part'))+1===Number(q.get('parts')))db[k]=JSON.parse(decodeURIComponent(buffer));
@@ -173,7 +179,15 @@ async function run(native){
  if(native)db.state.page=53;
  await page.reload({waitUntil:'commit'});await ready();await unchanged();
  await load(v1({'wird-mushaf-page':'52','wird-anon':'other','wird-mushaf-offline':'0'}),true);
- assert.deepEqual(await read(),{...before,'wird-mushaf-page':'52'});
+ const partial=await read();
+ console.log('page-only restore',partial['wird-mushaf-page'],partial['wird-mushaf-sura'],partial['wird-mushaf-at']);
+ assert.deepEqual(partial,{...before,'wird-mushaf-page':'52','wird-mushaf-sura':null,'wird-mushaf-at':null});
+ if(native)assert.deepEqual(db.state,{...original.state,page:52,sura:'',readAt:0});
+ const data={'wird-mushaf-sura':'unrelated','wird-mushaf-at':'1900000000000','wird-favorites':'[1]'};
+ const {createHash}=await import('node:crypto');
+ await load({app:'wird',v:2,data,sha256:createHash('sha256').update(JSON.stringify(data)).digest('hex')},true);
+ assert.deepEqual(await read(),partial);
+ console.log('v2 orphan metadata ignored');
  await load(backup,true);await unchanged();
  console.log('startup recovery, legacy partial restore and round trip passed');
  if(native){
@@ -212,6 +226,146 @@ async function run(native){
  assert.deepEqual(progress[1][date],{done:['evening','morning'],n:23});
  assert.deepEqual(progress[2][date],{fajr:true,asr:true});
  console.log('daily counts, prayer records and history preserved');
+ const legacyData={'wird-bm':JSON.stringify([{s:'٠٧',a:'12',note:'ملاحظة من نسخة قديمة',custom:17}])};
+ await load(v1(legacyData),true);
+ const fromV1=JSON.parse((await read())['wird-bm']);
+ assert.ok(fromV1.some(b=>b.s===7&&b.a===12&&b.n==='ملاحظة من نسخة قديمة'&&b.custom===17));
+ const v2data={'wird-bm':JSON.stringify([{s:'8',a:'20',note:'سطران\nمعًا'},...JSON.parse(legacyData['wird-bm'])])};
+ await load({app:'wird',v:2,data:v2data,sha256:createHash('sha256').update(JSON.stringify(v2data)).digest('hex')},true);
+ const fromV2=JSON.parse((await read())['wird-bm']);
+ assert.deepEqual(fromV2.slice(0,fromV1.length),fromV1);
+ assert.equal(fromV2.length,fromV1.length+1);
+ assert.equal(fromV2.at(-1).n,'سطران\nمعًا');
+ if(native)assert.deepEqual(db.bookmarks,fromV2);
+ console.log('legacy V1 and checksummed V2 notes merged without duplicates');
+
+ if(native){
+  const reload=async()=>{await page.reload({waitUntil:'commit'});await ready()};
+  const edit=note=>page.evaluate(note=>{
+   const list=__wReaderState.getBookmarks();
+   list[0].n=note;
+   return __wReaderState.saveBookmarks(list);
+  },note);
+  failure='read-bookmarks';await reload();failure='';
+  assert.equal(await edit('تعديل بعد انقطاع عابر'),true);
+  await reload();
+  const restored=await page.evaluate(()=>__wReaderState.getBookmarks()[0].n);
+  console.log('edit acknowledged, still present after restart',restored==='تعديل بعد انقطاع عابر');
+  assert.ok(restored==='تعديل بعد انقطاع عابر','acknowledged note lost on restart');
+  const committed=structuredClone(db.bookmarks);
+  failure='read-bookmarks';await reload();
+  assert.equal(await edit('unconfirmed'),false);
+  assert.deepEqual(db.bookmarks,committed);
+  assert.deepEqual(JSON.parse((await read())['wird-bm']),committed);
+  assert.equal(await page.evaluate(async()=>{
+   let picked=false;
+   Capacitor.Plugins.WirdBackup={choose:async()=>{picked=true;return {}},write:async()=>{}};
+   await __wirdBackup.export();return picked;
+  }),false);
+  failure='';db.bookmarks[0].n='نسخة أحدث على الجهاز';
+  assert.equal(await edit('stale'),false);
+  assert.equal(db.bookmarks[0].n,'نسخة أحدث على الجهاز');
+  await reload();
+  assert.equal(await page.evaluate(()=>__wReaderState.getBookmarks()[0].n),'نسخة أحدث على الجهاز');
+  console.log('unavailable and conflicting native storage block stale writes and exports');
+  const old=structuredClone(db.bookmarks);
+  failure='second-chunk';
+  assert.equal(await edit('م'.repeat(5000)),false);
+  assert.equal(failure,'');assert.deepEqual(db.bookmarks,old);
+  await reload();assert.deepEqual(JSON.parse((await read())['wird-bm']),old);
+  console.log('interrupted multi-part save retained original notes');
+  await page.evaluate(()=>{
+   const set=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(k,v){
+    if(k==='wird-bm')throw new DOMException('full','QuotaExceededError');
+    return set.call(this,k,v);
+   };
+  });
+  assert.equal(await edit('نسخة أصلية بعد امتلاء التخزين'),true);
+  await reload();
+  assert.equal(JSON.parse((await read())['wird-bm'])[0].n,'نسخة أصلية بعد امتلاء التخزين');
+  failure='read-bookmarks';await reload();failure='';db.bookmarks=[];
+  assert.equal(await edit('must not undo deletion'),false);
+  await reload();assert.deepEqual(JSON.parse((await read())['wird-bm']),[]);
+  console.log('native commit survives mirror quota and empty native list stays empty');
+ }else{
+  await page.evaluate(()=>localStorage.setItem('wird-bm','broken'));
+  assert.equal(await page.evaluate(()=>__wReaderState.saveBookmarks([])),false);
+  assert.equal((await read())['wird-bm'],'broken');
+  console.log('corrupt local collection protected from replacement');
+ }
  assert.deepEqual(errors,[]);await c.close();
 }
-try{for(const native of [false,true]){console.log(native?'Android bridge simulation':'Web');await run(native)}}finally{await browser.close()}
+async function legacy(native){
+ const c=await browser.newContext({serviceWorkers:'block'});
+ const page=await c.newPage(), errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const legacyRows=[
+  {s:3,a:1,t:'fixture',n:'نسخة ٣٠٦',at:100},
+  {s:'٢',a:'01',t:'legacy',note:'سطر أول\nسطر ثانٍ',extra:{source:'legacy'}},
+  {s:'4',a:'۳',t:'other',n:'ملاحظة أخرى'},
+  {s:5,a:2,n:'',note:'old value'}
+ ];
+ let stored=native?structuredClone(legacyRows):null,writes=0,buffer='';
+ await page.route('**/*',async route=>{
+  const r=route.request(),url=new URL(r.url()),q=url.searchParams;
+  if(url.origin!==origin)return route.abort();
+  if(url.pathname==='/__wird_reader_state'){
+   if(q.get('collection')!=='bookmarks')return route.fulfill({body:'null'});
+   if(q.has('write')){
+    writes++;
+    if(q.get('part')==='0')buffer='';
+    buffer+=r.headers()['x-wird-bookmark-chunk'];
+    if(+q.get('part')+1===+q.get('parts'))stored=JSON.parse(decodeURIComponent(buffer));
+    return route.fulfill({body:'true'});
+   }
+   return route.fulfill({body:JSON.stringify(stored)});
+  }
+  const path=resolve('www',url.pathname.slice(1)||'index.html');
+  return path.startsWith(resolve('www')+'/')&&existsSync(path)?route.fulfill({path}):route.fulfill({status:404,body:'{}'});
+ });
+ await page.addInitScript(({native,legacyRows})=>{
+  if(native)window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}};
+  if(!localStorage.fixture)Object.assign(localStorage,{fixture:'1','wird-setup-done':'1','wird-onboarded':'1','wird-bm':JSON.stringify(legacyRows)});
+ },{native,legacyRows});
+ const open=async()=>{
+  await page.waitForFunction(()=>typeof window.__openBookmarks==='function');
+  await page.evaluate(()=>window.__openBookmarks());
+  return page.locator('.bm-sheet .bm-n').evaluateAll(els=>els.map(e=>e.value));
+ };
+ await page.goto(origin);
+ const notes=await open();
+ console.log('legacy notes visible',native?'Android':'web',notes.length);
+ assert.deepEqual(notes,['نسخة ٣٠٦','سطر أول\nسطر ثانٍ','ملاحظة أخرى','']);
+ assert.equal(writes,0);
+ const raw=()=>page.evaluate(()=>localStorage.getItem('wird-bm'));
+ assert.equal(await raw(),JSON.stringify(legacyRows));
+ const rows=await page.evaluate(()=>__wReaderState.getBookmarks());
+ assert.equal(rows[1].note,legacyRows[1].note);
+ assert.deepEqual(rows.map(b=>[b.s,b.a]),[[3,1],[2,1],[4,3],[5,2]]);
+ await page.locator('.bm-sheet .bm-n').nth(1).evaluate(el=>{
+  el.value='بعد التحرير';el.dispatchEvent(new Event('input',{bubbles:true}));
+ });
+ await page.reload();
+ assert.equal((await open())[1],'بعد التحرير');
+ assert.deepEqual(JSON.parse(await raw())[1].extra,{source:'legacy'});
+ const mixed=[...legacyRows,null,{s:'2e1',a:4},{s:2,a:4,n:{invalid:true}}];
+ const seed=async data=>{
+  stored=native?data:null;writes=0;
+  await page.evaluate(data=>localStorage.setItem('wird-bm',JSON.stringify(data)),data);
+  await page.reload();
+ };
+ await seed(mixed);
+ assert.deepEqual(await open(),notes);
+ assert.equal(await page.locator('.bm-sheet [role="alert"]').count(),1);
+ assert.equal(await page.locator('.bm-sheet .bm-n[readonly]').count(),4);
+ assert.equal(await page.locator('.bm-sheet [data-b=del]:disabled').count(),4);
+ assert.equal(await page.evaluate(()=>__wReaderState.saveBookmarks([])),false);
+ assert.equal(await raw(),JSON.stringify(mixed));
+ assert.equal(writes,0);
+ if(native)assert.deepEqual(stored,mixed);
+ assert.deepEqual(errors,[]);
+ await c.close();
+ console.log('legacy rows, note editing, reload and mixed collection protection passed');
+}
+try{for(const native of [false,true]){console.log(native?'Android bridge simulation':'Web');await legacy(native);await run(native)}}finally{await browser.close()}
