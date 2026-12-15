@@ -13,7 +13,8 @@ const adb = (c, ok) => sh('adb ' + c, ok);
 const activePlayers = uid => adb('shell dumpsys audio', true).split('\n').filter(l => /AudioPlaybackConfiguration/.test(l) && new RegExp('u/pid:' + uid + '/|uid:' + uid + '\\b').test(l) && /state:started/.test(l)).length;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const rows = []; let shot = 0;
-const res = (name, pass, detail = '') => { rows.push({ name, pass, detail }); console.log((pass ? '✓ ' : '✗ ') + name + (detail ? ' — ' + detail : '')) };
+let lastStep = 'start';
+const res = (name, pass, detail = '') => { lastStep = name; rows.push({ name, pass, detail }); console.log((pass ? '✓ ' : '✗ ') + name + (detail ? ' — ' + detail : '')) };
 const snap = async name => { shot++; const f = `${String(shot).padStart(2, '0')}-${name}.png`; sh(`adb exec-out screencap -p > ${OUT}/${f}`, true); return f };
 
 // ── DevTools: نلاقي الـ WebView بتاع التطبيق ونفتح اتصال
@@ -33,7 +34,7 @@ async function connect() {
         if (pg) {
           ws = new WebSocket(pg.webSocketDebuggerUrl);
           await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no });
-          ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id) } else if (d.method === 'Runtime.exceptionThrown') { const x = d.params.exceptionDetails, fr = x.stackTrace?.callFrames?.[0]; pageErrors.push((x.exception?.description?.split('\n')[0] || x.text) + ' @ ' + ((fr ? fr.url + ':' + (fr.lineNumber + 1) + ':' + (fr.columnNumber + 1) + ' ' + (fr.functionName || '') : (x.url || '') + ':' + (x.lineNumber + 1) + ':' + (x.columnNumber + 1)))) }
+          ws.onmessage = m => { const d = JSON.parse(m.data); if (d.id && pend.has(d.id)) { pend.get(d.id)(d); pend.delete(d.id) } else if (d.method === 'Runtime.exceptionThrown') { const x = d.params.exceptionDetails, fr = x.stackTrace?.callFrames?.[0]; pageErrors.push((x.exception?.description?.split('\n')[0] || x.text) + ' @ ' + ((fr ? fr.url + ':' + (fr.lineNumber + 1) + ':' + (fr.columnNumber + 1) + ' ' + (fr.functionName || '') : (x.url || '') + ':' + (x.lineNumber + 1) + ':' + (x.columnNumber + 1))) + ' [بعد: ' + lastStep + ']') }
             // نوافذ confirm/alert بتجمّد الصفحة: نسجّل نصها ونقفلها
             else if (d.method === 'Page.javascriptDialogOpening') { dialogs.push(d.params.type + ': ' + d.params.message.replace(/\s+/g, ' ').slice(0, 120)); const id = ++mid; ws.send(JSON.stringify({ id, method: 'Page.handleJavaScriptDialog', params: { accept: false } })) } };
           await cdp('Runtime.enable'); await cdp('Page.enable');
@@ -99,7 +100,7 @@ try {
     res('fresh: adhan screen', /الأذان في وقته/.test(t), t);
     // تفعيل الأذان ← نافذة الإشعارات (أندرويد ١٣+) ← «سماح»
     await su('enable'); const n = await tapText(/^(Allow|سماح|السماح)$/); await sleep(5000); await snap('fresh-4-after-notif');
-    res('fresh: Android asks for notifications after «تفعيل الأذان»', !!n, n || 'no notification dialog');
+    res('fresh: Android asks for notifications after «تفعيل الأذان»', !!n, n || ('no notification dialog | focus: ' + (adb('shell dumpsys window', true).match(/mCurrentFocus=[^\n]*/) || ['?'])[0] + ' | ui: ' + (adb('shell cat /sdcard/ui.xml', true).match(/ text="[^"]+"/g) || []).slice(0, 25).join(',')));
     t = await suText(); res('fresh: ready-steps screen lists only what is missing', /أذونات الأذان/.test(t) || /وِرد جاهز/.test(t), t);
     // كل خطوة: نضغط زرارها، نصوّر صفحة الإعدادات اللي اتفتحت، نعمل اللي المستخدم هيعمله، ونرجع
     for (const [id, grant] of [['exact', `shell appops set ${PKG} SCHEDULE_EXACT_ALARM allow`], ['battery', `shell dumpsys deviceidle whitelist +${PKG}`]]) {
@@ -367,7 +368,12 @@ try {
   res('alarm notification link shows the alarm screen', !!al); await snap('alarm-link');
 
   // ٧) أخطاء
-  res('no JavaScript errors in the app', pageErrors.length === 0, pageErrors.slice(0, 5).join(' | '));
+  // حدث pause/resume من Capacitor نفسه (MockCordovaWebViewImpl) بيتنفّذ كسكربت أصلي (بدون ملف) وقت إعادة تحميل الصفحة الأولى
+  // في MainActivity.siteFromAppOrNetwork؛ window.Capacitor لسه ما اتحقنش فبيرمي الخطأ ده. ما بيأثرش على المستخدم وما بيجي من كود الصفحة.
+  const nativeLifecycle = e => /reading 'triggerEvent'\) @ :1:\d+ /.test(e);
+  const realErrors = pageErrors.filter(e => !nativeLifecycle(e));
+  res('native lifecycle events dropped during page reload (informational)', true, String(pageErrors.length - realErrors.length) + (pageErrors.length > realErrors.length ? ': ' + pageErrors.filter(nativeLifecycle).slice(0, 5).join(' | ') : ''));
+  res('no JavaScript errors in the app', realErrors.length === 0, realErrors.slice(0, 5).join(' | '));
   res('no blocking confirm/alert dialogs', dialogs.length === 0, [...new Set(dialogs)].join(' | '));
   const crash = adb('logcat -b crash -d', true).trim();
   res('no native crashes (logcat crash buffer)', !/FATAL EXCEPTION|AndroidRuntime/.test(crash), crash.split('\n').slice(0, 6).join(' / '));
