@@ -112,6 +112,10 @@ jobs:
         run: node tools/sidebar-names-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Check web QA network diagnostics in a real browser
+        run: node qa/net-watch-browser.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
       - name: Check QCF lines, zoom, gestures and page requests
         run: node qa/mushaf-reader.mjs
         env:

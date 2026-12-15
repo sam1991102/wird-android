@@ -1,6 +1,7 @@
 // روبوت فحص الموقع الحي: لقطات + تقرير مشاكل
 const { chromium, devices } = await import(process.env.PW || 'playwright');
 import fs from 'fs';
+import { watchNetwork } from './net-watch.mjs';
 const SITE = process.env.SITE || 'https://wird-azkar.pages.dev/';
 const OUT = new URL('./out/', import.meta.url).pathname;
 fs.mkdirSync(OUT, { recursive: true });
@@ -28,15 +29,8 @@ async function open(ls, fresh = false) {
   if (ls['wird-dark'] === 'false') await page.clock.install({ time: new Date('2026-11-14T07:30:00Z') }); // نهار الرياض: الوضع التلقائي فاتح
   const errs = [];
   page.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
-  // رسالة المتصفح «Failed to load resource» لا تذكر العنوان، فنسجّل الطلب الفاشل نفسه: العنوان والمصدر والزمن. كل فشل يبقى خطأً كما كان.
-  const t0 = Date.now();
-  const origin = u => { try { return new URL(u).origin } catch (e) { return '' } };
-  const party = u => origin(u) === new URL(SITE).origin ? 'داخلي' : 'خارجي';
-  const label = (r, what) => `${what} ${r.method()} ${r.url().slice(0, 160)} [${r.resourceType()}، ${party(r.url())}] بعد ${Date.now() - t0}ms`;
-  // ERR_ABORTED = المتصفح ألغى الطلب بنفسه (إغلاق الصفحة أو تنقّل أثناء إرسال إشارة)، وليس فشلًا في الخدمة، وكان لا يظهر كخطأ قبل تسجيل العناوين.
-  page.on('requestfailed', r => { const why = (r.failure() || {}).errorText || ''; if (!/ERR_ABORTED/.test(why)) errs.push(label(r, 'فشل طلب: ' + why)) });
-  page.on('response', r => { if (r.status() >= 400) errs.push(label(r.request(), 'ردّ ' + r.status() + ' على')) });
-  page.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errs.push(m.text().slice(0, 200)) });
+  // الطلبات: كل طلب مرة واحدة، بمدته من بدايته، بدون معاملات. التفاصيل في net-watch.mjs
+  watchNetwork(page, { errs, notes, siteOrigin: new URL(SITE).origin });
   await page.goto(SITE, { waitUntil: 'load', timeout: 60000 });
   return { ctx, page, errs };
 }
