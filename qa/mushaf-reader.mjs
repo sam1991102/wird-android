@@ -46,12 +46,15 @@ async function run(native){
  page.setDefaultTimeout(10000);
  page.on('pageerror',e=>issues.push(mode+' '+e.message));
  let rejectPage=true;
+ const delays=new Map(),failing=new Set();
  let hold,slow=new Promise(r=>hold=r);
  await page.route('**/*',async route=>{
   const url=new URL(route.request().url());
   const p=url.pathname.match(/\/(?:by_page|qdata\/p)\/(\d+)/),f=url.pathname.match(/\/p(\d+)\.woff2$/);
   if(p?.[1]==='111'&&rejectPage)return route.fulfill({json:{verses:[]},headers:{'access-control-allow-origin':'*'}});
   if(p?.[1]==='301')await slow;
+  if(p&&delays.has(p[1]))await delays.get(p[1]);
+  if(p&&failing.has(p[1]))return route.fulfill({json:{verses:[]},headers:{'access-control-allow-origin':'*'}});
   if(url.pathname==='/__wird_reader_state')return route.fulfill({json:null});
   const path=p?'qdata/p/'+p[1]+'.json':f?'qdata/f/p'+f[1]+'.woff2':url.origin===origin?url.pathname.slice(1)||'index.html':null;
   const file=path&&resolve(root,path);
@@ -144,6 +147,40 @@ async function run(native){
   await click('next');
   await page.waitForSelector('.mp-companion[data-p="4"]');
   await verify(3);await verify(4);
+  // Turning while the companion page is still loading must show it first, never jump over it.
+  const watch=()=>page.evaluate(()=>{window.views=[];const f=()=>{const p=document.querySelector('.mp-page:not(.mp-out):not(.mp-companion)')?.dataset.p,c=document.querySelector('.mp-companion')?.dataset.p||'-',v=p+'/'+c;if(window.views.at(-1)!==v)window.views.push(v)};window.viewObserver?.disconnect();window.viewObserver=new MutationObserver(f);viewObserver.observe(document.body,{childList:true,subtree:true});f()});
+  const views=()=>page.evaluate(()=>window.views.join(' '));
+  const settle=ms=>page.waitForTimeout(ms);
+  let release;delays.set('8',new Promise(r=>release=r));
+  await open(7);await watch();await click('next');await settle(300);
+  check(await page.evaluate(()=>!document.querySelector('.mp-companion')),'companion still loading',await views());
+  release();delays.delete('8');
+  await page.waitForSelector('.mp-page[data-p="9"]:not(.mp-out)');
+  check(/7\/8 9\//.test(await views()),'page 8 shown before 9',await views());
+  await page.waitForSelector('.mp-companion[data-p="10"]');
+  // Fast repeated presses while the companion loads count once each, in order.
+  delays.set('12',new Promise(r=>release=r));
+  await open(11);await watch();await click('next');await click('next');await settle(300);release();delays.delete('12');
+  await page.waitForSelector('.mp-page[data-p="15"]:not(.mp-out)');
+  check(/11\/12/.test(await views())&&(await state()).n===15,'two quick presses',{views:await views(),...await state()});
+  // A pending turn belongs to the old reader session.
+  delays.set('32',new Promise(r=>release=r));
+  await open(31);await click('next');await open(45);
+  await page.waitForSelector('.mp-companion[data-p="46"]');
+  release();delays.delete('32');await settle(600);
+  check((await state()).n===45,'jump cancels pending turn',await state());
+  // Last spread: 604 loads late, the button waits and then stays disabled.
+  delays.set('604',new Promise(r=>release=r));
+  await open(603);await watch();await click('next');await settle(300);release();delays.delete('604');
+  await page.waitForSelector('.mp-companion[data-p="604"]');await settle(300);
+  check((await state()).n===603&&await page.evaluate(()=>document.querySelector('.mp [data-m="next"]').disabled),'end of Quran',{views:await views(),...await state()});
+  // A companion that fails falls back to single pages without losing the turn.
+  failing.add('61');
+  await open(60);await settle(800);
+  check(await page.evaluate(()=>!document.querySelector('.mp-companion')&&!document.querySelector('.mp').classList.contains('mp-spread')),'failed companion falls back',await state());
+  failing.delete('61');
+  await click('next');await page.waitForSelector('.mp-page[data-p="61"]:not(.mp-out)');
+  check((await state()).n===61,'turn after failed companion',await state());
  }else{
   const gesture=(start,end)=>page.evaluate(({start,end})=>{
    const target=document.querySelector('.mp-stage');
