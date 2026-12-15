@@ -118,3 +118,20 @@ test('a navigation that finished before the ping started excuses nothing',()=>{
  s.clock.tick(3000);s.page.emit('request',r);s.clock.tick(170);s.fail(r,'net::ERR_ABORTED');
  assert.equal(s.errs.length,1);assert.deepEqual(s.notes,[]);
 });
+
+test('only a confirmed 204 for the same local POST ping explains a late browser abort', () => {
+  for (const [url, method, status, expected] of [
+    [SITE + '/api/ping', 'POST', 204, true],
+    [SITE + '/api/ping', 'POST', 200, false],
+    [SITE + '/api/ping', 'GET', 204, false],
+    [SITE + '/api/push/sync', 'POST', 204, false],
+    ['https://example.org/api/ping', 'POST', 204, false]
+  ]) {
+    const s = setup(), request = s.req(url, 'fetch', method);
+    s.page.emit('request', request);
+    s.reply(request, status);
+    s.fail(request, 'net::ERR_ABORTED');
+    assert.equal(s.errs.length, expected ? 0 : 1);
+    if (expected) assert.match(s.notes[0], /204/);
+  }
+});
