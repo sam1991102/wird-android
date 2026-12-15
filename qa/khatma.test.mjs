@@ -39,11 +39,16 @@ test('invalid duration is rejected',()=>{
 test('failed save never reports success',()=>{
  const t=setup();t.ctx.localStorage.setItem=()=>{throw Error()};t.press('mark');assert.equal(t.load().pos,5);assert.match(t.messages.at(-1),/تعذّر/);
 });
-test('activation removes only obsolete app caches',async()=>{
- const handlers={},removed=[];
- const self={addEventListener:(k,f)=>handlers[k]=f,clients:{claim(){}}};
- runInNewContext(source('site/sw.js'),{self,caches:{keys:async()=>['other','wird-v1','wird-mushaf-v1','wird-push-seen-v1'],delete:k=>removed.push(k)}});
- await handlers.activate({waitUntil:p=>p});assert.deepEqual(removed,['wird-v1']);
+test('activation keeps the previous shell cache and removes only older app caches',async()=>{
+ const run=async keys=>{
+  const handlers={},removed=[];
+  const self={addEventListener:(k,f)=>handlers[k]=f,clients:{claim(){}}};
+  runInNewContext(source('site/sw.js'),{self,caches:{keys:async()=>keys,delete:k=>removed.push(k)}});
+  await handlers.activate({waitUntil:p=>p});return removed;
+ };
+ const other=['other','wird-mushaf-v1','wird-push-seen-v1'];
+ assert.deepEqual(await run([...other,'wird-v1']),[]);
+ assert.deepEqual(await run([...other,'wird-v1','wird-shell-0123456789abcdef']),['wird-v1']);
 });
 
 test('turning to the next page counts the previous one',()=>{
