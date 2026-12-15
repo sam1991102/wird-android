@@ -352,7 +352,7 @@ function setZ(value){
 }
 function label(){const it=CACHE[cur].verses[0];const [s]=it.verse_key.split(":").map(Number);ov.querySelector(".mp-title strong").textContent="سورة "+nm(s);ov.querySelector(".mp-title small").textContent="صفحة "+AR(cur)+" · الجزء "+AR(it.juz_number);ov.querySelector(".mp-jump input").value=String(cur).replace(/\d/g,__ar);
  ov.querySelector(".mp-resume").hidden=!side;
- if(!side){window.__wReaderState.savePage(cur,nm(s));dispatchEvent(new CustomEvent("wird-mp-page",{detail:cur}))}
+ if(!side){window.__wReaderState.savePage(cur,nm(s));dispatchEvent(new CustomEvent("wird-mp-page",{detail:cur}));announceView()}
  ov.querySelectorAll(".mp-edge.mp-prev,[data-m=prev]").forEach(b=>b.disabled=cur<=1);updateNext()}
 async function go(n,dir){
  if(!Number.isInteger(n)||n<1||n>604||ov.hidden)return false;
@@ -465,6 +465,13 @@ const wideScreen=matchMedia("(min-width:1100px)");
 let wide=false;
 try{wide=localStorage.getItem("wird-mp-spread")==="1"}catch(_){}
 function spreadOn(){return wide&&wideScreen.matches&&getZ()<=1}
+/* الصفحات المعروضة فعلًا (الأساسية + المصاحبة لو اترسمت): الختمة بتحسب منها، مش من رقم الصفحة بس */
+function announceView(){
+ if(!ov||ov.hidden||side||!cur)return;
+ const pages=[cur];
+ if(ov.querySelector(".mp-companion")?.isConnected)pages.push(cur+1);
+ dispatchEvent(new CustomEvent("wird-mp-view",{detail:{pages}}));
+}
 function updateNext(){
  const last=cur>=604||(cur===603&&!!ov.querySelector(".mp-companion"));
  ov.querySelectorAll("[data-m=next]").forEach(b=>b.disabled=last);
@@ -493,7 +500,7 @@ async function spreadRun(){
  ov.classList.toggle("mp-spread",on);
  ov.querySelector(".mp-spread-toggle").setAttribute("aria-pressed",String(spreadOn()));
  const existing=book.querySelector(".mp-companion");
- if(existing&&(!on||+existing.dataset.p!==cur+1))existing.remove();
+ if(existing&&(!on||+existing.dataset.p!==cur+1)){existing.remove();announceView()}
  updateNext();
  if(primary)layout(primary);
  if(!on||!primary)return;
@@ -501,7 +508,7 @@ async function spreadRun(){
  try{
   const companion=await pageEl(cur+1);
   if(token!==spreadRequest||ov.hidden)return;
-  companion.classList.add("mp-companion");book.append(companion);layout(companion);updateNext();
+  companion.classList.add("mp-companion");book.append(companion);layout(companion);updateNext();announceView();
  }catch(_){
   if(token!==spreadRequest)return;
   ov.classList.remove("mp-spread");layout(primary);
