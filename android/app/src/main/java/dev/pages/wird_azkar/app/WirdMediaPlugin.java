@@ -232,6 +232,8 @@ public class WirdMediaPlugin extends Plugin {
             r.put("t", ctl.getCurrentPosition() / 1000.0);
             long d = ctl.getDuration();
             r.put("d", d > 0 ? d / 1000.0 : 0);
+            PlaybackException failure = ctl.getPlayerError();
+            if (failure != null) r.put("error", failure.getErrorCodeName());
             r.put("playing", ctl.isPlaying());
             r.put("playWhenReady", ctl.getPlayWhenReady());
             r.put("items", ctl.getMediaItemCount());
