@@ -118,7 +118,14 @@ let audio=null,adhanBox=null;
 let lockY=0;function lockScroll(){if(document.documentElement.classList.contains("adhan-open"))return;lockY=scrollY;const b=document.body.style;b.position="fixed";b.top=-lockY+"px";b.left="0";b.right="0";b.width="100%";document.documentElement.classList.add("adhan-open")}
 function unlockScroll(){if(!document.documentElement.classList.contains("adhan-open"))return;const b=document.body.style;b.position=b.top=b.left=b.right=b.width="";document.documentElement.classList.remove("adhan-open");scrollTo(0,lockY)}
 function stopAdhan(){if(audio){audio.pause();audio.currentTime=0}adhanBox&&adhanBox.remove();adhanBox=null}
+// A native alarm owns playback, including when Android resumes a paused WebView.
+window.addEventListener("wird-native-alarm",()=>{
+  stopAdhan();
+  // Drop the media source so WebView cannot restart its audio track on resume.
+  if(audio){audio.removeAttribute("src");audio.load();audio=null}
+});
 function showAdhan(p,autoplay){
+  if(window.__WIRD_NATIVE&&document.querySelector(".al-ov"))return;
   stopAdhan();const fri=(()=>{try{return prayerDay(0).isFri}catch(e){return false}})();
   adhanBox=document.createElement("div");adhanBox.className="adhan-ov";adhanBox.setAttribute("role","dialog");adhanBox.setAttribute("aria-label","الأذان");
   adhanBox.innerHTML=`<div class="adhan-card"><p class="adhan-k">حان الآن وقت</p><h2>صلاة ${PN(p,fri)}</h2><p class="adhan-sub">${p==="fajr"?"الصلاة خير من النوم":"حيّ على الصلاة، حيّ على الفلاح"}</p><div class="adhan-act"><button type="button" class="btn btn-primary" data-ad="play">تشغيل الأذان</button><button type="button" class="btn btn-ghost" data-ad="x" aria-label="إغلاق">إغلاق</button></div><p class="adhan-dua">بعد الأذان: اللهم ربّ هذه الدعوة التامة، والصلاة القائمة، آتِ محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته</p></div>`;

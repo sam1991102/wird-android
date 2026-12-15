@@ -10,7 +10,8 @@ const PKG = 'dev.pages.wird_azkar.app', OUT = 'qa/device/out';
 fs.mkdirSync(OUT, { recursive: true });
 const sh = (c, ok) => { try { return execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 }).trim() } catch (e) { if (ok) return (e.stdout || '') + (e.stderr || ''); throw e } };
 const adb = (c, ok) => sh('adb ' + c, ok);
-const activePlayers = uid => adb('shell dumpsys audio', true).split('\n').filter(l => /AudioPlaybackConfiguration/.test(l) && new RegExp('u/pid:' + uid + '/|uid:' + uid + '\\b').test(l) && /state:started/.test(l)).length;
+const startedPlayers = uid => adb('shell dumpsys audio').split('\n').filter(l => /AudioPlaybackConfiguration/.test(l) && new RegExp('u/pid:' + uid + '/|uid:' + uid + '\\b').test(l) && /state:started/.test(l));
+const activePlayers = uid => startedPlayers(uid).length;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const rows = []; let shot = 0;
 let lastStep = 'start';
@@ -197,6 +198,30 @@ try {
         }
         return true;
       })()`, 0);
+      // Reproduce an in-page adhan already playing when the scheduled alarm fires.
+      // Offline PCM silence, long enough to survive HOME and the stop assertions.
+      const wav = Buffer.alloc(44 + 8000 * 75, 128);
+      wav.write('RIFF', 0); wav.write('WAVEfmt ', 8); wav.write('data', 36);
+      wav.writeUInt32LE(wav.length - 8, 4); wav.writeUInt32LE(16, 16);
+      wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+      wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(8000, 28);
+      wav.writeUInt16LE(1, 32); wav.writeUInt16LE(8, 34);
+      wav.writeUInt32LE(wav.length - 44, 40);
+      const alarmUid = (adb(`shell dumpsys package ${PKG}`).match(/(?:userId|appId)=(\d+)/) || [])[1];
+      if (!alarmUid) throw new Error('missing app UID');
+      await js(`(()=>{
+        const original=window.__adhanFor;
+        try {
+          const pcm=Uint8Array.from(atob('${wav.toString('base64')}'),c=>c.charCodeAt(0));
+          const url=URL.createObjectURL(new Blob([pcm],{type:'audio/wav'}));
+          window.__adhanFor=()=>url;
+          window.__wirdAdhan('maghrib',true);
+        } finally { window.__adhanFor=original }
+        return true;
+      })()`,0);
+      for (let i=0; i<20 && !activePlayers(alarmUid); i++) await sleep(250);
+      const initial = startedPlayers(alarmUid);
+      res('background: in-page adhan playing before alarm', initial.length === 1 && initial[0].includes('USAGE_MEDIA'));
       const plan = await js(`Capacitor.Plugins.WirdAdhan.schedule({events:[
         {id:731111,kind:'alarm',tag:'qa-once',t:Date.now()+15000,title:'اختبار المنبّه',sound:''}
       ]})`, 0);
@@ -205,7 +230,6 @@ try {
       adb('shell input keyevent KEYCODE_SLEEP');
       await sleep(3000);
       res('background: screen off before alarm', /mWakefulness=Asleep|mWakefulness=Dozing/.test(adb('shell dumpsys power')));
-      const alarmUid = (adb(`shell dumpsys package ${PKG}`, true).match(/(?:userId|appId)=(\d+)/) || [])[1];
       const awake = () => /PARTIAL_WAKE_LOCK[^\n]*wird:adhan/.test(adb('shell dumpsys power'));
       const running = () => /AdhanService/.test(adb(`shell dumpsys activity services ${PKG}`));
       let fired = false;
@@ -215,16 +239,22 @@ try {
       }
       res('background: scheduled alarm started and held CPU', fired);
       await sleep(2000);
-      res('background: scheduled alarm has one active player', !!alarmUid && activePlayers(alarmUid) === 1);
+      const playing = startedPlayers(alarmUid).map(line => line.match(/USAGE_\w+/)?.[0] || 'unknown');
+      res('background: scheduled alarm has one active player', playing.length === 1 && playing[0] === 'USAGE_ALARM', JSON.stringify(playing));
       adb('shell input keyevent KEYCODE_WAKEUP');
       adb('shell wm dismiss-keyguard', true);
       await connect();
       const wake = await js(`({screen:!!document.querySelector('.al-ov'), session:window.__qaAlarmSession})`, 0);
       res('background: alarm opened without reloading the warm reader', wake?.screen && !!wake.session);
       res('background: pause and resume reached the page', wake?.session?.pause === 1 && wake?.session?.resume === 1);
+      const blocked = await js(`(()=>{window.__wirdAdhan('maghrib',true);return !document.querySelector('.adhan-ov')})()`,0);
+      res('background: in-page adhan cannot restart over alarm', blocked);
       await js('Capacitor.Plugins.WirdAdhan.stop().then(()=>true)');
       await sleep(2500);
-      res('background: stop releases service and wake lock', !running() && !awake() && activePlayers(alarmUid) === 0);
+      const remaining = activePlayers(alarmUid);
+      res('background: stop leaves no audio', remaining === 0, 'players ' + remaining);
+      res('background: stop releases service', !running());
+      res('background: stop releases wake lock', !awake());
     } catch (error) {
       res('background: scheduled alarm', false, error.message.slice(0,160));
     } finally {
