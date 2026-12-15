@@ -11,6 +11,8 @@ import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    private boolean siteReady;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(WirdAdhanPlugin.class);
@@ -45,6 +47,7 @@ public class MainActivity extends BridgeActivity {
         siteFromAppOrNetwork();
         AdhanStore.ensureChannels(this);
         AdhanStore.enqueue(this, true, null);
+        siteReady = true;
         lockScreen(getIntent());
         goTo(getIntent(), 2500);
     }
@@ -92,6 +95,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        // The initial intent arrives before SiteProxy is ready. Defer it until setup completes.
+        if (!siteReady) return;
         lockScreen(intent);
         goTo(intent, 0);
     }
