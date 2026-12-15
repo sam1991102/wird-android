@@ -6,22 +6,23 @@ export function safeUrl(url, max = 120) {
   try { const u = new URL(url); return (u.origin + u.pathname).slice(0, max); } catch (e) { return String(url).split(/[?#]/)[0].slice(0, max); }
 }
 
-// ERR_ABORTED = المتصفح ألغى الطلب. المتوقع فقط:
-//  1) تنقّل رئيسي أو إغلاق للصفحة بعد بدء الطلب (أي طلب يُلغى معهما، مثل إشارة /api/ping)
-//  2) طلب الطقس (خدمة اختيارية): مهلة التطبيق (٨ث) أو إلغاء عند تغيير المدينة
-// أي إلغاء آخر (سكربت، ستايل، خط، صورة، ping بلا تنقّل...) يبقى خطأً.
-export function classifyAbort({ url, startedAt, endedAt, navigatedAt, closedAt, siteOrigin }) {
-  let u; try { u = new URL(url); } catch (e) { return null; }
-  const during = t => t != null && t >= startedAt && t <= endedAt + 50;
-  if (during(navigatedAt)) return `تنقّل رئيسي أثناء الطلب${u.pathname === '/api/ping' ? ' (إشارة ping)' : ''}`;
-  if (during(closedAt)) return 'إغلاق الصفحة أثناء الطلب';
-  if (u.hostname === 'api.open-meteo.com') return endedAt - startedAt >= WEATHER_TIMEOUT_MS - 300 ? 'مهلة الطقس' : 'إلغاء الطقس قبل المهلة (تغيير مدينة)';
+// Exempt only optional requests with evidence. Navigation never excuses core resources.
+export function classifyAbort({ url, method, startedAt, endedAt, navigatedAt, closedAt, siteOrigin }) {
+  let u; try { u = new URL(url); } catch { return null; }
+  const during = t => t != null && t >= startedAt && t <= endedAt;
+  if (u.origin === siteOrigin && u.pathname === '/api/ping' && method === 'POST') {
+    if (during(navigatedAt)) return 'تنقّل رئيسي أثناء الطلب (إشارة ping)';
+    if (during(closedAt)) return 'إغلاق الصفحة أثناء الطلب (إشارة ping)';
+  }
+  if (u.origin === 'https://api.open-meteo.com' && u.pathname === '/v1/forecast'
+      && method === 'GET' && endedAt - startedAt >= WEATHER_TIMEOUT_MS - 300
+      && endedAt - startedAt <= WEATHER_TIMEOUT_MS + 1000) return 'مهلة الطقس المحتملة';
   return null;
 }
 
 export function watchNetwork(page, { errs, notes, siteOrigin, now = Date.now }) {
   const started = new WeakMap(), reported = new WeakSet();
-  let navigatedAt = null, closedAt = null, seq = 0;
+  let navigationId = 0, navigatedAt = null, closedAt = null, seq = 0;
   const ids = new WeakMap();
   const id = r => { if (!ids.has(r)) ids.set(r, ++seq); return ids.get(r); };
   const party = u => { try { return new URL(u).origin === siteOrigin ? 'داخلي' : 'خارجي'; } catch (e) { return 'خارجي'; } };
@@ -30,15 +31,14 @@ export function watchNetwork(page, { errs, notes, siteOrigin, now = Date.now }) 
   // المتصفح يلغي الطلبات المعلّقة لحظة بدء التنقّل (قبل تثبيت الصفحة الجديدة)، فنسجّل بداية طلب التنقّل نفسه لا حدث framenavigated فقط.
   page.on('request', r => {
     started.set(r, now()); id(r);
-    if (r.isNavigationRequest && r.isNavigationRequest() && (!r.frame || !page.mainFrame || r.frame() === page.mainFrame())) navigatedAt = now();
+    if (r.isNavigationRequest && r.isNavigationRequest() && (!r.frame || !page.mainFrame || r.frame() === page.mainFrame())) { navigationId = id(r); navigatedAt = now(); }
   });
-  page.on('framenavigated', f => { if (!page.mainFrame || f === page.mainFrame()) navigatedAt = now(); });
   page.on('close', () => { closedAt = now(); });
   page.on('requestfailed', r => {
     if (!once(r)) return;
     const end = now(), start = started.get(r) ?? end, ms = end - start, why = (r.failure() || {}).errorText || '';
     if (/ERR_ABORTED/.test(why)) {
-      const reason = classifyAbort({ url: r.url(), startedAt: start, endedAt: end, navigatedAt, closedAt, siteOrigin });
+      const reason = classifyAbort({ url: r.url(), method: r.method(), startedAt: start, endedAt: end, navigatedAt: navigationId > id(r) ? navigatedAt : null, closedAt, siteOrigin });
       if (reason) { notes.push(`إلغاء متوقع: ${reason} — ${label(r, '', ms).trim()}`); return; }
     }
     errs.push(label(r, 'فشل طلب: ' + why, ms));

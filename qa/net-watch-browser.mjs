@@ -1,20 +1,58 @@
-// متصفح حقيقي: إلغاء الطلبات أثناء التنقّل متوقع، وبدونه يبقى فشلًا (يكمّل اختبارات net-watch.test.mjs).
-import {createRequire} from 'node:module';import http from 'node:http';import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import http from 'node:http';
+import assert from 'node:assert/strict';
+import {watchNetwork} from './net-watch.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright-core');
-const {watchNetwork}=await import('./net-watch.mjs');
-const srv=http.createServer((q,r)=>{if(q.url.startsWith('/api/ping')){setTimeout(()=>r.end('ok'),3000);return}
- if(q.url.startsWith('/slow.js')){setTimeout(()=>r.end(''),3000);return}
- r.setHeader('content-type','text/html');r.end(q.url.startsWith('/b')?'<p>b':'<p>a<script>fetch("/api/ping?x=1",{method:"POST",keepalive:true});</script><script src="/slow.js?z=2"></script>')}).listen(0);
-const base='http://localhost:'+srv.address().port;
-const b=await chromium.launch({executablePath:process.env.PW_CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
-for(const mode of ['navigate','no-navigate']){
- const p=await (await b.newContext()).newPage();const errs=[],notes=[];watchNetwork(p,{errs,notes,siteOrigin:base});
- p.goto(base+'/a',{waitUntil:'commit'}).catch(()=>{});await new Promise(r=>setTimeout(r,500));
- if(mode==='navigate')await p.goto(base+'/b');
- else await p.evaluate(()=>window.stop());
- await new Promise(r=>setTimeout(r,500));
- if(mode==='navigate'){assert.deepEqual(errs,[]);assert.equal(notes.length,2);assert.ok(notes.some(n=>/ping/.test(n)))}
- else{assert.equal(errs.length,2);assert.equal(notes.length,0)}
- console.log('✓',mode,'errs',errs.length,'notes',notes.length);
-}
-await b.close();srv.close();
+let nextReply;
+const nextRequested=new Promise(resolve=>nextReply=resolve);
+const srv=http.createServer((q,r)=>{
+ if(q.url==='/next'){nextReply(r);return}
+ if(q.url.startsWith('/api/ping')||q.url.startsWith('/slow.js'))return;
+ r.setHeader('content-type','text/html');
+ r.end('<p>network test</p>');
+});
+await new Promise(resolve=>srv.listen(0,'127.0.0.1',resolve));
+const base='http://127.0.0.1:'+srv.address().port;
+const browser=await chromium.launch({executablePath:process.env.PW_CHROME||'/usr/bin/google-chrome',args:['--no-sandbox']});
+try{
+ for(const path of ['/api/ping','/slow.js']){
+  const page=await browser.newPage(),errs=[],notes=[];
+  watchNetwork(page,{errs,notes,siteOrigin:base});
+  await page.goto(base+'/');
+  const url=base+path+'?hidden=123';
+  const pending=page.waitForRequest(url,{timeout:5000});
+  await page.evaluate(url=>{
+   window.ac=new AbortController();
+   fetch(url,{method:url.includes('ping')?'POST':'GET',signal:ac.signal}).catch(()=>{});
+  },url);
+  await pending;
+  const failed=page.waitForEvent('requestfailed',{predicate:r=>r.url()===url,timeout:5000});
+  await page.evaluate(()=>{history.pushState({},'','#next');ac.abort()});
+  await failed;
+  assert.equal(errs.length,1);assert.deepEqual(notes,[]);
+  assert.ok(errs[0].includes(path)&&!errs[0].includes('hidden'));
+  console.log('✓ history change cannot mask abort',path);
+  await page.close();
+ }
+ // Hold the next document until the old page has cancelled its pending ping.
+ // This tests event order without assuming a browser cancels keepalive fetches.
+ const page=await browser.newPage(),errs=[],notes=[];
+ watchNetwork(page,{errs,notes,siteOrigin:base});
+ await page.goto(base+'/');
+ const ping=base+'/api/ping';
+ const pending=new Promise(resolve=>page.route(ping,resolve));
+ await page.evaluate(url=>{
+  window.ac=new AbortController();
+  fetch(url,{method:'POST',signal:ac.signal}).catch(()=>{});
+ },ping);
+ const route=await pending;
+ const failed=page.waitForEvent('requestfailed',{predicate:r=>r.url()===ping,timeout:5000});
+ const navigation=page.goto(base+'/next',{timeout:8000});
+ const response=await nextRequested;
+ await route.abort("aborted");
+ await failed;
+ response.end('ok');
+ await navigation;
+ assert.deepEqual(errs,[]);assert.equal(notes.length,1);assert.match(notes[0],/ping/);
+ console.log('✓ navigation during pending ping');
+}finally{await browser.close();srv.closeAllConnections();srv.close()}

@@ -87,3 +87,20 @@ test('the same request is not reported twice (failed + response)', () => {
 test('URLs drop query and hash', () => {
   assert.equal(safeUrl('https://api.open-meteo.com/v1/forecast?latitude=24.7&longitude=46.6#x'), 'https://api.open-meteo.com/v1/forecast');
 });
+
+test('navigation never hides script, foreign ping or early forecast failures',()=>{
+ const s=setup();
+ const requests=[s.req(SITE+'/core.js','script'),s.req('https://example.org/api/ping','fetch','POST'),s.req('https://api.open-meteo.com/v1/forecast')];
+ for(const r of requests)s.page.emit('request',r);
+ s.page.emit('request',s.req(SITE+'/next','document'));
+ for(const r of requests)s.fail(r,'net::ERR_ABORTED');
+ assert.equal(s.errs.length,3);assert.deepEqual(s.notes,[]);
+});
+
+test('same timestamp and history changes are not proof of navigation',()=>{
+ const s=setup();
+ s.page.emit('request',s.req(SITE+'/home','document'));
+ const r=s.req(SITE+'/api/ping','fetch','POST');
+ s.page.emit('request',r);s.page.emit('framenavigated',s.page.mainFrame());
+ s.fail(r,'net::ERR_ABORTED');assert.equal(s.errs.length,1);
+});
