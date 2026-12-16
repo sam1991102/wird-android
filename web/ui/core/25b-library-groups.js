@@ -41,7 +41,7 @@ function dailyCard(c,icons){
   '<strong>'+(st.percent===100?"اكتمل ✓":ar(st.percent)+"٪ من التكرارات")+'</strong></span>'+
   '<span class="l2-track" aria-hidden="true"><i style="width:'+st.percent+'%"></i></span></button>';
 }
-function group(g,icons,index){var rows=g[1].map(function(c){return [c,cnt(c)]}).filter(function(row){return row[1]>0});if(!rows.length)return"";var open=index===0?'<section class="l2-grp l2-daily"><h2 class="l2-g">'+g[0]+'</h2>':'<details open class="l2-grp l2-fold" data-group="'+index+'"><summary>'+g[0]+'</summary>';
+function group(g,icons,index){var rows=g[1].map(function(c){return [c,cnt(c)]}).filter(function(row){return row[1]>0});if(!rows.length)return"";var open=index===0?'<section class="l2-grp l2-daily" tabindex="-1"><h2 class="l2-g">'+g[0]+'</h2>':'<details open class="l2-grp l2-fold" data-group="'+index+'"><summary>'+g[0]+'</summary>';
 if(index===0&&desktopLibrary()){
  var times=["morning","evening","sleep"].filter(function(c){return cnt(c)>0});
  open+='<div class="l2-times">'+times.map(function(c){return dailyCard(c,icons)}).join("")+'</div>';
@@ -65,7 +65,7 @@ var icons=Object.create(null);document.querySelectorAll(".cat-tile[data-tile] sv
 var h='<h1 class="l2-t">'+(desktop?"الأذكار والأدعية":"الأذكار")+'</h1>'+
 '<button type="button" class="l2-now" data-go="'+now+'"><span class="l2-ring" style="--p:'+p+'"><b>'+(p>=100?"✓":ar(done)+"/"+ar(n))+'</b></span><span class="l2-nt"><small>وقتها الآن</small><strong>'+(now==="prayer"?"أذكار بعد الصلاة":nm(now))+'</strong><small>'+(p>=100?"تمّت — تقبّل الله":p>0?"تابع من حيث توقفت":"ابدأ الآن")+'</small></span><span class="l2-go">'+(desktop?(p===100?"اقرأ مجددًا":p>0?"تابع الآن":"ابدأ الآن"):"")+' ‹</span></button>'+
 '<div class="l2-search-row"><label class="l2-s"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="l2q" aria-label="ابحث في الأذكار والأدعية" placeholder="ابحث في '+ar(adhkar.length)+' ذكر ودعاء…" autocomplete="off"></label><button type="button" class="btn btn-soft btn-sm l2-mine" data-sp="mine">'+card("mine").title.replace("الخاص","").trim()+'</button></div><div id="l2r" hidden></div>'+
-'<h2 class="l2-g">أقسام وِرد</h2>'+
+'<h2 class="l2-g">أقسام وِرد<button type="button" class="l2-jump">اليوم والليلة ↓</button></h2>'+
 '<div class="l2-sh">'+CARDS.filter(function(c){return c.key!=="mine"}).map(cardHtml).join("")+'</div>'+
 group(G[0],icons,0)+
 '<h2 class="l2-g l2-browse">تصفّح الأقسام</h2>'+
@@ -74,7 +74,13 @@ G.slice(1).map(function(g,i){return group(g,icons,i+1)}).join("")+
 if(b.__h===h)return b;b.__h=h;/* نفس المحتوى: ما نعيدش البناء (كان بيمسح المربعات لحظة في كل زيارة فتبان بترعش) */
 var q=b.querySelector("#l2q"),qv=q?q.value:"";var folded=Array.from(b.querySelectorAll(".l2-fold:not([open])"),function(x){return x.dataset.group});b.innerHTML=h;folded.forEach(function(k){var x=b.querySelector('.l2-fold[data-group="'+k+'"]');if(x)x.open=false});if(qv){var q2=b.querySelector("#l2q");q2.value=qv;search({target:q2})}return b}
 function go(cat,id){try{if(cat==="mine"&&!cnt("mine")){window.toast&&toast("احفظ أذكارك بعلامة ♡ لتظهر هنا");return}openFocus(cat);if(id!=null){var i=F.list.findIndex(function(x){return String(x.id)===String(id)});if(i>=0){F.i=i;renderFocus()}}}catch(e){}}
-function click(e){if(e.target.closest(".l2-more")){showMore();return}var r=e.target.closest("[data-go]");if(r){e.preventDefault();if(r.classList.contains("l2-res"))back={id:r.dataset.id,y:window.scrollY};go(r.dataset.go,r.dataset.id);return}var s=e.target.closest("[data-sp]");if(s){var d=card(s.dataset.sp);if(d&&d.open){e.preventDefault();d.open()}}}
+function click(e){
+ if(e.target.closest(".l2-jump")){
+  var daily=document.querySelector("#lib2 .l2-daily");
+  if(daily){daily.focus({preventScroll:true});daily.scrollIntoView({block:"start",behavior:"instant"})}
+  return
+ }
+ if(e.target.closest(".l2-more")){showMore();return}var r=e.target.closest("[data-go]");if(r){e.preventDefault();if(r.classList.contains("l2-res"))back={id:r.dataset.id,y:window.scrollY};go(r.dataset.go,r.dataset.id);return}var s=e.target.closest("[data-sp]");if(s){var d=card(s.dataset.sp);if(d&&d.open){e.preventDefault();d.open()}}}
 var PAGE=40,sQ="",sRes=[],sShown=0,back=null;
 function rrow(a){var tx=a.text.length>110?a.text.slice(0,110)+"…":a.text;return'<button type="button" class="l2-res" data-go="'+a.cat+'" data-id="'+a.id+'"><span>'+tx+'</span><small>'+nm(a.cat)+'</small></button>'}
 function showMore(){var box=document.getElementById("l2r"),list=box&&box.querySelector(".l2-results");if(!list)return;var f=sShown;sShown=Math.min(f+PAGE,sRes.length);list.insertAdjacentHTML("beforeend",sRes.slice(f,sShown).map(rrow).join(""));var m=box.querySelector(".l2-more");m.hidden=sShown>=sRes.length;var n=list.querySelectorAll(".l2-res")[f];n&&n.focus({preventScroll:true})}

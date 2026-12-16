@@ -29,7 +29,7 @@ function dial(){let s='<svg class="qx-svg" viewBox="0 0 300 300" aria-hidden="tr
 let ov,heading=null,state="idle",hit=false,raf=0,shown=0,timer=0,session=0;
 function build(){ov=document.createElement("dialog");ov.className="qx";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-labelledby","qxT");ov.hidden=true;
  ov.innerHTML='<header class="qx-top"><button type="button" class="r-btn qx-close" aria-label="إغلاق"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="qx-title"><strong id="qxT">اتجاه القبلة</strong><small class="qx-city"></small></div><span style="width:42px"></span></header>'+
- '<div class="qx-body"><button type="button" class="btn btn-gold qx-start">تفعيل البوصلة</button><div class="qx-state" aria-live="polite"></div><p class="qx-src" role="status"></p><div class="qx-wrap">'+dial()+'</div><div class="qx-num"><b class="qx-b"></b><span>درجة من الشمال</span></div><div class="qx-facts"><div><b class="qx-km"></b><span>إلى مكة المكرمة</span></div><div><b class="qx-hd">—</b><span>اتجاه هاتفك</span></div></div>'+
+ '<div class="qx-body"><div class="qx-state" aria-live="polite"></div><p class="qx-src" role="status"></p><button type="button" class="btn btn-gold qx-start">تفعيل البوصلة</button><div class="qx-wrap">'+dial()+'</div><div class="qx-num"><b class="qx-b"></b><span>درجة من الشمال</span></div><div class="qx-facts"><div><b class="qx-km"></b><span>إلى مكة المكرمة</span></div><div><b class="qx-hd">—</b><span>اتجاه هاتفك</span></div></div>'+
  '<p class="qx-tip"></p></div>';
  document.body.append(ov);ov.querySelector(".qx-close").onclick=close;ov.addEventListener("cancel",e=>{e.preventDefault();close()});
  ov.querySelector(".qx-start").onclick=start}
@@ -45,9 +45,9 @@ function render(){const b=bearing(),rose=ov.querySelector(".qx-rose"),tgt=ov.que
  if(heading==null){
   shown=0;rose.setAttribute("transform","");upright();ov.classList.remove("ok");
   ov.querySelector(".qx-hd").textContent="—";
-  src.textContent=failed?"حساس الاتجاه غير متاح":waiting?"جارٍ قراءة حساس الهاتف…":"الاتجاه محسوب من موقعك المختار";
+  src.textContent=failed?"حساس الاتجاه غير متاح":waiting?"جارٍ قراءة حساس الهاتف…":"الاتجاه محسوب من موقعك المختار · "+Math.round(b)+"° من الشمال";
   src.dataset.m=waiting?"wait":"calc";
-  st.textContent=state==="denied"?"لم يُسمح باستخدام البوصلة":failed?"البوصلة غير متاحة":waiting?"ثبّت الهاتف أفقيًا":"اتجاه الكعبة";
+  st.textContent=state==="denied"?"لم يُسمح باستخدام البوصلة":failed?"البوصلة غير متاحة":waiting?"ثبّت الهاتف أفقيًا":touch?"البوصلة غير مفعّلة":"اتجاه الكعبة";
   tip.textContent=state==="denied"?"اسمح باستخدام حساس الاتجاه من إعدادات المتصفح ثم أعد المحاولة.":failed||!touch?"استخدم الدرجة الموضحة مع بوصلة مضبوطة على الشمال الجغرافي.":waiting?"بانتظار قراءة الاتجاه.":"فعّل البوصلة ليدور القرص مع هاتفك.";
   return
  }
