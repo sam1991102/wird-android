@@ -22,10 +22,12 @@ html.dark .mh-leaf{color:#d9cfb6}
 .mh-mark{position:absolute;top:-6px;left:22px;width:14px;height:44px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
 .mh-leaf.r.cur:before{content:"";position:absolute;top:-6px;right:22px;width:14px;height:44px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);z-index:1}
 .mh-under,.mh-mini{display:flex;justify-content:space-between;align-items:center;color:#fff;margin-top:16px}
-.mh-t b{font-family:var(--font-text);font-weight:400;font-size:22px;display:block;line-height:1.2}
-.mh-t small{opacity:.7;font-size:12px}
-.mh-go{background:var(--gold);color:var(--deep);border:0;border-radius:999px;padding:var(--s10) var(--s20);font-weight:800!important;font-size:var(--t-md)!important;display:flex;align-items:center;gap:var(--s6)}
-.mh-go svg{width:14px;height:14px;fill:currentColor}
+.mh-t b{font-family:var(--font-text);font-weight:400;font-size:var(--t-read);display:block;line-height:1.2}
+.mh-t small{opacity:1;font-size:var(--t-md)}
+.mh-go{--section-icon-gold:var(--on-gold)}
+.mh-mini .mh-go{background:var(--gold);color:var(--on-gold);border:0;border-radius:999px;padding:var(--s10) var(--s20);font-weight:800!important;font-size:var(--t-md)!important;display:flex;align-items:center;gap:var(--s6)}
+.mh-mini .mh-go svg{width:var(--t-lg);height:var(--t-lg)}
+#mushafView.mh .mh-under .mh-go{font-size:var(--t-base);font-weight:700}
 /* لما تنزل لتحت: سطر «أكمل» صغير ثابت فوق */
 .mh-mini{position:fixed;top:var(--tb-h,64px);left:0;right:0;z-index:30;margin:0;background:var(--deep);padding:10px 18px;transform:translateY(-120%);visibility:hidden;transition:transform .2s,visibility .2s;box-shadow:0 8px 20px #0003}
 /* الشريط الصغير: الشريط العلوي (--tb-h) فيه مسافة النوتش أصلًا، فمنزوّدهاش تاني (كانت بتطلّع حتة منه تحت الشريط وهو مخفي على الآيفون) */#mushafView.mh-scrolled .mh-mini{transform:none;visibility:visible}

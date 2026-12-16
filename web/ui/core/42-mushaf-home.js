@@ -24,7 +24,7 @@ window.__mushafLeaf=leafText;window.__mushafJuz=juzOf;
 function when(t){if(!t)return"";var d=new Date(+t),n=new Date(),y=new Date(n);y.setDate(n.getDate()-1);
  var hm=d.getHours()%12||12,mm=String(d.getMinutes()).padStart(2,"0"),ap=d.getHours()<12?"ص":"م",tm=ar(hm+":"+mm)+" "+ap;
  return d.toDateString()===n.toDateString()?"اليوم "+tm:d.toDateString()===y.toDateString()?"أمس "+tm:ar(d.getDate()+"/"+(d.getMonth()+1))}
-var I={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',bm:'<path d="M7 3h10v18l-5-4-5 4z"/>',go:'<path d="M15 5 8 12l7 7z"/>'};
+var I={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',bm:'<path d="M7 3h10v18l-5-4-5 4z"/>',go:'<path d="M2 5Q7 3 12 7Q17 3 22 5V19Q17 17 12 21Q7 17 2 19Z M12 7V21 M17 5V12L19 10V5"/>'};
 var svg=function(d,c){return'<svg viewBox="0 0 24 24"'+(c?' class="'+c+'"':"")+' aria-hidden="true">'+d+'</svg>'};
 /* سور اليوم: الجمعة الكهف، وبالليل الملك */
 function today(){var night=false,fri=new Date().getDay()===5;try{var t=prayerDay(0).t,h=__nowH();night=h>=t.maghrib||h<t.fajr;fri=prayerDay(0).isFri||fri}catch(e){}
@@ -38,9 +38,9 @@ function build(){v=document.getElementById("mushafView");if(!v||built)return;bui
  '<div class="mh-stage">'+
   '<div class="mh-hd"><button type="button" class="mh-ic" data-a="find" aria-label="بحث في المصحف">'+svg(I.search)+'</button><h2>المصحف الشريف</h2><button type="button" class="mh-ic" data-a="bm" aria-label="آياتي المحفوظة">'+svg(I.bm)+'</button></div>'+
   '<button type="button" class="mh-book" data-a="go" aria-label="ابدأ من الفاتحة"><span class="mh-leaf r"><span class="mh-fr"></span><span class="mh-sh" data-k="rsh"></span><span class="mh-tx" data-k="rtx"></span><span class="mh-pn" data-k="rpn"></span></span><span class="mh-leaf l"><span class="mh-fr"></span><span class="mh-mark"></span><span class="mh-sh" data-k="lsh"></span><span class="mh-tx" data-k="ltx"></span><span class="mh-pn" data-k="lpn"></span></span></button>'+
-  '<div class="mh-under"><div class="mh-t"><b data-k="ut"></b><small data-k="us"></small></div><button type="button" class="mh-go" data-a="go"><span data-k="gl">أكمل</span>'+svg(I.go)+'</button></div>'+
+  '<div class="mh-under wds-row"><div class="mh-t wds-grow"><b data-k="ut"></b><small data-k="us"></small></div><button type="button" class="mh-go wds-action" data-kind="reading" data-a="go"><span data-k="gl">أكمل</span>'+svg(I.go,'wds-symbol')+'</button></div>'+
  '</div>'+
- '<div class="mh-mini" aria-hidden="true"><div class="mh-t"><b data-k="mt"></b><small data-k="ms"></small></div><button type="button" class="mh-go" data-a="go" tabindex="-1"><span data-k="gl2">أكمل</span>'+svg(I.go)+'</button></div>'+
+ '<div class="mh-mini" aria-hidden="true"><div class="mh-t"><b data-k="mt"></b><small data-k="ms"></small></div><button type="button" class="mh-go" data-a="go" tabindex="-1"><span data-k="gl2">أكمل</span>'+svg(I.go,'wds-symbol')+'</button></div>'+
  '<div class="mh-jz"><div class="mh-lb"><button type="button" data-a="kh" data-k="kl"></button><span data-k="kr"></span></div><div class="mh-sec mh-jh"><b>الأجزاء الثلاثون</b><small>اضغط على الجزء للانتقال إليه</small></div><div class="mh-strip" role="group" aria-label="الأجزاء الثلاثون"></div><button type="button" class="mh-khc" data-a="kh"><span class="mh-khr"><b data-k="kt"></b><small data-k="ks"></small></span><span class="mh-khb" data-k="kb"></span></button></div>'+
  '<label class="mh-find">'+svg(I.search)+'<input type="search" enterkeyhint="go" autocomplete="off" placeholder="سورة، صفحة، ٢:٢٥٥، أو كلمة" aria-label="بحث في المصحف"></label><p class="mh-msg" aria-live="polite"></p>'+
  '<div class="mh-sec"><b>سور اليوم</b><small data-k="tl"></small></div><div class="mh-grid" data-k="today"></div>'+

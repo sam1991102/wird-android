@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر تصميم وِرد</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+body{background:var(--bg)}
+#lab{opacity:1;animation:none;max-width:70rem;margin:auto;gap:var(--s16)}
+#lab h1{font-size:var(--t-2xl)}
+#lab .group{flex:1 1 8rem}
+#lab .group button{flex:auto}
+#lab .sample{display:flex;gap:var(--s8);align-items:center;overflow-wrap:anywhere}
+#lab .sample i{inline-size:var(--s32);block-size:var(--s32);border:1px solid var(--line);border-radius:var(--rd-xs)}
+#lab dialog{width:min(90%,24rem);margin:auto}
+#lab dialog::backdrop{background:var(--scrim)}
+#lab progress{width:100%;accent-color:var(--primary)}
+#lab .group label{display:flex;align-items:center;gap:var(--s8);min-height:var(--s48)}
+#lab input[type=checkbox]{width:var(--s24);height:var(--s24);accent-color:var(--primary)}
+#lab [hidden]{display:none}
+</style>
+<main id="lab" class="wds-page wds-stack">
+<div class="wds-row">
+<h1 class="wds-title wds-grow">مختبر وِرد</h1>
+<output id="width" class="wds-meta"></output>
+</div>
+<div class="wds-row group" aria-label="المظهر" role="group">
+<button class="wds-action" data-theme="" aria-pressed="true">نهاري</button>
+<button class="wds-action" data-theme="sepia" aria-pressed="false">ورقي</button>
+<button class="wds-action" data-theme="dark" aria-pressed="false">ليلي</button>
+</div>
+<details class="wds-card">
+<summary class="wds-title">تجربة إعدادات المظهر</summary>
+<div class="wds-row group">
+<label><input type="checkbox" data-mode="ios">بسيط</label>
+<label><input type="checkbox" data-mode="mo-off">تقليل الحركة</label>
+<label><input type="checkbox" data-mode="sh-none">بدون ظلال</label>
+<label><input type="checkbox" data-mode="rd-round">زوايا دائرية</label>
+<label><input type="checkbox" id="large">نص كبير</label>
+</div>
+</details>
+<div class="wds-grid">
+<section class="wds-card wds-stack">
+<div class="wds-row">
+<div class="wds-grow">
+<h2 class="wds-title">أكمل من الملك</h2>
+<p class="wds-meta">صفحة ٥٦٣ · الجزء ٢٩</p>
+</div>
+<button class="wds-action" data-kind="primary" id="resume">
+<svg viewBox="0 0 24 24" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 5Q7 3 12 7Q17 3 22 5V19Q17 17 12 21Q7 17 2 19Z M12 7V21 M17 5V12L19 10V5"/></svg>أكمل</button>
+</div>
+<progress value="563" max="604" aria-label="تقدم القراءة"></progress>
+<p class="wds-meta">نموذج للتجربة فقط، لا يغيّر موضع القراءة.</p>
+</section>
+<section class="wds-card wds-stack">
+<h2 class="wds-title">المحفوظات</h2>
+<label for="query" class="wds-body">بحث باسم السورة</label>
+<input class="wds-field" id="query" type="search" autocomplete="off">
+<output class="wds-meta" id="results"></output>
+</section>
+<section class="wds-card wds-stack">
+<h2 class="wds-title">إنشاء ختمة</h2>
+<form class="wds-stack" novalidate>
+<label for="days" class="wds-body">عدد الأيام</label>
+<input class="wds-field" id="days" inputmode="numeric" aria-describedby="message" value="٣٠">
+<output id="message" class="wds-body"></output>
+<div class="wds-row">
+<button class="wds-action" data-kind="primary">احسب الورد</button>
+<button class="wds-action" type="reset">إعادة ضبط</button>
+</div>
+</form>
+</section>
+<section class="wds-card wds-stack">
+<h2 class="wds-title">حالات الأزرار</h2>
+<div class="wds-row">
+<button class="wds-action" aria-pressed="false" id="save">حفظ</button>
+<button class="wds-action" disabled>جارٍ التحميل…</button>
+<button class="wds-action" data-kind="danger" id="remove">حذف</button>
+</div>
+<output class="wds-body" id="status">جرّب الحفظ أو الحذف</output>
+</section>
+<section class="wds-card wds-stack">
+<h2 class="wds-title">حالة الاتصال</h2>
+<label for="state" class="wds-body">جرّب حالات العرض</label>
+<select class="wds-field" id="state">
+<option value="offline">بدون إنترنت</option><option value="loading">تحميل</option>
+<option value="error">خطأ</option><option value="empty">فارغ</option><option value="ready">جاهز</option>
+</select>
+<output id="notice" class="wds-notice"></output>
+</section>
+<section class="wds-card wds-stack">
+<h2 class="wds-title">رموز الإجراءات</h2>
+<div class="wds-row" id="symbols">
+<span class="sample"><!-- icon:search -->بحث</span>
+<span class="sample"><!-- icon:save -->حفظ</span>
+<span class="sample"><!-- icon:copy -->نسخ</span>
+<span class="sample"><!-- icon:share -->مشاركة</span>
+<span class="sample"><!-- icon:play -->تشغيل</span>
+<span class="sample"><!-- icon:pause -->إيقاف</span>
+<span class="sample"><!-- icon:back -->رجوع</span>
+<span class="sample"><!-- icon:previous -->السابق</span>
+<span class="sample"><!-- icon:next -->التالي</span>
+<span class="sample"><!-- icon:menu -->القائمة</span>
+<span class="sample"><!-- icon:stop -->إنهاء</span>
+<span class="sample"><!-- icon:close -->إغلاق</span>
+</div>
+</section>
+<section class="wds-card wds-stack">
+<h2 class="wds-title">ألوان المظهر</h2>
+<div class="wds-stack" id="palette"></div>
+</section>
+<section class="wds-card wds-stack">
+<h2 class="wds-title">الخطوط والمسافات</h2>
+<p class="wds-body">نص الواجهة الأساسي</p>
+<p class="wds-meta">معلومة مساعدة تحت العنوان</p>
+<div id="metrics" class="wds-stack wds-meta"></div>
+<button class="wds-action" id="exportTokens">تصدير قيم المظهر JSON</button>
+</section>
+</div>
+<dialog class="wds-card" aria-labelledby="dialogTitle">
+<form method="dialog" class="wds-stack">
+<h2 class="wds-title" id="dialogTitle"></h2>
+<div class="wds-row"><button class="wds-action" autofocus value="cancel">رجوع</button>
+<button class="wds-action" data-kind="danger" value="delete" id="confirm">تأكيد الحذف</button></div>
+</form>
+</dialog>
+</main>
+<script>
+const by=id=>document.getElementById(id), root=document.documentElement;
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const labels={bg:'الخلفية',paper:'البطاقة',ink:'النص',primary:'الإجراء الرئيسي',gold:'الذهبي'};
+function refresh(){
+  by('width').textContent=ar(innerWidth)+' × '+ar(innerHeight);
+  by('palette').replaceChildren();
+  for(const [key,label] of Object.entries(labels)){
+    const row=document.createElement('div'), chip=document.createElement('i');
+    row.className='sample wds-body';
+    chip.style.background='var(--'+key+')';
+    row.append(chip,label+' · --'+key);
+    by('palette').append(row);
+  }
+  by('metrics').replaceChildren();
+  for(const key of ['t-lg','t-base','t-md','s8','s16','s48','rd-l']){
+    const line=document.createElement('div');
+    line.dir='ltr';
+    line.textContent='--'+key+' = '+ar(getComputedStyle(root).getPropertyValue('--'+key));
+    by('metrics').append(line);
+  }
+}
+const themes=document.querySelectorAll('[data-theme]');
+for(const btn of themes) btn.onclick=()=>{
+  for(const t of themes)t.setAttribute('aria-pressed',String(t===btn));
+  root.classList.remove('dark','sepia');
+  if(btn.dataset.theme)root.classList.add(btn.dataset.theme);
+  refresh();
+};
+for(const box of document.querySelectorAll('[data-mode]'))box.onchange=()=>{
+  root.classList.toggle(box.dataset.mode,box.checked);refresh();
+};
+by('large').onchange=e=>{
+  for(const token of ['t-lg','t-base','t-md','t-2xl']){
+    const name='--'+token;
+    if(e.target.checked)root.style.setProperty(name,parseFloat(getComputedStyle(root).getPropertyValue(name))*1.5+'px');
+    else root.style.removeProperty(name);
+  }
+  refresh();
+};
+by('query').oninput=()=>{
+  const items=['الفاتحة','الملك','الكهف'].filter(x=>x.includes(by('query').value.trim()));
+  by('results').textContent=items.length?ar(items.length)+' نتائج · '+items.join('، '):'لا توجد نتائج';
+};
+by('query').oninput();
+const form=by('days').form;
+form.onsubmit=e=>{
+  e.preventDefault();
+  const value=by('days').value.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const ok=/^\d+$/.test(value)&&+value>=1&&+value<=604;
+  by('days').setAttribute('aria-invalid',String(!ok));
+  by('message').classList.toggle('wds-error',!ok);
+  by('message').textContent=ok?'حتى '+ar(Math.ceil(604/value))+' صفحة يوميًا':'اختر عددًا من ١ إلى ٦٠٤';
+  if(!ok)by('days').focus();
+};
+form.onreset=()=>{by('days').removeAttribute('aria-invalid');by('message').textContent=''};
+function save(on){
+  by('save').setAttribute('aria-pressed',String(on));
+  by('status').textContent=on?'تم الحفظ في المعاينة':'غير محفوظ';
+}
+by('save').onclick=()=>save(by('save').getAttribute('aria-pressed')==='false');
+const dialog=document.querySelector('dialog');
+for(const id of ['remove','resume'])by(id).onclick=()=>{
+  by('dialogTitle').textContent=id==='resume'?'معاينة فتح الصفحة ٥٦٣':'حذف العلامة التجريبية؟';
+  by('confirm').hidden=id==='resume';
+  dialog.returnValue='';
+  dialog.showModal();
+};
+dialog.onclose=()=>{if(dialog.returnValue==='delete')save(false)};
+by('exportTokens').onclick=()=>{
+  const css=getComputedStyle(root);
+  const values={};
+  for(const name of [...css].filter(n=>/^--(t-|rd-|s\d|font-|sh-|sp-|bg$|paper|ink|primary|gold|on-|danger|line|success|focus|muted)/.test(n)).sort()){
+    values[name]=css.getPropertyValue(name).trim();
+  }
+  const file=new Blob([JSON.stringify({theme:root.className||'day',values},null,2)],{type:'application/json'});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(file);
+  link.download='wird-theme.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+const states={loading:'جارٍ التحميل…',error:'تعذّر التحميل. حاول مرة أخرى.',empty:'لا توجد عناصر محفوظة بعد.',offline:'أنت بدون إنترنت. المحتوى المحمّل متاح.',ready:'المحتوى جاهز.'};
+by('state').onchange=()=>{
+  const state=by('state').value;
+  by('notice').dataset.state=state;
+  by('notice').textContent=states[state];
+};
+by('state').onchange();
+const params=new URLSearchParams(location.search);
+const story=params.get('story');
+if(story){
+  const selected=by(story)?.closest('section');
+  if(selected){
+    for(const el of by('lab').children)el.hidden=!el.contains(selected)&&el.tagName!=='DIALOG';
+    selected.parentElement.hidden=false;
+    for(const el of selected.parentElement.children)el.hidden=el!==selected;
+    for(const t of themes)if(t.dataset.theme===params.get('theme'))t.click();
+    if(params.has('large'))by('large').click();
+    if(params.has('quiet'))by('large').closest('details').querySelector('[data-mode="mo-off"]').click();
+    if(params.get('state') in states){
+      by('state').value=params.get('state');
+      by('state').onchange();
+    }
+  }
+}
+window.addEventListener('resize',refresh);
+refresh();
+</script>
+</html>
