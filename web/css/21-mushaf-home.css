@@ -37,10 +37,42 @@ html:not([data-view="mushaf"]) .mh-mini{display:none}
 .mh-lb{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;font-size:var(--t-sm);color:var(--muted);margin-bottom:var(--s10);gap:var(--s4) var(--s8)}
 .mh-lb button{border:0;background:none;padding:0;color:var(--ink);font-weight:800!important;font-size:var(--t-md)!important}
 .mh-lb button.lnk{color:var(--primary-ink);text-decoration:underline}
-.mh-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(34px,2.2em),1fr));gap:var(--s4)}
-.mh-strip button{min-height:34px;border-radius:var(--rd-xs);background:var(--paper-2);border:1px solid var(--line);font-size:var(--t-xs)!important;font-weight:700!important;display:grid;place-items:center;color:var(--muted);padding:0;min-width:0;font-variant-numeric:tabular-nums}
-.mh-strip button.d{background:var(--mh-done);border-color:var(--mh-done);color:#ffffffb3}
-.mh-strip button.c{background:var(--gold);border-color:var(--gold);color:#fff}
+@media(max-height:620px){.mh-mini{display:none}}
+.mh-directory{padding:0 var(--s16) var(--s24);min-width:0}
+.mh-directory [hidden],.mh-today[hidden],.mh-lb:has(.lnk){display:none}
+.mh-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s4);padding:var(--s4);border-radius:var(--rd-m);background:var(--paper-2)}
+#mushafView .mh-switch button{border:0;padding:var(--s4) var(--s2);background:transparent;min-height:var(--s48);border-radius:var(--rd-s);font-size:var(--t-md);font-weight:600;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere}
+#mushafView .mh-switch button[aria-pressed=true]{background:var(--primary);color:var(--on-primary);box-shadow:var(--sh-1)}
+.mh-directory .mh-sec{margin:var(--s16) 0 var(--s10)}
+.mh-directory .mh-grid,.mh-today .mh-grid{padding-inline:0}
+.mh-directory .mh-sc{min-width:0;overflow-wrap:anywhere}
+.mh-directory .mh-sc small{display:block;font-size:var(--t-sm);color:var(--ink-2);line-height:1.6}
+.mh-directory button:focus-visible{outline:var(--s2) solid var(--ink);outline-offset:var(--s2)}
+.mh-page-range{margin-block:var(--s12);font-size:var(--t-md)}
+.mh-page-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--s48),1fr));gap:var(--s8)}
+.mh-page-grid .wds-action{padding-inline:var(--s2)}
+.mh-page-grid [aria-current=page]{color:var(--on-primary);background:var(--primary)}
+.mh-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--t-base)*5)),1fr));gap:var(--s8)}
+.mh-strip button{display:grid;place-items:center;min-height:var(--s48);border-radius:var(--rd-s);background:var(--paper);border:1px solid var(--line);color:var(--ink);padding:var(--s8) var(--s4);min-width:0;font-variant-numeric:tabular-nums}
+.mh-strip .mh-js{font-size:var(--t-xs);color:inherit;line-height:1.5;overflow-wrap:anywhere}
+.mh-strip button.d{background:var(--mh-done);border-color:var(--mh-done);color:var(--on-primary)}
+.mh-strip button.c{background:var(--tint);border-color:var(--primary);color:var(--primary-ink)}
+.mh-jz .mh-khc{margin-top:0}
+.mh-jz .mh-find{margin-inline:0}
+.mh-jz .mh-sec{margin-inline:0}
+.mh-jz .mh-msg{margin-inline:0;color:var(--ink-2);font-size:var(--t-sm)}
+.mh-directory .mh-sec small,.mh-directory .mh-sec b{color:var(--ink-2)}
+.mh-directory .mh-strip>button{scroll-margin-block:var(--s12)}
+.mh-directory .mh-sc b{line-height:1.6}
+.mh-directory .mh-sc>span:last-child{min-width:0}
+.mh-directory .mh-sc .mh-med{flex:none}
+.mh-directory .mh-page-grid .wds-action{font-size:var(--t-base)}
+
+.mh-today .mh-grid{padding-bottom:var(--s8)}
+@media(max-width:350px){
+ .mh-directory,.mh-jz{padding-inline:var(--s10)}
+ .mh-directory .mh-sc{padding:var(--s8);gap:var(--s4)}
+}
 /* البحث */
 .mh-find{margin:var(--s14) var(--s16) 0;display:flex;align-items:center;gap:var(--s10);padding:var(--s12) var(--s14);border:1px solid var(--line);border-radius:var(--rd-m);color:var(--muted);font-size:var(--t-md)}
 .mh-find svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
@@ -129,4 +161,4 @@ html.art-wc .qk .qk-cont::before{background:url(/art/wird-mushaf.webp) left cent
 /* الأجزاء الثلاثون: عنوان لوحدها وتبويبات «الجزء ٢» بخط ذهبي فوقها، عشان ما تتلخبطش مع فهرس السور ١–١١٤ */
 .mh-jh{margin-inline:0}
 #mushafView .mh-strip>button{border-block-start:3px solid var(--gold)}
-#mushafView .mh-strip>button b{font-size:var(--t-sm);white-space:nowrap}
+#mushafView .mh-strip>button b{font-size:var(--t-sm);white-space:normal}

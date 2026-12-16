@@ -112,6 +112,8 @@ jobs:
         run: node tools/theme-sync-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Verify Mushaf navigation coordinates
+        run: node tools/mushaf-index-check.mjs
       - name: Check library cards, header and search
         run: node tools/library-cards-check.mjs
         env:

@@ -6,7 +6,9 @@
  القارئ: __openPage (08-mushaf-pages.js). الختمة: __khatma / __openKhatma (13-khatma.js). البحث: __mvResolve (02-mv-jump.js).
  الستايل: css/21-mushaf-home.css (التصميم: نفس التصوّر المعتمد بالظبط) */
 var ar=__ar,TOT=604;
-var JUZ=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+/* Coordinates generated and verified by tools/mushaf-index-check.mjs. */
+var HIZB=[[1,1,1],[11,2,75],[22,2,142],[32,2,203],[42,2,253],[51,3,15],[62,3,93],[72,3,171],[82,4,24],[92,4,88],[102,4,148],[112,5,27],[121,5,82],[132,6,36],[142,6,111],[151,7,1],[162,7,88],[173,7,171],[182,8,41],[192,9,34],[201,9,93],[212,10,26],[222,11,6],[231,11,84],[242,12,53],[252,13,19],[262,15,1],[272,16,51],[282,17,1],[292,17,99],[302,18,75],[312,20,1],[322,21,1],[332,22,1],[342,23,1],[352,24,21],[362,25,21],[371,26,111],[382,27,56],[392,28,51],[402,29,46],[413,31,22],[422,33,31],[431,34,24],[442,36,28],[451,37,145],[462,39,32],[472,40,41],[482,41,47],[491,43,24],[502,46,1],[513,48,18],[522,51,31],[531,55,1],[542,58,1],[553,62,1],[562,67,1],[572,72,1],[582,78,1],[591,87,1]],SURA_PAGE=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
+var JUZ=HIZB.filter(function(_,i){return i%2===0}).map(function(row){return row[0]});
 var IDX=window.__MUSHAF_IDX||[];
 var nm=function(i){return String((IDX[i]||[""])[0]).replace(/^سُورَةُ\s*/,"").replace(/[ً-ْٰ]/g,"")};
 var searchName=function(text){return text.trim().replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/^سوره\s+/,"").replace(/\s+/g," ")};
@@ -32,6 +34,57 @@ function today(){var night=false,fri=new Date().getDay()===5;try{var t=prayerDay
  return{label:fri?"الجمعة":night?"الليلة":"",list:L.map(function(x){return{n:x[0],sub:x[1]||ayt((IDX[x[0]-1]||[])[2]||0),hl:x[0]===hl}})}}
 function tile(n,sub,hl){return'<button type="button" class="mh-sc'+(hl?" today":"")+'" data-s="'+n+'"><span class="mh-med">'+ar(n)+'</span><span><b>'+nm(n-1)+'</b><small>'+sub+'</small></span></button>'}
 
+function directory(){
+ var labels={surahs:"السور",juz:"الأجزاء",hizb:"الأحزاب",pages:"الصفحات"};
+ var switches=Object.keys(labels).map(function(k){
+  return '<button type="button" data-index="'+k+'" aria-pressed="'+(k==="juz")+'" aria-controls="mh-'+k+'">'+labels[k]+'</button>';
+ }).join("");
+ return '<div class="mh-directory"><div class="mh-switch" role="group" aria-label="فهرس المصحف">'+switches+'</div>'+
+  '<div id="mh-surahs" hidden><div class="mh-sec"><b>كل السور</b><small data-k="matches">'+ar(IDX.length)+' سورة</small></div>'+
+  '<div class="mh-grid" data-k="all">'+IDX.map(function(m,i){return tile(i+1,(m[1]==="m"?"مكية":"مدنية")+" · "+ayt(m[2])+" · ص "+ar(SURA_PAGE[i]))}).join("")+'</div></div>'+
+  '<div id="mh-juz"><div class="mh-sec mh-jh"><b>الأجزاء الثلاثون</b><small>اختر جزءًا للقراءة</small></div><div class="mh-strip" role="group" aria-label="الأجزاء الثلاثون">'+
+  JUZ.map(function(p,i){var n=nm(HIZB[i*2][1]-1);return '<button type="button" data-j="'+(i+1)+'" aria-label="الجزء '+ar(i+1)+'، يبدأ في سورة '+n+'، صفحة '+ar(p)+'"><b>الجزء '+ar(i+1)+'</b><small class="mh-js">'+n+'</small></button>'}).join("")+'</div></div>'+
+  '<div id="mh-hizb" hidden><div data-k="hizb-status" role="status"></div><div class="mh-sec"><b>الأحزاب</b><small>'+ar(HIZB.length)+' حزبًا</small></div><div class="mh-grid">'+
+  HIZB.map(function(row,i){return '<button type="button" class="mh-sc" data-hizb="'+i+'"><span><b>الحزب '+ar(i+1)+'</b><small>'+nm(row[1]-1)+' · آية '+ar(row[2])+'</small><small>صفحة '+ar(row[0])+'</small></span></button>'}).join("")+'</div></div>'+
+  '<div id="mh-pages" hidden><div class="mh-page-range wds-row"><label for="mh-range">نطاق الصفحات</label><select id="mh-range" class="wds-field wds-grow">'+
+  Array.from({length:Math.ceil(TOT/50)},function(_,i){var first=i*50+1;return '<option value="'+first+'">'+ar(first)+' إلى '+ar(Math.min(first+49,TOT))+'</option>'}).join("")+
+  '</select></div><div class="mh-page-grid"></div></div></div>';
+}
+function bindDirectory(input,msg){
+ var tabs=v.querySelectorAll("[data-index]"),range=v.querySelector("#mh-range");
+ var tiles=Array.from(v.querySelectorAll('[data-k="all"] .mh-sc'),function(b){return [b,searchName(nm(+b.dataset.s-1))]});
+ var selected="juz";
+ function show(key){
+  tabs.forEach(function(t){
+   var active=t.dataset.index===key;
+   t.setAttribute("aria-pressed",String(active));
+   v.querySelector("#mh-"+t.dataset.index).hidden=!active;
+  });
+ }
+ function pages(){
+  var start=+range.value,html="",current=page();
+  for(var n=start;n<=Math.min(start+49,TOT);n++){
+   html+='<button type="button" class="wds-action" data-page="'+n+'" aria-label="صفحة '+ar(n)+'"'+(n===current?' aria-current="page"':'')+'>'+ar(n)+'</button>';
+  }
+  v.querySelector(".mh-page-grid").innerHTML=html;
+ }
+ range.value=String(Math.floor(((page()||1)-1)/50)*50+1);
+ range.addEventListener("change",pages);
+ function filter(){
+  var q=searchName(input.value),count=0;
+  tiles.forEach(function(row){row[0].hidden=!!q&&!row[1].includes(q);if(!row[0].hidden)count++});
+  put("matches",q?ar(count)+" من "+ar(tiles.length):ar(tiles.length)+" سورة");
+  msg.textContent=q&&!count?"اضغط بحث للانتقال إلى صفحة أو آية أو البحث في النص":"";
+  v.querySelector(".mh-today").hidden=!!q;
+  show(q?"surahs":selected);
+ }
+ input.addEventListener("input",filter);
+ tabs.forEach(function(t){t.addEventListener("click",function(){
+  selected=t.dataset.index;
+  if(selected==="pages")pages();
+  input.value="";filter();
+ })});
+}
 var v,built=false;
 function build(){v=document.getElementById("mushafView");if(!v||built)return;built=true;
  v.classList.add("mh");v.classList.remove("container");v.innerHTML=
@@ -41,15 +94,15 @@ function build(){v=document.getElementById("mushafView");if(!v||built)return;bui
   '<div class="mh-under wds-row"><div class="mh-t wds-grow"><b data-k="ut"></b><small data-k="us"></small></div><button type="button" class="mh-go wds-action" data-kind="reading" data-a="go"><span data-k="gl">أكمل</span>'+svg(I.go,'wds-symbol')+'</button></div>'+
  '</div>'+
  '<div class="mh-mini" aria-hidden="true"><div class="mh-t"><b data-k="mt"></b><small data-k="ms"></small></div><button type="button" class="mh-go" data-a="go" tabindex="-1"><span data-k="gl2">أكمل</span>'+svg(I.go,'wds-symbol')+'</button></div>'+
- '<div class="mh-jz"><div class="mh-lb"><button type="button" data-a="kh" data-k="kl"></button><span data-k="kr"></span></div><div class="mh-sec mh-jh"><b>الأجزاء الثلاثون</b><small>اضغط على الجزء للانتقال إليه</small></div><div class="mh-strip" role="group" aria-label="الأجزاء الثلاثون"></div><button type="button" class="mh-khc" data-a="kh"><span class="mh-khr"><b data-k="kt"></b><small data-k="ks"></small></span><span class="mh-khb" data-k="kb"></span></button></div>'+
+ '<div class="mh-jz"><div class="mh-lb"><button type="button" data-a="kh" data-k="kl"></button><span data-k="kr"></span></div><button type="button" class="mh-khc" data-a="kh"><span class="mh-khr"><b data-k="kt"></b><small data-k="ks"></small></span><span class="mh-khb" data-k="kb"></span></button>'+
  '<label class="mh-find">'+svg(I.search)+'<input type="search" enterkeyhint="go" autocomplete="off" placeholder="سورة، صفحة، ٢:٢٥٥، أو كلمة" aria-label="بحث في المصحف"></label><p class="mh-msg" aria-live="polite"></p>'+
- '<div class="mh-sec"><b>سور اليوم</b><small data-k="tl"></small></div><div class="mh-grid" data-k="today"></div>'+
- '<div class="mh-sec"><b>كل السور</b><small>'+ar(114)+' سورة</small></div><div class="mh-grid" data-k="all">'+IDX.map(function(m,i){return tile(i+1,(m[1]==="m"?"مكية":"مدنية")+" · "+ar(m[2]))}).join("")+'</div>';
- var strip=v.querySelector(".mh-strip");strip.innerHTML=JUZ.map(function(p,i){return'<button type="button" data-j="'+(i+1)+'" aria-label="الجزء '+ar(i+1)+'"><b>الجزء '+ar(i+1)+'</b><small class="mh-js"></small></button>'}).join("");var JS="الفاتحة البقرة البقرة آل_عمران النساء النساء المائدة الأنعام الأعراف الأنفال التوبة هود يوسف الحجر الإسراء الكهف الأنبياء المؤمنون الفرقان النمل العنكبوت الأحزاب يس الزمر فصلت الأحقاف الذاريات المجادلة الملك النبأ".split(" ");[].forEach.call(strip.children,function(b,i){var n=JS[i].replace("_"," ");b.querySelector(".mh-js").textContent=n;b.setAttribute("aria-label","الجزء "+ar(i+1)+"، يبدأ في سورة "+n)});
+ '<div class="mh-today"><div class="mh-sec"><b>سور اليوم</b><small data-k="tl"></small></div><div class="mh-grid" data-k="today"></div></div></div>'+
+ directory();
+
  v.addEventListener("click",click);
  var inp=v.querySelector(".mh-find input"),msg=v.querySelector(".mh-msg");
- var surahTiles=Array.from(v.querySelectorAll('[data-k="all"] .mh-sc'),function(b){return [b,searchName(nm(+b.dataset.s-1))]});
- inp.addEventListener("input",function(){var q=searchName(inp.value);surahTiles.forEach(function(row){var hidden=!!q&&!row[1].includes(q);if(row[0].hidden!==hidden)row[0].hidden=hidden});msg.textContent=""});
+ bindDirectory(inp,msg);
+
  inp.form||inp.addEventListener("keydown",function(e){if(e.key!=="Enter")return;e.preventDefault();var q=inp.value.trim();if(!q)return;
   (window.__mvResolve?__mvResolve(q):Promise.resolve(null)).then(function(r){
    if(inp.value.trim()!==q)return;
@@ -60,7 +113,15 @@ function build(){v=document.getElementById("mushafView");if(!v||built)return;bui
   }).catch(function(){msg.textContent="تعذّر تحميل فهرس المصحف. حاول مرة أخرى."})});
  addEventListener("scroll",mini,{passive:true});
  draw()}
-function click(e){var b=e.target.closest("[data-a],[data-s],[data-j]");if(!b||!v.contains(b))return;
+function click(e){var b=e.target.closest("[data-a],[data-s],[data-j],[data-hizb],[data-page]");if(!b||!v.contains(b))return;
+ if(b.dataset.page){__openPage(+b.dataset.page,b,{side:true});return}
+ if(b.dataset.hizb){
+  var row=HIZB[+b.dataset.hizb];put("hizb-status","");
+  window.__openAyah(row[1],row[2],b).then(function(ok){
+   if(!ok&&b.isConnected&&!b.closest("[hidden]"))put("hizb-status","تعذّر فتح الحزب. حاول مرة أخرى.");
+  });
+  return
+ }
  if(b.dataset.s){window.__openSurahN(+b.dataset.s,b,{side:true});return}
  if(b.dataset.j){__openPage(JUZ[+b.dataset.j-1],b);return}
  var a=b.dataset.a;
@@ -71,6 +132,7 @@ function click(e){var b=e.target.closest("[data-a],[data-s],[data-j]");if(!b||!v
 var drawVersion=0,mq=0;function mini(){if(mq||!v)return;mq=requestAnimationFrame(function(){mq=0;var st=v.querySelector(".mh-stage");if(!st)return;var on=document.documentElement.dataset.view==="mushaf"&&st.getBoundingClientRect().bottom<70;v.classList.toggle("mh-scrolled",on)})}
 function put(k,t){var e=v.querySelector('[data-k="'+k+'"]');if(e&&e.textContent!==t)e.textContent=t}
 function draw(){if(!v)return;var version=++drawVersion,p=page(),start=!p,P=p||1,R=P%2===0?P-1:P,Lp=Math.min(TOT,R+1);
+ v.querySelectorAll(".mh-page-grid [data-page]").forEach(function(btn){if(+btn.dataset.page===p)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current")});
  if(window.__webMushafPreview&&document.documentElement.dataset.view==="mushaf"&&!window.__WIRD_NATIVE){
   var book=v.querySelector(".mh-book");
   book.dataset.right=String(R);
