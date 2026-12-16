@@ -3,8 +3,18 @@
    كل إذن بيتطلب في لحظته ومعاه سببه، وباقي الإعدادات (القارئ، المظهر، ذكر الساعة…) اختيارية بعدين. */
 var R=document.documentElement,K="wird-setup-done",ov=null,cur=0,listPaint=null,stack=[];
 var ar=__ar;
-function done(){try{return localStorage.getItem(K)==="1"}catch(e){return true}}
-function mark(){try{localStorage.setItem(K,"1");localStorage.setItem("wird-onboarded","1")}catch(e){}}
+var completed=false;
+function done(){try{return completed||localStorage.getItem(K)==="1"}catch(e){return completed||!window.__WIRD_NATIVE}}
+async function setupState(complete){
+ if(!window.__WIRD_NATIVE)return false;
+ try{
+  var plugin=window.Capacitor?.Plugins?.WirdAdhan;
+  if(!plugin||typeof plugin.setupState!=="function")return false;
+  var state=await plugin.setupState({complete:complete});
+  return state?.completed===true;
+ }catch(e){return false} /* APK older than the optional bridge method */
+}
+function mark(){completed=true;try{localStorage.setItem(K,"1");localStorage.setItem("wird-onboarded","1")}catch(e){}}
 function RD(){return window.__wirdReady}
 function dots(k){var h="";for(var j=0;j<4;j++)h+='<i class="'+(j<=k?"on":"")+'"></i>';return'<div class="su-dots" aria-hidden="true">'+h+"</div>"}
 function svg(d){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+d+"</svg>"}
@@ -187,7 +197,7 @@ function go(k){
  if(k===2 && (!RD()||!RD().setupSteps().some(step=>!step.ok))){fin();return}
  [geo,adhan,ready,fin][k]();
 }
-function end(){mark();stopPv();stack=[];if(listPaint&&RD())RD().off(listPaint);listPaint=null;ov&&ov.remove();ov=null;R.classList.remove("su-on");if(fromSt){fromSt=false;return}/* اتفتح من الإعدادات: نرجع لها، مش للرئيسية */window.__wirdGo&&__wirdGo("home")}
+function end(){mark();void setupState(true);stopPv();stack=[];if(listPaint&&RD())RD().off(listPaint);listPaint=null;ov&&ov.remove();ov=null;R.classList.remove("su-on");if(fromSt){fromSt=false;return}/* اتفتح من الإعدادات: نرجع لها، مش للرئيسية */window.__wirdGo&&__wirdGo("home")}
 var pv=null,fromSt=false;
 function stopPv(){
  if(pv){pv.pause();pv=null}
@@ -301,6 +311,24 @@ function showAutoSetup(){
 __wOnView(showAutoSetup);
 /* يظهر مرة واحدة للمستخدم الجديد فقط */
 function first(){var old=false;try{old=!!(localStorage.getItem("wird-onboarded")||localStorage.getItem("wird-history")||localStorage.getItem("wird-prayer"))}catch(e){}
- if(done())return;if(old){mark();return}setTimeout(function(){autoSetupPending=true;showAutoSetup()},600)}
+ if(done()){void setupState(true);return}
+ if(old){mark();return}
+ // Cold-start plugin work can take longer than the opening animation.
+ // Treat missing or failed plugin methods as legacy APKs.
+ var probe=window.__WIRD_NATIVE?setupState(false):null;
+ setTimeout(async function(){
+  var watchdog;
+  var saved=probe&&await Promise.race([probe,new Promise(function(resolve){
+   watchdog=setTimeout(function(){resolve(false)},10000);
+  })]);
+  if(watchdog)clearTimeout(watchdog);
+  if(saved){
+   mark();
+   return;
+  }
+  if(done()||ov)return;
+  autoSetupPending=true;showAutoSetup();
+ },600)
+}
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",first):first();
 })();
