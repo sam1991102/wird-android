@@ -94,6 +94,14 @@ for (const colorScheme of ['light', 'dark']) {
     await page.waitForFunction(() => !document.documentElement.classList.contains('ov-lock'));
     const dark = await page.locator('html').evaluate(el => el.classList.contains('dark'));
     if (dark !== (colorScheme === 'dark')) throw new Error('Unexpected theme');
+    // Check the initial viewport before Playwright can scroll an obscured action into view.
+    const readable = await page.locator('.mh-stage .mh-go').evaluate(button => {
+      const rect = button.getBoundingClientRect();
+      const nav = document.querySelector('.bottom-nav').getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= nav.top && rect.height >= 44 &&
+        button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    });
+    if (!readable) throw new Error('Reading action is covered on the initial screen');
     await tile.tap();
     await close.waitFor({ state: 'visible' });
     if (await setup.isVisible()) throw new Error('Setup covered the open reader');

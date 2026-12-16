@@ -161,4 +161,12 @@ html.art-wc .qk .qk-cont::before{background:url(/art/wird-mushaf.webp) left cent
 /* الأجزاء الثلاثون: عنوان لوحدها وتبويبات «الجزء ٢» بخط ذهبي فوقها، عشان ما تتلخبطش مع فهرس السور ١–١١٤ */
 .mh-jh{margin-inline:0}
 #mushafView .mh-strip>button{border-block-start:3px solid var(--gold)}
-#mushafView .mh-strip>button b{font-size:var(--t-sm);white-space:normal}
+#mushafView .mh-strip>button b{font-size:var(--t-sm);white-space:nowrap}
+
+/* On short phones keep the reading action above the fixed navigation. */
+@media(max-width:760px) and (max-height:620px){
+ .mh-stage{display:flex;flex-direction:column;padding-block:var(--s8) var(--s16)}
+ .mh-stage .mh-under{order:-1;margin-top:var(--s8)}
+ .mh-stage .mh-hd{order:-2}
+ .mh-stage .mh-book{margin-top:var(--s12)}
+}
