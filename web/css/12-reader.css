@@ -47,11 +47,11 @@
  .mp-spread .mp-companion{inset-inline:calc(50% + var(--mp-gutter)) 0}
 }
 
-/* Native WebView only. Pass empty margins through to the turn buttons.
+/* Pass empty margins through to the turn buttons on native and zoomed web pages.
    QCF words and verse markers must receive the tap before the edge overlay. */
 html.native-app .mp .mp-lines{min-height:0;text-rendering:geometricPrecision}
-html.native-app .mp:not(.qw-zoom) .mp-book{z-index:4;pointer-events:none}
-html.native-app .mp .mp-w{pointer-events:auto}
+html.native-app .mp .mp-book,html .mp.qw-zoom .mp-book{z-index:4;pointer-events:none}
+html.native-app .mp .mp-w,html .mp.qw-zoom .mp-w{pointer-events:auto}
 html.native-app .wd-sheet .wd-card .wd-x{z-index:1}
 
 /* Native surah ornament, fixed ink on ivory in both themes */
@@ -71,7 +71,10 @@ html:not(.native-app) :is(.mp .mp-book .mp-page,.mh-book .qw-sheet) .mp-line.mp-
 /* التكبير: الخط نفسه بيكبر والكلام بيكمل في السطر التالي بنفس التنسيق، والتمرير رأسي فقط. شريط السورة بيفضل بحجمه (--mp-fit) */
 html .mp.qw-zoom .mp-stage{overflow-x:hidden;overflow-y:auto;align-items:flex-start;perspective:none;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 html .mp.qw-zoom .mp-book{height:auto}
-html .mp.qw-zoom :is(.mp-edge,.qw-side,.qw-toggle){display:none!important}
+html .mp.qw-zoom :is(.qw-side,.qw-toggle){display:none!important}
+html .mp.qw-zoom .mp-edge{position:fixed;top:var(--mp-ey);height:var(--mp-eh);bottom:auto;width:calc(var(--mp-ew) * .22)}
+html .mp.qw-zoom .mp-next{left:var(--mp-el)}
+html .mp.qw-zoom .mp-prev{right:var(--mp-er)}
 html .mp-page.mp-zoom:not(.mp-out){position:relative;inset:auto;height:auto;overflow:visible}
 html .mp-page.mp-zoom .mp-lines{display:block;flex:none;text-align:justify;text-align-last:right;padding-inline:var(--mp-pad,0)}
 html .mp-page.mp-zoom.mp-open .mp-lines{text-align:center;text-align-last:center}

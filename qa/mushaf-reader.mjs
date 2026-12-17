@@ -147,6 +147,41 @@ async function run(native){
   await verify(n);
   for(let i=0;i<7;i++)await click('zout');
  }
+ if(!native){
+  // زرار التقليب من الجنب شغّال والصفحة مكبّرة ومتمرّرة لتحت
+  await open(3);
+  for(let i=0;i<5;i++)await click('zin');
+  // Words under the page-turn strips still belong to the verse, even near the device edge.
+  const desktop=page.viewportSize();
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>document.querySelector('.mp.qw-zoom .mp-edge').getBoundingClientRect().width<=86);
+  await page.evaluate(()=>document.fonts.ready);
+  const word=await page.evaluate(()=>{
+   const stage=document.querySelector('.mp-stage').getBoundingClientRect();
+   for(const w of document.querySelectorAll('.mp-page[data-p="3"]:not(.mp-out) .mp-w[data-s]:not(.mp-e)')){
+    const r=w.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    if(r.width>4&&x>stage.right-stage.width*.21&&x<stage.right&&y>stage.top+5&&y<stage.bottom-5)
+     return {x,y,s:w.dataset.s,a:w.dataset.a};
+   }
+  });
+  assert.ok(word,'expected a visible word in the zoomed edge strip');
+  await page.touchscreen.tap(word.x,word.y);
+  await page.waitForSelector('.wd-sheet:not([hidden]) .wd-x');
+  const selected=await page.evaluate(()=>document.querySelector('.mp-w.wd-on')?.dataset);
+  assert.equal(selected?.s,word.s);
+  assert.equal(selected?.a,word.a);
+  assert.equal((await state()).n,3);
+  await page.locator('.wd-sheet:not([hidden]) .wd-x').first().tap();
+  await page.setViewportSize(desktop);
+  await page.waitForFunction(()=>document.querySelector('.mp.qw-zoom .mp-edge').getBoundingClientRect().width>86);
+  await page.evaluate(()=>document.querySelector('.mp-stage').scrollTo(0,400));
+  const edge=await page.evaluate(()=>{const e=document.querySelector('.mp-edge.mp-next'),r=e.getBoundingClientRect(),s=document.querySelector('.mp-stage').getBoundingClientRect();return {x:r.left+4,y:r.top+r.height/2,w:r.width,inside:r.top>=s.top-1&&r.bottom<=s.bottom+1}});
+  check(edge.w>0&&edge.inside,'edge buttons stay on the visible stage when zoomed',edge);
+  await page.mouse.click(edge.x,edge.y);
+  await page.waitForSelector('.mp-page[data-p="4"]:not(.mp-out)');
+  s=await state();check(s.n===4&&s.zoom==='2'&&s.top===0,'edge button turns the page while zoomed',s);
+  for(let i=0;i<5;i++)await click('zout');
+ }
  await open(1);
  if(!native){
   await click('spread');
@@ -219,13 +254,18 @@ async function run(native){
    send('touchstart',start);send('touchmove',end);send('touchend',end);
   },{start,end});
   await gesture([100,200],[50,250]);
-  await gesture([10],[155]);
   s=await state();
   check(s.zoom==='2'&&s.n===1&&s.scroll===0&&s.room>0&&s.out===0,'pinch zoom scrolls vertically only',s);
-  await gesture([50,250],[100,200]);
+  // التقليب بالسحب من الجنب شغّال والصفحة مكبّرة، والتكبير بيفضل ويرجع لأول الصفحة
+  await page.evaluate(()=>document.querySelector('.mp-stage').scrollTo(0,200));
   await gesture([10],[155]);
   await page.waitForSelector('.mp-page[data-p="2"]:not(.mp-out)');
-  check((await state()).n===2,'one edge swipe',await state());
+  s=await state();
+  check(s.n===2&&s.zoom==='2'&&s.top===0&&s.fs>0,'swipe turns the page while zoomed',s);
+  await gesture([50,250],[100,200]);
+  await gesture([10],[155]);
+  await page.waitForSelector('.mp-page[data-p="3"]:not(.mp-out)');
+  check((await state()).n===3,'one edge swipe',await state());
   await page.setViewportSize({width:844,height:390});
   await open(3);await verify(3);
  }
