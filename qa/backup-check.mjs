@@ -20,7 +20,7 @@ async function run(native,checkFavorites=false){
  const db={};
  page.setDefaultTimeout(15000);
  page.on('pageerror',e=>errors.push(e.message));
- await page.route('**/*',async route=>{
+ await (checkFavorites?c:page).route('**/*',async route=>{
   const r=route.request(),url=new URL(r.url()),q=url.searchParams;
   if(url.origin!==origin)return route.abort();
   if(url.pathname==='/__wird_reader_state'){
@@ -75,7 +75,7 @@ async function run(native,checkFavorites=false){
     await page.evaluate(()=>window.openFocus('morning'));
     await page.waitForSelector('#fActs [data-a=fav][aria-pressed]',{state:'attached'});
    }
-   const result=await page.evaluate(mode=>{
+   const result=await page.evaluate(async mode=>{
     const selector={daily:'#saveDaily',list:'button.favorite-button',reader:'#fActs [data-a=fav]'}[mode];
     const button=()=>document.querySelector(selector);
     const key='wird-favorites',original=Storage.prototype.setItem,notices=[];
@@ -90,15 +90,19 @@ async function run(native,checkFavorites=false){
      return [localStorage.getItem(key),document.querySelector('#favCount').textContent,
       button().getAttribute('aria-pressed'),button().classList.contains('saved')];
     }
+    async function press(){
+     button().click();
+     await navigator.locks.request('wird-restore',()=>{});
+    }
     try{
      const before=state();
-     button().click();
+     await press();
      const failed=state();
-     reject=false;button().click();
+     reject=false;await press();
      const saved=state();
-     reject=true;button().click();
+     reject=true;await press();
      const failedAgain=state();
-     reject=false;button().click();
+     reject=false;await press();
      return {before,failed,saved,failedAgain,final:state(),attempts,notices};
     }finally{Storage.prototype.setItem=original;window.toast=toast}
    },mode);
@@ -111,6 +115,33 @@ async function run(native,checkFavorites=false){
    assert.deepEqual(result.final.slice(1),result.before.slice(1),mode);
    console.log('Favorite storage failure and retry:',mode);
   }
+  await page.reload();await ready();
+  const peer=await c.newPage();
+  peer.on('pageerror',e=>errors.push(e.message));
+  await peer.goto(origin);
+  const selector='button.favorite-button';
+  for(const p of [page,peer])await p.waitForSelector(selector,{state:'attached'});
+  const ids=await page.$$eval(selector,buttons=>buttons.map(b=>Number(b.dataset.fav)).filter(id=>!favorites.has(id)).slice(0,2));
+  assert.equal(new Set(ids).size,2);
+  const stored=async p=>p.evaluate(()=>JSON.parse(localStorage.getItem('wird-favorites')));
+  const base=await stored(page);
+  const toggle=async(p,id)=>p.evaluate(async id=>{
+   document.querySelector('button.favorite-button[data-fav="'+id+'"]').click();
+   await navigator.locks.request('wird-restore',()=>{});
+  },id);
+  const checkTabs=async expected=>{
+   for(const p of [page,peer]){
+    await p.waitForFunction(ids=>favorites.size===ids.length&&ids.every(id=>favorites.has(id)),expected);
+    assert.deepEqual((await stored(p)).sort(),[...expected].sort());
+   }
+  };
+  await Promise.all([toggle(page,ids[0]),toggle(peer,ids[1])]);
+  await checkTabs([...base,...ids]);
+  await toggle(peer,ids[0]);
+  await checkTabs([...base,ids[1]]);
+  await page.reload();await ready();
+  await checkTabs([...base,ids[1]]);
+  console.log('Cross-tab save / delete / reload preserved unrelated favorites');
   assert.deepEqual(errors,[]);await c.close();return;
  }
  const before=await read();

@@ -10,8 +10,9 @@ bar.innerHTML=L.map(function(x){return'<button type="button" data-a="'+x[0]+'"><
 bot.parentElement.insertBefore(bar,bot);
 function cur(){try{return F.list[F.i]}catch(e){return null}}
 function paint(){var t=cur();if(!t)return;var on=favorites.has(t.id);var b=bar.querySelector('[data-a="fav"]');b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));b.querySelector("span").textContent=on?"في وِردي":"وِردي"}
-bar.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;e.stopPropagation();var t=cur();if(!t)return;var k=b.dataset.a;
-if(k==="fav"){if(!toggleWirdFavorite(t.id))return;paint();window.toast&&toast(favorites.has(t.id)?"اتضاف لوِردي ✓":"أُزيل من وِردي")}
+window.addEventListener("wird-favorites-change",paint);
+bar.addEventListener("click",async function(e){var b=e.target.closest("button");if(!b)return;e.stopPropagation();var t=cur();if(!t)return;var k=b.dataset.a;
+if(k==="fav"){if(!await toggleWirdFavorite(t.id))return;window.toast&&toast(favorites.has(t.id)?"اتضاف لوِردي ✓":"أُزيل من وِردي")}
 else if(k==="img"){window.__shareImg&&__shareImg(t.text,[t.fadl,t.source].filter(Boolean).join(" — "))}
 else if(k==="copy"){try{copyText(t.text)}catch(x){}}
 else if(k==="share"){try{shareText(t.text)}catch(x){}}
