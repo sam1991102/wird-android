@@ -58,7 +58,7 @@ html.ios .wp-prog i b,html.ios .wp-dots i.on,html.ios .al-up,html.ios #heroStart
 html.ios .tl-m.on,html.ios .tl-tbl tr.t td{background:color-mix(in srgb,var(--primary) 12%,transparent)!important;border-color:var(--primary)!important}
 html.ios body::before,html.ios body::after,html.ios main::before{background-image:none!important}
 /* أسطح «البطل» الغامقة (رأس الصفحات، كارت الذكر الحالي، أيقونات الأدوات): ثابتة في الفاتح والليلي، ونصها ذهبي فاتح بدل الأزرق */
-html.ios,html.ios.dark{--hero-a:#2A4AA3;--hero-b:#14275E;--on-hero-acc:#F2CF83}
+html.ios,html.ios.dark{--hero-a:#2A4AA3;--hero-b:#14275E;--on-hero-acc:var(--ivory)}
 
 /* الرموز الدلالية في «بسيط»: الذهبي هنا كحلي، فالنص فوقه أبيض */
 html.ios{--on-gold:#fff;--primary-ink:var(--primary)}
