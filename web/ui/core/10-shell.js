@@ -39,7 +39,10 @@ const urlFor=s=>s.v==="library"&&s.lib==="list"&&s.cat&&!["all","mine"].includes
 const push=()=>{if(restoring)return;const s=cur();if(s.v==="settings")return;/* الإعدادات طبقة فوقية لها مدخل ov فقط */const h=history.state;if(h&&h.w&&!h.ov&&h.v===s.v&&h.lib===s.lib&&h.cat===s.cat)return;_ps(s,"",urlFor(s))};
 const mark=()=>{};/* حالة الزر المنوّر في ui/15-nav2.js وحده */
 const toGrid=()=>{if(R.dataset.lib==="list"&&libBack){restoring++;libBack.click();unrest()}};
+// A ringing alarm owns navigation until the user acknowledges it or snoozes.
+function alarmOpen(){return !!document.querySelector("dialog.al-ov[open]")}
 function go(v){
+ if(alarmOpen())return;
  /* زرار من الشريط = رجوع لشاشة أساسية: اقفل أي صفحة فوقية (القبلة، الهجري، ركن الأطفال…) والرابط يبقى رابط الشاشة دي */
  {let o=openOv(),g=6;while(o.length&&g--){closeOv(o[o.length-1]);o=openOv()}}
  if(v===R.dataset.view&&v!=="library"){setTimeout(()=>{try{const u=urlFor(cur());if(decodeURI(location.pathname)!==u)_rs(cur(),"",u)}catch(e){}},0)}
@@ -60,6 +63,7 @@ const vis=el=>{if(!el.isConnected||el.hidden||!el.getClientRects().length)return
 const openOv=()=>[...document.querySelectorAll(OV)].filter(el=>vis(el)&&!el.parentElement.closest(OV));
 const closeOv=el=>{const b=el.querySelector("#fClose,[data-x],.close,[aria-label='إغلاق'],[aria-label='رجوع']");if(b)b.click();else el.hidden=true};
 window.__wAndroidBack=()=>{
+ if(alarmOpen())return true;
  if(window.__suBack&&window.__suBack())return true;
  const drawer=document.querySelector(".sb-ov:not(.closing)");
  if(drawer&&vis(drawer)){drawer.querySelector(".sb-x")?.click();return true}
@@ -88,6 +92,10 @@ const sched=()=>{if(!raf)raf=setTimeout(check,40)};new MutationObserver(sched).o
 addEventListener("popstate",e=>{
  e.stopImmediatePropagation();
  if(skipPop>0){skipPop--;return}
+ if(alarmOpen()){
+  _ps({...cur(),ov:1,ovd:openOv().length},"",location.href);
+  return;
+ }
  /* معالج الإعداد شغال: زرار الرجوع = «السابق» */
  if(window.__suBack&&__suBack())return;
  {const E=window.__mpEdge,top=openOv().pop();const __edge=E&&Date.now()-E.t<1500;if(top&&top.matches(".mp")&&(__edge||!(window.__mpBlk&&Date.now()-window.__mpBlk<2500))){if(__edge)window.__mpBlk=0;else window.__mpBlk=Date.now();_ps({...cur(),ov:1,ovd:ovDepth},"",location.href);if(E&&Date.now()-E.t<1500&&window.__mpFlip)__mpFlip(E.d);window.__mpEdge=null;__edge||typeof toast==="function"&&toast("للخروج من المصحف اضغط رجوع مرة أخرى أو زر الإغلاق");return}}

@@ -78,7 +78,20 @@ async function checkSheets(dark){
   await p.keyboard.press(key);
   check(await p.evaluate(()=>!!document.activeElement.closest('.al-ov')),'التركيز خلف المنبّه '+key);
  }
+ // A ringing alarm must stay actionable until an explicit choice, like Escape.
+ await p.waitForTimeout(150);
+ check(await p.evaluate(()=>window.__wAndroidBack()),'رجوع أندرويد لم يُستهلك');
+ const alarmVisible=()=>p.evaluate(()=>!!document.querySelector('dialog.al-ov[open]:not([hidden]) .al-up')?.offsetWidth);
+ if(!await alarmVisible())throw Error('Android Back hid the ringing modal');
+ await p.evaluate(()=>history.back());
+ await p.waitForTimeout(300);
+ if(!await alarmVisible())throw Error('Browser Back hid the ringing modal');
  await p.locator('.al-up').tap();
+ check(await p.locator('dialog.al-ov').count()===0,'المنبّه ما اتقفلش');
+ await p.waitForTimeout(350);
+ await p.evaluate(()=>window.__showAlarm());
+ await p.locator('.al-snz').tap();
+ check(await p.locator('dialog.al-ov').count()===0,'الغفوة تركت المنبّه مفتوحًا');
  check(await p.evaluate(()=>document.activeElement.matches('.sh-row[data-id="st-adhan"]')),'رجوع التركيز');
  await p.close();
 }
