@@ -6,7 +6,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-const root = new URL('../', import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('../', import.meta.url));
 const W = root + 'web/';
 const LIB = W + 'site/kids/lib/';
 const cfg = JSON.parse(fs.readFileSync(root + 'tools/kids-lib.config.json', 'utf8'));

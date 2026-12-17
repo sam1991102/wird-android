@@ -87,6 +87,12 @@ html.art-wc #dailyCardSection .daily-card::after {
 #lib2 .l2-daily .l2-ic svg{width:var(--s20);height:var(--s20)}
 #lib2 .l2-daily .l2-n{font-size:var(--t-sm)}
 #lib2 .l2-daily .l2-c{font-size:var(--t-xs)}
+#lib2 .l2-jump{display:none}
+@media(max-width:760px){
+ #lib2:not(.l2-searching) .l2-g:has(.l2-jump){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-block:0}
+ #lib2 .l2-jump{display:block;background:none;border:0;color:var(--gold-ink);font:inherit;min-height:44px;cursor:pointer}
+ #lib2 .l2-daily{scroll-margin-top:var(--s32)}
+}
 #lib2 .l2-g{margin:var(--s6) 0 var(--s4)}
 #lib2 .l2-fold{border:1px solid var(--line);border-radius:var(--rd-xs);background:var(--card);margin-bottom:var(--s6)}
 .l2-fold summary{display:list-item;align-content:center;min-height:var(--w-control-size);padding:var(--s6) var(--s12);cursor:pointer;font-weight:700}
@@ -94,4 +100,10 @@ html.art-wc #dailyCardSection .daily-card::after {
 #lib2.l2-searching :is(.l2-daily,.l2-fold,.l2-browse){display:none}
 @media (max-width:760px){
  html[data-view="library"] #library{padding-top:var(--s8)}
+}
+
+@media(max-width:360px){
+ #lib2 .l2-daily .l2-row{padding-inline:var(--s6);gap:var(--s4);min-width:0}
+ #lib2 .l2-daily .l2-n{min-width:0;overflow-wrap:anywhere}
+ #lib2 .l2-daily .l2-pb{display:none}
 }

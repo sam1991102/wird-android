@@ -1,6 +1,6 @@
 // Run after app-bundle.mjs. Serve the same bundled QCF pages to both renderers.
 import {createRequire} from 'node:module';
-import {resolve} from 'node:path';
+import {resolve,sep} from 'node:path';
 import {existsSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
@@ -58,7 +58,7 @@ async function run(native){
   if(url.pathname==='/__wird_reader_state')return route.fulfill({json:null});
   const path=p?'qdata/p/'+p[1]+'.json':f?'qdata/f/p'+f[1]+'.woff2':url.origin===origin?url.pathname.slice(1)||'index.html':null;
   const file=path&&resolve(root,path);
-  if(!file?.startsWith(root+'/')||!existsSync(file))return route.abort();
+  if(!file?.startsWith(root+sep)||!existsSync(file))return route.abort();
   return route.fulfill({path:file,headers:{'access-control-allow-origin':'*'}});
  });
  await page.addInitScript(native=>{
