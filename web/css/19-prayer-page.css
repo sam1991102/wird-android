@@ -99,7 +99,7 @@ html #prayer .pc2 .prayer-head.pc-v2::after,
 #prayer .prayer-head .sk-fx{display:none}
 #prayer .prayer-head.w-sky .sk-bg{background-position:center}
 #prayer .prayer-head.w-sky .sk-bg::after{
-  background:linear-gradient(180deg,color-mix(in srgb,var(--deep) 65%,transparent),transparent 38%,var(--deep));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--deep) 65%,transparent),color-mix(in srgb,var(--deep) 25%,transparent) 32%,color-mix(in srgb,var(--deep) 78%,transparent) 58%,var(--deep));
 }
 #prayer .pc2 .prayer-head.pc-v2>.pc-main{
   position:relative;z-index:1;width:100%;display:grid;
@@ -175,4 +175,8 @@ html #prayer .pc2 .prayer-head.pc-v2::after,
   #prayer .prayer-head{grid-column:1;grid-row:1/span 2}
   #prayer .pc-day,#prayer .prayer-list{grid-column:2}
   #prayer .prayer-card>:is(.pc-more,.sl-week,.rdy-card,.pt-tools){grid-column:1/-1}
+}
+
+@media(max-height:560px) and (max-width:760px){
+ #prayer .pc2 .prayer-head.pc-v2{min-height:calc(var(--s48) * 5)}
 }

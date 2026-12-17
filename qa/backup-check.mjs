@@ -3,7 +3,7 @@
 import { strict as assert } from 'node:assert';
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve, sep } from 'node:path';
 const require=createRequire(import.meta.url);
 const { chromium }=require('playwright-core');
 const browser=await chromium.launch({executablePath:process.env.PW_CHROME,args:['--no-sandbox']});
@@ -44,7 +44,7 @@ async function run(native,checkFavorites=false){
    return route.fulfill({body:JSON.stringify(db[k]??null),contentType:'application/json'});
   }
   const path=resolve('www',url.pathname.slice(1)||'index.html');
-  return path.startsWith(resolve('www')+'/')&&existsSync(path)?route.fulfill({path}):route.fulfill({status:404,body:'{}'});
+  return path.startsWith(resolve('www')+sep)&&existsSync(path)?route.fulfill({path}):route.fulfill({status:404,body:'{}'});
  });
  await page.addInitScript(({native,prior})=>{
   const click=HTMLInputElement.prototype.click;
@@ -169,7 +169,7 @@ async function run(native,checkFavorites=false){
   await other.route('**/*',async route=>{
    const url=new URL(route.request().url());
    const path=resolve('www',url.pathname.slice(1)||'index.html');
-   return url.origin===origin&&path.startsWith(resolve('www')+'/')&&existsSync(path)?route.fulfill({path}):route.abort();
+   return url.origin===origin&&path.startsWith(resolve('www')+sep)&&existsSync(path)?route.fulfill({path}):route.abort();
   });
   await other.goto(origin,{waitUntil:'commit'});
   await other.waitForFunction(()=>!!window.__wirdBackup);await other.waitForLoadState('load');
@@ -368,7 +368,7 @@ async function legacy(native){
    return route.fulfill({body:JSON.stringify(stored)});
   }
   const path=resolve('www',url.pathname.slice(1)||'index.html');
-  return path.startsWith(resolve('www')+'/')&&existsSync(path)?route.fulfill({path}):route.fulfill({status:404,body:'{}'});
+  return path.startsWith(resolve('www')+sep)&&existsSync(path)?route.fulfill({path}):route.fulfill({status:404,body:'{}'});
  });
  await page.addInitScript(({native,legacyRows})=>{
   if(native)window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}};

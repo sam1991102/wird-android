@@ -1,0 +1,55 @@
+/* Shared opt-in primitives. Keep inherited appearance and native control semantics. */
+.wds-stack,.wds-grid { display:grid; gap:var(--s12); min-inline-size:0 }
+.wds-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); align-items:start }
+.wds-row { display:flex; align-items:center; flex-wrap:wrap; gap:var(--s8) }
+.wds-grow { flex:1 1 9rem; min-inline-size:0; overflow-wrap:anywhere }
+.wds-card {
+  padding:var(--s16); background:var(--paper); color:var(--ink);
+  border:1px solid var(--line); border-radius:var(--rd-l); box-shadow:var(--sh-1);
+  overflow-wrap:anywhere; min-inline-size:0;
+}
+.wds-title,.wds-body,.wds-meta { margin:0; color:var(--ink); font-family:var(--font-ui); line-height:1.6 }
+.wds-title { font-size:var(--t-lg); font-weight:700 }
+.wds-body { font-size:var(--t-base) }
+.wds-meta { font-size:var(--t-md); color:var(--ink-2) }
+.wds-action,.wds-field {
+  box-sizing:border-box; min-block-size:var(--s48); min-inline-size:var(--s48);
+  max-inline-size:100%; padding:var(--s8) var(--s12);
+  border:1px solid var(--line); border-radius:var(--w-control-radius,var(--rd-s));
+  background:var(--paper); color:var(--ink); font:inherit; font-size:var(--t-base); line-height:1.5;
+}
+.wds-field { inline-size:100%; border-color:var(--ink-2) }
+.wds-action {
+  display:inline-flex; align-items:center; justify-content:center; gap:var(--s6);
+  cursor:pointer; font-weight:600; white-space:normal; overflow-wrap:anywhere;
+}
+.wds-action[data-kind="primary"],.wds-action[aria-pressed="true"] {
+  background:var(--primary); color:var(--on-primary); border-color:transparent;
+}
+.wds-action[data-kind="danger"],.wds-error { color:var(--danger-ink) }
+.wds-field[aria-invalid="true"] { border-color:var(--danger-ink) }
+.wds-action:disabled { cursor:not-allowed; background:var(--paper-2); color:var(--muted) }
+.wds-action svg { flex:none; inline-size:var(--t-glyph); block-size:var(--t-glyph); stroke:currentColor; fill:none }
+:is(.wds-field,.wds-action):focus-visible { outline:var(--s2) solid var(--ink); outline-offset:var(--s2) }
+.wds-action:enabled:active { box-shadow:inset 0 0 0 var(--s2) currentColor }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.mo-off) .wds-action { transition:box-shadow .14s ease }
+}
+html.sh-none .wds-card { box-shadow:none }
+html.bd-off .wds-card { border-color:transparent }
+html.cd-tint .wds-card { background:var(--tint) }
+.wds-page { padding:var(--s12); padding-block-end:calc(var(--s16) + var(--safe-b,0px) + var(--wds-bottom,0px)) }
+
+.wds-action[data-kind="reading"] { background:var(--gold); color:var(--on-gold); border-color:transparent }
+.wds-symbol { inline-size:var(--t-glyph); block-size:var(--t-glyph); stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none }
+.wds-notice { display:flex; gap:var(--s8); align-items:center; padding:var(--s12); border-radius:var(--rd-s); color:var(--ink); background:var(--paper-2) }
+.wds-notice[data-state="error"] { color:var(--danger-ink); background:var(--paper) }
+.wds-notice[data-state="loading"]::before {
+  content:""; flex:none; width:var(--s16); height:var(--s16);
+  border:var(--s2) solid currentColor; border-inline-end-color:transparent; border-radius:var(--rd-pill)
+}
+@keyframes wds-spin { to { transform:rotate(1turn) } }
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.mo-off) .wds-notice[data-state="loading"]::before { animation:wds-spin .9s linear infinite }
+}
+html.sepia:not(.ios) :is(.wds-action[data-kind="reading"],.mh-mini .mh-go) { background:var(--on-hero-acc) }

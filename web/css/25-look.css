@@ -214,9 +214,6 @@ html.art-wc #prayer .prayer-head::after{content:"";position:absolute;z-index:0;p
 /* مساحة لمس ٤٠ بكسل على الأقل للأزرار الصغيرة (سهولة الاستخدام) */
 #installBtn.tb-inst{min-height:40px!important;height:40px}
 .qk-dl{min-height:40px}
-/* المصحف: صفوف تتكيّف مع العرض وتترك مساحة لمس كافية لكل جزء. */
-#mushafView .mh-strip{grid-template-columns:repeat(auto-fit,minmax(max(var(--s48),14%),1fr));gap:var(--s6)}
-#mushafView .mh-strip>button{min-height:var(--s48);font-size:var(--t-sm)!important}
 /* بطاقة المصحف في الرئيسية: «تحميل للقراءة بدون إنترنت» رابط هادي مش زرار بارز */
 .qk-dl{border-color:transparent;padding-inline:var(--s4);text-decoration:underline;text-underline-offset:3px;opacity:.75}
 /* «وِردي الخاص» أول قسم لما يكون فيه أذكار محفوظة (ui/core/49-web-home.js) */
