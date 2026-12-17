@@ -7,6 +7,10 @@ on:
     paths-ignore: ['qa/**', 'worker/**', '.github/workflows/deploy-web.yml', '.github/workflows/qa.yml', 'docs/**', 'AGENTS.md', 'CLAUDE.md', 'PROJECT_STATE.md', 'TASKS.md', '.github/ISSUE_TEMPLATE/**', '.github/pull_request_template.md']
   workflow_dispatch:
     inputs:
+      candidate:
+        description: 'بناء مرشح موقّع للاختبار فقط دون نشر. أدخل رقم الإصدار أدناه.'
+        type: boolean
+        default: false
       release_version:
         description: 'رقم الإصدار المطلوب نشره بعد الاختبار، مثل 3.1. اتركه فارغًا للسلوك المعتاد.'
         required: false
@@ -38,6 +42,7 @@ jobs:
       - name: Release or test build?
         env:
           GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ inputs.candidate }}
           REQUESTED_RELEASE: ${{ inputs.release_version }}
         run: node tools/android-release.mjs
 
@@ -126,7 +131,7 @@ jobs:
       # أي push عادي = نسخة تجريبية: بتفضل في Artifacts بتاعة التشغيل بس، ومبتوصلش للناس ولا لفحص التحديث جوه التطبيق
       # إصدار رسمي: tag فيه رقم الإصدار ورقم البناء (v1-b180)؛ رقم البناء بيقارنه التطبيق عشان يعرف فيه أحدث
       - name: Publish release
-        if: env.REL != '0'
+        if: github.ref == 'refs/heads/main' && !inputs.candidate && env.REL != '0'
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           tag_name: v${{ env.SERIES }}-b${{ github.run_number }}
