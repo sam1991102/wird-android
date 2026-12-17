@@ -12,7 +12,7 @@ var IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="Ma
 /* الخطوات بالترتيب. ok = تمت، note = سطر بيوضح ليه */
 function steps(){var s=push(),perm=("Notification"in window)?Notification.permission:"x",L=[];
  L.push({id:"on",t:"تفعيل الأذان",d:"إشعار عند دخول وقت كل صلاة، حتى والتطبيق مغلق.",ok:!!(s.on&&perm==="granted"),act:"تفعيل",
-  block:perm==="denied"?"الإشعارات محظورة. افتح إعدادات الهاتف ← التطبيقات ← وِرد ← الإشعارات وفعّلها، ثم ارجع.":(!("Notification"in window)?(IOS?"على الآيفون: ثبّت وِرد على الشاشة الرئيسية أولًا (مشاركة ← إضافة إلى الشاشة الرئيسية)، ثم افتحه من الأيقونة.":"متصفحك لا يدعم الإشعارات. جرّب Chrome أو ثبّت التطبيق."):"")});
+  block:perm==="denied"?(N?"اسمح بإشعارات وِرد من إعدادات الهاتف.":"اسمح بالإشعارات من إعدادات الموقع."):(!("Notification"in window)?(IOS?"على الآيفون: ثبّت وِرد على الشاشة الرئيسية أولًا (مشاركة ← إضافة إلى الشاشة الرئيسية)، ثم افتحه من الأيقونة.":"متصفحك لا يدعم الإشعارات. جرّب Chrome أو ثبّت التطبيق."):"")});
  if(N&&st){
   if(s.on&&st.notifications===false)L[0]={id:"notifications",t:"إشعارات وِرد مقفولة",d:"اسمح بالإشعارات في إعدادات أندرويد، ثم ارجع إلى وِرد.",ok:false,act:"إعدادات الإشعارات"};
   if(st.notifications&&st.adhanChannel===false)L.push({id:"channel",t:"قناة الأذان مقفولة",d:"اسمح بالإشعارات لقناة الأذان، ثم ارجع إلى وِرد.",ok:false,act:"فتح قناة الأذان"});
@@ -54,7 +54,7 @@ function card(el,opt){
  var first=steps().find(function(x){return !x.ok}),sub="",title="",cta="",action="";
  if(!first){title="الأذان جاهز";sub="إشعارات الأذان مفعّلة وأذونات الجدولة مكتملة."}
  else if(N&&first.id==="notifications"){title=first.t;sub=first.d;cta=first.act;action=first.id}
- else if(!push().on){title="تنبيهات الأذان متوقفة";sub=first.block||"فعّل التنبيهات لتصلك عند دخول وقت الصلاة.";cta="تفعيل التنبيهات";action=first.block?"fix":"on"}
+ else if(!push().on){title="تنبيهات الأذان متوقفة";sub=first.block||"فعّل التنبيهات لتصلك عند دخول وقت الصلاة.";cta=first.block?"عرض الخطوات":"تفعيل التنبيهات";action=first.block?"fix":"on"}
  else if(N&&(first.id==="channel"||first.id==="exact")){title=first.id==="exact"?"المواعيد الدقيقة غير مسموحة":first.t;sub=first.d;cta=first.id==="exact"?"السماح بالمواعيد":first.act;action=first.id}
  else if(first.id!=="on"){title="تنبيهات الأذان مفعّلة";sub="راجع إعدادات الخلفية لتقليل احتمال تأخر التنبيه.";cta="راجع الخطوات";action="fix"}
  else{title="الإشعارات تحتاج إذنًا";sub=first.block||first.d;cta="راجع الإذن";action=first.block?"fix":"on"}

@@ -63,9 +63,21 @@ jobs:
       - name: Install
         run: npm ci --ignore-scripts
       - name: Install Playwright core (no browser download, uses the runner's Chrome)
-        run: npm install --no-save --ignore-scripts playwright-core@1.65.2
+        run: npm install --no-save --ignore-scripts playwright-core@1.65.2 axe-core@4.14.1
       - name: Build web files
         run: npm test
+      - name: Check design system and accessibility
+        run: node qa/design-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Build and exercise the isolated component catalog
+        working-directory: qa/storybook
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          node check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
       - name: Check backup and recovery on web and simulated Android storage
         run: |
           node web/app-bundle.mjs
@@ -102,6 +114,8 @@ jobs:
         run: node tools/theme-sync-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Verify Mushaf navigation coordinates
+        run: node tools/mushaf-index-check.mjs
       - name: Check library cards, header and search
         run: node tools/library-cards-check.mjs
         env:
