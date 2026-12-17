@@ -151,8 +151,31 @@ async function run(native){
   // زرار التقليب من الجنب شغّال والصفحة مكبّرة ومتمرّرة لتحت
   await open(3);
   for(let i=0;i<5;i++)await click('zin');
+  // Words under the page-turn strips still belong to the verse, even near the device edge.
+  const desktop=page.viewportSize();
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>document.querySelector('.mp.qw-zoom .mp-edge').getBoundingClientRect().width<=86);
+  await page.evaluate(()=>document.fonts.ready);
+  const word=await page.evaluate(()=>{
+   const stage=document.querySelector('.mp-stage').getBoundingClientRect();
+   for(const w of document.querySelectorAll('.mp-page[data-p="3"]:not(.mp-out) .mp-w[data-s]:not(.mp-e)')){
+    const r=w.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+    if(r.width>4&&x>stage.right-stage.width*.21&&x<stage.right&&y>stage.top+5&&y<stage.bottom-5)
+     return {x,y,s:w.dataset.s,a:w.dataset.a};
+   }
+  });
+  assert.ok(word,'expected a visible word in the zoomed edge strip');
+  await page.touchscreen.tap(word.x,word.y);
+  await page.waitForSelector('.wd-sheet:not([hidden]) .wd-x');
+  const selected=await page.evaluate(()=>document.querySelector('.mp-w.wd-on')?.dataset);
+  assert.equal(selected?.s,word.s);
+  assert.equal(selected?.a,word.a);
+  assert.equal((await state()).n,3);
+  await page.locator('.wd-sheet:not([hidden]) .wd-x').first().tap();
+  await page.setViewportSize(desktop);
+  await page.waitForFunction(()=>document.querySelector('.mp.qw-zoom .mp-edge').getBoundingClientRect().width>86);
   await page.evaluate(()=>document.querySelector('.mp-stage').scrollTo(0,400));
-  const edge=await page.evaluate(()=>{const e=document.querySelector('.mp-edge.mp-next'),r=e.getBoundingClientRect(),s=document.querySelector('.mp-stage').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,inside:r.top>=s.top-1&&r.bottom<=s.bottom+1}});
+  const edge=await page.evaluate(()=>{const e=document.querySelector('.mp-edge.mp-next'),r=e.getBoundingClientRect(),s=document.querySelector('.mp-stage').getBoundingClientRect();return {x:r.left+4,y:r.top+r.height/2,w:r.width,inside:r.top>=s.top-1&&r.bottom<=s.bottom+1}});
   check(edge.w>0&&edge.inside,'edge buttons stay on the visible stage when zoomed',edge);
   await page.mouse.click(edge.x,edge.y);
   await page.waitForSelector('.mp-page[data-p="4"]:not(.mp-out)');

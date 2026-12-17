@@ -215,7 +215,7 @@ function bindGestures(stage){
   try{if(localStorage.getItem("wird-swipe")==="ltr")direction=-1}catch(_){}
   gesture={type:"swipe",x,y,direction};
   if(x<32||x>innerWidth-32){
-   if(!window.__WIRD_NATIVE&&e.cancelable)e.preventDefault();
+   if(!window.__WIRD_NATIVE&&!e.target.closest?.(".mp-w")&&e.cancelable)e.preventDefault();
    window.__mpEdge={t:Date.now(),d:(x<32?1:-1)*direction};
   }
  },{passive:false});
