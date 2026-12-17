@@ -18,6 +18,12 @@ public class AdhanReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent intent) {
         String action = intent.getAction() == null ? "" : intent.getAction();
         AdhanStore.ensureChannels(c);
+        if (ExactPermission.CHECK.equals(action)) {
+            // Permission revocation kills the process. Never treat this as a prayer.
+            final PendingResult result = goAsync();
+            AdhanStore.enqueue(c, false, result::finish);
+            return;
+        }
 
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)
                 || "android.intent.action.LOCKED_BOOT_COMPLETED".equals(action) /* قبل فتح القفل */
