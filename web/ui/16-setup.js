@@ -311,8 +311,9 @@ function showAutoSetup(){
 __wOnView(showAutoSetup);
 /* يظهر مرة واحدة للمستخدم الجديد فقط */
 function first(){var old=false;try{old=!!(localStorage.getItem("wird-onboarded")||localStorage.getItem("wird-history")||localStorage.getItem("wird-prayer"))}catch(e){}
+ // Mirror legacy completion immediately, even if WebView loses its keys before the next start.
+ if(old&&!done())mark();
  if(done()){void setupState(true);return}
- if(old){mark();return}
  // Cold-start plugin work can take longer than the opening animation.
  // Treat missing or failed plugin methods as legacy APKs.
  var probe=window.__WIRD_NATIVE?setupState(false):null;

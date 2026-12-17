@@ -28,6 +28,20 @@ const writes=[];
 const existing=await launch({initial:{[key]:'1'},bridge:async x=>writes.push(x.complete)});
 assert.deepEqual(writes,[true]);
 assert.equal(existing.shown,false);
+// Legacy profiles may lose the WebView store before a second startup.
+for(const legacy of ['wird-onboarded','wird-history','wird-prayer']){
+  let persisted=false;
+  const bridge=async ({complete})=>{
+    if(complete)persisted=true;
+    return {completed:persisted};
+  };
+  const upgrade=await launch({initial:{[legacy]:legacy==='wird-onboarded'?'1':'{}'},bridge});
+  assert.equal(upgrade.shown,false);
+  assert.equal(persisted,true,legacy+' must migrate on first start');
+  const cold=await launch({bridge});
+  assert.equal(cold.shown,false);
+  assert.equal(cold.values.get(key),'1');
+}
 const restored=await launch({bridge:async x=>({completed:!x.complete})});
 assert.equal(restored.shown,false);
 assert.equal(restored.values.get(key),'1');
