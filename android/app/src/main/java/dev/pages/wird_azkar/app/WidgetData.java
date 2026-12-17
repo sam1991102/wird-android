@@ -105,7 +105,7 @@ final class WidgetData {
             int a = AC[Math.max(0, Math.min(ac, AC.length - 1))];
             if (a == AUTO) {
                 if (style >= 0 && style < 4) return WidgetBg.THEME[style][2];
-                a = 0xFFE2C27F;
+                a = light(ctx) ? 0xFF765936 : 0xFFF4EBD9;
             }
             if (light(ctx) && a == 0xFFFFFFFF) return 0xFF0F6B4C;
             if (light(ctx) && a == 0xFFE2C27F) return 0xFF9C7420;

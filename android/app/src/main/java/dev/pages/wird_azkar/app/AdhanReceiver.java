@@ -83,7 +83,7 @@ public class AdhanReceiver extends BroadcastReceiver {
                 .setContentTitle(ev.optString("title", "وِرد"))
                 .setContentText(WNotify.summary(ev))
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(ev.optString("body", "")))
-                .setColor(0xFFC49A4B)
+                .setColor(0xFF147653)
                 .setLargeIcon(WNotify.largeIcon(c, ev))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(alarm ? NotificationCompat.CATEGORY_ALARM : NotificationCompat.CATEGORY_REMINDER)
