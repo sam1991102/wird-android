@@ -1,6 +1,6 @@
 // Run after app-bundle.mjs. Serve the same bundled QCF pages to both renderers.
 import {createRequire} from 'node:module';
-import {resolve} from 'node:path';
+import {resolve,sep} from 'node:path';
 import {existsSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
@@ -58,7 +58,7 @@ async function run(native){
   if(url.pathname==='/__wird_reader_state')return route.fulfill({json:null});
   const path=p?'qdata/p/'+p[1]+'.json':f?'qdata/f/p'+f[1]+'.woff2':url.origin===origin?url.pathname.slice(1)||'index.html':null;
   const file=path&&resolve(root,path);
-  if(!file?.startsWith(root+'/')||!existsSync(file))return route.abort();
+  if(!file?.startsWith(root+sep)||!existsSync(file))return route.abort();
   return route.fulfill({path:file,headers:{'access-control-allow-origin':'*'}});
  });
  await page.addInitScript(native=>{
@@ -83,7 +83,9 @@ async function run(native){
   const p=document.querySelector('.mp-page:not(.mp-out):not(.mp-companion)'),s=document.querySelector('.mp-stage');
   return {n:Number(p?.dataset.p),saved:Number(localStorage['wird-mushaf-page']),seen:window.seen.slice(-4),
    rows:p?.querySelectorAll('.mp-line').length,wrap:p?[...p.querySelectorAll('.mp-line')].filter(l=>new Set([...l.querySelectorAll('.mp-w')].map(w=>Math.round(w.getBoundingClientRect().top))).size>1).length:-1,
-   width:p?.getBoundingClientRect().width,scroll:s.scrollWidth-s.clientWidth,top:s.scrollTop,zoom:localStorage['wird-mp-zoom']};
+   width:p?.getBoundingClientRect().width,scroll:s.scrollWidth-s.clientWidth,room:s.scrollHeight-s.clientHeight,top:s.scrollTop,zoom:localStorage['wird-mp-zoom'],
+   fs:p?parseFloat(getComputedStyle(p.querySelector('.mp-lines')).fontSize):0,sura:p?.querySelector('.mp-sura')?.getBoundingClientRect().height??0,
+   out:p?[...p.querySelectorAll('.mp-w')].filter(w=>{const r=w.getBoundingClientRect(),b=s.getBoundingClientRect();return r.left<b.left-1||r.right>b.right+1}).length:-1};
  });
  const check=(ok,desc,s)=>{if(!ok)issues.push(mode+' '+desc+' '+JSON.stringify(s))};
  const click=m=>page.evaluate(m=>document.querySelector('.mp [data-m="'+m+'"]').click(),m);
@@ -100,8 +102,17 @@ async function run(native){
  const start=await state();
  for(let i=0;i<7;i++)await click('zin');
  let s=await state();
- check(s.wrap===0&&s.rows===15&&Math.abs(s.width/start.width-2.4)<.02,'240% layout',s);
+ // التكبير = الخط نفسه يكبر والكلام يكمل في السطر التالي: عرض الصفحة ثابت، من غير تمرير أفقي، وكل كلمة جوه عرضها
+ check(s.rows===15&&s.scroll===0&&s.out===0&&Math.abs(s.width/start.width-1)<.02&&s.fs>start.fs*1.8&&s.room>0,'240% layout',{...s,startFs:start.fs});
  for(let i=0;i<7;i++)await click('zout');
+ check((await state()).fs===start.fs&&(await state()).wrap===0,'zoom out restores original lines',await state());
+ // شريط اسم السورة بحجمه الأصلي مهما كان التكبير
+ await open(2);
+ const banner=(await state()).sura;
+ for(let i=0;i<7;i++)await click('zin');
+ s=await state();check(banner>0&&Math.abs(s.sura-banner)<1&&s.out===0,'surah banner keeps its size when zoomed',{banner,...s});
+ for(let i=0;i<7;i++)await click('zout');
+ await open(3);
  await page.evaluate(()=>{__mpFlip(1);__mpFlip(1);__mpFlip(1)});
  await page.waitForSelector('.mp-page[data-p="6"]:not(.mp-out)');
  s=await state();check(s.n===6&&s.saved===6,'three turns',s);
@@ -127,7 +138,8 @@ async function run(native){
    return {font,lines,titles};
   },n);
   const st=await state();
-  check(actual.font&&actual.titles&&st.wrap===0&&JSON.stringify(actual.lines)===JSON.stringify(rows.filter(Boolean)),'QCF '+n,{...st,font:actual.font,titles:actual.titles,lines:actual.lines.length});
+  const fits=+st.zoom>1?st.scroll===0&&st.out===0:st.wrap===0;
+  check(actual.font&&actual.titles&&fits&&JSON.stringify(actual.lines)===JSON.stringify(rows.filter(Boolean)),'QCF '+n,{...st,font:actual.font,titles:actual.titles,lines:actual.lines.length});
  };
  for(const n of [1,2,3,30,177,582,600,604]){
   await open(n);await verify(n);
@@ -209,7 +221,7 @@ async function run(native){
   await gesture([100,200],[50,250]);
   await gesture([10],[155]);
   s=await state();
-  check(s.zoom==='2'&&s.n===1&&s.scroll>0,'pinch and pan',s);
+  check(s.zoom==='2'&&s.n===1&&s.scroll===0&&s.room>0&&s.out===0,'pinch zoom scrolls vertically only',s);
   await gesture([50,250],[100,200]);
   await gesture([10],[155]);
   await page.waitForSelector('.mp-page[data-p="2"]:not(.mp-out)');

@@ -38,13 +38,24 @@ for (const [name, vp] of [['m', { width: 393, height: 851 }], ['d', { width: 128
   await page.goBack(); await W(700); const s1b = await st(); ok(s1b.reader === 1, p + 'الرجوع الأول لازم يفضل في القارئ (حماية): ' + JSON.stringify(s1b));
   await page.goBack(); await W(1200); const s2 = await st();
   ok(s2.view === 'mushaf' && s2.reader === 0 && s2.pages === s0.pages, p + 'رجوع المتصفح من القارئ ما رجّعش المصحف: ' + JSON.stringify(s2));
+  const choose=key=>page.locator('[data-index="'+key+'"]').click();
+  await choose('hizb');
+  ok(await page.locator('[data-hizb]:visible').count()===60,p+'عدد الأحزاب');
+  await choose('pages');
+  await page.selectOption('#mh-range','601');
+  ok(await page.locator('.mh-page-grid [data-page]:visible').count()===4,p+'نطاق الصفحات الأخير');
+  await page.locator('.mh-find input').fill('البقرة');
+  ok(await page.locator('[data-k=all] [data-s="2"]').isVisible(),p+'البحث عن سورة من تبويب الصفحات');
+  await page.locator('.mh-find input').clear();
+  ok(await page.locator('.mh-page-grid [data-page="604"]').isVisible(),p+'استعادة نطاق الصفحات بعد مسح البحث');
+  await choose('surahs');
   /* سورة ← قارئ ← زر الرجوع جوّه القارئ */
-  await page.evaluate(() => document.querySelector('[data-k=all] .mh-sc').click()); await W(1800);
+  await page.locator('[data-k=all] .mh-sc').first().click(); await W(1800);
   const s3 = await st();
   const back = await page.evaluate(() => { const b = [...document.querySelectorAll('.mp-bar [data-m=close]')].find(x => x.getClientRects().length); if (b) b.click(); return !!b; }); await W(1200);
   const s4 = await st(); ok(back && s4.view === 'mushaf' && s4.reader === 0, p + 'زر الرجوع جوّه القارئ: ' + JSON.stringify({ back, s3, s4 }));
   /* سورة ← قارئ ← الشريط السفلي (الرئيسية) */
-  await page.evaluate(() => document.querySelector('[data-k=all] .mh-sc').click()); await W(1500);
+  await page.locator('[data-k=all] .mh-sc').first().click(); await W(1500);
   await page.evaluate(() => window.__goTab('home')); const tab = true; await W(1500);
   const s5 = await st(); ok(tab && s5.reader === 0 && s5.view === 'home', p + 'الشريط السفلي من القارئ: ' + JSON.stringify({ tab, s5 }));
   await page.goBack(); await W(800); const s6 = await st(); ok(s6.reader === 0, p + 'رجوع بعد الشريط السفلي فتح قارئ قديم: ' + JSON.stringify(s6));
@@ -83,6 +94,14 @@ for (const colorScheme of ['light', 'dark']) {
     await page.waitForFunction(() => !document.documentElement.classList.contains('ov-lock'));
     const dark = await page.locator('html').evaluate(el => el.classList.contains('dark'));
     if (dark !== (colorScheme === 'dark')) throw new Error('Unexpected theme');
+    // Check the initial viewport before Playwright can scroll an obscured action into view.
+    const readable = await page.locator('.mh-stage .mh-go').evaluate(button => {
+      const rect = button.getBoundingClientRect();
+      const nav = document.querySelector('.bottom-nav').getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= nav.top && rect.height >= 44 &&
+        button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    });
+    if (!readable) throw new Error('Reading action is covered on the initial screen');
     await tile.tap();
     await close.waitFor({ state: 'visible' });
     if (await setup.isVisible()) throw new Error('Setup covered the open reader');

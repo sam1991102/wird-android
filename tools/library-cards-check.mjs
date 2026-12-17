@@ -34,6 +34,15 @@ for (const dark of [0, 1]) for (const skin of ['classic', 'ios']) {
   const iNow = order.indexOf('now'), iS = order.indexOf('search'), iSh = order.indexOf('shortcuts'), iG = order.findIndex(x => x.startsWith('grp:'));
   ok(`${tag} الترتيب: وقتها الآن ← البحث (ومعاه «وِردي») ← أقسام وِرد ← اليوم والليلة`, iNow >= 0 && iNow < iS && iS < iSh && iSh < iG && order[iG] === 'grp:اليوم والليلة', JSON.stringify(order));
   ok(`${tag} زر «وِردي» جنب البحث`, await p.evaluate(() => !!document.querySelector('#lib2 .l2-search-row [data-sp="mine"]')));
+  if (await p.locator('#lib2 .l2-jump').isVisible()) {
+    await p.locator('#lib2 .l2-jump').click();
+    ok(`${tag} الوصول لليوم والليلة بضغطة`, await p.evaluate(() => {
+      const el = document.querySelector('#lib2 .l2-daily');
+      const y = el.getBoundingClientRect().top;
+      return document.activeElement === el && y >= 0 && y < innerHeight / 2;
+    }));
+    await p.evaluate(() => scrollTo({top:0,behavior:'instant'}));
+  }
   // البحث
   const total = await p.evaluate(() => adhkar.filter(a => { const N = t => String(t).replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase(); return N(a.text).indexOf(N('الله')) > -1 || N(catName(a.cat)).indexOf(N('الله')) > -1 }).length);
   await p.fill('#l2q', 'الله'); await W(400);

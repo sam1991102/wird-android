@@ -4569,7 +4569,8 @@
   "26-desktop.css",
   "27-home-daily.css",
   "28-sidebar.css",
-  "29-kids-lib.css"
+  "29-kids-lib.css",
+  "design-system.css"
  ],
  "uiSplit": [
   "core/19-adhan-sound.js",
