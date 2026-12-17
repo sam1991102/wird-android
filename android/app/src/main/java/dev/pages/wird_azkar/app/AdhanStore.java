@@ -269,6 +269,7 @@ public final class AdhanStore {
         else editor.remove("pendingCancel");
         if (retry) editor.remove("armedExact"); else editor.putBoolean("armedExact", exact);
         editor.apply();
+        ExactPermission.update(c, events, canExact(c));
         if (pendingCancel.length() > 0) throw new IllegalStateException("Schedule incomplete. Retry required");
         return armed.length();
     }
@@ -390,6 +391,9 @@ public final class AdhanStore {
     // Normal notifications only inspect the rolling window every few hours.
     static synchronized void maintain(Context c, boolean force) {
         long now = System.currentTimeMillis();
+        SharedPreferences saved = prefs(c);
+        if (saved.contains("armedExact") && saved.getBoolean("armedExact", false) != canExact(c))
+            force = true;
         if (!force && now < nextCheck && nextCheck - now <= 6 * 3600000L
                 && prefs(c).contains("armedExact")) return;
         JSONArray events = load(c);
