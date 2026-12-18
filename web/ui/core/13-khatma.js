@@ -36,7 +36,18 @@ window.__khatma={load,plan,TOT};
 if($("#khatma"))return;
 /* كارت الختمة: بيتعرض في كارت المصحف في الرئيسية (33-mushaf-card.js)، وبيتفتح في صفحة لوحده من شريط الأجزاء في صفحة المصحف */
 const box=document.createElement("div");box.id="khatma";box.className="kh";
-window.__openKhatma=()=>{const home=box.parentNode;const pg=__wPage({title:"الختمة",sub:"وِرد يومي بالصفحات حتى تختم",cls:"kh-page",onClose:()=>{const q=$("#quranCard");(q||home)&&(q||home).appendChild(box)}});pg.body.appendChild(box);render()};
+let khPage=null;
+window.__openKhatma=()=>{
+ if(khPage)return;
+ const home=box.parentNode,from=document.activeElement;
+ const pg=__wPage({title:"الختمة",sub:"وِرد يومي بالصفحات حتى تختم",cls:"kh-page",onClose:()=>{
+  khPage=null;
+  const target=$("#quranCard")||home;
+  if(target){target.appendChild(box);render()}
+ }});
+ khPage={close:pg.close,from};
+ pg.body.appendChild(box);render()
+};
 /* edit: تغيير مدة الختمة الحالية (من غير ما يضيع اللي قريته) */
 let edit=false;
 const dLbl=n=>ar(n)+" "+(n>=3&&n<=10?"أيام":"يومًا");
@@ -82,7 +93,11 @@ box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return
  if(b.dataset.k==="edit"){edit=true;render();return}
  if(b.dataset.k==="back"){edit=false;render();return}
  const k=load();if(!k)return;const p=plan(k);
- if(b.dataset.k==="read"){window.__openPage&&__openPage(Math.min(TOT,k.pos+1))}
+ if(b.dataset.k==="read"){
+  const from=khPage?.from||b;
+  khPage?.close();
+  __openPage(Math.min(TOT,k.pos+1),from)
+ }
  else if(b.dataset.k==="mark"){k.pos=Math.max(k.pos,p.to);if(k.pos>=TOT)k.count=(k.count||0)+1;if(!save(k))return;render();resync();toast("تقبّل الله")}
  else if(b.dataset.k==="stop"){(window.__wConfirm?__wConfirm:function(m){return Promise.resolve(confirm(m))})("إلغاء الختمة الحالية؟\nسيُحذف تقدّمك في هذه الختمة.",{ok:"إلغاء الختمة",cancel:"رجوع",danger:true}).then(y=>{if(y&&save(null)){render();resync()}})}
  else if(b.dataset.k==="new"&&save(null)){render();resync()}});
