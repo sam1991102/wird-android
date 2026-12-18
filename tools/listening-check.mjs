@@ -60,6 +60,16 @@ try{
  await page.evaluate(()=>closeFocus());
  await page.locator(".rd-bar .rd-bp").tap();
  assert.equal(await page.evaluate(()=>players.every(a=>a.paused)),true);
+ // Exercise the end of a short queue with a missing middle recording.
+ await page.evaluate(()=>{
+  openFocus("all");
+  F.list=[44,12,45].map(id=>F.list.find(t=>t.id===id));
+  F.i=0;
+  progress[44]=progress[45]=32;
+  renderFocus();
+ });
+ await listen.tap();
+ await page.waitForFunction(()=>progress[45]===33);
+ assert.deepEqual(await page.evaluate(()=>[progress[44],progress[12]||0,players.every(a=>a.paused)]),[33,0,true]);
  console.log("Continuous dhikr, reopen, Quran, radio and shared stop passed");
 }finally{await browser.close()}
-
