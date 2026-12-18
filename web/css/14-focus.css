@@ -24,3 +24,14 @@
 #focus.f-long #fActs{display:none!important}
 #focus.f-long.f-acts-open #fActs{display:flex!important;position:absolute;left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:5;padding:var(--s10);border-radius:var(--rd-l);background:rgba(20,18,14,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
 #focus.f-long .focus-hint{display:none}
+#fActs [data-a=audio][hidden]{display:none!important}
+#fActs:has([data-a=audio]:not([hidden])){gap:var(--s2);padding-inline:var(--s4)}
+#fActs:has([data-a=audio]:not([hidden])) button{min-width:0;flex:1 1 var(--s40);padding-inline:var(--s2)}
+#focus .f-listen,#focus .f-listen span,#focus.f-long #fActs [data-a=audio]{display:none}
+#focus.f-long .f-listen:not([hidden]){display:grid}
+#focus .f-listen svg{width:var(--s24);height:var(--s24);fill:currentColor}
+#focus .f-listen.on{background:var(--on-dark);color:var(--primary)}
+@media(max-width:370px){
+ #focus.f-long .focus-bottom:has(.f-listen:not([hidden])){gap:var(--s4)}
+ #focus.f-long .focus-bottom:has(.f-listen:not([hidden])) .icon-btn.lg{width:calc(var(--s40) + var(--s4));height:calc(var(--s40) + var(--s4))}
+}

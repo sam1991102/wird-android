@@ -8,7 +8,7 @@ import { check as uiCheck } from './ui-lint.mjs';
 const W = new URL('.', import.meta.url);
 const read = p => fs.readFileSync(new URL(p, W), 'utf8');
 
-export const isBin = t => /^(image\/(png|jpe?g|webp|gif|x-icon|vnd\.microsoft\.icon)|font\/|application\/(octet-stream|font|x-font))/.test(t);
+export const isBin = t => /^(audio\/mpeg|image\/(png|jpe?g|webp|gif|x-icon|vnd\.microsoft\.icon)|font\/|application\/(octet-stream|font|x-font))/.test(t);
 
 export function build() {
   /* قفل الألوان: أي لون جديد مكتوب بقيمته في css/ بيوقف البناء (النشر وتطبيق أندرويد). التفاصيل: css/README.md */
