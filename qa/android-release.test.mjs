@@ -2,6 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {select} from '../tools/android-release.mjs';
 const config={code:308,ref:'refs/heads/main',notes:['r3.md','r3.1.md'],releases:[{name:'وِرد — إصدار 3',tagName:'v3-b306'}]};
+test('candidate requires an explicit, unissued release and a newer code',()=>{
+ const rc={...config,ref:'refs/heads/chatgpt/test',candidate:true};
+ assert.throws(()=>select(rc));
+ assert.equal(select({...rc,requested:'3.1'}).VNAME,'3.1');
+ assert.throws(()=>select({...rc,requested:'3.1',code:306}));
+ assert.throws(()=>select({...rc,requested:'3.1',releases:[{tagName:'v3-b307',name:'وِرد — إصدار 3.1'}]}));
+});
 test('minor release notes never publish on a normal push',()=>{
  assert.equal(select(config).REL,'0');
  assert.equal(select({...config,ref:'refs/heads/dev'}).REL,'0');

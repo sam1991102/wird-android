@@ -21,7 +21,7 @@ import android.widget.TextView;
 
 /** شاشة إعدادات الويدجت مع معاينة حيّة. تظهر عند الإضافة (اختياري) وعند «إعادة الضبط» بالضغط المطوّل. */
 public class WidgetConfigActivity extends Activity {
-    private static final int BG = 0xFF0B1F19, CARD = 0xFF143329, FG = 0xFFFFFFFF, MUTED = 0xB3FFFFFF, GOLD = 0xFFE2C27F;
+    private static final int BG = 0xFF0B1F19, CARD = 0xFF143329, FG = 0xFFFFFFFF, MUTED = 0xB3FFFFFF, IVORY = 0xFFF4EBD9;
     private int id, type;
     private WidgetData.Cfg cfg;
     private FrameLayout preview;
@@ -128,7 +128,7 @@ public class WidgetConfigActivity extends Activity {
         TextView save = t("حفظ", 16, 0xFF0B1F19, true);
         save.setGravity(Gravity.CENTER);
         GradientDrawable sbg = new GradientDrawable();
-        sbg.setColor(GOLD);
+        sbg.setColor(IVORY);
         sbg.setCornerRadius(dp(16));
         save.setBackground(sbg);
         LinearLayout.LayoutParams spl = new LinearLayout.LayoutParams(-1, dp(52));
@@ -160,7 +160,7 @@ public class WidgetConfigActivity extends Activity {
     interface BoolCb { void on(boolean v); }
 
     private LinearLayout card(LinearLayout parent, String head) {
-        TextView h = t(head, 13, GOLD, true);
+        TextView h = t(head, 13, IVORY, true);
         h.setPadding(dp(6), dp(14), dp(6), dp(6));
         parent.addView(h);
         LinearLayout c = new LinearLayout(this);
@@ -199,7 +199,7 @@ public class WidgetConfigActivity extends Activity {
             if (kind != 2 && colors[i] != WidgetData.AUTO) d.setColor(colors[i]);
             d.setShape(GradientDrawable.OVAL);
             boolean on = kind == 0 ? cfg.bg == i : kind == 1 ? cfg.ac == i : cfg.grad == i;
-            d.setStroke(dp(on ? 3 : 1), on ? GOLD : 0x40FFFFFF);
+            d.setStroke(dp(on ? 3 : 1), on ? 0xFFCDE9DB : 0x40FFFFFF);
             dot.setBackground(d);
             cell.addView(dot, new LinearLayout.LayoutParams(dp(38), dp(38)));
             TextView n = t(names[i], 11, on ? FG : MUTED, false);
@@ -226,7 +226,7 @@ public class WidgetConfigActivity extends Activity {
             TextView c = t(labels[i], 14, i == sel ? 0xFF0B1F19 : FG, i == sel);
             c.setGravity(Gravity.CENTER);
             GradientDrawable bg = new GradientDrawable();
-            bg.setColor(i == sel ? GOLD : 0x1AFFFFFF);
+            bg.setColor(i == sel ? 0xFFCDE9DB : 0x1AFFFFFF);
             bg.setCornerRadius(dp(14));
             c.setBackground(bg);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(40), 1);

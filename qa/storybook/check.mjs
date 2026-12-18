@@ -22,7 +22,10 @@ try {
   });
   for(const story of stories){
     await page.goto('http://local.test/iframe.html?id='+encodeURIComponent(story.id)+'&viewMode=story');
-    const visible=page.frameLocator('#storybook-root iframe').locator('section:visible');
+    // During HTML parsing all sections exist before the lab selects the story.
+    const lab=page.frameLocator('#storybook-root iframe');
+    await lab.locator('html[data-story-ready="'+expected[story.exportName]+'"]').waitFor({state:'attached',timeout:10000});
+    const visible=lab.locator('section:visible');
     await visible.locator('#'+expected[story.exportName]).waitFor({state:'visible',timeout:10000});
     assert.equal(await visible.count(),1);
   }

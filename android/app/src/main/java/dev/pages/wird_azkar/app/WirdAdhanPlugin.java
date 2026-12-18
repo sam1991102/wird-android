@@ -332,6 +332,24 @@ public class WirdAdhanPlugin extends Plugin {
         call.resolve();
     }
 
+    /** One monotonic flag, independent of the WebView profile. No permissions or settings. */
+    @PluginMethod
+    public void setupState(PluginCall call) {
+        android.content.SharedPreferences prefs =
+                getContext().getSharedPreferences("wird_setup", Context.MODE_PRIVATE);
+        boolean completed = prefs.getBoolean("completed", false);
+        if (!completed && Boolean.TRUE.equals(call.getBoolean("complete", false))) {
+            if (!prefs.edit().putBoolean("completed", true).commit()) {
+                call.reject("Could not persist setup completion");
+                return;
+            }
+            completed = true;
+        }
+        JSObject result = new JSObject();
+        result.put("completed", completed);
+        call.resolve(result);
+    }
+
     /** مرآة لمفاتيح الويب التي تحتاجها الويدجت: setData({key, value}) أو setData({items:{k:v}}) */
     @PluginMethod
     public void setData(PluginCall call) {

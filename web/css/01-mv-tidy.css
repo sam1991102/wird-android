@@ -3,7 +3,7 @@
 html.mv-offline .qk-dl{display:none}
 #quranCard .qk-dl{font-size:var(--fs-xs,.78rem);opacity:.8}
 
-.mp-hint{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10060;background:var(--gold-2,#d8b86c);color:#111;padding:var(--s10) var(--s16);border-radius:var(--rd-pill);font-weight:700;font-size:var(--t-md);box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .6s;max-width:90vw;text-align:center}.mp-hint.out{opacity:0}
+.mp-hint{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10060;background:var(--gold-2);color:#111;padding:var(--s10) var(--s16);border-radius:var(--rd-pill);font-weight:700;font-size:var(--t-md);box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .6s;max-width:90vw;text-align:center}.mp-hint.out{opacity:0}
 
 
 .kd-ct small.kd-n{display:block;margin-top:var(--s2);opacity:.75;-webkit-line-clamp:unset}
@@ -11,6 +11,6 @@ html.mv-offline .qk-dl{display:none}
 .kd-read{display:block!important}
 .kd-read .kd-sc{margin:0 0 var(--s6)}
 .kd-read .kd-text{font-size:var(--t-lg);line-height:2.1;margin:0 var(--s2) var(--s8)}
-.kd-sep{text-align:center;color:var(--gold-2,#d8b86c);font-size:var(--t-lg);margin:var(--s20) 0;letter-spacing:.6em}
+.kd-sep{text-align:center;color:var(--gold-ink);font-size:var(--t-lg);margin:var(--s20) 0;letter-spacing:.6em}
 .kd-read .kd-learn{margin-top:var(--s28)}
 .kd-read .kd-nav{display:flex;gap:var(--s10);flex-wrap:wrap;margin:var(--s24) 0 var(--s10)}.kd-read .kd-nav .btn{flex:1 1 auto}

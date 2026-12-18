@@ -30,7 +30,7 @@ for (const [name, vp] of [['m', { width: 393, height: 851 }], ['d', { width: 128
   const s0 = await st(); ok(s0.view === 'mushaf', p + 'المصحف ما فتحش: ' + JSON.stringify(s0));
   /* عنوان الأجزاء وتسمية البلاطات */
   const lab = await page.evaluate(() => ({ h: document.querySelector('.mh-jh b')?.textContent, g: document.querySelector('.mh-strip')?.getAttribute('aria-label'), n: document.querySelectorAll('.mh-strip button').length, t2: document.querySelectorAll('.mh-strip button b')[1]?.textContent, surahs: document.querySelectorAll('[data-k=all] .mh-sc').length }));
-  ok(lab.h === 'الأجزاء الثلاثون' && lab.g === 'الأجزاء الثلاثون' && lab.n === 30 && lab.t2 === 'الجزء ٢' && lab.surahs === 114, p + 'عنوان الأجزاء أو البلاطات: ' + JSON.stringify(lab));
+  ok(lab.h === 'الأجزاء الثلاثون' && lab.g === 'الأجزاء الثلاثون' && lab.n === 30 && lab.t2 === 'الْجُزْءُ ٢' && lab.surahs === 114, p + 'عنوان الأجزاء أو البلاطات: ' + JSON.stringify(lab));
   /* جزء ← قارئ ← رجوع المتصفح */
   await page.evaluate(() => document.querySelector('.mh-strip button[data-j="5"]').click()); await W(1800);
   const s1 = await st(); ok(s1.url !== s0.url || s1.pages > s0.pages || s1.reader > 0, p + 'القارئ ما فتحش من الجزء: ' + JSON.stringify([s0, s1]));
@@ -39,21 +39,48 @@ for (const [name, vp] of [['m', { width: 393, height: 851 }], ['d', { width: 128
   await page.goBack(); await W(1200); const s2 = await st();
   ok(s2.view === 'mushaf' && s2.reader === 0 && s2.pages === s0.pages, p + 'رجوع المتصفح من القارئ ما رجّعش المصحف: ' + JSON.stringify(s2));
   const choose=key=>page.locator('[data-index="'+key+'"]').click();
+  const type = await page.locator('.mh-strip button b,.mh-script,.mh-hname,.mh-part').evaluateAll(nodes =>
+    nodes.map(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontWeight]}));
+  ok(type.length===234 && type.every(([family,weight])=>family.split(",")[0].replaceAll('"','')==='Amiri Quran' && weight==='400'),p+'خط عناوين المصحف');
   await choose('hizb');
   ok(await page.locator('[data-hizb]:visible').count()===60,p+'عدد الأحزاب');
+  ok(await page.locator('[data-quarter]').count()===240,p+'أرباع الأحزاب');
   await choose('pages');
-  await page.selectOption('#mh-range','601');
-  ok(await page.locator('.mh-page-grid [data-page]:visible').count()===4,p+'نطاق الصفحات الأخير');
+  ok(await page.locator('.mh-wheel [role=option]').count()===604,p+'عجلة الصفحات');
+  await page.locator('.mh-pick input').fill('٦٠٤');
+  ok(await page.locator('#mh-p-604').getAttribute('aria-selected')==='true',p+'اختيار آخر صفحة');
   await page.locator('.mh-find input').fill('البقرة');
   ok(await page.locator('[data-k=all] [data-s="2"]').isVisible(),p+'البحث عن سورة من تبويب الصفحات');
   await page.locator('.mh-find input').clear();
-  ok(await page.locator('.mh-page-grid [data-page="604"]').isVisible(),p+'استعادة نطاق الصفحات بعد مسح البحث');
+  ok(await page.locator('#mh-p-604').getAttribute('aria-selected')==='true',p+'استعادة الصفحة بعد مسح البحث');
+  await page.locator('.mh-save-page').click();
+  ok(await page.locator('.mh-saved-pages [data-page="604"]').isVisible(),p+'حفظ الصفحة');
+  await page.locator('.mh-save-page').click();
+  ok(await page.locator('.mh-saved-pages [data-page]').count()===0,p+'إزالة الصفحة');
   await choose('surahs');
   /* سورة ← قارئ ← زر الرجوع جوّه القارئ */
   await page.locator('[data-k=all] .mh-sc').first().click(); await W(1800);
   const s3 = await st();
   const back = await page.evaluate(() => { const b = [...document.querySelectorAll('.mp-bar [data-m=close]')].find(x => x.getClientRects().length); if (b) b.click(); return !!b; }); await W(1200);
   const s4 = await st(); ok(back && s4.view === 'mushaf' && s4.reader === 0, p + 'زر الرجوع جوّه القارئ: ' + JSON.stringify({ back, s3, s4 }));
+  // Use the bundled first page and font while external requests are blocked.
+  const cors = { 'Access-Control-Allow-Origin': '*' };
+  await page.route(/\/verses\/by_page\/1\?/, route => route.fulfill({
+    path:'app-data/qdata/p/1.json',headers:cors
+  }));
+  await page.route('**/woff2/p1.woff2', route => route.fulfill({
+    path:'app-data/qdata/f/p1.woff2',headers:cors
+  }));
+  // A reader behind the khatma dialog can still report the correct page.
+  await page.locator('.mh-khc').click();
+  await page.locator('.kh-page #khDays').fill('55');
+  await page.locator('.kh-page #khStart').click();
+  await page.locator('.mh-kx-go').click();
+  await page.locator('.kh-page').waitFor({state:'detached',timeout:3000});
+  await page.locator('.mp-book .mp-num').filter({hasText:/^١$/}).first().waitFor({timeout:6000});
+  await page.locator('.mp-bar [data-m=close]').click({timeout:3000});
+  await W(600);
+  ok((await st()).reader===0 && await page.evaluate(()=>window.__khatma.load().pos===0),p+'فتح وِرد اليوم والعودة دون احتساب القراءة');
   /* سورة ← قارئ ← الشريط السفلي (الرئيسية) */
   await page.locator('[data-k=all] .mh-sc').first().click(); await W(1500);
   await page.evaluate(() => window.__goTab('home')); const tab = true; await W(1500);

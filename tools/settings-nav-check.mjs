@@ -42,6 +42,60 @@ else {
   else if (!s.settings) fails.push('بعد المعالج رجع للرئيسية بدل الإعدادات');
 }
 if (errs.length) fails.push('أخطاء جافاسكريبت: ' + errs.join(' | '));
+async function checkSheets(dark){
+ const p=await browser.newPage({viewport:{width:320,height:520},isMobile:true,hasTouch:true,locale:'ar',colorScheme:dark?'dark':'light'});
+ p.setDefaultTimeout(11000);
+ p.on('pageerror',e=>fails.push(e.message));
+ await p.route(u=>!/^https?:\/\/localhost/.test(u.href),r=>r.abort());
+ await p.addInitScript(d=>{
+  localStorage.setItem('wird-onboarded','1');localStorage.setItem('wird-setup-done','1');
+  localStorage.setItem('wird-dark',String(d));localStorage.setItem('wird-theme',d?'dark':'light');
+ },dark);
+ if(!dark)await p.clock.install({time:new Date('2026-12-15T07:30:00Z')});
+ await p.goto('http://localhost:'+PORT+'/');
+ const capture=async name=>{if(process.env.WIRD_SHOTS)await p.screenshot({path:process.env.WIRD_SHOTS+'/'+name+(dark?'D':'L')+'.png'})};
+ const check=(ok,msg)=>{if(!ok)fails.push(msg+' dark='+dark)};
+ const install=p.locator('.wl-sheet');
+ await install.waitFor();await p.waitForTimeout(450);
+ await capture('install');
+ check(await install.evaluate(el=>el.contains(document.elementFromPoint(160,480)) && el.contains(document.activeElement)),'التثبيت خلف الشريط');
+ check(await p.locator('.wl-later').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),'زر لاحقًا خارج الشاشة');
+ await p.locator('.wl-later').tap();
+ await p.locator('.bottom-nav [data-tab="mushaf"]').tap();await p.waitForTimeout(850);
+ await capture('mushaf');
+ check(await p.locator('.mh-stage .mh-go').evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return r.top>=0 && r.bottom<=document.querySelector('.bottom-nav.nav5').getBoundingClientRect().top && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+ }),'زر القراءة محجوب');
+ await p.locator('.bottom-nav [data-tab="settings"]').tap();await p.waitForTimeout(700);
+ check(await p.evaluate(()=>!!document.activeElement.closest('.st')),'التركيز خارج الإعدادات');
+ await p.locator('.sh-row[data-id="st-adhan"]').first().focus();
+ await p.evaluate(()=>{window.__showAlarm()});
+ await p.getByRole('alertdialog',{name:'منبّه الفجر'}).waitFor();
+ await capture('alarm');
+ check(await p.evaluate(()=>document.activeElement.matches('.al-up')),'زر استيقظت');
+ for(const key of ['Tab','Tab','Shift+Tab','Escape']){
+  await p.keyboard.press(key);
+  check(await p.evaluate(()=>!!document.activeElement.closest('.al-ov')),'التركيز خلف المنبّه '+key);
+ }
+ // A ringing alarm must stay actionable until an explicit choice, like Escape.
+ await p.waitForTimeout(150);
+ check(await p.evaluate(()=>window.__wAndroidBack()),'رجوع أندرويد لم يُستهلك');
+ const alarmVisible=()=>p.evaluate(()=>!!document.querySelector('dialog.al-ov[open]:not([hidden]) .al-up')?.offsetWidth);
+ if(!await alarmVisible())throw Error('Android Back hid the ringing modal');
+ await p.evaluate(()=>history.back());
+ await p.waitForTimeout(300);
+ if(!await alarmVisible())throw Error('Browser Back hid the ringing modal');
+ await p.locator('.al-up').tap();
+ check(await p.locator('dialog.al-ov').count()===0,'المنبّه ما اتقفلش');
+ await p.waitForTimeout(350);
+ await p.evaluate(()=>window.__showAlarm());
+ await p.locator('.al-snz').tap();
+ check(await p.locator('dialog.al-ov').count()===0,'الغفوة تركت المنبّه مفتوحًا');
+ check(await p.evaluate(()=>document.activeElement.matches('.sh-row[data-id="st-adhan"]')),'رجوع التركيز');
+ await p.close();
+}
+for(const dark of [false,true])await checkSheets(dark);
 await browser.close();
 if (fails.length) { console.error('✗ تنقل الإعدادات\n' + fails.map(f => '  - ' + f).join('\n')); process.exit(1); }
 console.log('✓ تنقل الإعدادات: الضغط المتكرر ثابت والمعالج بيرجع للإعدادات');

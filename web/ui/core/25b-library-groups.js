@@ -73,7 +73,7 @@ G.slice(1).map(function(g,i){return group(g,icons,i+1)}).join("")+
 '<button type="button" class="l2-all" data-go="all">كل الأذكار ('+ar(adhkar.length)+') ‹</button>';
 if(b.__h===h)return b;b.__h=h;/* نفس المحتوى: ما نعيدش البناء (كان بيمسح المربعات لحظة في كل زيارة فتبان بترعش) */
 var q=b.querySelector("#l2q"),qv=q?q.value:"";var folded=Array.from(b.querySelectorAll(".l2-fold:not([open])"),function(x){return x.dataset.group});b.innerHTML=h;folded.forEach(function(k){var x=b.querySelector('.l2-fold[data-group="'+k+'"]');if(x)x.open=false});if(qv){var q2=b.querySelector("#l2q");q2.value=qv;search({target:q2})}return b}
-function go(cat,id){try{if(cat==="mine"&&!cnt("mine")){window.toast&&toast("احفظ أذكارك بعلامة ♡ لتظهر هنا");return}openFocus(cat);if(id!=null){var i=F.list.findIndex(function(x){return String(x.id)===String(id)});if(i>=0){F.i=i;renderFocus()}}}catch(e){}}
+function go(cat,id){try{if(cat==="mine"&&!cnt("mine")){window.toast&&toast("افتح ذكرًا واضغط على ⋯ ثم «وِردي»");return}openFocus(cat);if(id!=null){var i=F.list.findIndex(function(x){return String(x.id)===String(id)});if(i>=0){F.i=i;renderFocus()}}}catch(e){}}
 function click(e){
  if(e.target.closest(".l2-jump")){
   var daily=document.querySelector("#lib2 .l2-daily");

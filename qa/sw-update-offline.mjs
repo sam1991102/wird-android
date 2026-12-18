@@ -16,6 +16,7 @@ const proxy=http.createServer(async(q,res)=>{
  const r=await fetch(origin+(bq?u.pathname:q.url));let body=Buffer.from(await r.arrayBuffer());
  if(version&&u.pathname==='/sw.js')body=Buffer.from(body.toString().replace(/\?v=[a-f0-9]{10}/g,'?v='+version.repeat(10)).replace(/wird-shell-[a-f0-9]{16}/,'wird-shell-'+version.repeat(16)));
  if(version&&(u.pathname==='/'||u.pathname==='/index.html'))body=Buffer.from(body.toString().replace(/\?v=[a-f0-9]{10}/g,'?v='+version.repeat(10)));
+ if(!version&&u.pathname==='/art/sura-native.svg')body=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" id="old-frame"/>');
  const h=Object.fromEntries([...r.headers].filter(([k])=>!/^(content-length|content-encoding|transfer-encoding)$/i.test(k)));
  if(['/','/index.html','/sw.js'].includes(u.pathname))h['cache-control']='no-store';
  res.writeHead(r.status,h);res.end(body)});
@@ -26,6 +27,8 @@ const mk=async()=>{const p=await ctx.newPage();p.__errs=[];p.on('pageerror',e=>p
 const a=await mk();await a.goto(base+'/',{waitUntil:'domcontentloaded'});
 await a.evaluate(async()=>{await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready});await a.waitForTimeout(4000);
 const tabB=await mk();await tabB.goto(base+'/');await tabB.waitForTimeout(1500);
+const frame=async page=>page.evaluate(async()=>await (await fetch('/art/sura-native.svg')).text());
+rec('التطبيق القديم يعرض الإطار القديم',(await frame(a)).includes('old-frame'));
 const cachesBefore=await a.evaluate(()=>caches.keys());
 // نحدّث إلى النسخة B ونستنى التفعيل
 version='b';
@@ -36,6 +39,8 @@ rec('نسخة B اتثبّتت',cachesAfter.some(k=>/bbbb/.test(k)),cachesAfter.
 rec('كاشات المصحف والتفسير ما اتمسحتش',['wird-mushaf-v1','wird-tafsir-v1'].every(k=>cachesAfter.includes(k)||!cachesBefore.includes(k)));
 await ctx.setOffline(true);
 const open=async(p)=>p.evaluate(async()=>{try{if(!window.__openLearn)return'no-fn';const s=document.createElement('script');const old=[...document.scripts].find(x=>/ui\d?\.js/.test(x.src));const u='/learn-data.js'+(old?new URL(old.src).search:'');const r=await fetch(u);return r.ok?'ok':'http '+r.status}catch(e){return'fail '+e.message}});
+const expectedFrame=await (await fetch(origin+'/art/sura-native.svg')).text();
+rec('الإطار الجديد متاح في التطبيق المثبّت دون اتصال',await frame(a)===expectedFrame);
 const ra=await open(a);rec('التبويب القديم (A) يحمّل الدروس بدون نت',ra==='ok',ra);
 // تبويب جديد بعد التحديث
 await ctx.setOffline(false);const c=await mk();await c.goto(base+'/?tab=b');await c.waitForTimeout(1500);await ctx.setOffline(true);

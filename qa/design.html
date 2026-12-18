@@ -229,6 +229,7 @@ if(story){
       by('state').value=params.get('state');
       by('state').onchange();
     }
+    document.documentElement.dataset.storyReady=story;
   }
 }
 window.addEventListener('resize',refresh);

@@ -1,8 +1,8 @@
 
 /*home*/
 /* ── أذكار اليوم: مسار الشمس ── */
-#homeAlerts{margin:var(--s14) var(--s16) 0;--da-bg1:#0F2A22;--da-bg2:#1B4536;--da-gold:#E2C27F;--da-ink:#F4EFE2;--da-mute:rgba(244,239,226,.62)}
-html.ios #homeAlerts{--da-bg1:#0E1A3D;--da-bg2:#1E3A8A;--da-gold:#F2CF83}
+#homeAlerts{margin:var(--s14) var(--s16) 0;--da-bg1:#0F2A22;--da-bg2:#1B4536;--da-gold:var(--ivory);--da-ink:#F4EFE2;--da-mute:rgba(244,239,226,.62)}
+html.ios #homeAlerts{--da-bg1:#0E1A3D;--da-bg2:#1E3A8A;--da-gold:var(--ivory)}
 .da-card{position:relative;overflow:hidden;padding:var(--s14) var(--s14) var(--s14);border-radius:var(--rd-xl);color:var(--da-ink);background:linear-gradient(160deg,var(--da-bg2),var(--da-bg1) 70%)}
 .da-card::before{content:"";position:absolute;inset:auto -30% -60% -30%;height:120%;background:radial-gradient(closest-side,rgba(226,194,127,.16),transparent);pointer-events:none}
 .da-hd{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--s8)}
@@ -11,7 +11,7 @@ html.ios #homeAlerts{--da-bg1:#0E1A3D;--da-bg2:#1E3A8A;--da-gold:#F2CF83}
 .da-kahf svg{width:16px;height:16px}
 .da-svg{position:relative;display:block;width:100%;height:auto;margin:var(--s4) 0 0;overflow:visible}
 .da-track{fill:none;stroke:rgba(244,239,226,.22);stroke-width:2;stroke-dasharray:3 6;stroke-linecap:round}
-.da-done{fill:none;stroke:var(--da-gold);stroke-width:3;stroke-linecap:round}
+.da-done{fill:none;stroke:var(--mint);stroke-width:3;stroke-linecap:round}
 .da-sun{fill:var(--on-dark);filter:drop-shadow(0 0 6px rgba(255,236,190,.9))}
 .da-st{cursor:pointer;color:var(--da-ink);outline:none}
 .da-dot{fill:rgba(244,239,226,.12);stroke:rgba(244,239,226,.35);stroke-width:1.5;transition:fill .2s}

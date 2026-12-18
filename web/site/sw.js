@@ -29,6 +29,7 @@ const OPTIONAL=[
  "/mushaf/meta.json",
  "/icon-maskable-512.png",
  "/favicon.ico",
+ "/art/sura-native.svg",
  "/art/dhikr-morning.webp",
  "/art/dhikr-evening.webp",
  "/art/dhikr-prayer.webp",

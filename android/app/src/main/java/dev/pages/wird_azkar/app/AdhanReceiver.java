@@ -18,6 +18,12 @@ public class AdhanReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent intent) {
         String action = intent.getAction() == null ? "" : intent.getAction();
         AdhanStore.ensureChannels(c);
+        if (ExactPermission.CHECK.equals(action)) {
+            // Permission revocation kills the process. Never treat this as a prayer.
+            final PendingResult result = goAsync();
+            AdhanStore.enqueue(c, false, result::finish);
+            return;
+        }
 
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)
                 || "android.intent.action.LOCKED_BOOT_COMPLETED".equals(action) /* قبل فتح القفل */
@@ -77,7 +83,7 @@ public class AdhanReceiver extends BroadcastReceiver {
                 .setContentTitle(ev.optString("title", "وِرد"))
                 .setContentText(WNotify.summary(ev))
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(ev.optString("body", "")))
-                .setColor(0xFFC49A4B)
+                .setColor(0xFF147653)
                 .setLargeIcon(WNotify.largeIcon(c, ev))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(alarm ? NotificationCompat.CATEGORY_ALARM : NotificationCompat.CATEGORY_REMINDER)

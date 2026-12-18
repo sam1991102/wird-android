@@ -1,4 +1,29 @@
 /*w-ui*/(function(){"use strict";
+// Use the browser's modal layer for sheets that must cover the bottom bar.
+window.__wShowSheet=function(sheet,initial){
+ const prior=document.activeElement;
+ sheet.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+   e.preventDefault();e.stopPropagation();
+   sheet.querySelector("[data-x]")?.click();
+  }
+  if(e.key!=="Tab")return;
+  const buttons=[...sheet.querySelectorAll("button:not(:disabled)")].filter(b=>b.getClientRects().length);
+  const first=buttons[0],last=buttons[buttons.length-1];
+  if(first&&document.activeElement===(e.shiftKey?first:last)){
+   e.preventDefault();(e.shiftKey?last:first).focus();
+  }
+ });
+ sheet.addEventListener("cancel",e=>{e.preventDefault();sheet.querySelector("[data-x]")?.click()});
+ document.body.appendChild(sheet);
+ sheet.showModal();
+ sheet.querySelector(initial)?.focus({preventScroll:true});
+ return ()=>{
+  sheet.close();
+  sheet.remove();
+  if(prior?.isConnected&&!prior.closest("[hidden],[inert]"))prior.focus({preventScroll:true});
+ };
+};
 /* أشكال النوافذ الموحّدة في وِرد — ٣ أشكال بس:
    ١) صفحة كاملة  window.__wPage({title,sub,cls,html,onClose}) → {el,body,close}
       نفس شكل .wp-page: شريط أخضر بعنوان كبير وسهم رجوع على اليمين. للمحتوى اللي بيتقري أو بيتصفح.

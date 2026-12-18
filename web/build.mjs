@@ -41,7 +41,10 @@ export function build() {
   }
   F['sw.js'][1] = F['sw.js'][1].replace('"/learn-data.js"', '"/learn-data.js?v=' + ver + '"');
   // Keep a new installation separate from the shell serving existing tabs.
-  const revision = createHash('sha256').update(F['sw.js'][1]).update(F['index.html'][1]).digest('hex').slice(0,16);
+  // The reader requests this frame at a stable URL, including in already installed apps.
+  // Refresh its shell cache even when only the artwork changes.
+  const revision = createHash('sha256').update(F['sw.js'][1]).update(F['index.html'][1])
+    .update(F['art/sura-native.svg'][1]).digest('hex').slice(0,16);
   F['sw.js'][1] = F['sw.js'][1].replace('wird-shell-REVISION', 'wird-shell-' + revision);
   return F;
 }
