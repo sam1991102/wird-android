@@ -14,7 +14,6 @@ html:not(.is-app)[data-view="home"] #quranCard .qk-cont {
   color: var(--ink);
   border: 1px solid var(--line);
 }
-html:not(.is-app)[data-view="home"] #quranCard .qk-cont::before,
 html:not(.is-app)[data-view="home"] #quranCard .qk-leaf {
   display: none;
 }
@@ -27,14 +26,10 @@ html:not(.is-app)[data-view="home"] #quranCard :is(.qk-location,.qk-page) {
 }
 
 /* صورة المصحف تندمج كعلامة مائية داخل البطاقة، مثل صورة بطاقة التسبيح. */
-html.art-wc:not(.is-app)[data-view="home"] #quranCard .qk-cont {
-  grid-template-columns:minmax(0,1fr) auto;
-  grid-template-areas:"meta go";
-}
-html.art-wc:not(.is-app)[data-view="home"] #quranCard .qk-cont::after {
+html.art-wc[data-view="home"] #quranCard .qk-cont::after {
   content:"";
   position:absolute;
-  z-index:0;
+  z-index:-1;
   pointer-events:none;
   inset-inline-end:0;
   inset-block:0;
@@ -43,7 +38,7 @@ html.art-wc:not(.is-app)[data-view="home"] #quranCard .qk-cont::after {
   opacity:.3;
   mask-image:linear-gradient(to var(--wird-art-side,left),var(--ink),transparent);
 }
-html.dark.art-wc:not(.is-app)[data-view="home"] #quranCard .qk-cont::after{opacity:.22}
+html.dark.art-wc[data-view="home"] #quranCard .qk-cont::after{opacity:.22}
 html.art-wc #ratbCard::after {
   content:"";
   position:absolute;
