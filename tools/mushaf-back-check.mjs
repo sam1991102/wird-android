@@ -30,7 +30,7 @@ for (const [name, vp] of [['m', { width: 393, height: 851 }], ['d', { width: 128
   const s0 = await st(); ok(s0.view === 'mushaf', p + 'المصحف ما فتحش: ' + JSON.stringify(s0));
   /* عنوان الأجزاء وتسمية البلاطات */
   const lab = await page.evaluate(() => ({ h: document.querySelector('.mh-jh b')?.textContent, g: document.querySelector('.mh-strip')?.getAttribute('aria-label'), n: document.querySelectorAll('.mh-strip button').length, t2: document.querySelectorAll('.mh-strip button b')[1]?.textContent, surahs: document.querySelectorAll('[data-k=all] .mh-sc').length }));
-  ok(lab.h === 'الأجزاء الثلاثون' && lab.g === 'الأجزاء الثلاثون' && lab.n === 30 && lab.t2 === 'الجزء ٢' && lab.surahs === 114, p + 'عنوان الأجزاء أو البلاطات: ' + JSON.stringify(lab));
+  ok(lab.h === 'الأجزاء الثلاثون' && lab.g === 'الأجزاء الثلاثون' && lab.n === 30 && lab.t2 === 'الْجُزْءُ ٢' && lab.surahs === 114, p + 'عنوان الأجزاء أو البلاطات: ' + JSON.stringify(lab));
   /* جزء ← قارئ ← رجوع المتصفح */
   await page.evaluate(() => document.querySelector('.mh-strip button[data-j="5"]').click()); await W(1800);
   const s1 = await st(); ok(s1.url !== s0.url || s1.pages > s0.pages || s1.reader > 0, p + 'القارئ ما فتحش من الجزء: ' + JSON.stringify([s0, s1]));
@@ -39,6 +39,9 @@ for (const [name, vp] of [['m', { width: 393, height: 851 }], ['d', { width: 128
   await page.goBack(); await W(1200); const s2 = await st();
   ok(s2.view === 'mushaf' && s2.reader === 0 && s2.pages === s0.pages, p + 'رجوع المتصفح من القارئ ما رجّعش المصحف: ' + JSON.stringify(s2));
   const choose=key=>page.locator('[data-index="'+key+'"]').click();
+  const type = await page.locator('.mh-strip button b,.mh-script,.mh-hname,.mh-part').evaluateAll(nodes =>
+    nodes.map(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontWeight]}));
+  ok(type.length===234 && type.every(([family,weight])=>family.split(",")[0].replaceAll('"','')==='Amiri Quran' && weight==='400'),p+'خط عناوين المصحف');
   await choose('hizb');
   ok(await page.locator('[data-hizb]:visible').count()===60,p+'عدد الأحزاب');
   ok(await page.locator('[data-quarter]').count()===240,p+'أرباع الأحزاب');
