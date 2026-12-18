@@ -89,7 +89,7 @@ html .mp-page.mp-zoom .mp-line.mp-basm span{white-space:normal;text-align:center
 html:not(.native-app) .mp .mp-page:not(.mp-out){backface-visibility:visible}
 html:not(.native-app) .mp.mp-night .mp-page .mp-lines :is(.mp-w,.mp-basm span){color:var(--on-dark-1)!important}
 html:not(.native-app) .mp.mp-night .mp-title small{opacity:1;color:var(--gold-3)}
-html:not(.native-app) .mp.mp-night .mp-bar .r-play:not(.on),html:not(.native-app) .mp.mp-night .mp-bar .r-play:not(.on) svg{color:var(--qw-ink)!important;background:var(--gold-3)}
+html:not(.native-app) .mp.mp-night .mp-bar .r-play:not(.on),html:not(.native-app) .mp.mp-night .mp-bar .r-play:not(.on) svg{--section-icon-gold:var(--qw-ink);color:var(--qw-ink)!important;background:var(--gold-3)}
 
 html:not(.native-app) .mp.mp-night .mp-book .mp-page .mp-lines .mp-w.mp-e,
 html:not(.native-app) .mp.mp-night .mp-page :is(.mp-head,.mp-num){color:var(--gold-3)!important}

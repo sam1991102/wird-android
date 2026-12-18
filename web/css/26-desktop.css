@@ -459,7 +459,7 @@
    & .mp-bar :is(.r-qari,.r-play) svg{width:var(--s20);height:var(--s20);flex:none}
    & .mp-bar :is(.r-play,[data-m=close],.qw-toggle){display:flex;width:auto;align-items:center;gap:var(--s8);padding-inline:var(--s12);font-size:var(--t-base)}
    & .mp-bar [data-m=close]::after{content:"رجوع"}
-   & .r-play:not(.on){background:var(--gold-3);color:var(--deep)}
+   & .r-play:not(.on){--section-icon-gold:var(--deep);background:var(--gold-3);color:var(--deep)}
    & .r-play:not(.on) svg{color:var(--deep)}
    & .r-play::after{content:"استماع"}
    & .r-play.on::after{content:"إيقاف"}
