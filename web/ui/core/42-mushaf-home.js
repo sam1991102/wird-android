@@ -93,7 +93,7 @@ function bindDirectory(input,msg){
  var tiles=Array.from(v.querySelectorAll('[data-k="all"] .mh-sc'),function(b){return [b.parentElement,searchName(nm(+b.dataset.s-1))]});
  var selected="juz";
  var loaded=false;
- var audio=new Audio(), active;
+ var audio=new (window.__BgAudio||Audio)(), active;
  function stop(){
   audio.pause();audio.removeAttribute("src");audio.load();
   window.__wAudioFocus.release(audio);
@@ -101,17 +101,23 @@ function bindDirectory(input,msg){
  }
  v.addEventListener("click",function(e){
   var b=e.target.closest("[data-listen]");
-  if(!b){if(active&&e.target.closest("button"))stop();return}
+  if(!b)return;
   var same=active===b;stop();if(same)return;
   active=b;b.textContent="Ⅱ";b.setAttribute("aria-pressed","true");
   window.__wAudioFocus.claim(audio,stop);
+  presentSurah();
   audio.src="https://server8.mp3quran.net/afs/"+b.dataset.listen.padStart(3,"0")+".mp3";
   audio.play().catch(function(){if(active===b){stop();msg.textContent="تعذّر تشغيل التلاوة، تحقّق من الاتصال"}});
  });
  audio.onended=stop;
  audio.onerror=function(){if(active){stop();msg.textContent="تعذّر تشغيل التلاوة، تحقّق من الاتصال"}};
  window.addEventListener("pagehide",stop);
- __wOnView(function(){if(active&&document.documentElement.dataset.view!=="mushaf")stop()});
+ function presentSurah(){
+  if(!active)return;
+  const title=active.getAttribute("aria-label").replace(/^استمع إلى /,"");
+  window.__wAudioFocus.present(audio,title,"مشاري العفاسي",()=>window.__goTab("mushaf"));
+ }
+ __wOnView(presentSurah);
 
  function show(key){
   tabs.forEach(function(t){

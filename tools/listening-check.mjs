@@ -1,0 +1,65 @@
+import {createRequire} from "node:module";
+import assert from "node:assert/strict";
+import {build} from "../web/build.mjs";
+const {chromium}=createRequire(import.meta.url)("playwright-core");
+const files=build();
+const browser=await chromium.launch({executablePath:process.env.PW_CHROME,args:["--mute-audio"]});
+try{
+ const page=await browser.newPage({viewport:{width:320,height:520},hasTouch:true,isMobile:true,serviceWorkers:"block"});
+ page.setDefaultTimeout(10000);
+ await page.route("**/*",route=>{
+  const url=new URL(route.request().url());
+  const f=files[url.pathname.slice(1)||"index.html"];
+  if(route.request().resourceType()==="media"&&!f){
+   // Use a local fixture instead of requiring a live radio stream or reciter CDN.
+   return route.fulfill({contentType:"audio/mpeg",body:Buffer.from(files["dhikr/75.mp3"][1],"base64")});
+  }
+  return f?route.fulfill({contentType:f[0],body:f[2]?Buffer.from(f[1],"base64"):f[1]}):route.abort();
+ });
+ await page.addInitScript(()=>{
+  localStorage.setItem("wird-setup-done","1");
+  localStorage.setItem("wird-onboarded","1");
+  const Native=Audio;
+  window.players=[];
+  window.Audio=function(...args){const a=new Native(...args);players.push(a);return a};
+ });
+ await page.goto("http://localhost:8795/");
+ const listen=page.locator("#focus [data-a=audio]:visible");
+ const open=()=>page.evaluate(()=>{
+  openFocus("prayer");
+  F.i=F.list.findIndex(t=>t.id===44);
+  renderFocus();
+ });
+ await open();
+ await page.evaluate(()=>{progress[44]=32;renderFocus()});
+ await listen.tap();
+ await page.waitForFunction(()=>F.list[F.i].id===45);
+ assert.equal(await page.evaluate(()=>progress[44]),33);
+ await page.evaluate(()=>closeFocus());
+ await page.waitForFunction(()=>progress[45]>=1);
+ await page.locator(".rd-bar .rd-bo").tap();
+ assert.equal(await page.evaluate(()=>F.list[F.i].id),45);
+ await page.evaluate(()=>{closeFocus();__goTab("mushaf")});
+ const only=async fragment=>{
+  await page.waitForFunction(key=>{
+   const active=players.filter(a=>!a.paused);
+   return active.length===1&&active[0].src.includes(key);
+  },fragment);
+ };
+ await only("/dhikr/");
+ await page.evaluate(()=>document.querySelector("[data-listen]").click());
+ await only("mp3quran");
+ await open();
+ await listen.tap();
+ await only("/dhikr/");
+ await page.evaluate(()=>{closeFocus();__openRadio();document.querySelector(".rd-card").click()});
+ await only("makkah");
+ await open();
+ await listen.tap();
+ await only("/dhikr/");
+ await page.evaluate(()=>closeFocus());
+ await page.locator(".rd-bar .rd-bp").tap();
+ assert.equal(await page.evaluate(()=>players.every(a=>a.paused)),true);
+ console.log("Continuous dhikr, reopen, Quran, radio and shared stop passed");
+}finally{await browser.close()}
+

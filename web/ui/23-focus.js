@@ -14,7 +14,7 @@ function ensure(e){
    ولو اتقاس بعدها النص يبان قصير فيتشال الكلاس وترجع الأزرار — حلقة كانت بترعش الشاشة كل فريم */
 /* لما الذكر أو حجم الخط يتغيّر نرجع للوضع العادي ونقيس من جديد؛ من غير كده «طويل» كان بيفضل ثابت بعد أول ذكر طويل
    (المسرح في وضع «طويل» أكبر فبيبان أي ذكر قصير أطول من المقاس القديم) فالأزرار تفضل مخفية و«⋯» ظاهر على أذكار قصيرة */
-function sig(st){var t=st.querySelector("#fText");return st.textContent.length+"|"+(t?getComputedStyle(t).fontSize:"")}
+function sig(st){var t=st.querySelector("#fText");return document.getElementById("fPos").textContent+"|"+st.textContent.length+"|"+(t?getComputedStyle(t).fontSize:"")}
 function paint(e){var st=e.st,lg=e.f.classList.contains("f-long"),sg=sig(st);
  if(sg!==e.f._sg){e.f._sg=sg;e.f._h0=0;st.scrollTop=0;if(lg){e.f.classList.remove("f-long");lg=false}}
  if(!lg||!e.f._h0)e.f._h0=st.clientHeight;
