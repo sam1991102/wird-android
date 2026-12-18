@@ -41,13 +41,19 @@ for (const [name, vp] of [['m', { width: 393, height: 851 }], ['d', { width: 128
   const choose=key=>page.locator('[data-index="'+key+'"]').click();
   await choose('hizb');
   ok(await page.locator('[data-hizb]:visible').count()===60,p+'عدد الأحزاب');
+  ok(await page.locator('[data-quarter]').count()===240,p+'أرباع الأحزاب');
   await choose('pages');
-  await page.selectOption('#mh-range','601');
-  ok(await page.locator('.mh-page-grid [data-page]:visible').count()===4,p+'نطاق الصفحات الأخير');
+  ok(await page.locator('.mh-wheel [role=option]').count()===604,p+'عجلة الصفحات');
+  await page.locator('.mh-pick input').fill('٦٠٤');
+  ok(await page.locator('#mh-p-604').getAttribute('aria-selected')==='true',p+'اختيار آخر صفحة');
   await page.locator('.mh-find input').fill('البقرة');
   ok(await page.locator('[data-k=all] [data-s="2"]').isVisible(),p+'البحث عن سورة من تبويب الصفحات');
   await page.locator('.mh-find input').clear();
-  ok(await page.locator('.mh-page-grid [data-page="604"]').isVisible(),p+'استعادة نطاق الصفحات بعد مسح البحث');
+  ok(await page.locator('#mh-p-604').getAttribute('aria-selected')==='true',p+'استعادة الصفحة بعد مسح البحث');
+  await page.locator('.mh-save-page').click();
+  ok(await page.locator('.mh-saved-pages [data-page="604"]').isVisible(),p+'حفظ الصفحة');
+  await page.locator('.mh-save-page').click();
+  ok(await page.locator('.mh-saved-pages [data-page]').count()===0,p+'إزالة الصفحة');
   await choose('surahs');
   /* سورة ← قارئ ← زر الرجوع جوّه القارئ */
   await page.locator('[data-k=all] .mh-sc').first().click(); await W(1800);
