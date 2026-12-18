@@ -1,0 +1,41 @@
+name: Publish verified Android 3.3 build 357
+on:
+  push:
+    branches: [chatgpt/promote-verified-357]
+    paths: ['.github/workflows/promote-357.yml']
+permissions:
+  actions: read
+  contents: write
+concurrency: release-357
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          github-token: ${{ github.token }}
+          run-id: 50323356330
+          name: wird-android-357
+          path: out
+      - name: Match the tested APK and bundle before publishing
+        working-directory: out
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE: fb6ad4b520f1028f122f65be83b12c751d6028d7
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "$SOURCE"
+          test "$(gh api repos/$GH_REPO/actions/runs/50323356330 --jq '[.head_sha,.conclusion,.run_number]|@tsv')" = "$(printf '%s\tsuccess\t357' "$SOURCE")"
+          test "$(gh release view --json tagName -q .tagName)" = v3-b347
+          sha256sum --check <<'HASH'
+          6182c1dc4aebaf5c5d16534a527ac2da6c60e039a236177dae64d4df3a6a5905  wird-357.apk
+          8f74677d015a1a1a28adc0a6993f67004fb16c73e0dccd250faa07d0537d6774  wird-357.aab
+          HASH
+          cmp wird-357.apk wird.apk
+          gh api "repos/$GH_REPO/contents/.github/release-notes/r3.3.md?ref=$SOURCE" -H 'Accept: application/vnd.github.raw+json' > notes.md
+          grep -q 'الإصدار ٣.٣' notes.md
+          gh release create v3-b357 --target "$SOURCE" --title 'وِرد — إصدار 3.3' --notes-file notes.md --latest wird.apk wird-357.apk wird-357.aab
+          gh release view v3-b357 --json assets,tagName,url
+
