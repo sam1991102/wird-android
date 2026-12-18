@@ -38,14 +38,14 @@ var QUARTERS=[[1,1],[2,26],[2,44],[2,60],[2,75],[2,92],[2,106],[2,124],[2,142],[
 function chapter(m,i){
  var n=i+1, name=nm(i), title="سورة "+name;
  return '<div class="mh-chapter"><div class="mh-rail"><span>'+ar(n)+'</span><button type="button" data-listen="'+n+'" aria-label="استمع إلى '+title+'">▶</button></div>'+
- '<button type="button" class="mh-sc" data-s="'+n+'"><span class="mh-script" aria-label="'+title+'">'+title+'</span><small>'+(m[1]==="m"?"مكية":"مدنية")+" · "+ayt(m[2])+'</small><small>الصفحة '+ar(SURA_PAGE[i])+'</small></button></div>';
+ '<button type="button" class="mh-sc" data-s="'+n+'"><span class="mh-script" aria-label="'+title+'">'+m[0]+'</span><small>'+(m[1]==="m"?"مكية":"مدنية")+" · "+ayt(m[2])+'</small><small>الصفحة '+ar(SURA_PAGE[i])+'</small></button></div>';
 }
 function quarters(){
  return JUZ.map(function(p,j){
-  var html='<h3 class="mh-part">الجزء '+ar(j+1)+'</h3>';
+  var html='<h3 class="mh-part">الْجُزْءُ '+ar(j+1)+'</h3>';
   for(var k=j*8;k<j*8+8;k++){
    var h=Math.floor(k/4), r=k%4, pair=QUARTERS[k];
-   if(!r)html+='<h4 class="mh-hname">الحزب '+ar(h+1)+'</h4>';
+   if(!r)html+='<h4 class="mh-hname">الْحِزْبُ '+ar(h+1)+'</h4>';
    html+='<button type="button" class="mh-quarter" data-quarter="'+k+'" '+(r?'':'data-hizb="'+h+'"')+'><span aria-hidden="true">'+(r?["","◔","◑","◕"][r]:ar(h+1))+'</span><span><b></b><small>'+nm(pair[0]-1)+' · آية '+ar(pair[1])+'</small></span></button>';
   }
   return html;
@@ -79,7 +79,7 @@ function directory(){
   '<div id="mh-surahs" hidden><div class="mh-sec"><b>كل السور</b><small data-k="matches">'+ar(IDX.length)+' سورة</small></div>'+
   '<div class="mh-grid" data-k="all">'+IDX.map(chapter).join("")+'</div></div>'+
   '<div id="mh-juz"><div class="mh-sec mh-jh"><b>الأجزاء الثلاثون</b><small>اختر جزءًا للقراءة</small></div><div class="mh-strip" role="group" aria-label="الأجزاء الثلاثون">'+
-  JUZ.map(function(p,i){var n=nm(HIZB[i*2][1]-1);return '<button type="button" data-j="'+(i+1)+'" aria-label="الجزء '+ar(i+1)+'، يبدأ في سورة '+n+'، صفحة '+ar(p)+'"><b>الجزء '+ar(i+1)+'</b><small class="mh-js">الصفحة '+ar(p)+'</small></button>'}).join("")+'</div></div>'+
+  JUZ.map(function(p,i){var n=nm(HIZB[i*2][1]-1);return '<button type="button" data-j="'+(i+1)+'" aria-label="الجزء '+ar(i+1)+'، يبدأ في سورة '+n+'، صفحة '+ar(p)+'"><b>الْجُزْءُ '+ar(i+1)+'</b><small class="mh-js">الصفحة '+ar(p)+'</small></button>'}).join("")+'</div></div>'+
   '<div id="mh-hizb" hidden><div data-k="hizb-status" role="status"></div>'+quarters()+'</div>'+
 
   '<div id="mh-pages" hidden><div class="mh-wheel" role="listbox" tabindex="0" aria-label="اختيار الصفحة"></div>'+
@@ -93,12 +93,6 @@ function bindDirectory(input,msg){
  var tiles=Array.from(v.querySelectorAll('[data-k="all"] .mh-sc'),function(b){return [b.parentElement,searchName(nm(+b.dataset.s-1))]});
  var selected="juz";
  var loaded=false;
- document.fonts.load("30px WirdSurah").then(function(fonts){
-  if(fonts.length)tiles.forEach(function(row,i){
-   row[0].querySelector(".mh-script").textContent=String.fromCharCode(0xe000+parseInt(String(i+1),16),0xe000);
-   row[0].classList.add("script-ready");
-  });
- }).catch(function(){});
  var audio=new Audio(), active;
  function stop(){
   audio.pause();audio.removeAttribute("src");audio.load();

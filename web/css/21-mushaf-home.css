@@ -155,7 +155,6 @@ html.art-wc .qk .qk-cont::before{background:url(/art/wird-mushaf.webp) left cent
 }
 .mh-jh{margin-inline:0}
 .mh-sh,.mh-pn{color:var(--gold-ink)}
-#mushafView .mh-strip>button b{font-size:var(--t-sm);white-space:nowrap}
 
 /* On short phones keep the reading action above the fixed navigation. */
 @media(max-width:760px) and (max-height:620px){
@@ -164,15 +163,16 @@ html.art-wc .qk .qk-cont::before{background:url(/art/wird-mushaf.webp) left cent
  .mh-stage .mh-hd{order:-2}
  .mh-stage .mh-book{margin-top:var(--s12)}
 }
-/* Quran Foundation sura_names v1, Quran.com frontend, public/fonts/quran/surah-names/v1 */
-@font-face{font-family:WirdSurah;src:url("https://static.qurancdn.com/fonts/quran/surah-names/v1/sura_names.woff2") format("woff2");font-display:swap}
 .mh-chapter{display:flex;align-items:center;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--rd-m);overflow:hidden}
 .mh-chapter .mh-rail{display:grid;text-align:center;background:var(--paper);border-radius:var(--rd-s) 0 0 var(--rd-s);color:var(--ink);line-height:2}
 #mushafView .mh-rail button{border:0;background:transparent;color:var(--primary-ink);min-width:var(--s40);min-height:var(--s44);padding:0}
 #mushafView .mh-chapter .mh-sc{display:block;text-align:center;flex:1;padding:var(--s6) 0;background:none;border:none}
-.mh-script{display:block;line-height:1.4}
-.script-ready .mh-script{font-family:WirdSurah;font-size:clamp(1.85rem,8.5vw,2.3rem);direction:rtl}
-.mh-part,.mh-hname{text-align:center;font-size:var(--t-md);color:var(--ink)}
+#mushafView .mh-directory :is(.mh-script,.mh-strip>button b,.mh-part,.mh-hname){
+ font-family:"Amiri",var(--font-text);font-weight:400;font-synthesis:none;
+ font-size:var(--t-lg);line-height:1.8;text-align:center
+}
+#mushafView .mh-directory .mh-script{display:block;font-size:clamp(1.13rem,5.5vw,1.45rem);text-wrap:balance}
+.mh-part,.mh-hname{color:var(--ink)}
 .mh-part{margin-block-start:var(--s12);background:var(--paper-2);padding:var(--s8);border-radius:var(--rd-pill)}
 .mh-quarter{display:flex;text-align:start;align-items:center;gap:var(--s12);width:100%;padding:var(--s12);margin-bottom:var(--s8);border:1px solid var(--line);border-radius:var(--rd-m);background:var(--paper);color:var(--ink)}
 .mh-quarter b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:400 var(--t-lg)/1.85 var(--font-text)}
