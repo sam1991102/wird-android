@@ -311,6 +311,8 @@ try {
   // ٢) الترقية للنسخة الجديدة (الموقع جوه التطبيق)
   adb(`install -r -g ${NEW}`);
   u = await launch();
+  const channelReady = await js("Capacitor.Plugins.WirdAdhan.status().then(s => s.adhanChannel)", 0);
+  res('adhan channel ready on first status after upgrade', channelReady === true);
   if(PREVIOUS){
     const code=await js("fetch('/app-version.json').then(r=>r.json()).then(v=>v.code)");
     res('candidate versionCode increased',code>306,String(code));
