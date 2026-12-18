@@ -84,6 +84,10 @@ jobs:
           node qa/backup-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Check continuous listening and exclusive audio
+        run: node tools/listening-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
       - name: Check dhikr reader layout
         run: node tools/focus-layout-check.mjs
         env:

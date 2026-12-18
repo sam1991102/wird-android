@@ -1,4 +1,4 @@
-/* One recording per completed recitation. Keep playback tied to this reader. */
+/* The queue keeps its own position when the reader is closed. */
 (function(){
  const bar=document.getElementById("fActs"), reader=document.getElementById("focus");
  if(!bar||!reader)return;
@@ -18,72 +18,106 @@
   return F?.list?.[F.i];
  }
  function file(t){return t&&map?.items?.[t.id]}
+ const hub=window.__wAudioFocus;
+ let nativeAssets=false;
+ if(window.__BgAudio){
+  const media=window.Capacitor?.Plugins?.WirdMedia;
+  media?.dhikrAssets?.().then(()=>{nativeAssets=true}).catch(()=>{});
+ }
+ function visible(s){return current()&&F===s.reader}
  function paint(){
-  const t=current();
-  if(active&&active.item!==t)stop();
+  const t=current(),s=active;
   for(const button of [btn,compact]){
    button.hidden=!file(t);
-   const on=!!active;
+   const on=!!s&&!!visible(s)&&s.index===F.i;
    button.classList.toggle("on",on);
    button.setAttribute("aria-pressed",String(on));
    button.querySelector("span").textContent=on?"إيقاف":"استماع";
    button.setAttribute("aria-label",on?"إيقاف الاستماع":"استماع");
    button.querySelector("path").setAttribute("d",on?"M6 6h12v12H6z":"M7 4v16l13-8z");
   }
+  if(!s)return;
+  const title=catName(s.reader.cat);
+  hub.present(s.audio,title,"ذكر "+__ar(s.index+1)+" من "+__ar(s.reader.list.length)+" · "+map.credit,
+   visible(s)?null:()=>{if(active!==s)return;openFocus(s.reader.cat);F=s.reader;F.i=s.index;renderFocus()});
  }
  function stop(){
-  if(!active)return;
-  const old=active;
+  const s=active;
+  if(!s)return;
   active=null;
-  old.audio.pause();
-  old.audio.removeAttribute("src");
-  old.audio.load();
+  hub.release(s.audio);
+  s.audio.pause();
+  s.audio.removeAttribute("src");
+  s.audio.load();
   paint();
  }
- function play(item){
-  // The bundled URL is local to the WebView, not a native radio stream.
-  const audio=new Audio(map.base+file(item));
-  const session=active={item,audio};
-  function fail(){
-   if(active!==session)return;
+ function track(s,index){
+  const list=s.reader.list;
+  while(index<list.length&&!file(list[index]))index++;
+  if(index>=list.length){
+   if(visible(s))renderFocus();
+   const done=visible(s)&&catDone(s.reader.cat);
    stop();
-   window.toast?.("تعذّر تشغيل التسجيل، جرّب مرة أخرى");
+   if(done)showFocusDone();
+   else window.toast?.("انتهت التسجيلات المتاحة");
+   return;
   }
-  function start(){
-   try{audio.play().catch(fail)}catch(e){fail()}
-  }
-  audio.addEventListener("error",fail);
-  audio.addEventListener("ended",()=>{
-   if(active!==session)return;
-   if(current()!==item||document.hidden)return stop();
-   const before=progress[item.id]||0;
-   if(before<item.repeat)focusTap();
-   const after=progress[item.id]||0;
-   if(active!==session)return;
-   if(after<=before||after>=item.repeat||current()!==item)return stopIfCurrent();
-   audio.currentTime=0;
-   start();
-  });
-  function stopIfCurrent(){if(active===session)stop()}
-  audio.addEventListener("pause",()=>{if(audio.paused&&!audio.ended)stopIfCurrent()});
+  s.index=index;
+  const item=list[index];
+  s.left=Math.max(1,item.repeat-(progress[item.id]||0));
+  if(visible(s)&&F.i!==index){F.i=index;renderFocus()}
+  const src=(s.native?"asset:///public":"")+map.base+file(item);
+  if(s.src!==src){s.src=src;s.audio.src=src}
+  else s.audio.currentTime=0;
+  start(s);
+ }
+ function start(s){
   paint();
-  start();
+  const turn=++s.turn;
+  s.audio.play().catch(()=>{if(active===s&&turn===s.turn)fail(s)});
+ }
+ function fail(s){
+  if(active!==s)return;
+  stop();
+  window.toast?.("تعذّر تشغيل التسجيل، جرّب مرة أخرى");
+ }
+ function play(){
+  const audio=nativeAssets?new window.__BgAudio():new Audio();
+  const s={reader:F,index:F.i,audio,native:nativeAssets,turn:0};
+  hub.claim(audio,stop);
+  active=s;
+  audio.addEventListener("error",()=>fail(s));
+  audio.addEventListener("superseded",()=>{if(active===s)stop()});
+  audio.addEventListener("ended",()=>{
+   if(active!==s)return;
+   const item=s.reader.list[s.index];
+   if((progress[item.id]||0)<item.repeat)countOne(item.id);
+   if(--s.left>0){if(visible(s))renderFocus();audio.currentTime=0;start(s)}
+   else track(s,s.index+1);
+  });
+  if(F.list.slice(F.i).some(t=>!file(t)))window.toast?.("التشغيل يشمل الأذكار المسجّلة فقط");
+  track(s,F.i);
  }
  for(const button of [btn,compact])button.addEventListener("click",event=>{
   event.stopPropagation();
-  if(active)return stop();
-  const item=current();
-  if(file(item))play(item);
+  if(active&&visible(active)&&active.index===F.i)return stop();
+  if(file(current()))play();
  });
- // Stop before a manual count, reset or reader navigation.
+ window.__wListeningManual=()=>{if(active&&visible(active))stop()};
  reader.addEventListener("click",e=>{
-  if(!btn.contains(e.target)&&e.target.closest("#fRing,#fPrev,#fNext,[data-a=reset]"))stop();
+  if(active&&visible(active)&&e.target.closest("[data-a=reset]"))stop();
  },true);
  const render=window.renderFocus,close=window.closeFocus;
- window.renderFocus=function(){const result=render.apply(this,arguments);paint();return result};
- window.closeFocus=function(){stop();return close.apply(this,arguments)};
+ window.renderFocus=function(){
+  const result=render.apply(this,arguments);
+  if(active&&visible(active)&&active.index!==F.i){
+   stop();
+   if(file(current()))play();
+  }else paint();
+  return result;
+ };
+ window.closeFocus=function(){const result=close.apply(this,arguments);paint();return result};
  window.addEventListener("pagehide",stop);
- document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
  fetch("/dhikr-audio.json").then(r=>r.ok?r.json():null).then(data=>{
   if(!data?.items)return;
   map=data;

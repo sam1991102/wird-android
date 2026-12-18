@@ -482,6 +482,7 @@ function playI(resume=false){
  if(!v){if(cur<604)go(cur+1,1);else stopPlay();return}
  ensureAudio();
  window.__wAudioFocus.claim(audio,stopPlay);
+ window.__wAudioFocus.present(audio,"تلاوة القرآن الكريم","صفحة "+AR(cur),null);
  const token=++playback;
  if(!resume)audio.src=AU(v.id);
  audio.play().then(()=>{

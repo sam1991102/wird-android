@@ -54,10 +54,10 @@ html.dark .chip.active{background:color-mix(in srgb,var(--cat) 45%,var(--bg));bo
 .focus-bar span{background:linear-gradient(90deg,var(--acc),#fff)}
 .focus-ring{background:radial-gradient(closest-side,color-mix(in srgb,var(--fb) 70%,#000) 84%,transparent 86%),conic-gradient(var(--acc) calc(var(--p)*1%),#ffffff1f 0)}
 .focus.done .focus-ring{background:radial-gradient(closest-side,color-mix(in srgb,var(--fb) 70%,#000) 84%,transparent 86%),conic-gradient(var(--acc) 100%,var(--acc) 0)}
-.focus-text.in-next{animation:inNext .38s cubic-bezier(.2,.8,.2,1)}
-.focus-text.in-prev{animation:inPrev .38s cubic-bezier(.2,.8,.2,1)}
-@keyframes inNext{from{opacity:0;transform:translateX(-36px)}}
-@keyframes inPrev{from{opacity:0;transform:translateX(36px)}}
+.focus-text.in-next{animation:inNext .18s cubic-bezier(.2,.8,.2,1)}
+.focus-text.in-prev{animation:inPrev .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes inNext{from{opacity:.65;transform:translateX(-8px)}}
+@keyframes inPrev{from{opacity:.65;transform:translateX(8px)}}
 .focus-stage{position:relative;overflow:hidden}
 .tap{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--acc);opacity:.45;pointer-events:none;animation:tap .65s ease-out forwards}
 @keyframes tap{to{transform:scale(14);opacity:0}}

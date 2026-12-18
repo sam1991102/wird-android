@@ -2,15 +2,46 @@
    فيستمر مع قفل الشاشة والخروج من التطبيق، وله إشعار تحكم. على الويب لا يُعرَّف ويُستخدم Audio العادي. */
 (function(){"use strict";
 // Web and native playback share focus, including a word preview over a recitation.
-let focus=null;
+let focus=null,bar;
+function clear(){
+ if(bar)bar.hidden=true;
+ try{
+  const m=navigator.mediaSession;
+  if(m){m.metadata=null;for(const action of ["play","pause","stop"])m.setActionHandler(action,null)}
+ }catch(e){}
+}
 window.__wAudioFocus={
  claim(player,stop){
   if(focus?.player===player)return;
   const prior=focus;
   focus={player,stop};
   prior?.stop();
+  clear();
  },
- release(player){if(focus?.player===player)focus=null}
+ release(player){if(focus?.player===player){focus=null;clear()}},
+ present(player,title,detail,open,live=true){
+  if(focus?.player!==player)return;
+  focus.metadata={title,artist:detail};
+  if(!bar){
+   bar=document.createElement("div");
+   bar.className="rd-bar";
+   bar.innerHTML='<button type="button" class="rd-bp" aria-label="إيقاف">■</button><div class="rd-bt"><b></b><small></small></div><button type="button" class="rd-bo" aria-label="فتح المشغل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>';
+   bar.querySelector(".rd-bp").onclick=()=>focus?.stop();
+   document.body.appendChild(bar);
+  }
+  bar.hidden=!open;
+  bar.querySelector(".rd-bo").onclick=open;
+  bar.querySelector("b").textContent=title;
+  bar.querySelector("small").textContent=detail;
+  bar.classList.toggle("live",live);
+  try{
+   const m=navigator.mediaSession;
+   if(m){
+    m.metadata=new MediaMetadata({title,artist:detail});
+    m.setActionHandler("stop",()=>focus?.stop());
+   }
+  }catch(e){}
+ }
 };
 var P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.WirdMedia;
 if(!window.__WIRD_NATIVE||!P)return;
@@ -32,7 +63,7 @@ function release(player){
  if(current===player)current=null;
  player._on("pause");
 }
-function meta(){var m=navigator.mediaSession&&navigator.mediaSession.metadata;return{title:(m&&m.title)||document.title.split("|")[0].trim()||"وِرد",artist:(m&&m.artist)||"وِرد"}}
+function meta(){if(focus?.player===current&&focus.metadata)return focus.metadata;var m=navigator.mediaSession&&navigator.mediaSession.metadata;return{title:(m&&m.title)||document.title.split("|")[0].trim()||"وِرد",artist:(m&&m.artist)||"وِرد"}}
 function BgAudio(src){this._id="";this._src=src||"";this._played="";this._t=0;this._ended=false;this._ls={};
  this.paused=true;this.preload="auto";this.dataset={};this.volume=1;this.duration=NaN;hook()}
 var B=BgAudio.prototype;
