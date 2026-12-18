@@ -41,7 +41,7 @@ for (const [name, vp] of [['m', { width: 393, height: 851 }], ['d', { width: 128
   const choose=key=>page.locator('[data-index="'+key+'"]').click();
   const type = await page.locator('.mh-strip button b,.mh-script,.mh-hname,.mh-part').evaluateAll(nodes =>
     nodes.map(el=>{const s=getComputedStyle(el);return [s.fontFamily,s.fontWeight]}));
-  ok(type.length===234 && type.every(([family,weight])=>family===type[0][0] && weight==='400'),p+'خط عناوين المصحف');
+  ok(type.length===234 && type.every(([family,weight])=>/Amiri|WirdSurah/.test(family) && weight==='400'),p+'خط عناوين المصحف');
   await choose('hizb');
   ok(await page.locator('[data-hizb]:visible').count()===60,p+'عدد الأحزاب');
   ok(await page.locator('[data-quarter]').count()===240,p+'أرباع الأحزاب');
