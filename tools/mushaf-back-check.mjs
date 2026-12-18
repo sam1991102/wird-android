@@ -63,6 +63,24 @@ for (const [name, vp] of [['m', { width: 393, height: 851 }], ['d', { width: 128
   const s3 = await st();
   const back = await page.evaluate(() => { const b = [...document.querySelectorAll('.mp-bar [data-m=close]')].find(x => x.getClientRects().length); if (b) b.click(); return !!b; }); await W(1200);
   const s4 = await st(); ok(back && s4.view === 'mushaf' && s4.reader === 0, p + 'زر الرجوع جوّه القارئ: ' + JSON.stringify({ back, s3, s4 }));
+  // Use the bundled first page and font while external requests are blocked.
+  const cors = { 'Access-Control-Allow-Origin': '*' };
+  await page.route(/\/verses\/by_page\/1\?/, route => route.fulfill({
+    path:'app-data/qdata/p/1.json',headers:cors
+  }));
+  await page.route('**/woff2/p1.woff2', route => route.fulfill({
+    path:'app-data/qdata/f/p1.woff2',headers:cors
+  }));
+  // A reader behind the khatma dialog can still report the correct page.
+  await page.locator('.mh-khc').click();
+  await page.locator('.kh-page #khDays').fill('55');
+  await page.locator('.kh-page #khStart').click();
+  await page.locator('.mh-kx-go').click();
+  await page.locator('.kh-page').waitFor({state:'detached',timeout:3000});
+  await page.locator('.mp-book .mp-num').filter({hasText:/^١$/}).first().waitFor({timeout:6000});
+  await page.locator('.mp-bar [data-m=close]').click({timeout:3000});
+  await W(600);
+  ok((await st()).reader===0 && await page.evaluate(()=>window.__khatma.load().pos===0),p+'فتح وِرد اليوم والعودة دون احتساب القراءة');
   /* سورة ← قارئ ← الشريط السفلي (الرئيسية) */
   await page.locator('[data-k=all] .mh-sc').first().click(); await W(1500);
   await page.evaluate(() => window.__goTab('home')); const tab = true; await W(1500);
