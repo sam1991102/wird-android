@@ -163,7 +163,6 @@ html.art-wc .qk .qk-cont::before{background:url(/art/wird-mushaf.webp) left cent
  .mh-stage .mh-hd{order:-2}
  .mh-stage .mh-book{margin-top:var(--s12)}
 }
-@font-face{font-family:WirdSurah;src:url("https://static.qurancdn.com/fonts/quran/surah-names/v1/sura_names.woff2") format("woff2");font-display:swap}
 #mh-surahs{--chapter-face:var(--paper);--chapter-side:var(--paper-2);--chapter-meta:var(--gold-ink)}
 html:not(.dark):not(.sepia) #mh-surahs{--chapter-face:#fffefd;--chapter-side:#f7f4ef;--chapter-meta:#846443}
 .mh-chapter{display:flex;align-items:center;background:var(--chapter-face);border:1px solid var(--line);border-radius:var(--rd-l,var(--rd-m));overflow:hidden}
@@ -174,11 +173,10 @@ html:not(.dark):not(.sepia) #mh-surahs{--chapter-face:#fffefd;--chapter-side:#f7
 .mh-rail button:before{content:"";position:absolute;inset:-6px 0 -10px -10px}
 #mushafView .mh-chapter .mh-sc{display:block;text-align:center;flex:1;padding:var(--s6) 0;background:none;border:none}
 #mushafView .mh-directory :is(.mh-script,.mh-strip>button b,.mh-part,.mh-hname){
- font-family:"Amiri",var(--font-text);font-weight:400;font-synthesis:none;
- font-size:var(--t-lg);line-height:1.8;text-align:center
+ font-family:"Amiri Quran",var(--font-text);font-weight:400;font-synthesis:none;
+ font-size:1.4rem;line-height:1.85;text-align:center
 }
-#mushafView .mh-directory .mh-script{display:block;font-size:clamp(1.13rem,5.5vw,1.45rem);text-wrap:balance}
-#mushafView .mh-directory .script-ready .mh-script{font-family:WirdSurah;font-size:clamp(1.7rem,8vw,2.3rem);line-height:1.15;direction:rtl;color:var(--ink)}
+#mushafView .mh-directory .mh-script{display:block;font-size:clamp(1.25rem,6.1vw,1.5rem);line-height:1.8;text-wrap:balance}
 #mushafView .mh-chapter small{line-height:1.33;font-size:clamp(.84rem,4.05vw,1.1rem)}
 #mushafView .mh-chapter small:first-of-type{color:var(--chapter-meta)}
 .mh-part,.mh-hname{color:var(--ink)}

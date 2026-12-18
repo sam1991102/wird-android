@@ -93,12 +93,6 @@ function bindDirectory(input,msg){
  var tiles=Array.from(v.querySelectorAll('[data-k="all"] .mh-sc'),function(b){return [b.parentElement,searchName(nm(+b.dataset.s-1))]});
  var selected="juz";
  var loaded=false;
- document.fonts.load("30px WirdSurah").then(function(fonts){
-  if(fonts.length)tiles.forEach(function(row,i){
-   row[0].querySelector(".mh-script").textContent=String.fromCharCode(0xe000+parseInt(String(i+1),16),0xe000);
-   row[0].classList.add("script-ready");
-  });
- }).catch(function(){});
  var audio=new Audio(), active;
  function stop(){
   audio.pause();audio.removeAttribute("src");audio.load();
