@@ -16,9 +16,9 @@ put({key:"ruqya",order:20,title:"الرقية الشرعية",sub:"من القر
 put({key:"names",order:30,title:"أسماء الله الحسنى",sub:"٩٩ اسمًا",icon:'<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.6L12 15.7 7.1 18.3l.9-5.6-4-3.9 5.6-.8z"/>',open:function(){window.__openNames&&__openNames()}});
 put({key:"mine",order:60,title:"وِردي الخاص",sub:function(){return cnt("mine")?ar(cnt("mine"))+" ذكرًا":"اختار أذكارك"},on:function(){return cnt("mine")>0},icon:'<path d="M6 3h12v18l-6-4-6 4z"/>',open:function(){go("mine")}});
 function cardHtml(c){var on=c.on&&c.on();return'<button type="button" class="l2-shb'+(c.wide?" l2-wide":"")+'" data-sp="'+c.key+'"><span class="l2-si"><svg viewBox="0 0 24 24">'+c.icon+'</svg></span><b>'+c.title+'</b><small>'+(typeof c.sub==="function"?c.sub():c.sub)+'</small></button>'}
-var wide=matchMedia("(display-mode: browser) and (min-width: 1100px)");
+var wide=matchMedia("(min-width: 1100px)");
 function desktopLibrary(){
- return wide.matches&&!document.documentElement.matches(".is-app,.native-app")&&!window.Capacitor?.isNativePlatform?.();
+ return wide.matches;
 }
 // The percentage includes partial repetitions. Only count fully read items.
 function statusFor(c){

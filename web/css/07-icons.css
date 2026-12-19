@@ -36,7 +36,7 @@ html.ic-wird .w-action-icon>.w-page-gold{
 .w-page-gold .w-save-checked{display:none}
 html.ic-wird :is([aria-pressed=true],.saved) .w-page-gold .w-save-idle{display:none}
 html.ic-wird :is([aria-pressed=true],.saved) .w-page-gold .w-save-checked{display:inline}
-.pc-v2.w-sky,.mh-hd,.qx-top,.mp .r-play,.rd-play,.rd-bp,.adhan-act [data-ad]:not([data-ad="x"]),.nt-play.on{
+.pc-v2.w-sky,.mh-hd,.mp .r-play,.rd-play,.rd-bp,.adhan-act [data-ad]:not([data-ad="x"]),.nt-play.on{
  --section-icon-gold:var(--ivory);
 }
 .mp.mp-night{--section-icon-gold:var(--ivory)}

@@ -157,8 +157,8 @@ html.ic-wird body .bottom-nav.nav5.nav5>.is-lit .ni>svg.w-tab-outline{
 #lib2 .l2-si .sb-k svg{width:24px;height:24px}
 
 /* الشريط المكتبي فقط، مع الاحتفاظ بمساحة الشريط في الصفحات الفرعية */
-@media (display-mode:browser) and (min-width:900px){
- html.sb-on:not(.is-app):not(.native-app){
+@media (min-width:900px){
+ html.sb-on{
   --sb-w:var(--s48);--sb-wf:calc(var(--s40)*5 + var(--s14));
   & .sb-glass.sb-web{
    inset:0 0 0 auto;width:calc(var(--sb-w) + var(--s32));border-radius:0;border:0;

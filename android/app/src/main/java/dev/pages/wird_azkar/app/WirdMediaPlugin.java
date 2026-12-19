@@ -157,6 +157,9 @@ public class WirdMediaPlugin extends Plugin {
     };
 
     @PluginMethod
+    public void dhikrAssets(PluginCall call) { call.resolve(); }
+
+    @PluginMethod
     public void play(PluginCall call) {
         String src = call.getString("src");
         if (src == null || src.isEmpty()) { call.reject("no src"); return; }
@@ -164,7 +167,9 @@ public class WirdMediaPlugin extends Plugin {
         Uri su = Uri.parse(src);
         String sch = su.getScheme() == null ? "" : su.getScheme().toLowerCase(java.util.Locale.ROOT);
         String host = su.getHost() == null ? "" : su.getHost().toLowerCase(java.util.Locale.ROOT);
-        if (!(sch.equals("https") || (sch.equals("http") && (host.equals("radiojar.com") || host.endsWith(".radiojar.com"))))) {
+        // Only allow the packaged dhikr directory, never arbitrary device files.
+        boolean dhikr = src.matches("asset:///public/dhikr/[0-9]{1,5}[ab]?[.]mp3");
+        if (!dhikr && !(sch.equals("https") || (sch.equals("http") && (host.equals("radiojar.com") || host.endsWith(".radiojar.com"))))) {
             call.reject("unsupported src"); return;
         }
         String title = call.getString("title", "وِرد");
