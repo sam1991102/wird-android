@@ -94,7 +94,16 @@ function bindDirectory(input,msg){
  var selected="juz";
  var loaded=false;
  var audio=new (window.__BgAudio||Audio)(), active;
+ const voices=[
+  ["مشاري العفاسي","afasy","https://server8.mp3quran.net/afs/"],
+  ["محمود خليل الحصري","Hussary","mahmoud-husary"],
+  ["محمد صديق المنشاوي","Elminshwey","muhammad-minshawi"],
+  ["ماهر المعيقلي","Maher_Al_Mueaqly","maher-muaiqly"]
+ ].map(([name,file,path])=>({name,file,portrait:"/art/qari-"+file+".jpg",base:path.startsWith("https:")?path:"https://cdn.mp3quran.net/audio/"+path+"/r1/"}));
+ let voice=voices[0],turn=0,repeat=false,continuous=false;
+ try{voice=voices.find(x=>x.file===localStorage.getItem("wird-surah-voice"))||voice}catch(e){}
  function stop(){
+  turn++;
   audio.pause();audio.removeAttribute("src");audio.load();
   window.__wAudioFocus.release(audio);
   if(active){active.textContent="▶";active.setAttribute("aria-pressed","false");active=null}
@@ -110,17 +119,35 @@ function bindDirectory(input,msg){
   window.__wAudioFocus.claim(audio,stop);
   presentSurah();
   if("defaultPlaybackRate" in audio)audio.defaultPlaybackRate=audio.playbackRate;
-  audio.src="https://server8.mp3quran.net/afs/"+b.dataset.listen.padStart(3,"0")+".mp3";
-  audio.play().catch(function(){if(active===b){stop();msg.textContent="تعذّر تشغيل التلاوة، تحقّق من الاتصال"}});
+  const token=++turn;
+  audio.src=voice.base+b.dataset.listen.padStart(3,"0")+".mp3";
+  audio.play().catch(function(){if(turn===token&&active===b){stop();msg.textContent="تعذّر تشغيل التلاوة، تحقّق من الاتصال"}});
  }
- audio.onended=stop;
+ audio.onended=()=>{
+  if(!active)return;
+  if(repeat){audio.removeAttribute("src");playChapter(active)}
+  else if(continuous&&+active.dataset.listen<114)changeChapter(1);
+  else stop();
+ };
  audio.onerror=function(){if(active){stop();msg.textContent="تعذّر تشغيل التلاوة، تحقّق من الاتصال"}};
  window.addEventListener("pagehide",stop);
  function presentSurah(){
   if(!active)return;
   const title=active.getAttribute("aria-label").replace(/^استمع إلى /,"");
-  window.__wAudioFocus.present(audio,title,"مشاري العفاسي",()=>window.__goTab("mushaf"),true,{
-   portrait:"/art/qari-afasy.jpg",
+  window.__wAudioFocus.present(audio,title,voice.name,()=>window.__goTab("mushaf"),true,{
+   portrait:voice.portrait,voice,voices,repeat,continuous,
+   choose(item){
+    if(item===voice)return;
+    voice=item;
+    try{localStorage.setItem("wird-surah-voice",voice.file)}catch(e){}
+    playChapter(active);
+   },
+   cycle(){repeat=!repeat;presentSurah()},
+   follow(){continuous=!continuous;presentSurah()},
+   queue:Array.from({length:Math.min(4,114-Number(active.dataset.listen))},(_,i)=>{
+    const number=Number(active.dataset.listen)+i+1;
+    return {number,name:nm(number-1),play:()=>changeChapter(i+1)};
+   }),
    prev:+active.dataset.listen>1?()=>changeChapter(-1):null,
    next:+active.dataset.listen<114?()=>changeChapter(1):null
   });

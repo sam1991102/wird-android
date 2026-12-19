@@ -83,13 +83,29 @@ try{
  await panel.locator("[data-prev]").tap();
  await only("/001.mp3");
  await page.waitForFunction(()=>document.querySelector(".rd-player img").naturalWidth>0);
+ await page.waitForFunction(()=>[...document.querySelectorAll(".rp-voices img")].every(img=>img.naturalWidth>0));
+ assert.equal(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth),true);
  if(process.env.WIRD_SHOTS){
+  await page.setViewportSize({width:390,height:844});
   for(const dark of [true,false]){
    await page.evaluate(value=>document.documentElement.classList.toggle("dark",value),dark);
    await page.waitForTimeout(300);
    await page.screenshot({path:process.env.WIRD_SHOTS+"/player-"+dark+".png"});
   }
+  await page.setViewportSize({width:320,height:520});
  }
+ assert.equal(await panel.locator(".rp-voices button").count(),4);
+ await panel.locator(".rp-voices button").nth(1).tap();
+ await only("/mahmoud-husary/r1/001.mp3");
+ await panel.locator(".rp-queue button").nth(1).tap();
+ await only("/mahmoud-husary/r1/003.mp3");
+ await panel.locator("[data-repeat]").tap();
+ await page.evaluate(()=>players.find(a=>!a.paused).dispatchEvent(new Event("ended")));
+ await only("/mahmoud-husary/r1/003.mp3");
+ await panel.locator("[data-repeat]").tap();
+ await panel.locator("[data-follow]").tap();
+ await page.evaluate(()=>players.find(a=>!a.paused).dispatchEvent(new Event("ended")));
+ await only("/mahmoud-husary/r1/004.mp3");
  await panel.locator("[data-down]").tap();
  await open();
  await tapListen();
@@ -99,7 +115,7 @@ try{
  await only("makkah");
  await page.locator(".rd-bt").tap();
  assert.equal(await panel.locator("[data-seek]").isVisible(),false);
- assert.equal(await panel.locator("img").isVisible(),false);
+ assert.equal(await panel.locator("img:visible").count(),0);
  await panel.locator("[data-down]").tap();
  await open();
  await tapListen();
