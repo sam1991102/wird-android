@@ -27,29 +27,18 @@ function build(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(build,0)});else setTimeout(build,0);
 })();
 /*homeprayers*/(function(){
-/* مواقيت اليوم تحت كارت اليوم في الرئيسية — نسخة من #prayerList (نفس الحساب ونفس المدينة)، بتتحدث كل دقيقة.
-   الويب (متصفح): من عرض 761، كارت مستقل بعد كارت اليوم والـCSS هو اللي بيرتّبه.
-   التطبيق (متثبت/أندرويد): من عرض 1100، جوه عمود جانبي #homeAside مع كارت اليوم. بتشتغل كمان لو الشاشة كبرت بعد ما الصفحة فتحت صغيرة */
-var R=document.documentElement,browser=matchMedia("(display-mode: browser)"),
-  WIDE_WEB=matchMedia("(min-width:761px)"),WIDE_APP=matchMedia("(min-width:1100px)");
-function isWeb(){return browser.matches&&!window.__WIRD_NATIVE&&!R.matches(".native-app,.is-app")}
-function paint(){var web=isWeb();if(!(web?WIDE_WEB:WIDE_APP).matches)return;var src=document.getElementById("prayerList"),sky=document.getElementById("skyCard");if(!src||!sky)return;
+const wide=matchMedia("(min-width:761px)");
+function paint(){if(!wide.matches)return;var src=document.getElementById("prayerList"),sky=document.getElementById("skyCard");if(!src||!sky)return;
  var box=document.getElementById("homePrayers");
  if(!box){box=document.createElement("section");box.id="homePrayers";box.className="hpr container";box.dataset.v="home";box.setAttribute("aria-labelledby","hprH");
   box.innerHTML='<div class="hpr-h"><h2 id="hprH">مواقيت اليوم</h2><a href="/مواقيت-الصلاة" data-hpr="go">كل المواقيت</a></div><ol class="hpr-l"></ol>';
   box.addEventListener("click",function(e){if(e.target.closest("[data-hpr]")){e.preventDefault();window.__goTab&&__goTab("prayer")}})}
- var as=document.getElementById("homeAside");
- if(web){/* كارت مستقل: لو فيه عمود جانبي قديم نفكّه */
-  if(as){sky.before(as);as.remove()}
-  if(box.previousElementSibling!==sky)sky.after(box)}
- else{/* التطبيق: عمود جانبي ثابت فيه السما والمواقيت */
-  if(!as){as=document.createElement("aside");as.id="homeAside";as.dataset.v="home";as.setAttribute("aria-label","اليوم والمواقيت");sky.before(as);as.append(sky,box)}
-  else if(box.previousElementSibling!==sky||box.parentNode!==as)as.append(sky,box)}
+ if(box.previousElementSibling!==sky)sky.after(box);
  var html=[].map.call(src.children,function(li){var n=(li.querySelector("span:not(.pl-ic)")||{}).textContent||"",t=(li.querySelector("strong")||{}).textContent||"";
-  var icon=web&&li.querySelector(".pl-ic svg");
+  var icon=li.querySelector(".pl-ic svg");
   var k=(li.className.match(/^(\w+)/)||[])[1]||"";return '<li class="'+k+(/\bnext\b/.test(li.className)?" next":"")+(/\bpast\b/.test(li.className)?" past":"")+'">'+(icon?icon.outerHTML:"")+'<span>'+n+'</span><b>'+t+'</b></li>'}).join("");
  var ol=box.querySelector(".hpr-l");if(ol.innerHTML!==html)ol.innerHTML=html}
-__wOnDom(paint);__wEvery(60,paint);try{WIDE_WEB.addEventListener("change",paint);WIDE_APP.addEventListener("change",paint)}catch(e){}
+__wOnDom(paint);__wEvery(60,paint);wide.addEventListener?.("change",paint);
 })();
 /*surahday*/(function(){
 /* سورة اليوم في الرئيسية: الكهف يوم الجمعة، والملك بعد المغرب. نص الفضل من site/quran.js نفسه (SURAHS.kahf.when وSURAHS.mulk.when) */

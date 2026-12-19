@@ -64,8 +64,7 @@ const nm=s=>IDX[s-1][0].replace(/^سُورَةُ\s*/,"");
 // Browser controls live outside the QCF page. Never rebuild the book to fold them.
 let desktopPanels;
 function setupDesktop(){
- if(desktopPanels||!matchMedia("(display-mode: browser) and (min-width: 1100px)").matches||
-    document.documentElement.matches(".is-app,.native-app")||window.__WIRD_NATIVE||window.Capacitor?.isNativePlatform?.())return;
+ if(desktopPanels||!matchMedia("(min-width: 1100px)").matches)return;
  const toggle=document.createElement("button");
  toggle.type="button";toggle.className="qw-toggle r-btn";
  toggle.setAttribute("aria-controls","qw-index qw-tools");
@@ -291,12 +290,12 @@ async function pageEl(n){const [j]=await Promise.all([data(n),font(n)]);
   else if(n>2)h+='<div class="mp-line mp-empty"></div>'}
  h+='</div><div class="mp-num">'+AR(n)+'</div>';div.innerHTML=h;return div}
 // Reuse the page renderer at a fixed reference size. Scale only after measuring QCF.
-const previewMedia=matchMedia("(display-mode: browser) and (min-width: 1100px)");
+const previewMedia=matchMedia("(min-width: 1100px)");
 let previewVersion=0;
 window.__webMushafPreview=async function(book,right,left){
  const version=++previewVersion;
- if(!previewMedia.matches||window.__WIRD_NATIVE||window.Capacitor?.isNativePlatform?.()||
-    !document.documentElement.matches('[data-view="mushaf"]:not(.is-app):not(.native-app)'))return;
+ if(!previewMedia.matches||
+    !document.documentElement.matches('[data-view="mushaf"]'))return;
  if(book.dataset.preview===String(right))return;
  book.removeAttribute("data-preview");
  book.querySelectorAll(".qw-sheet").forEach(node=>node.remove());

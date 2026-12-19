@@ -65,8 +65,8 @@ function place(){ensure();var v=document.documentElement.dataset.view||"home",kh
  if(hp&&el.previousElementSibling!==hp){hp.after(el);el.classList.add("container")}
  el.hidden=v!=="home";if(!el.hidden)sync()}
 
- var mq=matchMedia("(display-mode: browser) and (min-width:761px)");
- function enabled(){return mq.matches&&!window.__WIRD_NATIVE&&!document.documentElement.matches(".native-app,.is-app")}
+ var mq=matchMedia("(min-width:761px)");
+ function enabled(){return mq.matches}
  function discover(card){
   var drawer=window.__wDrawer;
   if(!drawer||!window.__wSidebarIcon||document.getElementById("webDiscover"))return;
@@ -115,7 +115,7 @@ function place(){ensure();var v=document.documentElement.dataset.view||"home",kh
   if(!enabled()||!card)return;
   discover(card);progress()
  }
- if(!window.__WIRD_NATIVE&&!document.documentElement.matches(".native-app,.is-app")&&matchMedia("(display-mode: browser)").matches){
+ {
   mq.addEventListener("change",function(){if(el){top();sync()}});
   addEventListener("wird-khatma",progress);
   // يتبدّل الورد عند منتصف الليل حتى لو فضلت الرئيسية مفتوحة.

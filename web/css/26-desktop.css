@@ -1,15 +1,7 @@
-/* ===== الرئيسية =====
-   الويب (متصفح): موبايل ≤760 ← عمود واحد بترتيب التطبيق | تابلت 761–1099 ← عمود واحد بتصميم الويب | كمبيوتر ≥1100 ← عمودين.
-   التطبيق (متثبت أو أندرويد): موبايل، وعلى الشاشة العريضة (≥1100) عمود جانبي ثابت للسما والمواقيت. */
-@media (min-width:1100px){
-  html[data-view="home"]:is(.is-app,.native-app) main{padding-top:var(--s16);display:grid;grid-auto-rows:min-content;align-content:start;grid-template-columns:minmax(0,500px) minmax(0,1fr);column-gap:var(--s24);max-width:1240px;margin-inline:auto;padding-inline:var(--s24);align-items:start}
-  html[data-view="home"]:is(.is-app,.native-app) main>*{grid-column:2;width:auto;max-width:none;margin-inline:0}
-  html[data-view="home"]:is(.is-app,.native-app) main>.container{min-width:0}
-  html[data-view="home"]:is(.is-app,.native-app) main>#homeAside{grid-column:1;grid-row:1 / span 30;display:grid;gap:var(--s16);margin-top:var(--s16);align-content:start;align-self:stretch}
-  html[data-view="home"]:is(.is-app,.native-app) #homeAside>#skyCard{width:auto;max-width:none;margin:0}
-  html[data-view="home"]:is(.is-app,.native-app) #homeAside>#homePrayers{display:block;width:auto;max-width:none;margin:0;position:sticky;top:calc(var(--s16)*5);align-self:start}
-  html[data-view="home"]:is(.is-app,.native-app) main>#ratbCard{margin-top:var(--s16)}
-  html:not([data-view="home"]) #homeAside{display:none}
+/* Shared responsive layout. Widths are CSS pixels after browser zoom. */
+@media (min-width:761px){
+  html[data-view] main{max-inline-size:1440px;margin-inline:auto;min-inline-size:0}
+  html[data-view] main > *{min-inline-size:0}
 }
 /* باقي الشاشات على الكمبيوتر: عرض مريح للقراية في النص */
 @media (min-width:1100px){
@@ -74,12 +66,9 @@
   html.lib2-on #lib2{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
-/* Browser home only. Keep installed apps and all other views unchanged. */
-/* ===== الرئيسية على الويب (متصفح فقط؛ التطبيق المتثبت وأندرويد ما بيتأثروش) =====
-   ترتيب الكروت: غيّر الأرقام هنا بس (رقم أقل = أعلى). الموبايل بنفس ترتيب التطبيق. */
 #homePrayers,#webDiscover,.wd-plan{display:none}
-@media (display-mode:browser){
- html[data-view="home"]:not(.is-app):not(.native-app) main{
+@media screen{
+ html[data-view="home"] main{
   --o-sky:1;--o-season:2;--o-welcome:3;--o-ay:4;--o-quran:5;--o-ratb:6;--o-daily:7;--o-stats:8;--o-discover:9;--o-prayers:0;--o-rest:50;
   & > *{order:var(--o-rest)}
   & > #skyCard{order:var(--o-sky);width:100%;max-width:none;margin-inline:0}
@@ -94,16 +83,16 @@
   & > #homePrayers{order:var(--o-prayers)}
  }
 }
-@media (display-mode:browser) and (max-width:760px){
- html[data-view="home"]:not(.is-app):not(.native-app) main #skyCard{width:calc(100% - var(--s14) * 2);margin-inline:auto;margin-bottom:var(--s12)}
+@media (max-width:760px){
+ html[data-view="home"] main #skyCard{width:calc(100% - var(--s14) * 2);margin-inline:auto;margin-bottom:var(--s12)}
 }
 /* تابلت وكمبيوتر: شبكة بعمود واحد، وعمودين من 1100 */
-@media (display-mode:browser) and (min-width:761px){
- html[data-view="home"]:not(.is-app):not(.native-app) main{
+@media (min-width:761px){
+ html[data-view="home"] main{
   --o-sky:1;--o-prayers:2;--o-season:3;--o-welcome:4;--o-quran:5;--o-ratb:6;--o-ay:7;--o-daily:8;--o-stats:9;--o-discover:10;
   --cols:1;--half:1/-1;--hpr:3;
   display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:min-content;align-content:start;align-items:start;
-  gap:var(--s20);max-width:none;padding-inline:var(--s24);
+  gap:var(--s20);padding-inline:var(--s24);
   & > *{grid-column:1/-1;min-width:0}
   /* بالـid عشان تغلب قواعد الكروت القديمة (#season / #webWelcome / .container) من غير !important */
   & > :is(#skyCard,#homePrayers,#season,#webWelcome,#surahDay,#ayCard,#quranCard,#ratbCard,#dailyCardSection,#stats,#webDiscover){grid-column:1/-1;width:auto;max-width:none;margin:0}
@@ -123,15 +112,15 @@
  }
 }
 /* عمودين: من 1100، ومن 1372 لما الشريط الجانبي مفتوح (بياخد حوالي ٢٧٠ بكسل من العرض) */
-@media (display-mode:browser) and (min-width:1100px){
- html[data-view="home"]:not(.is-app):not(.native-app,.sb-full) main{--cols:2;--half:auto;--hpr:6}
+@media (min-width:1100px){
+ html[data-view="home"]:not(.sb-full) main{--cols:2;--half:auto;--hpr:6}
 }
-@media (display-mode:browser) and (min-width:1372px){
- html.sb-full[data-view="home"]:not(.is-app):not(.native-app) main{--cols:2;--half:auto;--hpr:6}
+@media (min-width:1372px){
+ html.sb-full[data-view="home"] main{--cols:2;--half:auto;--hpr:6}
 }
 /* One live card. Browser styles reuse the existing clock, scene and action buttons. */
-@media (display-mode:browser) and (min-width:761px){
- html[data-view="home"]:not(.is-app):not(.native-app) main #skyCard.w-sky{
+@media (min-width:761px){
+ html[data-view="home"] main #skyCard.w-sky{
   --art-size:min(46vw,calc(var(--s48)*13));
   /* ارتفاع البانر ثابت تقريبًا (مش نسبة من العرض) عشان النص ما يتقصش لما الشريط الجانبي يتفتح */
   --banner-h:clamp(calc(var(--s48)*6),24vw,calc(var(--s48)*6.5));
@@ -177,7 +166,7 @@
   & .da-go::after{content:"←";margin-inline-start:var(--s16)}
   & .da-kahf{color:var(--primary-ink)}
  }
- html.art-wc[data-view="home"]:not(.is-app):not(.native-app) main #skyCard.w-sky:is([data-landmark],[data-region]){
+ html.art-wc[data-view="home"] main #skyCard.w-sky:is([data-landmark],[data-region]){
   & .sk-bg{background:var(--side-tone);filter:brightness(.68)}
   & .sk-bg::before,& .sk-bg::after{content:"";position:absolute;inset:0;background:var(--prayer-art) center 36%/var(--art-size) var(--art-size) no-repeat}
   & .sk-bg::before{background-size:cover;filter:blur(var(--s20));opacity:.17}
@@ -202,8 +191,8 @@
  }
 }
 
-@media (display-mode:browser) and (min-width:761px){
- html[data-view="home"]:not(.is-app):not(.native-app) main{
+@media (min-width:761px){
+ html[data-view="home"] main{
   & > :is(#ratbCard,#quranCard,#dailyCardSection,#ayCard),& #homePrayers{
    background:var(--paper);border:1px solid var(--line);border-radius:var(--rd-l);align-self:stretch;
    padding:var(--s16) var(--s20);box-shadow:var(--sh-1)
@@ -272,8 +261,8 @@
 }
 
 /* Browser library */
-@media (display-mode:browser) and (min-width:1100px){
- html.lib2-on[data-view="library"]:not(.is-app):not(.native-app) main>#library{
+@media (min-width:1100px){
+ html.lib2-on[data-view="library"] main>#library{
   padding-top:0;margin-top:var(--s12);
   & #lib2{
    grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s16);
@@ -321,8 +310,8 @@
 }
 
 /* Browser reader. Keep the phone and installed layouts independent. */
-@media (display-mode:browser) and (min-width:1100px){
- html.sb-on:not(.is-app):not(.native-app){
+@media (min-width:1100px){
+ html.sb-on{
   & #focus{
    --reader-side:var(--sb-w);--reader-width:min(100%,calc(var(--s40)*27 + var(--s20)));
    --reader-line:color-mix(in srgb,var(--on-dark) 15%,transparent);
@@ -392,8 +381,8 @@
 
 /* Desktop Quran browser. Leave installed and small-screen readers unchanged. */
 .mp .qw-side,.mp .qw-toggle,.qw-sheet{display:none}
-@media (display-mode:browser) and (min-width:1100px){
- html:not(.is-app):not(.native-app){
+@media (min-width:1100px){
+ html{
   & .wd-sheet .wd-card .wd-x{z-index:1}
   &[data-view=mushaf] main #mushafView{
    display:grid;grid-template-columns:minmax(0,46fr) minmax(0,54fr);gap:var(--s16) var(--s20);padding-top:var(--s12);

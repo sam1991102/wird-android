@@ -15,8 +15,6 @@ window.__wSidebarIcon=chip;
 function dark(){return document.documentElement.classList.contains("dark")}
 function setDark(on){window.__setTheme&&window.__setTheme(on?"dark":"light")}
 /* ترتيب الويب وحده. الأسماء والأوامر من نفس دليل القائمة. */
-var webMode=matchMedia("(display-mode: browser)");
-function webOnly(){return webMode.matches&&!window.__WIRD_NATIVE&&!document.documentElement.matches(".is-app,.native-app")}
 function webGroups(groups){
  var byKey=new Map();
  groups.forEach(function(g){g[1].forEach(function(x){if(x[1]!=="alarm")byKey.set(x[1],x)})});
@@ -33,10 +31,10 @@ function webGroups(groups){
  return {main:main,pinned:pinned}
 }
 function markup(full,sheet){
- var D=window.__wDrawer;if(!D)return"";var sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ var D=window.__wDrawer;if(!D)return"";var sa=window.__WIRD_NATIVE||matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  var view=document.documentElement.dataset.view||"home";
  var city=(document.querySelector("#skyCard .sk-city")||{}).textContent||"",np=(document.getElementById("nextPillText")||{}).textContent||"";
- var web=!sheet&&webOnly(),groups=web?webGroups(D.G):null;
+ var web=!sheet,groups=web?webGroups(D.G):null;
  function renderGroup(g){var items=g[1].filter(function(x){var k=x[1];return!(sa&&k==="install")&&(k!=="alarm"||window.__WIRD_NATIVE)});
   return(g[0]===null?'':g[0]?'<div class="sb-h">'+g[0]+'</div>':'<div class="sb-h">اليومي</div>')+items.map(function(x){var k=x[1],on=k===view;
    var sub=k==="mushaf"?'<div class="sb-sub"><button type="button" data-n="mushaf"><i></i>متابعة القراءة</button><button type="button" data-n="khatma"><i></i>الختمة</button><button type="button" data-n="bm"><i></i>آياتي المحفوظة</button></div>':"";
@@ -54,11 +52,11 @@ function markup(full,sheet){
   (sheet||web&&city?"":cityLink)+'</div>';
 }
 function build(){
- var full=ls(KEY)==="full",web=webOnly(),list=web&&el.querySelector(".sb-list");
+ var full=ls(KEY)==="full",list=el.querySelector(".sb-list");
  var scroll=list?list.scrollTop:0;
- el.className="sb-glass"+(full?" full":"")+(web?" sb-web":"");
+ el.className="sb-glass"+(full?" full":"")+" sb-web";
  el.innerHTML=markup(full,false);
- if(web)el.querySelector(".sb-list").scrollTop=scroll
+ el.querySelector(".sb-list").scrollTop=scroll
 }
 /* الموبايل: زر ☰ بيفتح نفس الشريط الزجاجي مفتوح بالأسماء كشريحة جنب الشاشة (نفس البنود ونفس الأوامر) */
 function closeSheet(cb){var o=document.querySelector(".sb-ov");if(!o){cb&&cb();return}o.classList.add("closing");setTimeout(function(){o.remove();cb&&cb()},180)}
@@ -84,7 +82,6 @@ function openSheet(){
  document.body.appendChild(o);
  var nv=o.querySelector(".sb-sheet");nv.tabIndex=-1;setTimeout(function(){nv.focus({preventScroll:true})},60)}
 window.__openDrawer=openSheet;
-webMode.addEventListener("change",function(){if(el)build()});
 function mount(){
  var on=MQ.matches;document.documentElement.classList.toggle("sb-on",on);
  if(!on){if(el){el.remove();el=null}return}
@@ -105,7 +102,7 @@ function mount(){
   window.__wOnDom(pushPages);el.addEventListener("scroll",hideTip,true);el.addEventListener("click",hideTip);}
  document.documentElement.classList.toggle("sb-full",ls(KEY)==="full");build();
 }
-var last="";function refresh(){if(!el)return;var label=webOnly()?document.querySelector("#skyCard .sk-city"):document.getElementById("nextPillText");var k=(document.documentElement.dataset.view||"")+"|"+dark()+"|"+(label&&label.textContent||"");if(k!==last){last=k;build()}}
+var last="";function refresh(){if(!el)return;var label=document.querySelector("#skyCard .sk-city");var k=(document.documentElement.dataset.view||"")+"|"+dark()+"|"+(label&&label.textContent||"");if(k!==last){last=k;build()}}
 /* الموبايل: أيقونات الشريط السفلي بنفس ألوان الشريط الجانبي */
 MQ.addEventListener("change",mount);
 __wWait(function(){return window.__wDrawer},function(){mount();__wOnView(refresh);__wEverySec(function(){if(!document.hidden)refresh()})},8000);

@@ -24,9 +24,8 @@ function paint(e){var st=e.st,lg=e.f.classList.contains("f-long"),sg=sig(st);
 function desktopReader(e){
  var text=e.st.querySelector("#fText");
  if(!text)return;
- if(!matchMedia("(display-mode: browser) and (min-width: 1100px)").matches||
-    !document.documentElement.matches(".sb-on:not(.is-app):not(.native-app)")||
-    window.Capacitor?.isNativePlatform?.()){
+ if(!matchMedia("(min-width: 1100px)").matches||
+    !document.documentElement.matches(".sb-on")){
   if(text.querySelector(".reader-end"))text.textContent=text.textContent;
   return;
  }

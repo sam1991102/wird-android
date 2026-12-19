@@ -1,9 +1,9 @@
 /* «يومي» — زر المتابعة وبيانات آخر صفحة في الرئيسية على الويب. */
-html:not(.is-app)[data-view="home"] #quranCard .qk-go {
+html[data-view="home"] #quranCard .qk-go {
   background: var(--primary);
   color: var(--on-primary);
 }
-html:not(.is-app)[data-view="home"] #quranCard .qk-cont {
+html[data-view="home"] #quranCard .qk-cont {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -14,14 +14,14 @@ html:not(.is-app)[data-view="home"] #quranCard .qk-cont {
   color: var(--ink);
   border: 1px solid var(--line);
 }
-html:not(.is-app)[data-view="home"] #quranCard .qk-leaf {
+html[data-view="home"] #quranCard .qk-leaf {
   display: none;
 }
-html:not(.is-app)[data-view="home"] #quranCard .qk-cont > :is(.qk-meta,.qk-go) {
+html[data-view="home"] #quranCard .qk-cont > :is(.qk-meta,.qk-go) {
   position: relative;
   z-index: 1;
 }
-html:not(.is-app)[data-view="home"] #quranCard :is(.qk-location,.qk-page) {
+html[data-view="home"] #quranCard :is(.qk-location,.qk-page) {
   color: var(--muted);
 }
 
