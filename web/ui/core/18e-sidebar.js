@@ -15,12 +15,12 @@ window.__wSidebarIcon=chip;
 function dark(){return document.documentElement.classList.contains("dark")}
 function setDark(on){window.__setTheme&&window.__setTheme(on?"dark":"light")}
 /* ترتيب الويب وحده. الأسماء والأوامر من نفس دليل القائمة. */
-function webGroups(groups){
+function sidebarGroups(groups){
  var byKey=new Map();
- groups.forEach(function(g){g[1].forEach(function(x){if(x[1]!=="alarm")byKey.set(x[1],x)})});
+ groups.forEach(function(g){g[1].forEach(function(x){byKey.set(x[1],x)})});
  function take(keys){return keys.split(" ").map(function(k){var x=byKey.get(k);byKey.delete(k);return x}).filter(Boolean)}
  var main=[
-  ["يومي",take("home prayer library tasbih")],
+  ["يومي",take("home prayer library tasbih alarm")],
   ["القرآن الكريم",take("mushaf khatma bm radio")],
   ["العلوم الإسلامية",take("hadith names ruqya")],
   ["التعلّم والأسرة",take("kids learn hajj")],
@@ -34,7 +34,7 @@ function markup(full,sheet){
  var D=window.__wDrawer;if(!D)return"";var sa=window.__WIRD_NATIVE||matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  var view=document.documentElement.dataset.view||"home";
  var city=(document.querySelector("#skyCard .sk-city")||{}).textContent||"",np=(document.getElementById("nextPillText")||{}).textContent||"";
- var web=!sheet,groups=web?webGroups(D.G):null;
+ var web=!sheet,groups=web?sidebarGroups(D.G):null;
  function renderGroup(g){var items=g[1].filter(function(x){var k=x[1];return!(sa&&k==="install")&&(k!=="alarm"||window.__WIRD_NATIVE)});
   return(g[0]===null?'':g[0]?'<div class="sb-h">'+g[0]+'</div>':'<div class="sb-h">اليومي</div>')+items.map(function(x){var k=x[1],on=k===view;
    var sub=k==="mushaf"?'<div class="sb-sub"><button type="button" data-n="mushaf"><i></i>متابعة القراءة</button><button type="button" data-n="khatma"><i></i>الختمة</button><button type="button" data-n="bm"><i></i>آياتي المحفوظة</button></div>':"";
