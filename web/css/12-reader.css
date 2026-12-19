@@ -54,8 +54,10 @@ html.native-app .mp .mp-book,html .mp.qw-zoom .mp-book{z-index:4;pointer-events:
 html.native-app .mp .mp-w,html .mp.qw-zoom .mp-w{pointer-events:auto}
 html.native-app .wd-sheet .wd-card .wd-x{z-index:1}
 
-/* Native surah ornament, fixed ink on ivory in both themes */
-html.native-app .mp .mp-page .mp-line.mp-sura{--sura-ink:#123e36;opacity:1;background:url("/art/sura-native.svg") center/100% 100% no-repeat!important}
+/* Follow the reader setting independently of the app theme. */
+.mp,.mh-book{--sura-ink:#123e36;--sura-frame:url("/art/sura-native.svg")}
+.mp.mp-night,html.dark .mh-book{--sura-ink:#D9CFB4;--sura-frame:url("/art/sura-night.svg")}
+html.native-app .mp .mp-page .mp-line.mp-sura{opacity:1;background:var(--sura-frame) center/100% 100% no-repeat!important}
  html.native-app .mp .mp-page .mp-sura i{width:20.333%}
  html.native-app .mp .mp-page .mp-sura i b{color:var(--sura-ink);font-family:Amiri;font-size:.37em;line-height:1}
  html.native-app .mp .mp-page .mp-sura span{color:var(--sura-ink)!important;font-family:Amiri!important;font-size:.76em;line-height:1.2;padding-top:.12em;text-shadow:none}
@@ -63,7 +65,7 @@ html.native-app .mp .mp-page .mp-line.mp-sura{--sura-ink:#123e36;opacity:1;backg
 html:not(.native-app) :is(.mp,.mh-book){--qw-ink:#123e36}
 html:not(.native-app) .mp .mp-page .mp-lines{min-height:0;text-rendering:geometricPrecision}
 /* Web reader: keep every original line intact at all zoom levels. */
-html:not(.native-app) :is(.mp .mp-book .mp-page,.mh-book .qw-sheet) .mp-line.mp-sura{--sura-ink:#123e36;opacity:1;container-type:inline-size;padding:0!important;white-space:nowrap;background:url("/art/sura-native.svg") center/100% 100% no-repeat!important}
+html:not(.native-app) :is(.mp .mp-book .mp-page,.mh-book .qw-sheet) .mp-line.mp-sura{opacity:1;container-type:inline-size;padding:0!important;white-space:nowrap;background:var(--sura-frame) center/100% 100% no-repeat!important}
  html:not(.native-app) :is(.mp .mp-book .mp-page,.mh-book .qw-sheet) .mp-sura i{width:20.333%}
  html:not(.native-app) :is(.mp .mp-book .mp-page,.mh-book .qw-sheet) .mp-sura i b{color:var(--sura-ink)!important;font-family:Amiri;font-size:.37em;line-height:1}
  html:not(.native-app) :is(.mp .mp-book .mp-page,.mh-book .qw-sheet) .mp-sura span{color:var(--sura-ink)!important;font-family:Amiri!important;font-size:min(.76em,6cqi);line-height:1.2;padding-top:.12em;text-shadow:none}
