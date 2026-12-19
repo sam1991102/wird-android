@@ -38,7 +38,7 @@ async function paint(pg){
   '<p class="sg-note">المسح بيشيل الملفات المحفوظة بس. الختمة والتقدّم والمحفوظات والإعدادات مابتتمسحش.</p>';
 }
 window.__openStorage=function(){
- var pg=window.__wPage({title:"التخزين وبدون إنترنت",sub:"المساحة المستخدمة وتحميل المصحف",cls:"sg-page"});
+ var pg=window.__wPage({title:"التخزين وبدون إنترنت",sub:"المساحة المستخدمة وتحميل المصحف",cls:"sh-page sg-page"});
  var stop=false,last="";
  paint(pg);
  window.__wEverySec(function(){if(stop||!pg.el.isConnected){stop=true;return}var st=window.__mushafDl&&__mushafDl.state,k=st?st.on+":"+st.n:"";if(k!==last&&(st&&st.on||last)){last=k;paint(pg)}});
