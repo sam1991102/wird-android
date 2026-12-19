@@ -131,10 +131,14 @@ try {
     res('fresh: adhan fully ready once battery is allowed from settings', !/NO/.test(rd2), rd2);
     // Exercise the latest responsive panels inside the Android WebView.
     await js('__closeOverlays(true);true');
-    const wasDark = await js('document.documentElement.classList.contains("dark")');
+    const previousMode = await js(`(() => {
+      const mode=localStorage.getItem("wird-theme-mode")||"auto";
+      const root=document.documentElement.classList;
+      return mode==="manual" ? (root.contains("dark")?"dark":root.contains("sepia")?"sepia":"light") : mode;
+    })()`);
     for (const dark of [false, true]) {
       const theme = dark ? 'night' : 'day';
-      await js(`document.documentElement.classList.toggle("dark", ${dark});true`);
+      await js(`window.__setTheme("${theme==="night"?"dark":"light"}");true`);
       for (const [key, selector] of Object.entries({ qibla: '.qx-close', search: '.tl-h', hajj: '.wp-tabs', radio: '.rd-grp' })) {
         await js(`window.__wDrawer.act["${key}"]();true`);
         await sleep(1200);
@@ -153,7 +157,7 @@ try {
       await js('__wirdGo("home");true');
       await sleep(500);
     }
-    await js(`document.documentElement.classList.toggle("dark", ${wasDark});true`);
+    await js(`window.__setTheme(${JSON.stringify(previousMode)});true`);
     // رحلات المستخدم اليومية
     await js(`try{__closeOverlays(true)}catch(e){};__openPage(300);true`); await sleep(3000); await snap('fresh-11-mushaf-300');
     await js(`try{__closeOverlays(true)}catch(e){};__openSurahN(18,null,{side:true});true`); await sleep(3000); await snap('fresh-12-kahf');
@@ -392,6 +396,29 @@ try {
   res('stop really stops everything', !svc() && players() === 0, 'players ' + players());
 
   // ٥ب) الإذاعة والتلاوة في الخلفية: تفضل شغالة بعد الخروج من التطبيق وقفل الشاشة
+  // Check the packaged player, not just direct calls to the Android plugin.
+  await js('__closeOverlays(true);__goTab("mushaf");true');
+  await sleep(1500);
+  await js('document.querySelector("[data-listen]").click();true');
+  let reciting=false;
+  for(let i=0;i<40&&!reciting;i++){
+    await sleep(500);
+    const state=await js('Capacitor.Plugins.WirdMedia.state()',0);
+    if(state?.error)break;
+    reciting=state?.playing && state.items===1 && players()===1;
+  }
+  res('surah playback uses one native player',!!reciting);
+  const visible=await js(`(() => {
+    const bar=document.querySelector(".rd-bar:not([hidden]) .rd-bt");
+    if(!bar)return false;
+    bar.click();
+    return document.querySelectorAll(".rd-player[open] .rp-voices button").length===4;
+  })()`);
+  res('expanded player offers four reciters',visible);
+  await sleep(1200);await snap('surah-player');
+  await js('document.querySelector(".rd-player[open] [data-stop]")?.click();true');
+  await sleep(2500);
+  res('stopping from player ends recitation',players()===0 && !await js('document.querySelector(".rd-player")?.open'));
   const msvc = () => /MediaService/.test(adb(`shell dumpsys activity services ${PKG}`, true));
   await js(`Capacitor.Plugins.WirdMedia.play({src:'https://backup.qurango.net/radio/mohammed_siddiq_alminshawi',title:'اختبار الإذاعة',owner:'qa'}).then(()=>1)`, 0);
   let m1 = 0;

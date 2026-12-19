@@ -2,8 +2,136 @@
    فيستمر مع قفل الشاشة والخروج من التطبيق، وله إشعار تحكم. على الويب لا يُعرَّف ويُستخدم Audio العادي. */
 (function(){"use strict";
 // Web and native playback share focus, including a word preview over a recitation.
-let focus=null,bar;
+let focus=null,bar,panel;
+function controls(){
+ if(!panel||!focus)return;
+ const {player,options}=focus;
+ const toggle=panel.querySelector("[data-toggle]");
+ toggle.hidden=!options;
+ toggle.setAttribute("aria-label",player.paused?"استئناف":"إيقاف مؤقت");
+ toggle.firstElementChild.hidden=player.paused;toggle.lastElementChild.hidden=!player.paused;
+ const seek=panel.querySelector("[data-seek]");
+ seek.hidden=!options||!Number.isFinite(player.duration)||player.duration<=0;
+ const timing=panel.querySelector(".rd-time");
+ timing.hidden=seek.hidden;
+ for(const b of panel.querySelectorAll("[data-jump]"))b.hidden=seek.hidden;
+ const speed=panel.querySelector("[data-speed]");
+ speed.hidden=!options||!("playbackRate" in player);
+ if(!speed.hidden)speed.value=String(player.playbackRate);
+ if(!seek.hidden){
+  const stamp=t=>__ar(Math.floor(t/60))+":"+__ar(String(Math.floor(t%60)).padStart(2,"0"));
+  timing.textContent="\u202D"+stamp(player.currentTime)+" / "+stamp(player.duration)+"\u202C";
+  seek.max=player.duration;
+  seek.value=player.currentTime;
+  seek.setAttribute("aria-valuetext",__ar(Math.floor(player.currentTime))+" ثانية");
+ }
+}
+function expand(){
+ if(!focus?.open)return;
+ if(!panel){
+  panel=document.createElement("dialog");
+  panel.className="rd-player";
+  panel.setAttribute("aria-label","المشغّل الصوتي");
+  const icon=(path,flip=false)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path '+(flip?'transform="translate(24 0) scale(-1 1)"':'')+' d="'+path+'"/></svg>';
+  const skip="M5 5v14l11-7ZM19 5v14",jump="M4 8a9 9 0 1 1 0 8M4 3v5h5";
+  panel.innerHTML=`<header><button data-down aria-label="تصغير المشغّل">${icon("M5 9l7 7 7-7")}</button><strong></strong><button data-stop aria-label="إنهاء التشغيل">${icon("M6 6h12v12H6Z")}</button></header>
+  <section class="rp-card">
+   <div class="rp-info"><img alt="" hidden><div><h2></h2><p></p></div><button data-source aria-label="فتح مصدر الصوت">${icon("M3 6h18M3 12h10M3 18h10m4-6 5 3-5 3Z")}</button></div>
+   <input type="range" data-seek aria-label="موضع الاستماع" min="0" step="any" dir="ltr" hidden>
+   <div class="rd-time" dir="ltr" hidden></div>
+   <div class="rp-controls" dir="ltr">
+    <button data-prev aria-label="السورة السابقة">${icon(skip,true)}</button>
+    <button data-jump="-10" aria-label="رجوع عشر ثوان">${icon(jump)}<small>١٠</small></button>
+    <button data-toggle><span>${icon("M8 5v14M16 5v14")}</span><span>${icon("M6 4v16l13-8Z")}</span></button>
+    <button data-jump="10" aria-label="تقديم عشر ثوان">${icon(jump,true)}<small>١٠</small></button>
+    <button data-next aria-label="السورة التالية">${icon(skip)}</button>
+   </div>
+   <div class="rp-tools">
+    <button data-repeat aria-label="تكرار السورة">${icon("M3 10V8q0-3 3-3h14l-3-3m3 3-3 3M21 14v2q0 3-3 3H4l3 3m-3-3 3-3")}</button>
+    <select dir="ltr" data-speed aria-label="سرعة التشغيل" hidden><option value="0.75">٠٫٧٥×</option><option value="1">١×</option><option value="1.25">١٫٢٥×</option><option value="1.5">١٫٥×</option><option value="2">٢×</option></select>
+    <button data-storage>التنزيلات</button>
+   </div>
+  </section>
+  <section class="rp-library">
+   <h3>اختيار القارئ</h3><div class="rp-voices"></div>
+   <small>تغيير القارئ يعيد السورة من البداية</small>
+   <div class="rp-heading"><h3>التالي في الاستماع</h3><button data-follow>تشغيل متواصل</button></div>
+   <div class="rp-queue"></div>
+   <details><summary>مصادر صور القرّاء</summary>
+   العفاسي · quranic.ru، الحصري · Zubairkhan1، المنشاوي · ملكية عامة، المعيقلي · الشيخ هيثم الدخين
+   <a href="https://commons.wikimedia.org/wiki/File:Maher_Al_Mueaqly.jpg" target="_blank" rel="noopener">الصورة الأصلية</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>
+   </details>
+  </section>`;
+  panel.querySelector("[data-storage]").onclick=()=>{panel.close();window.__openStorage()};
+  for(const b of panel.querySelectorAll("[data-jump]"))b.onclick=()=>{
+   const a=focus?.player;
+   if(a&&Number.isFinite(a.duration))a.currentTime=Math.min(a.duration,Math.max(0,a.currentTime+Number(b.dataset.jump)));
+  };
+  document.body.append(panel);
+  panel.querySelector("[data-down]").onclick=()=>panel.close();
+  panel.querySelector("[data-stop]").onclick=()=>focus?.stop();
+  panel.querySelector("[data-source]").onclick=()=>{panel.close();focus?.open?.()};
+  panel.querySelector("[data-toggle]").onclick=()=>{
+   const session=focus;
+   if(!session?.options)return;
+   if(!session.player.paused)session.player.pause();
+   else session.player.play().catch(()=>{if(focus===session)window.toast?.("تعذّر استئناف التشغيل")});
+   controls();
+  };
+  panel.querySelector("[data-speed]").onchange=e=>{if(focus?.options)focus.player.playbackRate=Number(e.target.value)};
+  panel.querySelector("[data-seek]").oninput=e=>{if(focus?.options)focus.player.currentTime=Number(e.target.value)};
+ }
+ const {metadata,options}=focus;
+ panel.querySelector("h2").textContent=metadata.title;
+ panel.querySelector("p").textContent=metadata.artist;
+ panel.querySelector("strong").textContent=options?.voices?"القرآن الكريم":options?"الأذكار":"الإذاعة";
+ panel.querySelector(".rp-library").hidden=!options?.voices;
+ panel.querySelector("[data-repeat]").hidden=!options?.voices;
+ panel.querySelector(".rp-tools").hidden=!options;
+ panel.querySelector(".rp-controls").hidden=!options;
+ panel.querySelector("[data-storage]").hidden=!window.__openStorage;
+ if(options?.voices){
+  for(const [key,pressed,action] of [["repeat",options.repeat,options.cycle],["follow",options.continuous,options.follow]]){
+   const b=panel.querySelector("[data-"+key+"]");
+   b.setAttribute("aria-pressed",String(pressed));b.onclick=action;
+  }
+  const voices=panel.querySelector(".rp-voices");
+  if(!voices.childElementCount)for(const [index,item] of options.voices.entries()){
+   const b=document.createElement("button");
+   const image=document.createElement("img");
+   image.alt="";image.src=item.portrait;b.append(image,item.name);
+   b.onclick=()=>focus.options.choose(focus.options.voices[index]);
+   voices.append(b);
+  }
+  options.voices.forEach((item,i)=>voices.children[i].setAttribute("aria-pressed",String(item===options.voice)));
+  const queue=panel.querySelector(".rp-queue");
+  queue.replaceChildren();
+  for(const item of options.queue){
+   const b=document.createElement("button");
+   b.textContent=__ar(item.number)+"　سورة "+item.name;
+   b.onclick=()=>{item.play();panel.scrollTop=0;panel.querySelector("[data-toggle]").focus()};
+   queue.append(b);
+  }
+  if(!options.queue.length)queue.textContent="آخر سورة في المصحف";
+ }
+ const img=panel.querySelector(".rp-info img");
+ img.hidden=!options?.portrait;
+ if(!img.hidden)img.src=options.portrait;
+ for(const key of ["prev","next"]){
+  const button=panel.querySelector("[data-"+key+"]");
+  button.hidden=!options?.voices;
+  button.disabled=!options?.[key];
+  button.onclick=options?.[key]||null;
+ }
+ controls();
+ if(!panel.open){panel.showModal();panel.scrollTop=0}
+}
+const events=["playing","pause","timeupdate","durationchange"];
+function detach(){
+ if(focus?.options)for(const event of events)focus.player.removeEventListener(event,controls);
+}
 function clear(){
+ if(panel?.open)panel.close();
  if(bar)bar.hidden=true;
  try{
   const m=navigator.mediaSession;
@@ -14,19 +142,25 @@ window.__wAudioFocus={
  claim(player,stop){
   if(focus?.player===player)return;
   const prior=focus;
+  detach();
   focus={player,stop};
   prior?.stop();
   clear();
  },
- release(player){if(focus?.player===player){focus=null;clear()}},
- present(player,title,detail,open,live=true){
+ release(player){if(focus?.player===player){detach();focus=null;clear()}},
+ present(player,title,detail,open,live=true,options=null){
   if(focus?.player!==player)return;
+  if(options&&!focus.options)for(const event of events)player.addEventListener(event,controls);
+  focus.options=options;
+  focus.open=open;
   focus.metadata={title,artist:detail};
+  if(panel?.open){if(open)expand();else panel.close()}
   if(!bar){
    bar=document.createElement("div");
-   bar.className="rd-bar";
-   bar.innerHTML='<button type="button" class="rd-bp" aria-label="إيقاف">■</button><div class="rd-bt"><b></b><small></small></div><button type="button" class="rd-bo" aria-label="فتح المشغل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>';
+   bar.className="rd-bar sb-push";
+   bar.innerHTML='<button type="button" class="rd-bp" aria-label="إيقاف">■</button><button class="rd-bt" type="button" aria-label="توسيع المشغّل"><b></b><small></small></button><button type="button" class="rd-bo" aria-label="فتح مصدر الصوت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>';
    bar.querySelector(".rd-bp").onclick=()=>focus?.stop();
+   bar.querySelector(".rd-bt").onclick=expand;
    document.body.appendChild(bar);
   }
   bar.hidden=!open;

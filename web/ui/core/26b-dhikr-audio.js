@@ -39,7 +39,7 @@
   if(!s)return;
   const title=catName(s.reader.cat);
   hub.present(s.audio,title,"ذكر "+__ar(s.index+1)+" من "+__ar(s.reader.list.length)+" · "+map.credit,
-   visible(s)?null:()=>{if(active!==s)return;openFocus(s.reader.cat);F=s.reader;F.i=s.index;renderFocus()});
+   visible(s)?null:()=>{if(active!==s)return;openFocus(s.reader.cat);F=s.reader;F.i=s.index;renderFocus()},true,{});
  }
  function stop(){
   const s=active;

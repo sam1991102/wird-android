@@ -70,12 +70,66 @@ try{
  await only("/dhikr/");
  await page.evaluate(()=>document.querySelector("[data-listen]").click());
  await only("mp3quran");
+ const panel=page.locator(".rd-player");
+ await page.locator(".rd-bt").tap();
+ await panel.locator("[data-toggle]").tap();
+ assert.equal(await page.evaluate(()=>players.every(a=>a.paused)),true);
+ await panel.locator("[data-toggle]").tap();
+ await only("mp3quran");
+ await panel.locator("[data-speed]").selectOption("1.25");
+ assert.equal(await page.evaluate(()=>players.find(a=>!a.paused).playbackRate),1.25);
+ await panel.locator("[data-next]").tap();
+ await only("/002.mp3");
+ await panel.locator("[data-prev]").tap();
+ await only("/001.mp3");
+ await page.waitForFunction(()=>document.querySelector(".rd-player img").naturalWidth>0);
+ await page.waitForFunction(()=>[...document.querySelectorAll(".rp-voices img")].every(img=>img.naturalWidth>0));
+ assert.equal(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth),true);
+ if(process.env.WIRD_SHOTS){
+  await page.setViewportSize({width:390,height:844});
+  for(const dark of [true,false]){
+   await page.evaluate(value=>document.documentElement.classList.toggle("dark",value),dark);
+   await page.waitForTimeout(300);
+   await page.screenshot({path:process.env.WIRD_SHOTS+"/player-"+dark+".png"});
+  }
+  await page.setViewportSize({width:320,height:520});
+ }
+ assert.equal(await panel.locator(".rp-voices button").count(),4);
+ await panel.locator(".rp-voices button").nth(1).tap();
+ await only("/mahmoud-husary/r1/001.mp3");
+ await panel.locator(".rp-queue button").nth(1).tap();
+ await only("/mahmoud-husary/r1/003.mp3");
+ await panel.locator("[data-repeat]").tap();
+ await page.evaluate(()=>players.find(a=>!a.paused).dispatchEvent(new Event("ended")));
+ await only("/mahmoud-husary/r1/003.mp3");
+ await panel.locator("[data-repeat]").tap();
+ await panel.locator("[data-follow]").tap();
+ await page.evaluate(()=>players.find(a=>!a.paused).dispatchEvent(new Event("ended")));
+ await only("/mahmoud-husary/r1/004.mp3");
+ await panel.locator("[data-down]").tap();
+ await page.setViewportSize({width:1280,height:800});
+ const sidebar=page.locator(".sb-glass:visible");
+ await sidebar.waitFor();
+ for(let i=0;i<2;i++){
+  await sidebar.locator("[data-tog]").first().click();
+  await page.waitForTimeout(350);
+  const bar=await page.locator(".rd-bar").boundingBox();
+  assert.ok(bar.x+bar.width<=(await sidebar.boundingBox()).x,"sidebar overlaps audio controls");
+  await page.locator(".rd-bp").click({trial:true});
+ }
+ await page.locator(".rd-bp").click();
+ assert.equal(await page.evaluate(()=>players.every(a=>a.paused)),true);
+ await page.setViewportSize({width:320,height:520});
  await open();
  await tapListen();
  await only("/dhikr/");
  await close();
  await page.evaluate(()=>{__openRadio();document.querySelector(".rd-card").click()});
  await only("makkah");
+ await page.locator(".rd-bt").tap();
+ assert.equal(await panel.locator("[data-seek]").isVisible(),false);
+ assert.equal(await panel.locator("img:visible").count(),0);
+ await panel.locator("[data-down]").tap();
  await open();
  await tapListen();
  await only("/dhikr/");
