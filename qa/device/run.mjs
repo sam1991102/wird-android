@@ -129,6 +129,31 @@ try {
     adb(`shell dumpsys deviceidle whitelist +${PKG}`, true);
     const rd2 = await js(`__wirdReady.refresh().then(L=>L.map(x=>x.id+':'+(x.ok?'ok':'NO')).join(' '))`);
     res('fresh: adhan fully ready once battery is allowed from settings', !/NO/.test(rd2), rd2);
+    // Exercise the latest responsive panels inside the Android WebView.
+    await js('__closeOverlays(true);true');
+    const wasDark = await js('document.documentElement.classList.contains("dark")');
+    for (const dark of [false, true]) {
+      const theme = dark ? 'night' : 'day';
+      await js(`document.documentElement.classList.toggle("dark", ${dark});true`);
+      for (const [key, selector] of Object.entries({ qibla: '.qx-close', search: '.tl-h', hajj: '.wp-tabs', radio: '.rd-grp' })) {
+        await js(`window.__wDrawer.act["${key}"]();true`);
+        await sleep(1200);
+        const fits = await js(`(() => {
+          const el = [...document.querySelectorAll("${selector}")].find(x => x.offsetWidth);
+          if (!el) return false;
+          const r = el.getBoundingClientRect();
+          return document.documentElement.classList.contains('dark') === ${dark}
+            && r.left >= -1 && r.right <= innerWidth + 1 && el.scrollWidth <= el.clientWidth + 2;
+        })()`);
+        res(`fresh: ${key} fits in ${theme} mode`, fits);
+        await snap(`visual-${theme}-${key}`);
+        await js('__closeOverlays(true);true');
+        await sleep(450);
+      }
+      await js('__wirdGo("home");true');
+      await sleep(500);
+    }
+    await js(`document.documentElement.classList.toggle("dark", ${wasDark});true`);
     // رحلات المستخدم اليومية
     await js(`try{__closeOverlays(true)}catch(e){};__openPage(300);true`); await sleep(3000); await snap('fresh-11-mushaf-300');
     await js(`try{__closeOverlays(true)}catch(e){};__openSurahN(18,null,{side:true});true`); await sleep(3000); await snap('fresh-12-kahf');
