@@ -157,7 +157,7 @@ window.__wAudioFocus={
   if(panel?.open){if(open)expand();else panel.close()}
   if(!bar){
    bar=document.createElement("div");
-   bar.className="rd-bar";
+   bar.className="rd-bar sb-push";
    bar.innerHTML='<button type="button" class="rd-bp" aria-label="إيقاف">■</button><button class="rd-bt" type="button" aria-label="توسيع المشغّل"><b></b><small></small></button><button type="button" class="rd-bo" aria-label="فتح مصدر الصوت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>';
    bar.querySelector(".rd-bp").onclick=()=>focus?.stop();
    bar.querySelector(".rd-bt").onclick=expand;

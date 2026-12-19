@@ -107,6 +107,19 @@ try{
  await page.evaluate(()=>players.find(a=>!a.paused).dispatchEvent(new Event("ended")));
  await only("/mahmoud-husary/r1/004.mp3");
  await panel.locator("[data-down]").tap();
+ await page.setViewportSize({width:1280,height:800});
+ const sidebar=page.locator(".sb-glass:visible");
+ await sidebar.waitFor();
+ for(let i=0;i<2;i++){
+  await sidebar.locator("[data-tog]").first().click();
+  await page.waitForTimeout(350);
+  const bar=await page.locator(".rd-bar").boundingBox();
+  assert.ok(bar.x+bar.width<=(await sidebar.boundingBox()).x,"sidebar overlaps audio controls");
+  await page.locator(".rd-bp").click({trial:true});
+ }
+ await page.locator(".rd-bp").click();
+ assert.equal(await page.evaluate(()=>players.every(a=>a.paused)),true);
+ await page.setViewportSize({width:320,height:520});
  await open();
  await tapListen();
  await only("/dhikr/");
