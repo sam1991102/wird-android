@@ -4789,6 +4789,7 @@
   "core/41-dhikr-hourly.js",
   "core/42-mushaf-home.js",
   "core/43-ready.js",
+  "core/44-storage.js",
   "core/45-motion.js",
   "core/46-app-update.js",
   "core/47-look.js",
@@ -4851,6 +4852,7 @@
   "27-home-daily.css",
   "28-sidebar.css",
   "29-kids-lib.css",
+  "30-storage.css",
   "design-system.css"
  ],
  "uiSplit": [

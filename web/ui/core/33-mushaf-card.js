@@ -14,6 +14,7 @@ async function refreshOffline(){
  dl.complete=complete;
  top();
 }
+window.__mushafDl={state:dl,download:function(){return download()},refresh:function(){return refreshOffline()}};
 async function download(){
  if(dl.on){dl.controller.abort();return}
  const session=++dl.session,controller=new AbortController();
