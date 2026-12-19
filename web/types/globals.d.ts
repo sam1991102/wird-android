@@ -33,6 +33,8 @@ declare var __mpFlip: any;
 declare var __mpReplay: any;
 declare var __mushafJuz: any;
 declare var __mushafLeaf: any;
+declare var __mushafDl: any;
+declare var __openStorage: any;
 declare var __mvResolve: any;
 declare var __nearMethod: any;
 declare var __wLibCards: { add(card: { key: string; order: number; title: string; sub: string | (() => string); icon: string; open: () => void; on?: () => void }): void };
