@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 354 54" preserveAspectRatio="none">
+ <rect width="354" height="54" rx="5" fill="#18231e"/>
+ <defs>
+  <path id="flower" fill="#52675b" stroke="none" d="M0-5 1-2 4-4 2-1 5 0 2 1 4 4 1 2 0 5-1 2-4 4-2 1-5 0-2-1-4-4-1-2Z"/>
+  <g id="side" fill="none" stroke="#756f5c" stroke-width=".85">
+   <path d="M177 3H9Q9 9 3 9V45Q9 45 9 51H177 M177 6H12Q12 12 6 12V42Q12 42 12 48H177 M116 10H88Q84 17 76 17Q76 24 68 27Q76 30 76 37Q84 37 88 44H116"/>
+   <path d="M36 7L42 13H50V21L56 27L50 33V41H42L36 47L30 41H22V33L16 27L22 21V13H30Z"/>
+   <circle cx="36" cy="27" r="14"/>
+   <use href="#flower" x="88" y="27"/>
+   <use href="#flower" transform="translate(61 14) scale(.8)"/>
+   <use href="#flower" transform="translate(61 40) scale(.8)"/>
+  </g>
+ </defs>
+ <use href="#side"/>
+ <use href="#side" transform="translate(354 0) scale(-1 1)"/>
+</svg>
