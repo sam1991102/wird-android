@@ -2,8 +2,69 @@
    فيستمر مع قفل الشاشة والخروج من التطبيق، وله إشعار تحكم. على الويب لا يُعرَّف ويُستخدم Audio العادي. */
 (function(){"use strict";
 // Web and native playback share focus, including a word preview over a recitation.
-let focus=null,bar;
+let focus=null,bar,panel;
+function controls(){
+ if(!panel||!focus)return;
+ const {player,options}=focus;
+ const toggle=panel.querySelector("[data-toggle]");
+ toggle.hidden=!options;
+ toggle.textContent=player.paused?"استئناف":"إيقاف مؤقت";
+ const seek=panel.querySelector("[data-seek]");
+ seek.hidden=!options||!Number.isFinite(player.duration)||player.duration<=0;
+ const timing=panel.querySelector(".rd-time");
+ timing.hidden=seek.hidden;
+ const speed=panel.querySelector("[data-speed]");
+ speed.hidden=!options||!("playbackRate" in player);
+ if(!speed.hidden)speed.value=String(player.playbackRate);
+ if(!seek.hidden){
+  const stamp=t=>__ar(Math.floor(t/60))+":"+__ar(String(Math.floor(t%60)).padStart(2,"0"));
+  timing.textContent="\u202D"+stamp(player.currentTime)+" / "+stamp(player.duration)+"\u202C";
+  seek.max=player.duration;
+  seek.value=player.currentTime;
+  seek.setAttribute("aria-valuetext",__ar(Math.floor(player.currentTime))+" ثانية");
+ }
+}
+function expand(){
+ if(!focus?.open)return;
+ if(!panel){
+  panel=document.createElement("dialog");
+  panel.className="rd-player";
+  panel.setAttribute("aria-label","المشغّل الصوتي");
+  panel.innerHTML='<button data-down aria-label="تصغير المشغّل">⌄</button><img alt="" hidden><h2></h2><p></p><input type="range" data-seek aria-label="موضع الاستماع" min="0" step="any" dir="ltr" hidden><span class="rd-time" dir="ltr" hidden></span><select dir="ltr" data-speed aria-label="سرعة التشغيل" hidden><option value="0.75">٠٫٧٥×</option><option value="1">١×</option><option value="1.25">١٫٢٥×</option><option value="1.5">١٫٥×</option><option value="2">٢×</option></select><div><button data-prev>السابقة</button><button data-toggle></button><button data-next>التالية</button></div><button data-source>فتح المصدر</button><button data-stop>إنهاء التشغيل</button>';
+  document.body.append(panel);
+  panel.querySelector("[data-down]").onclick=()=>panel.close();
+  panel.querySelector("[data-stop]").onclick=()=>focus?.stop();
+  panel.querySelector("[data-source]").onclick=()=>{panel.close();focus?.open?.()};
+  panel.querySelector("[data-toggle]").onclick=()=>{
+   const session=focus;
+   if(!session?.options)return;
+   if(!session.player.paused)session.player.pause();
+   else session.player.play().catch(()=>{if(focus===session)window.toast?.("تعذّر استئناف التشغيل")});
+   controls();
+  };
+  panel.querySelector("[data-speed]").onchange=e=>{if(focus?.options)focus.player.playbackRate=Number(e.target.value)};
+  panel.querySelector("[data-seek]").oninput=e=>{if(focus?.options)focus.player.currentTime=Number(e.target.value)};
+ }
+ const {metadata,options}=focus;
+ panel.querySelector("h2").textContent=metadata.title;
+ panel.querySelector("p").textContent=metadata.artist;
+ const img=panel.querySelector("img");
+ img.hidden=!options?.portrait;
+ if(!img.hidden)img.src=options.portrait;
+ for(const key of ["prev","next"]){
+  const button=panel.querySelector("[data-"+key+"]");
+  button.hidden=!options?.[key];
+  button.onclick=options?.[key]||null;
+ }
+ controls();
+ if(!panel.open)panel.showModal();
+}
+const events=["playing","pause","timeupdate","durationchange"];
+function detach(){
+ if(focus?.options)for(const event of events)focus.player.removeEventListener(event,controls);
+}
 function clear(){
+ if(panel?.open)panel.close();
  if(bar)bar.hidden=true;
  try{
   const m=navigator.mediaSession;
@@ -14,19 +75,25 @@ window.__wAudioFocus={
  claim(player,stop){
   if(focus?.player===player)return;
   const prior=focus;
+  detach();
   focus={player,stop};
   prior?.stop();
   clear();
  },
- release(player){if(focus?.player===player){focus=null;clear()}},
- present(player,title,detail,open,live=true){
+ release(player){if(focus?.player===player){detach();focus=null;clear()}},
+ present(player,title,detail,open,live=true,options=null){
   if(focus?.player!==player)return;
+  if(options&&!focus.options)for(const event of events)player.addEventListener(event,controls);
+  focus.options=options;
+  focus.open=open;
   focus.metadata={title,artist:detail};
+  if(panel?.open){if(open)expand();else panel.close()}
   if(!bar){
    bar=document.createElement("div");
    bar.className="rd-bar";
-   bar.innerHTML='<button type="button" class="rd-bp" aria-label="إيقاف">■</button><div class="rd-bt"><b></b><small></small></div><button type="button" class="rd-bo" aria-label="فتح المشغل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>';
+   bar.innerHTML='<button type="button" class="rd-bp" aria-label="إيقاف">■</button><button class="rd-bt" type="button" aria-label="توسيع المشغّل"><b></b><small></small></button><button type="button" class="rd-bo" aria-label="فتح مصدر الصوت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>';
    bar.querySelector(".rd-bp").onclick=()=>focus?.stop();
+   bar.querySelector(".rd-bt").onclick=expand;
    document.body.appendChild(bar);
   }
   bar.hidden=!open;

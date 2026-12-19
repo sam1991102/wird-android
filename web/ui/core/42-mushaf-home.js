@@ -103,19 +103,34 @@ function bindDirectory(input,msg){
   var b=e.target.closest("[data-listen]");
   if(!b)return;
   var same=active===b;stop();if(same)return;
+  playChapter(b);
+ });
+ function playChapter(b){
   active=b;b.textContent="Ⅱ";b.setAttribute("aria-pressed","true");
   window.__wAudioFocus.claim(audio,stop);
   presentSurah();
+  if("defaultPlaybackRate" in audio)audio.defaultPlaybackRate=audio.playbackRate;
   audio.src="https://server8.mp3quran.net/afs/"+b.dataset.listen.padStart(3,"0")+".mp3";
   audio.play().catch(function(){if(active===b){stop();msg.textContent="تعذّر تشغيل التلاوة، تحقّق من الاتصال"}});
- });
+ }
  audio.onended=stop;
  audio.onerror=function(){if(active){stop();msg.textContent="تعذّر تشغيل التلاوة، تحقّق من الاتصال"}};
  window.addEventListener("pagehide",stop);
  function presentSurah(){
   if(!active)return;
   const title=active.getAttribute("aria-label").replace(/^استمع إلى /,"");
-  window.__wAudioFocus.present(audio,title,"مشاري العفاسي",()=>window.__goTab("mushaf"));
+  window.__wAudioFocus.present(audio,title,"مشاري العفاسي",()=>window.__goTab("mushaf"),true,{
+   portrait:"/art/qari-afasy.jpg",
+   prev:+active.dataset.listen>1?()=>changeChapter(-1):null,
+   next:+active.dataset.listen<114?()=>changeChapter(1):null
+  });
+ }
+ function changeChapter(step){
+  const next=v.querySelector('[data-listen="'+(+active.dataset.listen+step)+'"]');
+  if(!next)return;
+  active.textContent="▶";
+  active.setAttribute("aria-pressed","false");
+  playChapter(next);
  }
  __wOnView(presentSurah);
 

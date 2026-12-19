@@ -70,12 +70,37 @@ try{
  await only("/dhikr/");
  await page.evaluate(()=>document.querySelector("[data-listen]").click());
  await only("mp3quran");
+ const panel=page.locator(".rd-player");
+ await page.locator(".rd-bt").tap();
+ await panel.locator("[data-toggle]").tap();
+ assert.equal(await page.evaluate(()=>players.every(a=>a.paused)),true);
+ await panel.locator("[data-toggle]").tap();
+ await only("mp3quran");
+ await panel.locator("[data-speed]").selectOption("1.25");
+ assert.equal(await page.evaluate(()=>players.find(a=>!a.paused).playbackRate),1.25);
+ await panel.locator("[data-next]").tap();
+ await only("/002.mp3");
+ await panel.locator("[data-prev]").tap();
+ await only("/001.mp3");
+ await page.waitForFunction(()=>document.querySelector(".rd-player img").naturalWidth>0);
+ if(process.env.WIRD_SHOTS){
+  for(const dark of [true,false]){
+   await page.evaluate(value=>document.documentElement.classList.toggle("dark",value),dark);
+   await page.waitForTimeout(300);
+   await page.screenshot({path:process.env.WIRD_SHOTS+"/player-"+dark+".png"});
+  }
+ }
+ await panel.locator("[data-down]").tap();
  await open();
  await tapListen();
  await only("/dhikr/");
  await close();
  await page.evaluate(()=>{__openRadio();document.querySelector(".rd-card").click()});
  await only("makkah");
+ await page.locator(".rd-bt").tap();
+ assert.equal(await panel.locator("[data-seek]").isVisible(),false);
+ assert.equal(await panel.locator("img").isVisible(),false);
+ await panel.locator("[data-down]").tap();
  await open();
  await tapListen();
  await only("/dhikr/");
