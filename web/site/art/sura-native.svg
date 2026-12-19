@@ -1,13 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 90" preserveAspectRatio="none">
- <defs><g id="flower"><path transform="rotate(0)" d="M0 0 Q-6 -5 0 -10 Q6 -5 0 0" fill="#adbcae" stroke="#e8ebe1" stroke-width=".6"/><path transform="rotate(45)" d="M0 0 Q-6 -5 0 -10 Q6 -5 0 0" fill="#adbcae" stroke="#e8ebe1" stroke-width=".6"/><path transform="rotate(90)" d="M0 0 Q-6 -5 0 -10 Q6 -5 0 0" fill="#adbcae" stroke="#e8ebe1" stroke-width=".6"/><path transform="rotate(135)" d="M0 0 Q-6 -5 0 -10 Q6 -5 0 0" fill="#adbcae" stroke="#e8ebe1" stroke-width=".6"/><path transform="rotate(180)" d="M0 0 Q-6 -5 0 -10 Q6 -5 0 0" fill="#adbcae" stroke="#e8ebe1" stroke-width=".6"/><path transform="rotate(225)" d="M0 0 Q-6 -5 0 -10 Q6 -5 0 0" fill="#adbcae" stroke="#e8ebe1" stroke-width=".6"/><path transform="rotate(270)" d="M0 0 Q-6 -5 0 -10 Q6 -5 0 0" fill="#adbcae" stroke="#e8ebe1" stroke-width=".6"/><path transform="rotate(315)" d="M0 0 Q-6 -5 0 -10 Q6 -5 0 0" fill="#adbcae" stroke="#e8ebe1" stroke-width=".6"/><circle r="2.4" fill="#c0c8b9"/></g>
- <pattern id="tile" width="34" height="34" patternUnits="userSpaceOnUse" x="11" y="11"><rect width="34" height="34" fill="#dbe2d8"/><path d="M0 0L34 34M34 0L0 34M0 17L17 0 34 17 17 34Z" stroke="#b4baa8" stroke-width=".7" fill="none"/><use href="#flower" x="17" y="17"/><circle r="3" fill="#c9cebf"/></pattern>
- <g id="end"><rect x="-27" y="-27" width="54" height="54" transform="rotate(0)" fill="#faf8f0" stroke="#bcb7a3" stroke-width="1.6"/><rect x="-27" y="-27" width="54" height="54" transform="rotate(45)" fill="#faf8f0" stroke="#bcb7a3" stroke-width="1.6"/><circle r="26" fill="#dbe2d8" stroke="#c1cbbb"/><circle r="22.5" fill="#faf8f0" stroke="#c5c9b9" stroke-width="1.6"/><circle r="20" fill="none" stroke="#dbe2d8" stroke-width=".65"/></g>
- <path id="cart" d="M164 9 H436 Q441 18 452 17 Q451 32 465 33 Q465 42 478 45 Q465 48 465 57 Q451 58 452 73 Q441 72 436 81 H164 Q159 72 148 73 Q149 58 135 57 Q135 48 122 45 Q135 42 135 33 Q149 32 148 17 Q159 18 164 9Z"/></defs>
- <rect x="1" y="1" width="598" height="88" rx="6" fill="#faf8f0" stroke="#bcb7a3" stroke-width="2"/>
- <rect x="4" y="4" width="592" height="82" rx="4" fill="url(#tile)" stroke="#dbe2d8" stroke-width="2"/>
- <rect x="7" y="7" width="586" height="76" rx="2" fill="none" stroke="#f2f1e8" stroke-width="1.1"/>
- <use href="#cart" fill="#faf8f0" stroke="#dbe2d8" stroke-width="7"/><use href="#cart" fill="#faf8f0" stroke="#d4d3c3" stroke-width="3.6"/>
- <use href="#cart" transform="translate(300,45) scale(.969,.907) translate(-300,-45)" fill="none" stroke="#bcb7a3" stroke-width="1.2"/>
- <use href="#end" x="61" y="45"/><use href="#end" x="539" y="45"/>
- <use href="#flower" x="164" y="45"/><use href="#flower" x="436" y="45"/>
- </svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 354 54" preserveAspectRatio="none">
+ <rect width="354" height="54" rx="5" fill="#f6f1e7"/>
+ <defs>
+  <path id="flower" fill="#b3b8a5" stroke="none" d="M0-5 1-2 4-4 2-1 5 0 2 1 4 4 1 2 0 5-1 2-4 4-2 1-5 0-2-1-4-4-1-2Z"/>
+  <g id="side" fill="none" stroke="#b5a486" stroke-width=".85">
+   <path d="M177 3H9Q9 9 3 9V45Q9 45 9 51H177 M177 6H12Q12 12 6 12V42Q12 42 12 48H177 M116 10H88Q84 17 76 17Q76 24 68 27Q76 30 76 37Q84 37 88 44H116"/>
+   <path d="M36 7L42 13H50V21L56 27L50 33V41H42L36 47L30 41H22V33L16 27L22 21V13H30Z"/>
+   <circle cx="36" cy="27" r="14"/>
+   <use href="#flower" x="88" y="27"/>
+   <use href="#flower" transform="translate(61 14) scale(.8)"/>
+   <use href="#flower" transform="translate(61 40) scale(.8)"/>
+  </g>
+ </defs>
+ <use href="#side"/>
+ <use href="#side" transform="translate(354 0) scale(-1 1)"/>
+</svg>
