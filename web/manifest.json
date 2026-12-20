@@ -4086,6 +4086,10 @@
    "type": "font/woff2"
   },
   {
+   "name": "landing/share-v2.jpg",
+   "type": "image/jpeg"
+  },
+  {
    "name": "landing/home.jpg",
    "type": "image/jpeg"
   },
