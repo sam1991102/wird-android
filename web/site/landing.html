@@ -12,10 +12,10 @@
 <meta property="og:title" content="وِرد | المصحف والختمة والأذكار والأذان">
 <meta property="og:description" content="جرّب توزيع صفحات ختمتك، وتصفّح صور المصحف والإذاعات وأذكار اليوم. مجاني وبدون إعلانات.">
 <meta property="og:url" content="https://wird-azkar.pages.dev/download">
-<meta property="og:image" content="https://wird-azkar.pages.dev/landing/share-photo.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="وِرد والقبة الخضراء عند الفجر">
+<meta property="og:image" content="https://wird-azkar.pages.dev/landing/wird-share.jpg">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1080">
+<meta property="og:image:alt" content="وِرد مع شاشات المصحف والإذاعة ومواقيت الصلاة">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/tajawal-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -323,16 +323,12 @@ for(const button of document.querySelectorAll('.rail button,.guide-shot')){
 }
 modal.onclick=e=>{if(e.target.tagName!=='IMG')modal.close()};
 const share=document.querySelector('#share'),statusText=document.querySelector('#status');
-const url=document.querySelector('link[rel=canonical]').href;
+/* SHARE_WIRD_CARD */
 share.hidden=false;
-share.onclick=async()=>{
- if(navigator.share){
-  try{await navigator.share({title:'وِرد',text:'المصحف والأذكار ومواقيت الصلاة في تطبيق وِرد',url});return}
-  catch(e){if(e.name==='AbortError')return}
- }
- try{await navigator.clipboard.writeText(url);statusText.textContent='تم نسخ رابط التحميل';setTimeout(()=>statusText.textContent='',2600)}
- catch{prompt('انسخ رابط وِرد',url)}
-};
+share.onclick=()=>window.__shareWirdCard(message=>{
+ statusText.textContent=message;
+ setTimeout(()=>statusText.textContent='',3000);
+});
 </script>
 </body>
 </html>

@@ -4090,6 +4090,10 @@
    "type": "image/jpeg"
   },
   {
+   "name": "landing/wird-share.jpg",
+   "type": "image/jpeg"
+  },
+  {
    "name": "landing/share-photo.jpg",
    "type": "image/jpeg"
   },
@@ -4857,6 +4861,7 @@
   "core/18-hijri.js",
   "core/18b-search.js",
   "core/18c-names-bookmarks.js",
+  "core/18c-share-wird.js",
   "core/18d-drawer.js",
   "core/18e-sidebar.js",
   "core/19-adhan-sound.js",

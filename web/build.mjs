@@ -27,6 +27,8 @@ export function build() {
     // الصور والخطوط محفوظة base64؛ العنصر التالت (1) بيقول للـ Worker يفكّها لبايتات قبل ما يبعتها
     else F[f.name] = isBin(f.type) ? [f.type, read('site/' + f.name), 1] : [f.type, read('site/' + f.name)];
   }
+  // Keep the download page and the app on the same share payload.
+  F['landing.html'][1] = F['landing.html'][1].replace('/* SHARE_WIRD_CARD */', () => read('ui/core/18c-share-wird.js'));
   /* رقم نسخة في روابط السكريبتات والستايل (index.html وقائمة الكاش في sw.js): المتصفح بيجيب كل الملفات من نفس النسخة،
      فمستحيل الكاش القديم يدّي ملف قديم مع ملفات جديدة في نفس الفتحة */
   const V = ['styles.css', 'data.js', 'app.js', 'ui.js', 'ui2.js', 'ui3.js'];
