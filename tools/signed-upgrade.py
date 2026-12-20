@@ -43,7 +43,7 @@ def hit(label,pat,last=False,scroll=0):
 def start():
     sh('am start -W -n '+pkg+'/.MainActivity')
     wait(9)
-    if pkg not in sh("dumpsys activity activities | grep mResumedActivity"):
+    if pkg not in sh("dumpsys activity activities | grep -i resumedactivity || true"):
         sh("am start -W -n "+pkg+"/.MainActivity");wait(6)
 def package(code):
     p=sh('dumpsys package '+pkg)
