@@ -38,7 +38,7 @@ def hit(label,pat,last=False,scroll=0):
         snap(label)
         n=find(rows,pat,last)
         if n and (not scroll or 415<n[2]<1780):tap(*n[1:3]);return n[0]
-        if step<scroll:sh('input swipe 50 1170 50 430 420');wait()
+        if step<scroll:sh('input swipe 320 555 320 200 420');wait()
     raise AssertionError(label+' missing '+pat+' '+str(rows[-8:]))
 def start():
     sh('am start -W -n '+pkg+'/.MainActivity')
@@ -74,6 +74,17 @@ def setup():
     raise AssertionError('wizard')
 def tab(label,name):
     hit(label,'^'+name+'$',True)
+def index_tab(label,title):
+    wait(3)
+    sh('input swipe 300 1180 300 500 550');wait(2)
+    for i in range(4):
+        a=nodes(label)
+        n=find(a,'^'+title+'$')
+        if n and n[3]:return
+        if n and 415<n[2]<1670:tap(*n[1:3])
+        else:sh('input swipe 300 1080 300 730 440')
+        wait(2)
+    raise AssertionError(title)
 def saved(label,new=False):
     tab(label+'-radio','الإذاعة')
     if not new:hit(label+'-fav','^مفضلة$')
@@ -86,7 +97,7 @@ def saved(label,new=False):
     if new:
         for j in range(4):
             if find(nodes(label+'-position'),'إزالة الصفحة'):break
-            sh('input swipe 50 1170 50 430 420');wait()
+            sh('input swipe 320 555 320 200 420');wait()
     a=nodes(label+'-marks')
     snap(label+'-marks')
     assert find(a,'إزالة الصفحة')
