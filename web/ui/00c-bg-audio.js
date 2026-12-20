@@ -14,13 +14,23 @@ function controls(){
  seek.hidden=!options||!Number.isFinite(player.duration)||player.duration<=0;
  const timing=panel.querySelector(".rd-time");
  timing.hidden=seek.hidden;
+ const wave=seek.parentElement;
+ wave.classList.toggle("rp-static",seek.hidden);
+ const elapsed=seek.hidden?0:Math.min(1,Math.max(0,player.currentTime/player.duration));
+ const bars=wave.firstElementChild.children;
+ const progress=Math.round(elapsed*bars.length);
+ if(wave.dataset.progress!==String(progress)){
+  wave.dataset.progress=String(progress);
+  for(let i=0;i<bars.length;i++)bars[i].classList.toggle("rp-elapsed",i<progress);
+ }
  for(const b of panel.querySelectorAll("[data-jump]"))b.hidden=seek.hidden;
  const speed=panel.querySelector("[data-speed]");
  speed.hidden=!options||!("playbackRate" in player);
  if(!speed.hidden)speed.value=String(player.playbackRate);
  if(!seek.hidden){
   const stamp=t=>__ar(Math.floor(t/60))+":"+__ar(String(Math.floor(t%60)).padStart(2,"0"));
-  timing.textContent="\u202D"+stamp(player.currentTime)+" / "+stamp(player.duration)+"\u202C";
+  timing.firstElementChild.textContent=stamp(player.currentTime);
+  timing.lastElementChild.textContent=stamp(player.duration);
   seek.max=player.duration;
   seek.value=player.currentTime;
   seek.setAttribute("aria-valuetext",__ar(Math.floor(player.currentTime))+" ثانية");
@@ -53,10 +63,15 @@ function expand(){
   const icon=(path,flip=false)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path '+(flip?'transform="translate(24 0) scale(-1 1)"':'')+' d="'+path+'"/></svg>';
   const skip="M5 5v14l11-7ZM19 5v14",jump="M4 8a9 9 0 1 1 0 8M4 3v5h5";
   panel.innerHTML=`<header><button data-down aria-label="تصغير المشغّل">${icon("M5 9l7 7 7-7")}</button><strong></strong><button data-stop aria-label="إنهاء التشغيل">${icon("M6 6h12v12H6Z")}</button></header>
+  <div class="rp-tabs" hidden>
+   <button data-pane="controls">التحكم</button><button data-pane="chapters">السور</button>
+   <button data-downloads>التنزيلات</button><button data-pane="settings">الإعدادات</button>
+  </div>
   <section class="rp-card">
    <div class="rp-info"><img alt="" hidden><div><h2></h2><p></p></div><button data-source aria-label="فتح مصدر الصوت">${icon("M3 6h18M3 12h10M3 18h10m4-6 5 3-5 3Z")}</button></div>
-   <input type="range" data-seek aria-label="موضع الاستماع" min="0" step="any" dir="ltr" hidden>
-   <div class="rd-time" dir="ltr" hidden></div>
+   <div class="rp-wave" dir="ltr"><div aria-hidden="true"></div><input type="range" data-seek aria-label="موضع الاستماع" min="0" step="any" dir="ltr" hidden></div>
+   <div class="rd-time" dir="ltr" hidden><span></span><span></span></div>
+  </section>
    <div class="rp-controls" dir="ltr">
     <button data-prev aria-label="السورة السابقة">${icon(skip,true)}</button>
     <button data-jump="-10" aria-label="رجوع عشر ثوان">${icon(jump)}<small>١٠</small></button>
@@ -69,16 +84,11 @@ function expand(){
     <select dir="ltr" data-speed aria-label="سرعة التشغيل" hidden><option value="0.75">٠٫٧٥×</option><option value="1">١×</option><option value="1.25">١٫٢٥×</option><option value="1.5">١٫٥×</option><option value="2">٢×</option></select>
     <button data-storage>التنزيلات</button>
    </div>
-  </section>
   <section class="rp-stations" hidden>
    <div class="rp-heading"><button data-star aria-label="المفضلة">${icon("M12 21 3 12C-3 4 7 0 12 7c5-7 15-3 9 5Z")}</button>
    <label>مؤقت النوم <select data-timer><option value="0">بدون</option><option value="15">١٥ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="60">٦٠ دقيقة</option></select></label></div>
    <h3>المحطات</h3><div class="rp-picks"></div>
   </section>
-  <div class="rp-tabs" hidden>
-   <button data-pane="controls">التحكم</button><button data-pane="chapters">السور</button>
-   <button data-downloads>التنزيلات</button><button data-pane="settings">الإعدادات</button>
-  </div>
   <section class="rp-chapters" hidden></section>
   <section class="rp-settings" hidden>
    <h3>إعدادات الاستماع</h3>
@@ -86,10 +96,10 @@ function expand(){
    <p>تكرار السورة له الأولوية على التشغيل المتواصل.</p>
   </section>
   <section class="rp-library">
-   <h3>اختيار القارئ</h3><div class="rp-voices"></div>
-   <small>تغيير القارئ يعيد السورة من البداية</small>
    <div class="rp-heading"><h3>التالي في الاستماع</h3><button data-follow>تشغيل متواصل</button></div>
    <div class="rp-queue"></div>
+   <h3>اختيار القارئ</h3><div class="rp-voices"></div>
+   <small>تغيير القارئ يعيد السورة من البداية</small>
    <details><summary>مصادر صور القرّاء</summary>
    العفاسي · quranic.ru، الحصري · Zubairkhan1، المنشاوي · ملكية عامة، المعيقلي · الشيخ هيثم الدخين
    <a href="https://commons.wikimedia.org/wiki/File:Maher_Al_Mueaqly.jpg" target="_blank" rel="noopener">الصورة الأصلية</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>
@@ -106,6 +116,13 @@ function expand(){
   panel.querySelector("[data-live-stop]").onclick=()=>focus?.stop();
   panel.querySelector("[data-star]").onclick=()=>focus?.radio?.toggle();
   panel.querySelector("[data-timer]").onchange=e=>focus?.radio?.timer(Number(e.target.value));
+  // Decorative waveform. Only the elapsed portion represents playback data.
+  const bars=panel.querySelector(".rp-wave div");
+  for(let i=0;i<52;i++){
+   const bar=document.createElement("i");
+   bar.style.height=(15+83*Math.abs(Math.sin(i*5)*Math.sin(i*.34)))+"%";
+   bars.append(bar);
+  }
   document.body.append(panel);
   panel.querySelector("[data-down]").onclick=()=>panel.close();
   panel.querySelector("[data-stop]").onclick=()=>focus?.stop();
@@ -118,7 +135,7 @@ function expand(){
    controls();
   };
   panel.querySelector("[data-speed]").onchange=e=>{if(focus?.options)focus.player.playbackRate=Number(e.target.value)};
-  panel.querySelector("[data-seek]").oninput=e=>{if(focus?.options)focus.player.currentTime=Number(e.target.value)};
+  panel.querySelector("[data-seek]").oninput=e=>{if(focus?.options)focus.player.currentTime=Number(e.target.value);controls()};
  }
  const {metadata,options,radio}=focus;
  panel.querySelector(".rp-stations").hidden=!radio;
@@ -168,7 +185,10 @@ function expand(){
   queue.replaceChildren();
   for(const item of options.queue){
    const b=document.createElement("button");
-   b.textContent=__ar(item.number)+"　سورة "+item.name;
+   const num=document.createElement("small"),title=document.createElement("span");
+   num.textContent=__ar(item.number);
+   title.textContent="سورة "+item.name;
+   b.append(num,title);
    b.onclick=()=>{item.play();panel.scrollTop=0;panel.querySelector("[data-toggle]").focus()};
    queue.append(b);
   }
