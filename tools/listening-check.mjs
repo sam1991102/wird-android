@@ -90,9 +90,12 @@ try{
  await panel.locator("[data-prev]").tap();
  await only("/001.mp3");
  const seek=panel.locator("[data-seek]");
- await seek.waitFor({state:"visible"});
- const rect=await seek.boundingBox();
- await page.touchscreen.tap(rect.x+rect.width*0.35,rect.y+rect.height/2);
+ // After a track change the old duration can remain visible until loadstart.
+ await page.waitForFunction(()=>players.some(a=>!a.paused&&a.currentSrc.includes("/001.mp3")
+  &&a.readyState>=2&&a.seekable.length&&a.seekable.end(0)>=a.duration*0.35));
+ await seek.waitFor({state:'visible'});
+ const position=await seek.evaluate(el=>({x:el.clientWidth*0.35,y:el.clientHeight/2}));
+ await seek.tap({position});
  await page.waitForFunction(()=>{
   const a=players.find(t=>!t.paused);
   const fraction=a.currentTime/a.duration;
