@@ -1,16 +1,17 @@
 ;(function(){
  const url="https://wird-azkar.pages.dev/download";
  const text=[
-  "تطبيق وِرد",
-  "اقرأ أذكار الصباح والمساء، وتابع ختمتك من آخر صفحة وقفت عندها، واستمع للتلاوات وإذاعات القرآن الكريم.",
-  "المصحف والأذكار متاحان بدون إنترنت. التطبيق مجاني وبدون إعلانات.",
-  "لتحميل وِرد أو فتحه من المتصفح\n"+url
+  "اجعل لك وِردًا لا ينقطع 🤍",
+  "المصحف والتفسير والأذكار ومواقيت الصلاة والأذان والتلاوات وإذاعات القرآن الكريم، كل ده في تطبيق واحد.",
+  "مجاني بالكامل وبدون إعلانات.",
+  "حمّل وِرد وشاركه مع من تحب، لعلّه يكون بابًا للخير.",
+  url
  ].join("\n\n");
  async function poster(){
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),1800);
   try{
-   const res=await fetch("/landing/wird-share.jpg",{signal:controller.signal});
+   const res=await fetch("/landing/wird-morning.jpg",{signal:controller.signal});
    if(!res.ok)return;
    const blob=await res.blob();
    if(blob.type!=="image/jpeg"||!blob.size)return;
