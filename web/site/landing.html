@@ -135,6 +135,17 @@ summary{padding:12px 0;color:var(--deep);font-weight:700}
 .plan select{display:block;margin-top:10px}
 }
 @media(max-width:360px){.actions{gap:9px;font-size:14px}#share:not([hidden]){padding-inline:8px}}
+
+.guide-link{display:block;color:var(--green);font-weight:700;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none}
+#manasik{background:var(--paper)}
+.guide{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:40px}
+.guide h2{font-size:clamp(31px,4vw,42px);color:var(--deep);margin:4px 0 12px}
+.guide dl{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;margin:20px 0}
+.guide dt{font-weight:700;color:var(--deep)}
+.guide dd{margin:0;color:var(--ink-2)}
+.guide-shot{width:100%;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(#fff6,#fcf8f022),url('/art/makkah-dawn.webp') center/cover;border-radius:120px 120px 22px 22px;padding:50px 12px 0;overflow:hidden}
+.guide-shot img{width:min(100%,238px);height:auto;display:block;border:4px solid white;border-radius:26px 26px 0 0;box-shadow:0 0 30px #39231342}
+@media(max-width:760px){.guide{grid-template-columns:1fr;gap:24px}.guide-shot{width:min(100%,390px);margin:auto;border-radius:22px;padding:22px 0 0}.guide-shot img{width:68%}.guide .btn{width:100%}.guide dl{gap:10px 14px;font-size:16px}}
 </style>
 </head>
 <body>
@@ -168,17 +179,35 @@ summary{padding:12px 0;color:var(--deep);font-weight:700}
  <output for="duration" aria-live="polite"></output>
  <small>معاينة فقط. من «الختمة» في وِرد يمكنك تحديد صفحة البداية والمدة ومتابعة ما أنجزته.</small>
  </div>
- <h2>ماذا تجد في وِرد؟</h2>
- <div class="chapters" id="features">
+ <h2 id="features">ماذا تجد في وِرد؟</h2>
+ <a href="#manasik" class="guide-link">دليل الحج والعمرة ←</a>
+<div class="chapters" >
  <details><summary>المصحف والتفسير</summary><p>تصفّح بالسورة أو الجزء أو الحزب أو رقم الصفحة. ابحث عن آية، واقرأ تفسيرها، واحفظها مع ملاحظة تخصّك. يمكنك أيضًا حفظ صفحة كاملة والقراءة بالوضع الليلي.</p></details>
 <details><summary>أذكار اليوم ووِردي الخاص</summary><p>تعرض «وقتها الآن» الأذكار المناسبة للوقت. تابع التكرارات بالعدّاد، واجمع الأذكار التي ترجع إليها في «وِردي الخاص». وفي السبحة يمكنك متابعة مجموع تسبيحك اليوم.</p></details>
 <details><summary>الصلاة والأذان ومنبّه الفجر</summary><p>حدّد مدينتك وطريقة الحساب، واختر صوت المؤذّن والصلوات التي تريد التنبيه لها. اضبط منبّه الفجر، واعرف اتجاه القبلة، وتابع التاريخ الهجري. تحتاج تنبيهات أندرويد إلى أذونات الجهاز.</p></details>
 <details><summary>التلاوة والإذاعات والاستماع للأذكار</summary><p>استمع إلى أذكار الصباح بالتتابع، أو اختر قارئًا وشغّل سورة، أو انتقل لبث مكة والقاهرة. عند تبديل المصدر يتوقف الصوت السابق، ويمكنك التحكم في الاستماع وأنت تتصفّح وِرد. البث المباشر يحتاج إلى الإنترنت.</p></details>
 <details><summary>ركن الأطفال وتعليم العبادات</summary><p>اقرأ مع طفلك قصص الأنبياء المصوّرة، وشاهد القصص المتاحة بالفيديو. ومن «تعليم العبادات» راجع خطوات الوضوء والصلاة.</p></details>
-<details><summary>الحج والعمرة وأدوات المسلم</summary><p>راجع المناسك خطوة بخطوة، واحسب الزكاة، وافتح الإمساكية. ومن المكتبة يمكنك قراءة الرقية الشرعية وأسماء الله الحسنى والأربعين النووية.</p></details>
+<details><summary>أدوات المسلم والمكتبة</summary><p>احسب الزكاة وافتح الإمساكية. ومن المكتبة يمكنك قراءة الرقية الشرعية وأسماء الله الحسنى والأربعين النووية.</p></details>
 <details><summary>تخصيص القراءة وحفظ البيانات</summary><p>اختر المظهر النهاري أو الورقي أو الليلي، واضبط الخط وحجمه وقلّل الحركة. استخدم النسخ الاحتياطي من الإعدادات لنقل بياناتك عند تغيير الجهاز.</p></details>
  </div>
 </div></section>
+<section id="manasik" aria-labelledby="guide-title">
+ <div class="wrap guide">
+  <div>
+   <p class="kicker">من الميقات إلى طواف الوداع</p>
+   <h2 id="guide-title">دليلك في الحج والعمرة</h2>
+   <p>كم شوطًا أتممت؟ اضغط «عدّ الأشواط» بعد كل شوط في الطواف أو السعي. يحتفظ وِرد بالعدد لكلٍّ منهما على جهازك، حتى لو أغلقت الدليل.</p>
+   <dl>
+    <dt>قبل السفر</dt><dd>راجع المواقيت ومحظورات الإحرام، وعلّم ما جهّزته في قائمة السفر.</dd>
+    <dt>العمرة</dt><dd>ست خطوات تبدأ بالإحرام. ضع علامة على كل خطوة أنجزتها.</dd>
+    <dt>الحج</dt><dd>تصفّح المناسك بترتيب الأيام، من التروية وعرفة وليلة مزدلفة إلى يوم النحر وأيام التشريق.</dd>
+    <dt>الأدعية</dt><dd>اعثر على التلبية ودعاء يوم عرفة وما يُقال على الصفا والمروة.</dd>
+   </dl>
+   <a class="btn" href="/?guide=hajj">افتح دليل الحج والعمرة</a>
+  </div>
+  <button class="guide-shot" aria-label="تكبير صورة دليل العمرة"><img loading="lazy" width="390" height="844" src="/landing/hajj.jpg" alt="خطوات العمرة ومتابعة التقدّم في وِرد"></button>
+ </div>
+</section>
 <section class="tour"><div class="wrap">
 <div class="tour-title"><h2>جولة داخل وِرد</h2><div class="arrows"><button aria-label="الصورة السابقة">→</button><button aria-label="الصورة التالية">←</button></div></div>
 <p>اضغط على أي شاشة لتكبيرها.</p>
@@ -246,7 +275,7 @@ sync();
  const [a,b]=rail.children;
  rail.scrollBy({left:(b.offsetLeft-a.offsetLeft)*(i?1:-1),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 });
-for(const button of rail.querySelectorAll('button')){
+for(const button of document.querySelectorAll('.rail button,.guide-shot')){
  button.onclick=()=>{
   const img=modal.querySelector('img');
   img.src=button.firstElementChild.src;

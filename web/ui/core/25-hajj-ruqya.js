@@ -6,7 +6,7 @@ var J=function(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){r
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var root=null;
 function page(id,title,sub,html){close(true);root=document.createElement("div");root.className="wp-page";root.id=id;root.innerHTML='<header class="wp-h"><button type="button" class="wp-back" aria-label="رجوع">→</button><div><h1>'+title+'</h1><p>'+sub+'</p></div></header><div class="wp-body">'+html+'</div>';document.body.appendChild(root);document.documentElement.classList.add("wp-open");root.querySelector(".wp-back").onclick=function(){close()};requestAnimationFrame(function(){root&&root.classList.add("in")});try{history.pushState({wp:id},"","/"+id)}catch(e){}requestAnimationFrame(function(){root.classList.add("in")});return root}
-function close(silent){if(!root)return;var r=root;root=null;r.remove();document.documentElement.classList.remove("wp-open");if(!silent&&history.state&&history.state.wp)history.back()}
+function close(silent){if(!root)return;var r=root;root=null;r.remove();document.documentElement.classList.remove("wp-open");if(!silent)window.dispatchEvent(new Event("wird-guide-closed"));if(!silent&&history.state&&history.state.wp)history.back()}
 addEventListener("popstate",function(){if(root&&!(history.state&&history.state.wp))close(true)});
 /* ===== الحج والعمرة ===== */
 function steps(key,list){var done=J("wird-hj-"+key,{});return'<ol class="wp-steps">'+list.map(function(s,i){var laps=s[2];var lc=J("wird-hjl-"+key+i,0);return'<li class="wp-step'+(done[i]?" done":"")+'" data-k="'+key+'" data-i="'+i+'"><button type="button" class="wp-chk" aria-label="تم">'+(done[i]?"✓":ar(i+1))+'</button><div class="wp-st"><h3>'+s[0]+'</h3><p>'+esc(s[1])+'</p>'+(laps?'<div class="wp-laps" data-n="'+laps+'"><button type="button" class="wp-lap">عدّ الأشواط</button><span class="wp-dots">'+Array.from({length:laps},function(_,j){return'<i class="'+(j<lc?"on":"")+'"></i>'}).join("")+'</span><b>'+ar(lc)+' / '+ar(laps)+'</b><button type="button" class="wp-lr" aria-label="إعادة">↺</button></div>':'')+'</div></li>'}).join("")+'</ol>'}
@@ -29,6 +29,13 @@ var r=page("ruqya","الرقية الشرعية","من القرآن والسنة
 r.addEventListener("click",function(e){if(e.target.closest(".wp-start")){close(true);try{openFocus("ruqyah")}catch(x){}return}var sh=e.target.closest(".wp-share");if(sh&&window.__shareImg)__shareImg(sh.dataset.s,sh.dataset.r)})}
 function card(x){return'<section class="wp-card wp-rq"><p class="wp-ar">'+x.text.split(" ۝ ").join(' <span class="wp-ay">۝</span> ')+'</p><div class="wp-meta"><span class="wp-rep">'+(x.repeat>1?"يُكرّر "+ar(x.repeat):"مرة")+'</span><small>'+x.source+'</small></div>'+(x.fadl?'<p class="wp-f">'+x.fadl+'</p>':'')+'</section>'}
 window.__openHajj=function(){hajj()};window.__openRuqya=ruqya;
+/* Open from the download page without taking over the /hajj adhkar URL. */
+var guideUrl=new URL(location.href);
+if(guideUrl.pathname==="/"&&guideUrl.searchParams.get("guide")==="hajj"){
+ guideUrl.searchParams.delete("guide");
+ history.replaceState(history.state,"",guideUrl.href);
+ hajj("umrah");
+}
 /* نقاط الدخول */
 document.addEventListener("click",function(e){var a=e.target.closest('[data-tile="hajj"],[data-cat="hajj"],.hj-card,[data-open="hajj"]');if(a&&!a.closest(".wp-page")&&!a.closest("#focus")){e.preventDefault();e.stopImmediatePropagation();hajj();return}var b=e.target.closest('[data-tile="ruqyah"],[data-open="ruqya"]');if(b&&!b.closest(".wp-page")){e.preventDefault();e.stopImmediatePropagation();ruqya()}},true);
 var p=location.pathname.replace(/^\/|\/$/g,"");if(p==="hajj"||p==="umrah")setTimeout(hajj,700);if(p==="ruqya"||p==="ruqyah")setTimeout(ruqya,700);

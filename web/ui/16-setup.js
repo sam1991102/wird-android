@@ -304,11 +304,12 @@ window.__openSetup=function(st){fromSt=st===true;verified=false;attempted=false;
 /* أجّل الإعداد التلقائي حتى يغادر المستخدم المصحف. */
 var autoSetupPending=false;
 function showAutoSetup(){
- if(!autoSetupPending||R.dataset.view==="mushaf"||R.classList.contains("reader-open"))return;
+ if(!autoSetupPending||document.getElementById("hajj")||R.dataset.view==="mushaf"||R.classList.contains("reader-open"))return;
  autoSetupPending=false;
  if(!done()&&!ov)geo();
 }
 __wOnView(showAutoSetup);
+window.addEventListener("wird-guide-closed",showAutoSetup);
 /* يظهر مرة واحدة للمستخدم الجديد فقط */
 function first(){var old=false;try{old=!!(localStorage.getItem("wird-onboarded")||localStorage.getItem("wird-history")||localStorage.getItem("wird-prayer"))}catch(e){}
  // Mirror legacy completion immediately, even if WebView loses its keys before the next start.
