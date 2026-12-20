@@ -120,7 +120,11 @@ summary{padding:12px 0;color:var(--deep);font-weight:700}
 .plan output{display:block;font:26px/1.65 Amiri,serif;color:var(--green);margin:10px 0}
 .plan small{display:block;color:var(--ink-2);line-height:1.7}
 .chapters details{border-bottom:1px solid var(--line)}
-.chapters summary{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:12px}
+.chapters summary{display:grid;grid-template-columns:clamp(72px,20vw,112px) 1fr auto;align-items:center;padding:12px 0;gap:12px}
+.chapters summary img{width:100%;height:auto;border-radius:12px}
+.chapters details[open] summary{grid-template-columns:1fr auto}
+.chapters details[open] img{grid-area:2/1/3/-1;aspect-ratio:2.35;object-fit:cover;object-position:50% 60%}
+@media(max-width:600px){.chapters details[open] img{aspect-ratio:1.6}.chapters summary{gap:9px;line-height:1.55}}
 .chapters summary::-webkit-details-marker{display:none}
 .chapters summary:after{content:"+";font:24px system-ui;font-weight:300}
 .chapters details[open] summary:after{content:"−"}
@@ -196,14 +200,14 @@ summary{padding:12px 0;color:var(--deep);font-weight:700}
  <img class="scene" loading="lazy" alt="محراب المسجد وصفوف الصلاة" src="/landing/prayer.webp" width="900" height="600">
  <h2 id="features">ماذا تجد في وِرد؟</h2>
  <a href="#manasik" class="guide-link">دليل الحج والعمرة ←</a>
-<div class="chapters" >
- <details><summary>المصحف والتفسير</summary><p>تصفّح بالسورة أو الجزء أو الحزب أو رقم الصفحة. ابحث عن آية، واقرأ تفسيرها، واحفظها مع ملاحظة تخصّك. يمكنك أيضًا حفظ صفحة كاملة والقراءة بالوضع الليلي.</p></details>
-<details><summary>أذكار اليوم ووِردي الخاص</summary><p>تعرض «وقتها الآن» الأذكار المناسبة للوقت. تابع التكرارات بالعدّاد، واجمع الأذكار التي ترجع إليها في «وِردي الخاص». وفي السبحة يمكنك متابعة مجموع تسبيحك اليوم.</p></details>
-<details><summary>الصلاة والأذان ومنبّه الفجر</summary><p>حدّد مدينتك وطريقة الحساب، واختر صوت المؤذّن والصلوات التي تريد التنبيه لها. اضبط منبّه الفجر، واعرف اتجاه القبلة، وتابع التاريخ الهجري. تحتاج تنبيهات أندرويد إلى أذونات الجهاز.</p></details>
-<details><summary>التلاوة والإذاعات والاستماع للأذكار</summary><p>استمع إلى أذكار الصباح بالتتابع، أو اختر قارئًا وشغّل سورة، أو انتقل لبث مكة والقاهرة. عند تبديل المصدر يتوقف الصوت السابق، ويمكنك التحكم في الاستماع وأنت تتصفّح وِرد. البث المباشر يحتاج إلى الإنترنت.</p></details>
-<details><summary>ركن الأطفال وتعليم العبادات</summary><p>اقرأ مع طفلك قصص الأنبياء المصوّرة، وشاهد القصص المتاحة بالفيديو. ومن «تعليم العبادات» راجع خطوات الوضوء والصلاة.</p></details>
-<details><summary>أدوات المسلم والمكتبة</summary><p>احسب الزكاة وافتح الإمساكية. ومن المكتبة يمكنك قراءة الرقية الشرعية وأسماء الله الحسنى والأربعين النووية.</p></details>
-<details><summary>تخصيص القراءة وحفظ البيانات</summary><p>اختر المظهر النهاري أو الورقي أو الليلي، واضبط الخط وحجمه وقلّل الحركة. استخدم النسخ الاحتياطي من الإعدادات لنقل بياناتك عند تغيير الجهاز.</p></details>
+<div class="chapters">
+ <details><summary><img loading="lazy" decoding="async" alt="" src="/landing/book.webp" width="84" height="56"><span>المصحف والتفسير</span></summary><p>تصفّح بالسورة أو الجزء أو الحزب أو رقم الصفحة. ابحث عن آية، واقرأ تفسيرها، واحفظها مع ملاحظة تخصّك. يمكنك أيضًا حفظ صفحة كاملة والقراءة بالوضع الليلي.</p></details>
+<details><summary><img loading="lazy" decoding="async" alt="" src="/landing/beads.webp" width="84" height="56"><span>أذكار اليوم ووِردي الخاص</span></summary><p>تعرض «وقتها الآن» الأذكار المناسبة للوقت. تابع التكرارات بالعدّاد، واجمع الأذكار التي ترجع إليها في «وِردي الخاص». وفي السبحة يمكنك متابعة مجموع تسبيحك اليوم.</p></details>
+<details><summary><img loading="lazy" decoding="async" alt="" src="/landing/prayer.webp" width="84" height="56"><span>الصلاة والأذان ومنبّه الفجر</span></summary><p>حدّد مدينتك وطريقة الحساب، واختر صوت المؤذّن والصلوات التي تريد التنبيه لها. اضبط منبّه الفجر، واعرف اتجاه القبلة، وتابع التاريخ الهجري. تحتاج تنبيهات أندرويد إلى أذونات الجهاز.</p></details>
+<details><summary><img loading="lazy" decoding="async" alt="" src="/landing/listen.webp" width="84" height="56"><span>التلاوة والإذاعات والاستماع للأذكار</span></summary><p>استمع إلى أذكار الصباح بالتتابع، أو اختر قارئًا وشغّل سورة، أو انتقل لبث مكة والقاهرة. عند تبديل المصدر يتوقف الصوت السابق، ويمكنك التحكم في الاستماع وأنت تتصفّح وِرد. البث المباشر يحتاج إلى الإنترنت.</p></details>
+<details><summary><img loading="lazy" decoding="async" alt="" src="/landing/family.webp" width="84" height="56"><span>ركن الأطفال وتعليم العبادات</span></summary><p>اقرأ مع طفلك قصص الأنبياء المصوّرة، وشاهد القصص المتاحة بالفيديو. ومن «تعليم العبادات» راجع خطوات الوضوء والصلاة.</p></details>
+<details><summary><img loading="lazy" decoding="async" alt="" src="/landing/library.webp" width="84" height="56"><span>أدوات المسلم والمكتبة</span></summary><p>احسب الزكاة وافتح الإمساكية. ومن المكتبة يمكنك قراءة الرقية الشرعية وأسماء الله الحسنى والأربعين النووية.</p></details>
+<details><summary><img loading="lazy" decoding="async" alt="" src="/landing/reading.webp" width="84" height="56"><span>تخصيص القراءة وحفظ البيانات</span></summary><p>اختر المظهر النهاري أو الورقي أو الليلي، واضبط الخط وحجمه وقلّل الحركة. استخدم النسخ الاحتياطي من الإعدادات لنقل بياناتك عند تغيير الجهاز.</p></details>
  </div>
 </div></section>
 <section id="manasik" aria-labelledby="guide-title">
