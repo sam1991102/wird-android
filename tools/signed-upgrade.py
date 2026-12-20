@@ -38,11 +38,13 @@ def hit(label,pat,last=False,scroll=0):
         snap(label)
         n=find(rows,pat,last)
         if n and (not scroll or 415<n[2]<1780):tap(*n[1:3]);return n[0]
-        if step<scroll:sh('input swipe 320 555 320 200 420');wait()
+        if step<scroll:sh('input swipe 100 1000 100 350 420');wait()
     raise AssertionError(label+' missing '+pat+' '+str(rows[-8:]))
 def start():
     sh('am start -W -n '+pkg+'/.MainActivity')
-    wait(6)
+    wait(9)
+    if pkg not in sh("dumpsys activity activities | grep mResumedActivity"):
+        sh("am start -W -n "+pkg+"/.MainActivity");wait(6)
 def package(code):
     p=sh('dumpsys package '+pkg)
     assert 'versionCode='+code+' ' in p
@@ -97,7 +99,7 @@ def saved(label,new=False):
     if new:
         for j in range(4):
             if find(nodes(label+'-position'),'إزالة الصفحة'):break
-            sh('input swipe 320 555 320 200 420');wait()
+            sh('input swipe 100 1000 100 350 420');wait()
     a=nodes(label+'-marks')
     snap(label+'-marks')
     assert find(a,'إزالة الصفحة')
@@ -131,6 +133,7 @@ def audio():
         start()
         proof(k,(counts,locked,asleep,count()))
         outcomes.append(max(counts)==1 and locked==[1]*6 and asleep and count()==1)
+    start()
     tab('reset','الرئيسية')
     tab('index','المصحف')
     hit('surahs','^السور$',scroll=3)
