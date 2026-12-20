@@ -36,8 +36,8 @@ def hit(label,pat,last=False,scroll=0):
     for step in range(scroll+1):
         rows=nodes(label)
         n=find(rows,pat,last)
-        if n and (not scroll or 270<n[2]<1200):tap(*n[1:3]);return n[0]
-        if step<scroll:sh('input swipe 21 1060 21 465 420');wait()
+        if n and (not scroll or 415<n[2]<1780):tap(*n[1:3]);return n[0]
+        if step<scroll:sh('input swipe 300 640 300 220 420');wait()
     raise AssertionError(label+' missing '+pat+' '+str(rows[-8:]))
 def start():
     sh('am start -W -n '+pkg+'/.MainActivity')
@@ -85,13 +85,14 @@ def saved(label,new=False):
     if new:
         for j in range(4):
             if find(nodes(label+'-position'),'إزالة الصفحة'):break
-            sh('input swipe 21 1060 21 465 420');wait()
+            sh('input swipe 300 640 300 220 420');wait()
     a=nodes(label+'-marks')
     snap(label+'-marks')
     assert find(a,'إزالة الصفحة')
     proof('saved-'+label,'Makkah and Quran page')
 def audio():
     uid=re.search(r'(?:userId|appId)=(\d+)',sh('dumpsys package '+pkg))[1]
+    outcomes=[]
     def count():
         return sum('AudioPlaybackConfiguration' in l and ('u/pid:'+uid+'/' in l or 'uid:'+uid+' ' in l) and 'state:started' in l for l in sh('dumpsys audio').splitlines())
     def check(k):
@@ -117,11 +118,11 @@ def audio():
         wait()
         start()
         proof(k,(counts,locked,asleep,count()))
-        assert max(counts)==1 and locked==[1]*6 and asleep and count()==1
+        outcomes.append(max(counts)==1 and locked==[1]*6 and asleep and count()==1)
     tab('reset','الرئيسية')
     tab('index','المصحف')
     hit('surahs','^السور$',scroll=3)
-    hit('play','استمع إلى.*الفاتحة',scroll=3)
+    hit('play','^استمع إلى سورة',scroll=3)
     check('recitation')
     tab('radio','الإذاعة')
     hit('station','محمد صديق المنشاوي',scroll=3)
@@ -134,8 +135,9 @@ def audio():
     wait(2)
     assert count()==0
     proof('stopped',count())
+    assert all(outcomes)
 def run():
-    wait(8);sh('wm size 720x1440');sh('wm density 300')
+    wait(8);sh('wm size 720x2040');sh('wm density 300')
     print(adb('install','probe/probe.apk'))
     print(adb('install','wird-357.apk'))
     first=package('357')
