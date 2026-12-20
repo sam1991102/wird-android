@@ -144,6 +144,8 @@ function bindDirectory(input,msg){
    },
    cycle(){repeat=!repeat;presentSurah()},
    follow(){continuous=!continuous;presentSurah()},
+   number:Number(active.dataset.listen),chapterName:n=>nm(n-1),
+   selectChapter(n){if(active&&n!==Number(active.dataset.listen))changeChapter(n-Number(active.dataset.listen))},
    queue:Array.from({length:Math.min(4,114-Number(active.dataset.listen))},(_,i)=>{
     const number=Number(active.dataset.listen)+i+1;
     return {number,name:nm(number-1),play:()=>changeChapter(i+1)};
