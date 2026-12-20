@@ -4,25 +4,25 @@ import { runInNewContext } from 'node:vm';
 
 const source=readFileSync(new URL('../web/ui/16-setup.js',import.meta.url),'utf8');
 const key='wird-setup-done';
-async function launch({initial={},native=true,bridge,view='home'}={}){
+async function launch({initial={},native=true,bridge,view='home',guide=false}={}){
   const values=new Map(Object.entries(initial));
   const root={dataset:{view},classList:{contains:()=>false}};
   const dialog=new Error('Setup dialog requested');
-  let onView, timer, shown=false;
+  let onView, onClose, timer, shown=false;
   // Stop at the first DOM operation of the setup screen. No fake permission grants.
   const context={
     __WIRD_NATIVE:native, __ar:String, __wOnView:fn=>onView=fn,
-    document:{readyState:'complete',documentElement:root,addEventListener(){},createElement(){throw dialog}},
+    document:{readyState:'complete',documentElement:root,getElementById:id=>guide&&id==='hajj'?{}:null,addEventListener(){},createElement(){throw dialog}},
     localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)},
     Capacitor:{Plugins:{WirdAdhan:{setupState:bridge}}},
-    addEventListener(){},
+    addEventListener(name,fn){if(name==='wird-guide-closed')onClose=fn},
     clearTimeout,
     setTimeout(fn,ms){if(ms===600)timer=fn;else return setTimeout(fn,ms/200)}
   };
   context.window=context;
   runInNewContext(source,context);
   try{if(timer)await timer()}catch(e){if(e!==dialog)throw e;shown=true}
-  return {shown,values,home(){root.dataset.view='home';assert.throws(onView,e=>e===dialog)}};
+  return {shown,values,closeGuide(){guide=false;assert.throws(onClose,e=>e===dialog);assert.doesNotThrow(onClose)},home(){root.dataset.view='home';assert.throws(onView,e=>e===dialog)}};
 }
 const writes=[];
 const existing=await launch({initial:{[key]:'1'},bridge:async x=>writes.push(x.complete)});
@@ -54,6 +54,9 @@ assert.equal(slow.shown,false);
 const fresh=await launch({view:'mushaf',bridge:async()=>({completed:false})});
 assert.equal(fresh.shown,false);
 fresh.home();
+const pilgrimage=await launch({native:false,guide:true});
+assert.equal(pilgrimage.shown,false);
+pilgrimage.closeGuide();
 let calls=0;
 assert.equal((await launch({native:false,bridge:()=>calls++})).shown,true);
 assert.equal(calls,0);

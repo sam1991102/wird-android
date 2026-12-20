@@ -9,13 +9,13 @@
 <meta name="theme-color" content="#0c4f34">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_AR">
-<meta property="og:title" content="وِرد — أذكارك ومواقيت صلاتك في مكان واحد">
-<meta property="og:description" content="أذكار الصباح والمساء من القرآن والسنة، ومواقيت الصلاة، والمصحف. مجاني ومن غير إعلانات.">
+<meta property="og:title" content="وِرد | المصحف والختمة والأذكار والأذان">
+<meta property="og:description" content="جرّب توزيع صفحات ختمتك، وتصفّح صور المصحف والإذاعات وأذكار اليوم. مجاني وبدون إعلانات.">
 <meta property="og:url" content="https://wird-azkar.pages.dev/download">
-<meta property="og:image" content="https://wird-azkar.pages.dev/landing/share-v2.jpg">
+<meta property="og:image" content="https://wird-azkar.pages.dev/landing/share-photo.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="الرئيسية وفهرس المصحف في تطبيق وِرد">
+<meta property="og:image:alt" content="وِرد والقبة الخضراء عند الفجر">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/fonts/tajawal-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -39,21 +39,21 @@ h1,h2,h3,p{margin:0}
 .nav .wrap{min-height:68px}
 .logo{font:34px/1 WirdNast,Amiri,serif;color:#ffda78;text-decoration:none;padding-top:10px}
 .nav-cta,footer a{text-decoration:none}
-.hero{background:radial-gradient(ellipse at 25% 90%,#28785e,transparent 60%),linear-gradient(var(--green),#084634);color:white;overflow:hidden}
+
 .hero .wrap,.dl-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:36px}
-.hero .wrap{min-height:540px}
+
 h1,h2{font:400 clamp(32px,4vw,49px)/1.6 Amiri,serif}
 .lead,.sub{font-size:19px;margin:8px 0 20px}
 .btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .btn,.topics a{display:inline-flex;justify-content:center;align-items:center;gap:8px;text-decoration:none;min-height:50px;padding:9px 20px;border-radius:15px;font-weight:700;background:var(--green);color:white}
 .btn svg{width:22px;height:22px}
-.hero .btn{background:#f6ebda;color:#103d30}
-.hero .btn-ghost{background:transparent;border:1px solid #ffffff70;color:white}
-.note{font-size:15px;color:#def4e9;margin-top:15px}
-.phone{position:relative;width:min(100%,425px);height:455px;align-self:end;justify-self:center}
-.phone img{display:block;height:auto;border:5px solid #ffffffb0;border-radius:30px;box-shadow:0 16px 38px #00291e36}
-.phone img{position:absolute;width:62%;left:0;top:0}
-.phone img+img{left:auto;right:0;top:65px;width:54%}
+
+
+.note{font-size:15px;margin-top:15px}
+
+
+
+
 section{padding:46px 0}
 .kicker{font-weight:bold;color:var(--green)}
 ul,ol{padding-inline-start:22px}
@@ -70,7 +70,7 @@ footer{background:var(--night);color:white;padding:30px 0}
 .hero .wrap{text-align:center;padding-top:16px;min-height:0}
 .btns{justify-content:center;gap:8px}
 .btns .btn{font-size:15px;padding:9px 13px}
-.phone{width:min(100%,345px);height:min(86vw,330px)}
+
 .lead,.sub{font-size:17px}
 section{padding:32px 0}
 }
@@ -82,6 +82,7 @@ button{background:none;border:0;padding:0}
 .actions,.arrows,.tour-title,#share:not([hidden]){display:flex;align-items:center;gap:14px}
 .tour-title{justify-content:space-between}
 #share:not([hidden]){gap:7px;border:1px solid #ffffff55;border-radius:30px;padding:6px 14px}
+#status:empty{display:none}
 #status:not(:empty){position:fixed;top:74px;left:50%;transform:translateX(-50%);background:var(--night);padding:8px 16px;border-radius:16px;z-index:3}
 .arrows{gap:6px}
 .arrows button,dialog button{border:1px solid var(--line);background:var(--paper);color:var(--deep);width:44px;height:44px;border-radius:50%;font:22px system-ui}
@@ -101,29 +102,134 @@ summary{padding:12px 0;color:var(--deep);font-weight:700}
 .topics{gap:8px}
 .topics a{font-size:16px;padding:7px 13px}
 @media(max-width:520px){.rail{padding-inline:calc((100% - min(65vw,238px))/2 + max(5vw,20px));margin-inline:min(-5vw,-20px)}figure{scroll-snap-align:center}figcaption{text-align:center}section{padding:24px 0}.hero .wrap{gap:14px}.tour-title h2{font-size:29px}.actions{font-size:15px}.btns .btn{padding-inline:11px}}
+.hero{position:relative;isolation:isolate;background:#fbf6ee;color:#123f32;overflow:hidden}
+
+.hero .wrap{min-height:515px}
+.hero h1{text-wrap:balance;font-size:clamp(36px,3.5vw,45px);line-height:1.52}
+.hero .btn{background:var(--green);color:white}
+.hero .btn-ghost{color:var(--deep);border:1px solid #87a497;background:transparent}
+.note{color:#53635b}
+
+.stories{background:var(--paper)}
+.stories .wrap{max-width:895px}
+.stories h2{font-size:clamp(28px,3.5vw,37px);line-height:1.55;margin:6px 0 12px;color:var(--deep)}
+.stories p:not(.kicker){color:var(--ink-2);line-height:1.85}
+.plan{padding:20px 0 22px;margin:22px 0 36px;border-block:1px solid #cec4b0}
+.plan label{font-weight:700;margin-inline-end:12px}
+.plan select{font:inherit;color:var(--deep);border:1px solid #98afa1;padding:7px 10px;background:white;border-radius:10px;min-height:44px}
+.plan output{display:block;font:26px/1.65 Amiri,serif;color:var(--green);margin:10px 0}
+.plan small{display:block;color:var(--ink-2);line-height:1.7}
+.chapters details{border-bottom:1px solid var(--line)}
+.chapters summary{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:12px}
+.chapters summary::-webkit-details-marker{display:none}
+.chapters summary:after{content:"+";font:24px system-ui;font-weight:300}
+.chapters details[open] summary:after{content:"−"}
+.chapters p{padding-bottom:18px}
+@media(max-width:820px){
+.hero .wrap{min-height:0;padding-top:22px;gap:12px}
+
+.hero h1{font-size:clamp(30px,8vw,39px)}
+.lead{max-width:460px;margin:6px auto 16px}
+
+
+.plan select{display:block;margin-top:10px}
+}
+@media(max-width:360px){.actions{gap:9px;font-size:14px}#share:not([hidden]){padding-inline:8px}}
+
+.guide-link{display:block;color:var(--green);font-weight:700;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none}
+#manasik{background:var(--paper)}
+.guide{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:40px}
+.guide h2{font-size:clamp(31px,4vw,42px);color:var(--deep);margin:4px 0 12px}
+.guide-options{display:flex;gap:4px;margin:20px 0 12px;flex-wrap:wrap}
+.guide-options button{flex:auto;font-size:16px;min-height:44px;border-radius:24px;padding:5px 9px;border:1px solid var(--line)}
+.guide-options [aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+.guide-shot{display:block;width:100%;padding:18px;border-radius:22px;background:var(--cream)}
+.guide-shot img{width:100%;max-width:358px;height:auto;border-radius:18px;box-shadow:0 8px 24px #39231324;display:block;margin:auto}
+.guide-shot span{display:block;margin:14px auto 0;width:fit-content;border-radius:18px;background:var(--paper);color:var(--deep);padding:4px 16px;font-size:15px}
+.guide-copy{color:var(--ink-2);min-height:6em}
+.guide .btn{justify-self:start}
+@media(min-width:761px){.guide{row-gap:16px}.guide-shot{grid-area:1/2/3/3}.guide>div{align-self:end}.guide .btn{align-self:start}}
+@media(max-width:760px){.guide{grid-template-columns:1fr;gap:14px}.guide-shot{width:min(100%,390px);margin:auto;border-radius:22px;padding:30px 10px 12px}.guide .btn{width:100%}.guide-options button{font-size:15px;padding:4px 6px}.guide-copy{min-height:0}}
+
+.sunrise{position:absolute;left:0;top:0;width:56%;height:100%;object-fit:cover;object-position:28% center;mask-image:linear-gradient(to right,black 58%,transparent);z-index:-1}
+.scene{display:block;width:100%;height:auto;aspect-ratio:2.6;object-fit:cover;border-radius:20px;margin-bottom:22px}
+#manasik .scene{aspect-ratio:2.3}
+@media(max-width:820px){
+.sunrise{position:static;display:block;width:calc(100% + max(10vw,40px));margin-inline:min(-5vw,-20px);height:auto;max-height:350px;mask-image:linear-gradient(transparent,black 27%)}
+.scene,#manasik .scene{aspect-ratio:1.75}
+}
 </style>
 </head>
 <body>
 <header class="nav"><div class="wrap">
  <a class="logo" href="/" aria-label="وِرد">وِرْد</a>
- <div class="actions"><a class="nav-cta" href="#download">التثبيت</a><button id="share" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4m-6 8 6 4"/></svg>شارك وِرد</button></div>
+ <div class="actions"><a class="nav-cta" href="#features">المميزات</a><a class="nav-cta" href="#download">التثبيت</a><button id="share" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4m-6 8 6 4"/></svg>شارك وِرد</button></div>
 <span id="status" role="status"></span>
 </div></header>
 
 <main>
 <div class="hero"><div class="wrap">
  <div>
-  <h1>وِردك اليومي في مكان واحد</h1>
-  <p class="lead">اقرأ المصحف وأذكارك دون إنترنت، وتابع مواقيت الصلاة في مدينتك واستمع إلى التلاوات والإذاعات.</p>
+  <h1>من أذكار الصباح إلى أذكار النوم</h1>
+  <p class="lead">يعرض وِرد أذكار كل وقت، ويذكّرك بصلاتك، ويحفظ مكانك في الختمة. اقرأ المصحف والأذكار حتى لو انقطع الإنترنت.</p>
   <div class="btns">
    <a class="btn" href="https://github.com/sam1991102/wird-android/releases/latest/download/wird.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>تحميل APK لأندرويد</a>
    <a class="btn btn-ghost" href="/">افتح وِرد</a>
   </div>
   <p class="note">مجاني وبدون إعلانات · <a href="#iphone">التثبيت على آيفون</a></p>
  </div>
- <div class="phone"><img src="/landing/home.jpg?v=2" alt="شاشة وِرد الرئيسية: اسم اليوم بالخط الديواني، والصلاة القادمة، وأذكار اليوم على قوس الشمس" width="390" height="844" fetchpriority="high"><img src="/landing/mushaf.jpg?v=2" width="390" height="844" alt="فهرس المصحف"></div>
+ <img class="sunrise" fetchpriority="high" src="/landing/dawn.webp" width="1200" height="800" alt="القبة الخضراء في ضوء الفجر">
 </div></div>
 
+<section class="stories" aria-label="مميزات وِرد"><div class="wrap">
+
+ <p class="kicker">المصحف والختمة</p>
+ <h2>سورة الكهف ومكانك في الختمة</h2>
+ <p>توقّفت عند سورة البقرة؟ يوم الجمعة افتح الكهف من «سور اليوم». بعدها، اضغط «أكمل القراءة» لترجع لنفس الصفحة في البقرة. تظلّ قراءتك للكهف منفصلة عن حساب الختمة.</p>
+ <img class="scene" loading="lazy" alt="مصحف على رحل خشبي" src="/landing/book.webp" width="900" height="600">
+ <div class="plan" hidden>
+ <label for="duration">لو بدأت من الفاتحة، متى تحب أن تختم؟</label>
+ <select id="duration"><option value="7">في أسبوع</option><option value="15">في ١٥ يومًا</option><option value="30" selected>في ٣٠ يومًا</option><option value="60">في ٦٠ يومًا</option></select>
+ <output for="duration" aria-live="polite"></output>
+ <small>معاينة فقط. من «الختمة» في وِرد يمكنك تحديد صفحة البداية والمدة ومتابعة ما أنجزته.</small>
+ </div>
+ <img class="scene" loading="lazy" alt="محراب المسجد وصفوف الصلاة" src="/landing/prayer.webp" width="900" height="600">
+ <h2 id="features">ماذا تجد في وِرد؟</h2>
+ <a href="#manasik" class="guide-link">دليل الحج والعمرة ←</a>
+<div class="chapters" >
+ <details><summary>المصحف والتفسير</summary><p>تصفّح بالسورة أو الجزء أو الحزب أو رقم الصفحة. ابحث عن آية، واقرأ تفسيرها، واحفظها مع ملاحظة تخصّك. يمكنك أيضًا حفظ صفحة كاملة والقراءة بالوضع الليلي.</p></details>
+<details><summary>أذكار اليوم ووِردي الخاص</summary><p>تعرض «وقتها الآن» الأذكار المناسبة للوقت. تابع التكرارات بالعدّاد، واجمع الأذكار التي ترجع إليها في «وِردي الخاص». وفي السبحة يمكنك متابعة مجموع تسبيحك اليوم.</p></details>
+<details><summary>الصلاة والأذان ومنبّه الفجر</summary><p>حدّد مدينتك وطريقة الحساب، واختر صوت المؤذّن والصلوات التي تريد التنبيه لها. اضبط منبّه الفجر، واعرف اتجاه القبلة، وتابع التاريخ الهجري. تحتاج تنبيهات أندرويد إلى أذونات الجهاز.</p></details>
+<details><summary>التلاوة والإذاعات والاستماع للأذكار</summary><p>استمع إلى أذكار الصباح بالتتابع، أو اختر قارئًا وشغّل سورة، أو انتقل لبث مكة والقاهرة. عند تبديل المصدر يتوقف الصوت السابق، ويمكنك التحكم في الاستماع وأنت تتصفّح وِرد. البث المباشر يحتاج إلى الإنترنت.</p></details>
+<details><summary>ركن الأطفال وتعليم العبادات</summary><p>اقرأ مع طفلك قصص الأنبياء المصوّرة، وشاهد القصص المتاحة بالفيديو. ومن «تعليم العبادات» راجع خطوات الوضوء والصلاة.</p></details>
+<details><summary>أدوات المسلم والمكتبة</summary><p>احسب الزكاة وافتح الإمساكية. ومن المكتبة يمكنك قراءة الرقية الشرعية وأسماء الله الحسنى والأربعين النووية.</p></details>
+<details><summary>تخصيص القراءة وحفظ البيانات</summary><p>اختر المظهر النهاري أو الورقي أو الليلي، واضبط الخط وحجمه وقلّل الحركة. استخدم النسخ الاحتياطي من الإعدادات لنقل بياناتك عند تغيير الجهاز.</p></details>
+ </div>
+</div></section>
+<section id="manasik" aria-labelledby="guide-title">
+ <div class="wrap"><img class="scene" loading="lazy" alt="الطواف حول الكعبة" src="/landing/pilgrimage.webp" width="900" height="600"></div>
+ <div class="wrap guide">
+  <div>
+   <p class="kicker">من الميقات إلى طواف الوداع</p>
+   <h2 id="guide-title">دليلك في الحج والعمرة</h2>
+   <p>من تجهيز حقيبتك إلى عدّ أشواط الطواف والسعي. اختر قسمًا لمشاهدة مثال من وِرد.</p>
+   <div class="guide-options" role="group" aria-label="صور دليل المناسك">
+    <button aria-pressed="false" data-shot="prep" data-label="قائمة تجهيز السفر">قبل السفر</button>
+    <button aria-pressed="true" data-shot="umrah" data-label="عدّاد الطواف بعد ثلاثة أشواط">العمرة</button>
+    <button aria-pressed="false" data-shot="hajj" data-label="مناسك يوم عرفة">الحج</button>
+    <button aria-pressed="false" data-shot="duas" data-label="التلبية ومشاركة الدعاء كصورة">الأدعية</button>
+   </div>
+   <div class="guide-copy" aria-live="polite">
+    <p hidden data-info="prep">راجع المواقيت ومحظورات الإحرام، وضع علامة بجوار كل ما جهّزته. تبقى اختياراتك محفوظة على جهازك.</p>
+    <p data-info="umrah">اضغط «عدّ الأشواط» بعد كل شوط. يحفظ وِرد عدد أشواط الطواف والسعي كلًّا على حدة، حتى لو أغلقت الدليل.</p>
+    <p hidden data-info="hajj">تصفّح المناسك بترتيب الأيام، من التروية وعرفة وليلة مزدلفة إلى يوم النحر وأيام التشريق وطواف الوداع.</p>
+    <p hidden data-info="duas">اعثر على التلبية ودعاء يوم عرفة وما يُقال على الصفا والمروة، وشارك الدعاء كصورة.</p>
+   </div>
+  </div>
+  <button class="guide-shot"><img loading="lazy" src="/landing/guide-umrah.jpg" width="358" height="466" alt="عدّاد الطواف بعد ثلاثة أشواط"><span>تكبير الصورة</span></button>
+  <a class="btn" href="/?guide=hajj">افتح دليل الحج والعمرة</a>
+ </div>
+</section>
 <section class="tour"><div class="wrap">
 <div class="tour-title"><h2>جولة داخل وِرد</h2><div class="arrows"><button aria-label="الصورة السابقة">→</button><button aria-label="الصورة التالية">←</button></div></div>
 <p>اضغط على أي شاشة لتكبيرها.</p>
@@ -133,6 +239,7 @@ summary{padding:12px 0;color:var(--deep);font-weight:700}
 <figure><button type="button" aria-label="تكبير صورة المواقيت"><img src="/landing/prayer.jpg?v=2" alt="المواقيت" loading="lazy" width="390" height="844"></button><figcaption><b>المواقيت</b>اعرف موعد الصلاة التالية في مدينتك.</figcaption></figure>
 <figure><button type="button" aria-label="تكبير صورة الإذاعة"><img src="/landing/radio.jpg?v=2" alt="الإذاعة" loading="lazy" width="390" height="844"></button><figcaption><b>الإذاعة</b>اختر إذاعتك أو قارئك المفضّل.</figcaption></figure>
 <figure><button type="button" aria-label="تكبير صورة الرئيسية"><img src="/landing/home.jpg?v=2" alt="الرئيسية" loading="lazy" width="390" height="844"></button><figcaption><b>الرئيسية</b>شاهد مواقيت اليوم وأذكاره.</figcaption></figure>
+<figure><button type="button" aria-label="تكبير صورة دليل العمرة"><img src="/landing/hajj.jpg" alt="خطوات العمرة" loading="lazy" width="390" height="844"></button><figcaption><b>الحج والعمرة</b>تابع خطوات المناسك.</figcaption></figure>
 </div>
 <dialog aria-label="معاينة الشاشة"><button autofocus aria-label="إغلاق">×</button><img alt=""></dialog>
 </div></section>
@@ -155,6 +262,7 @@ summary{padding:12px 0;color:var(--deep);font-weight:700}
 </div></section>
 
 <section><div class="wrap">
+ <img class="scene" loading="lazy" alt="سبحة خشبية" src="/landing/beads.webp" width="900" height="600">
  <p class="kicker">من المتصفح</p>
  <h2>الأذكار من غير تنزيل</h2>
  <p class="sub">اختر ذكرًا لقراءته أو مشاركة رابطه مباشرة.</p>
@@ -169,6 +277,24 @@ summary{padding:12px 0;color:var(--deep);font-weight:700}
  <nav aria-label="روابط الموقع"><a href="/about.html">عن وِرد</a><a href="/privacy.html">الخصوصية</a><a href="/contact.html">تواصل معنا</a><a href="/">افتح التطبيق</a></nav>
 </div></footer>
 <script>
+const plan=document.querySelector('.plan'), duration=plan.querySelector('select');
+function previewPlan(){
+ const last=Math.ceil(604/Number(duration.value));
+ plan.querySelector('output').textContent='اليوم الأول من صفحة ١ إلى '+last.toLocaleString('ar-EG');
+}
+duration.addEventListener('change',previewPlan);
+previewPlan();
+plan.hidden=false;
+const guideImage=document.querySelector('.guide-shot img');
+const choices=document.querySelectorAll('.guide-options button');
+for(const choice of choices){
+ choice.onclick=()=>{
+  for(const item of choices)item.setAttribute('aria-pressed',String(choice===item));
+  for(const info of document.querySelectorAll('[data-info]'))info.hidden=info.dataset.info!==choice.dataset.shot;
+  guideImage.src='/landing/guide-'+choice.dataset.shot+'.jpg';
+  guideImage.alt=choice.dataset.label;
+ };
+}
 const rail=document.querySelector('.rail'), modal=document.querySelector('dialog');
 const [prev,next]=document.querySelectorAll('.arrows button');
 function sync(){
@@ -183,7 +309,7 @@ sync();
  const [a,b]=rail.children;
  rail.scrollBy({left:(b.offsetLeft-a.offsetLeft)*(i?1:-1),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 });
-for(const button of rail.querySelectorAll('button')){
+for(const button of document.querySelectorAll('.rail button,.guide-shot')){
  button.onclick=()=>{
   const img=modal.querySelector('img');
   img.src=button.firstElementChild.src;

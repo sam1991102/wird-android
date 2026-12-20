@@ -90,9 +90,10 @@ try{
  await panel.locator("[data-prev]").tap();
  await only("/001.mp3");
  const seek=panel.locator("[data-seek]");
- await seek.waitFor({state:"visible"});
- const rect=await seek.boundingBox();
- await page.touchscreen.tap(rect.x+rect.width*0.35,rect.y+rect.height/2);
+ // Resolve the live control and wait for layout stability after changing tracks.
+ await seek.tap({trial:true});
+ const position=await seek.evaluate(el=>({x:el.clientWidth*0.35,y:el.clientHeight/2}));
+ await seek.tap({position});
  await page.waitForFunction(()=>{
   const a=players.find(t=>!t.paused);
   const fraction=a.currentTime/a.duration;

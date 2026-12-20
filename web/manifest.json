@@ -4090,6 +4090,50 @@
    "type": "image/jpeg"
   },
   {
+   "name": "landing/share-photo.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "landing/hajj.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "landing/dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "landing/beads.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "landing/prayer.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "landing/book.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "landing/pilgrimage.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "landing/guide-umrah.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "landing/guide-hajj.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "landing/guide-prep.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "landing/guide-duas.jpg",
+   "type": "image/jpeg"
+  },
+  {
    "name": "landing/radio.jpg",
    "type": "image/jpeg"
   },
