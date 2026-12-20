@@ -35,9 +35,10 @@ def find(rows,pat,last=False):
 def hit(label,pat,last=False,scroll=0):
     for step in range(scroll+1):
         rows=nodes(label)
+        snap(label)
         n=find(rows,pat,last)
         if n and (not scroll or 415<n[2]<1780):tap(*n[1:3]);return n[0]
-        if step<scroll:sh('input swipe 300 640 300 220 420');wait()
+        if step<scroll:sh('input swipe 50 1170 50 430 420');wait()
     raise AssertionError(label+' missing '+pat+' '+str(rows[-8:]))
 def start():
     sh('am start -W -n '+pkg+'/.MainActivity')
@@ -85,7 +86,7 @@ def saved(label,new=False):
     if new:
         for j in range(4):
             if find(nodes(label+'-position'),'إزالة الصفحة'):break
-            sh('input swipe 300 640 300 220 420');wait()
+            sh('input swipe 50 1170 50 430 420');wait()
     a=nodes(label+'-marks')
     snap(label+'-marks')
     assert find(a,'إزالة الصفحة')
@@ -128,10 +129,10 @@ def audio():
     hit('station','محمد صديق المنشاوي',scroll=3)
     check('broadcast')
     tab('library','الأذكار')
-    hit('morning','أذكار الصباح',scroll=2)
-    hit('play-dhikr','استماع',scroll=2)
+    hit('morning','^أذكار الصباح',scroll=2)
+    hit('play-dhikr','استماع|استمع')
     check('dhikr')
-    hit('stop','إيقاف الاستماع')
+    hit('stop','إيقاف الاستماع|إيقاف مؤقت|إيقاف')
     wait(2)
     assert count()==0
     proof('stopped',count())
