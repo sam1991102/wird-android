@@ -14,10 +14,7 @@
  const hijriToday=()=>{try{return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long"}).format(new Date())}catch(e){return""}};
 /* قائمة الموبايل ☰ والشريط الجانبي على الكمبيوتر بيرسموا من نفس البنود والأوامر دي (الرسم في 18e): أي قسم جديد يتضاف هنا بس */
  window.__wDrawer={G:G,act:act,I:I,hijri:hijriToday};
- /* مشاركة وِرد: كلام بسيط زي ما واحد بيبعت لصاحبه، من غير رموز ولا دعاية. واحدة بس للقائمة والإعدادات */
- window.__shareWird=async()=>{const u="https://wird-azkar.pages.dev",t="وِرد: أذكار الصباح والمساء، والمصحف، ومواقيت الصلاة مع الأذان.";
-  try{if(navigator.share){await navigator.share({title:"وِرد",text:t,url:u});return}}catch(e){if(e&&e.name==="AbortError")return}
-  try{await navigator.clipboard.writeText(t+"\n"+u);T("اتنسخ الرابط، ابعته لمين ما تحب")}catch(e){T(u)}};
+ window.__shareWird=()=>window.__shareWirdCard(T);
  const hook=()=>{const m=document.getElementById("menuBtn");if(m&&window.__openDrawer&&m.onclick!==window.__openDrawer)m.onclick=window.__openDrawer;fixTiles();const st=document.getElementById("searchBtn");if(st&&!st.dataset.f){st.dataset.f=1}};
  hook();__wOnDom(()=>{clearTimeout(hook.t);hook.t=setTimeout(hook,100)});
 })();

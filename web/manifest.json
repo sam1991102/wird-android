@@ -4090,6 +4090,10 @@
    "type": "image/jpeg"
   },
   {
+   "name": "landing/wird-share.jpg",
+   "type": "image/jpeg"
+  },
+  {
    "name": "landing/share-photo.jpg",
    "type": "image/jpeg"
   },
@@ -4111,6 +4115,22 @@
   },
   {
    "name": "landing/book.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "landing/listen.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "landing/family.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "landing/library.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "landing/reading.webp",
    "type": "image/webp"
   },
   {
@@ -4841,6 +4861,7 @@
   "core/18-hijri.js",
   "core/18b-search.js",
   "core/18c-names-bookmarks.js",
+  "core/18c-share-wird.js",
   "core/18d-drawer.js",
   "core/18e-sidebar.js",
   "core/19-adhan-sound.js",

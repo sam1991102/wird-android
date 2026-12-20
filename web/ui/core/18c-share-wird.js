@@ -1,0 +1,33 @@
+;(function(){
+ const url="https://wird-azkar.pages.dev/download";
+ const text=[
+  "تطبيق وِرد",
+  "اقرأ أذكار الصباح والمساء، وتابع ختمتك من آخر صفحة وقفت عندها، واستمع للتلاوات وإذاعات القرآن الكريم.",
+  "المصحف والأذكار متاحان بدون إنترنت. التطبيق مجاني وبدون إعلانات.",
+  "لتحميل وِرد أو فتحه من المتصفح\n"+url
+ ].join("\n\n");
+ async function poster(){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),1800);
+  try{
+   const res=await fetch("/landing/wird-share.jpg",{signal:controller.signal});
+   if(!res.ok)return;
+   const blob=await res.blob();
+   if(blob.type!=="image/jpeg"||!blob.size)return;
+   const file=new File([blob],"Wird.jpg",{type:blob.type});
+   if(navigator.canShare({files:[file]}))return file;
+  }catch(e){/* Offline or file sharing unavailable. */}
+  finally{clearTimeout(timer)}
+ }
+ window.__shareWirdCard=async function(notify){
+  if(navigator.share){
+   const file=navigator.canShare?await poster():null;
+   for(const data of file?[{files:[file],text},{text}]:[{text}]){
+    try{await navigator.share(data);return}
+    catch(e){if(e&&e.name==="AbortError")return}
+   }
+  }
+  try{await navigator.clipboard.writeText(text);notify("تم نسخ الرسالة ورابط التحميل")}
+  catch(e){window.prompt("انسخ رسالة وِرد ورابط التحميل",text)}
+ };
+})();
