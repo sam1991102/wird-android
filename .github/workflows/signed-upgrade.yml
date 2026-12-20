@@ -27,6 +27,43 @@ jobs:
             grep 'certificate SHA-256 digest: a846d98203cad00380d197c91a7e56da05c1dcc2ef231bc7f348f24581a43ad5' cert
             "$tools/aapt" dump badging "$apk" | grep '^package:' | tee -a results/identity.txt
           done
+          mkdir -p probe
+          cd probe
+          cat > AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="qa.probe"><uses-sdk android:minSdkVersion="28"/><application/><instrumentation android:name=".Probe" android:targetPackage="qa.probe"/></manifest>
+          EOF
+          cat > Probe.java <<'EOF'
+          package qa.probe;
+          import android.app.*;
+          import android.os.Bundle;
+          import android.view.accessibility.*;
+          import android.graphics.Rect;
+          import org.json.JSONArray;
+          public class Probe extends Instrumentation {
+            JSONArray rows=new JSONArray();
+            public void onCreate(Bundle b){start();}
+            void read(AccessibilityNodeInfo n){
+              if(n==null)return;
+              Rect r=new Rect(); n.getBoundsInScreen(r);
+              CharSequence t=n.getText(); if(t==null||t.length()==0)t=n.getContentDescription();
+              if(t!=null&&n.isVisibleToUser()&&!r.isEmpty())rows.put(new JSONArray().put(t.toString()).put(r.centerX()).put(r.centerY()).put(n.isChecked()).put(n.isSelected()));
+              for(int i=0;i<n.getChildCount();i++)read(n.getChild(i));
+            }
+            public void onStart(){
+              UiAutomation u=getUiAutomation();android.os.SystemClock.sleep(600);
+              read(u.getRootInActiveWindow());
+              Bundle b=new Bundle(); b.putString("rows",android.util.Base64.encodeToString(rows.toString().getBytes(),2));finish(0,b);
+            }
+          }
+          EOF
+          jar=$(find "$ANDROID_HOME/platforms" -name android.jar | sort -V | tail -1)
+          javac -source 8 -target 8 -classpath "$jar" Probe.java
+          "$tools/d8" --lib "$jar" --min-api 28 Probe.class
+          "$tools/aapt" package -M AndroidManifest.xml -I "$jar" -F probe.apk
+          zip probe.apk classes.dex
+          keytool -genkeypair -alias probe -keystore test.jks -storepass android -keypass android -keyalg RSA -dname CN=Probe
+          "$tools/apksigner" sign --ks test.jks --ks-pass pass:android probe.apk
+          cd ..
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d

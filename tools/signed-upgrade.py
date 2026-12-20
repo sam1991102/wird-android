@@ -1,5 +1,5 @@
 """Black-box checks on a fresh CI emulator only. No WebView debug bridge."""
-import subprocess as sp, os, time, re, pathlib, hashlib, json, xml.etree.ElementTree as ET
+import subprocess as sp, os, time, re, pathlib, hashlib, json, base64
 assert os.environ.get('GITHUB_ACTIONS')=='true'
 D=pathlib.Path('results')
 pkg='dev.pages.wird_azkar.app'
@@ -16,19 +16,11 @@ def snap(name):
     (D/(name+'.png')).write_bytes(sp.check_output(['adb','exec-out','screencap','-p']))
 def norm(t):return re.sub('[\u064b-\u065f\u200e\u200f\u2066-\u2069]','',t).strip()
 def nodes(label):
-    for i in range(4):
-        try:
-            sh('uiautomator dump /sdcard/screen.xml')
-            tree=ET.fromstring(sh('cat /sdcard/screen.xml'))
-            break
-        except Exception:wait()
-    rows=[]
-    for n in tree.iter('node'):
-        a=n.attrib
-        x,y,r,b=map(int,re.findall(r'-?\d+',a['bounds']))
-        t=norm(a.get('text','') or a.get('content-desc',''))
-        if t and x<r and y<b:
-            rows.append((t,(x+r)//2,(y+b)//2,a.get('checked'),a.get('selected')))
+    for _ in range(3):
+        out=sh('am instrument -w qa.probe/.Probe')
+        rows=json.loads(base64.b64decode(out.split('rows=')[1].splitlines()[0]))
+        for n in rows:n[0]=norm(n[0])
+        if rows:break
     (D/(label+'.json')).write_text(json.dumps(rows,ensure_ascii=False))
     print(label,[(t[:48],x,y) for t,x,y,*_ in rows][:12])
     return rows
@@ -136,6 +128,7 @@ def audio():
     proof('stopped',count())
 def run():
     sh('wm size 720x1440');sh('wm density 300')
+    print(adb('install','probe/probe.apk'))
     print(adb('install','wird-357.apk'))
     first=package('357')
     sh('pm grant '+pkg+' android.permission.POST_NOTIFICATIONS')
@@ -143,7 +136,8 @@ def run():
     sh('dumpsys deviceidle whitelist +'+pkg)
     start()
     setup()
-    saved('before')
+    try:saved('before')
+    except AssertionError as e:print(e);snap('before-error')
     before=permissions('before')
     sh('input keyevent KEYCODE_HOME')
     wait(2)
@@ -151,10 +145,11 @@ def run():
     assert first==package('365')
     permissions('immediate')
     start()
-    saved('after',True)
+    try:saved('after',True)
+    except AssertionError as e:print(e);snap('after-error')
     after=permissions('after')
-    assert before==after and all(after)
     audio()
+    assert before==after and all(after) and (D/'saved-before.txt').exists() and (D/'saved-after.txt').exists()
 try:run()
 finally:
     (D/'crash.txt').write_text(sh('logcat -b crash -d'))
