@@ -12,7 +12,14 @@ try{
   const f=files[url.pathname.slice(1)||"index.html"];
   if(route.request().resourceType()==="media"&&!f){
    // Use a local fixture instead of requiring a live radio stream or reciter CDN.
-   return route.fulfill({contentType:"audio/mpeg",body:Buffer.from(files["dhikr/75.mp3"][1],"base64")});
+   const data=Buffer.from(files["dhikr/75.mp3"][1],"base64");
+   const range=/^bytes=(\d+)-(\d*)$/.exec(route.request().headers().range||"");
+   const headers={"Accept-Ranges":"bytes"};
+   if(!range)return route.fulfill({contentType:"audio/mpeg",headers,body:data});
+   const start=Number(range[1]),end=Math.min(data.length-1,Number(range[2]||data.length-1));
+   if(start>end)return route.fulfill({status:416,headers:{"Content-Range":"bytes */"+data.length}});
+   headers["Content-Range"]="bytes "+start+"-"+end+"/"+data.length;
+   return route.fulfill({status:206,contentType:"audio/mpeg",headers,body:data.subarray(start,end+1)});
   }
   return f?route.fulfill({contentType:f[0],body:f[2]?Buffer.from(f[1],"base64"):f[1]}):route.abort();
  });
@@ -82,6 +89,17 @@ try{
  await only("/002.mp3");
  await panel.locator("[data-prev]").tap();
  await only("/001.mp3");
+ const seek=panel.locator("[data-seek]");
+ await seek.waitFor({state:"visible"});
+ const rect=await seek.boundingBox();
+ await page.touchscreen.tap(rect.x+rect.width*0.35,rect.y+rect.height/2);
+ await page.waitForFunction(()=>{
+  const a=players.find(t=>!t.paused);
+  const fraction=a.currentTime/a.duration;
+  const bars=document.querySelectorAll(".rp-wave i");
+  const lit=document.querySelectorAll(".rp-wave i.rp-elapsed");
+  return fraction>0.29&&fraction<0.42&&Math.abs(lit.length/bars.length-fraction)<0.04;
+ });
  await page.waitForFunction(()=>document.querySelector(".rd-player img").naturalWidth>0);
  await page.waitForFunction(()=>[...document.querySelectorAll(".rp-voices img")].every(img=>img.naturalWidth>0));
  assert.equal(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth),true);
@@ -139,6 +157,7 @@ try{
  await only("makkah");
  await page.locator(".rd-bt").tap();
  assert.equal(await panel.locator("[data-seek]").isVisible(),false);
+ assert.equal(await panel.locator(".rp-wave .rp-elapsed").count(),0);
  assert.equal(await panel.locator(".rp-voices img:visible").count(),0);
  await page.waitForFunction(()=>[".rd-card .rd-fl img",".rp-picks img"].every(sel=>{
   const images=[...document.querySelectorAll(sel)];
