@@ -246,3 +246,32 @@ main .b-gold{background:#c9a85c;color:#0d2a21;box-shadow:none}main .b-gold:hover
 ol{list-style:arabic-indic}
 @media (max-width:700px){.cats{grid-template-columns:1fr}.cat{min-height:0}}
 @media (min-width:701px) and (max-width:1000px){.cats{grid-template-columns:repeat(2,1fr)}}
+/* Public guides */
+.guide-image{display:block;width:100%;aspect-ratio:2.25;object-fit:cover;border-radius:var(--r-l);margin:1.4rem 0}
+.guide-actions,.article-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin-block:1.5rem}
+.guide-actions a,.message-box button{display:block;text-align:center;background:var(--green);color:white;border-radius:var(--r-s);padding:.8rem;text-decoration:none;font-weight:bold}
+.article-list .cat{padding:0;justify-content:start;overflow:hidden}
+.article-list img{width:100%;aspect-ratio:1.8;object-fit:cover}
+.article-list .cat div{padding:1.2rem}
+.article-list .cat p{color:var(--ink-2);font-size:1rem}
+.message-box{padding:1.25rem;border-radius:var(--r-m);border:1px solid var(--line);background:var(--card);margin-top:1.5rem}
+.message-box label{display:block;font-weight:bold;margin-bottom:1rem}
+.message-box textarea,.message-box select{display:block;width:100%;font:inherit;font-weight:400;color:var(--ink);background:var(--paper);border:1px solid var(--muted);border-radius:var(--r-s);padding:.7rem;margin-top:.4rem}
+.message-box button{width:100%;cursor:pointer;font:inherit;font-weight:bold;border:none}
+.message-box button:disabled{cursor:wait;opacity:.75}
+.message-box p{font-size:.94rem;color:var(--ink-2)}
+.message-box [role=status]:empty{margin:0}
+#feedback-policy{scroll-margin-top:6rem}
+.policy-index{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m);margin:.8rem 0;padding:0 1rem}
+.policy-index[open]{padding-bottom:1rem}
+.info summary{cursor:pointer;font-weight:bold;padding:1rem 0}
+.policy-index a{display:block;border-top:1px solid var(--line);padding:.75rem 0;color:var(--ink)}
+.info h2[id]{scroll-margin-top:6rem;border-top:1px solid var(--line);padding-top:1rem}
+.info h2:target{background:var(--mint)}
+@media(max-width:48em){
+ .article-list{grid-template-columns:1fr}
+ .article-list .cat:not(:first-child){display:grid;grid-template-columns:28% 1fr;align-items:center;min-height:0}
+ .article-list .cat:not(:first-child) img{height:100%}
+ .article-list .cat div{padding:.85rem}
+ .article-list h3{font-size:1.12rem}
+}

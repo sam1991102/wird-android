@@ -3957,6 +3957,26 @@
    "type": "image/jpeg"
   },
   {
+   "name": "og/about.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "og/contact.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "og/privacy.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "og/articles.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "og/en.jpg",
+   "type": "image/jpeg"
+  },
+  {
    "name": "og/site.jpg",
    "type": "image/jpeg"
   },

@@ -258,7 +258,16 @@ html:not([data-view]) .tb-strip,html[data-view="home"] .tb-strip{display:none}
 /* إحصائياتك: تظهر بعد أول ورد بس، مش كارت فاضي */
 #stats.fresh{display:none}
 /* التذييل: الروابط متتكسرش على سطرين */
-.footer-links{flex-wrap:wrap;row-gap:var(--s8)}.footer-links a{white-space:nowrap}
+.wird-end{background:var(--deep);color:var(--on-dark);border-radius:var(--s24);padding-inline:var(--s16);font-size:var(--fs-md);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:var(--s16);padding-block:var(--s16)}
+.wird-end .footer-links{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s8)}
+.wird-end small{text-align:end}
+.wird-end small,.wird-end #year{color:inherit!important}
+.wird-end img{display:block;padding:var(--s8);border-radius:var(--s12)}
+.wird-end .footer-links a{display:flex;align-items:center;min-height:var(--s48);color:inherit;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent);text-decoration:none;justify-content:space-between}
+.wird-end .footer-links a:first-child{grid-column:1/-1;justify-content:center;background:var(--ivory);color:var(--deep);font-weight:700;border-radius:var(--s12)}
+.wird-end .footer-links a:last-child{grid-column:1/-1;justify-content:center}
+.wird-end .footer-links a:hover{text-decoration:underline}
+@media(min-width:60em){.wird-end{grid-template-columns:auto 1fr auto}.wird-end .footer-links{grid-column:2;grid-row:1;display:flex;justify-content:center;gap:var(--s24);flex-wrap:wrap}.wird-end .footer-links a{border:0}.wird-end .footer-links a:first-child{padding-inline:var(--s24)}}
 
 /*da-mosque*/
 /* المسجد الملون على الأرض تحت قوس اليوم: مساحة ليه بين أسماء الأوقات والزرار، فمش بيزاحم الأيقونات */
