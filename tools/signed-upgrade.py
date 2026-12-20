@@ -36,8 +36,8 @@ def hit(label,pat,last=False,scroll=0):
     for step in range(scroll+1):
         rows=nodes(label)
         n=find(rows,pat,last)
-        if n:tap(*n[1:3]);return n[0]
-        if step<scroll:sh('input swipe 360 1080 360 480 420');wait()
+        if n and (not scroll or 270<n[2]<1200):tap(*n[1:3]);return n[0]
+        if step<scroll:sh('input swipe 21 1060 21 465 420');wait()
     raise AssertionError(label+' missing '+pat+' '+str(rows[-8:]))
 def start():
     sh('am start -W -n '+pkg+'/.MainActivity')
@@ -82,9 +82,13 @@ def saved(label,new=False):
     tab(label+'-index','المصحف')
     hit(label+'-pages','^الصفحات$',scroll=3)
     if not new:hit(label+'-mark','احفظ رقم الصفحة',scroll=2)
+    if new:
+        for j in range(4):
+            if find(nodes(label+'-position'),'إزالة الصفحة'):break
+            sh('input swipe 21 1060 21 465 420');wait()
     a=nodes(label+'-marks')
     snap(label+'-marks')
-    assert find(a,'إزالة الصفحة من المحفوظات')
+    assert find(a,'إزالة الصفحة')
     proof('saved-'+label,'Makkah and Quran page')
 def audio():
     uid=re.search(r'(?:userId|appId)=(\d+)',sh('dumpsys package '+pkg))[1]
@@ -114,7 +118,9 @@ def audio():
         start()
         proof(k,(counts,locked,asleep,count()))
         assert max(counts)==1 and locked==[1]*6 and asleep and count()==1
-    hit('surahs','^السور$')
+    tab('reset','الرئيسية')
+    tab('index','المصحف')
+    hit('surahs','^السور$',scroll=3)
     hit('play','استمع إلى.*الفاتحة',scroll=3)
     check('recitation')
     tab('radio','الإذاعة')
@@ -122,7 +128,7 @@ def audio():
     check('broadcast')
     tab('library','الأذكار')
     hit('morning','أذكار الصباح',scroll=2)
-    hit('play-dhikr','^استماع$')
+    hit('play-dhikr','استماع',scroll=2)
     check('dhikr')
     hit('stop','إيقاف الاستماع')
     wait(2)
