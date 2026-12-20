@@ -140,12 +140,16 @@ summary{padding:12px 0;color:var(--deep);font-weight:700}
 #manasik{background:var(--paper)}
 .guide{display:grid;grid-template-columns:1.3fr 1fr;align-items:center;gap:40px}
 .guide h2{font-size:clamp(31px,4vw,42px);color:var(--deep);margin:4px 0 12px}
-.guide dl{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;margin:20px 0}
-.guide dt{font-weight:700;color:var(--deep)}
-.guide dd{margin:0;color:var(--ink-2)}
-.guide-shot{width:100%;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(#fff6,#fcf8f022),url('/art/makkah-dawn.webp') center/cover;border-radius:120px 120px 22px 22px;padding:50px 12px 0;overflow:hidden}
-.guide-shot img{width:min(100%,238px);height:auto;display:block;border:4px solid white;border-radius:26px 26px 0 0;box-shadow:0 0 30px #39231342}
-@media(max-width:760px){.guide{grid-template-columns:1fr;gap:24px}.guide-shot{width:min(100%,390px);margin:auto;border-radius:22px;padding:22px 0 0}.guide-shot img{width:68%}.guide .btn{width:100%}.guide dl{gap:10px 14px;font-size:16px}}
+.guide-options{display:flex;gap:4px;margin:20px 0 12px;flex-wrap:wrap}
+.guide-options button{flex:auto;font-size:16px;min-height:44px;border-radius:24px;padding:5px 9px;border:1px solid var(--line)}
+.guide-options [aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+.guide-shot{display:block;width:100%;padding:52px 20px 22px;border-radius:90px 90px 18px 18px;background:linear-gradient(#fff3,#fffb),url('/art/makkah-dawn.webp') center/cover}
+.guide-shot img{width:100%;max-width:358px;height:auto;border-radius:18px;box-shadow:0 8px 24px #39231324;display:block;margin:auto}
+.guide-shot span{display:block;margin:14px auto 0;width:fit-content;border-radius:18px;background:var(--paper);color:var(--deep);padding:4px 16px;font-size:15px}
+.guide-copy{color:var(--ink-2);min-height:6em}
+.guide .btn{justify-self:start}
+@media(min-width:761px){.guide{row-gap:16px}.guide-shot{grid-area:1/2/3/3}.guide>div{align-self:end}.guide .btn{align-self:start}}
+@media(max-width:760px){.guide{grid-template-columns:1fr;gap:14px}.guide-shot{width:min(100%,390px);margin:auto;border-radius:22px;padding:30px 10px 12px}.guide .btn{width:100%}.guide-options button{font-size:15px;padding:4px 6px}.guide-copy{min-height:0}}
 </style>
 </head>
 <body>
@@ -196,16 +200,22 @@ summary{padding:12px 0;color:var(--deep);font-weight:700}
   <div>
    <p class="kicker">من الميقات إلى طواف الوداع</p>
    <h2 id="guide-title">دليلك في الحج والعمرة</h2>
-   <p>كم شوطًا أتممت؟ اضغط «عدّ الأشواط» بعد كل شوط في الطواف أو السعي. يحتفظ وِرد بالعدد لكلٍّ منهما على جهازك، حتى لو أغلقت الدليل.</p>
-   <dl>
-    <dt>قبل السفر</dt><dd>راجع المواقيت ومحظورات الإحرام، وعلّم ما جهّزته في قائمة السفر.</dd>
-    <dt>العمرة</dt><dd>ست خطوات تبدأ بالإحرام. ضع علامة على كل خطوة أنجزتها.</dd>
-    <dt>الحج</dt><dd>تصفّح المناسك بترتيب الأيام، من التروية وعرفة وليلة مزدلفة إلى يوم النحر وأيام التشريق.</dd>
-    <dt>الأدعية</dt><dd>اعثر على التلبية ودعاء يوم عرفة وما يُقال على الصفا والمروة.</dd>
-   </dl>
-   <a class="btn" href="/?guide=hajj">افتح دليل الحج والعمرة</a>
+   <p>من تجهيز حقيبتك إلى عدّ أشواط الطواف والسعي. اختر قسمًا لمشاهدة مثال من وِرد.</p>
+   <div class="guide-options" role="group" aria-label="صور دليل المناسك">
+    <button aria-pressed="false" data-shot="prep" data-label="قائمة تجهيز السفر">قبل السفر</button>
+    <button aria-pressed="true" data-shot="umrah" data-label="عدّاد الطواف بعد ثلاثة أشواط">العمرة</button>
+    <button aria-pressed="false" data-shot="hajj" data-label="مناسك يوم عرفة">الحج</button>
+    <button aria-pressed="false" data-shot="duas" data-label="التلبية ومشاركة الدعاء كصورة">الأدعية</button>
+   </div>
+   <div class="guide-copy" aria-live="polite">
+    <p hidden data-info="prep">راجع المواقيت ومحظورات الإحرام، وضع علامة بجوار كل ما جهّزته. تبقى اختياراتك محفوظة على جهازك.</p>
+    <p data-info="umrah">اضغط «عدّ الأشواط» بعد كل شوط. يحفظ وِرد عدد أشواط الطواف والسعي كلًّا على حدة، حتى لو أغلقت الدليل.</p>
+    <p hidden data-info="hajj">تصفّح المناسك بترتيب الأيام، من التروية وعرفة وليلة مزدلفة إلى يوم النحر وأيام التشريق وطواف الوداع.</p>
+    <p hidden data-info="duas">اعثر على التلبية ودعاء يوم عرفة وما يُقال على الصفا والمروة، وشارك الدعاء كصورة.</p>
+   </div>
   </div>
-  <button class="guide-shot" aria-label="تكبير صورة دليل العمرة"><img loading="lazy" width="390" height="844" src="/landing/hajj.jpg" alt="خطوات العمرة ومتابعة التقدّم في وِرد"></button>
+  <button class="guide-shot"><img loading="lazy" src="/landing/guide-umrah.jpg" width="358" height="466" alt="عدّاد الطواف بعد ثلاثة أشواط"><span>تكبير الصورة</span></button>
+  <a class="btn" href="/?guide=hajj">افتح دليل الحج والعمرة</a>
  </div>
 </section>
 <section class="tour"><div class="wrap">
@@ -217,6 +227,7 @@ summary{padding:12px 0;color:var(--deep);font-weight:700}
 <figure><button type="button" aria-label="تكبير صورة المواقيت"><img src="/landing/prayer.jpg?v=2" alt="المواقيت" loading="lazy" width="390" height="844"></button><figcaption><b>المواقيت</b>اعرف موعد الصلاة التالية في مدينتك.</figcaption></figure>
 <figure><button type="button" aria-label="تكبير صورة الإذاعة"><img src="/landing/radio.jpg?v=2" alt="الإذاعة" loading="lazy" width="390" height="844"></button><figcaption><b>الإذاعة</b>اختر إذاعتك أو قارئك المفضّل.</figcaption></figure>
 <figure><button type="button" aria-label="تكبير صورة الرئيسية"><img src="/landing/home.jpg?v=2" alt="الرئيسية" loading="lazy" width="390" height="844"></button><figcaption><b>الرئيسية</b>شاهد مواقيت اليوم وأذكاره.</figcaption></figure>
+<figure><button type="button" aria-label="تكبير صورة دليل العمرة"><img src="/landing/hajj.jpg" alt="خطوات العمرة" loading="lazy" width="390" height="844"></button><figcaption><b>الحج والعمرة</b>تابع خطوات المناسك.</figcaption></figure>
 </div>
 <dialog aria-label="معاينة الشاشة"><button autofocus aria-label="إغلاق">×</button><img alt=""></dialog>
 </div></section>
@@ -261,6 +272,16 @@ function previewPlan(){
 duration.addEventListener('change',previewPlan);
 previewPlan();
 plan.hidden=false;
+const guideImage=document.querySelector('.guide-shot img');
+const choices=document.querySelectorAll('.guide-options button');
+for(const choice of choices){
+ choice.onclick=()=>{
+  for(const item of choices)item.setAttribute('aria-pressed',String(choice===item));
+  for(const info of document.querySelectorAll('[data-info]'))info.hidden=info.dataset.info!==choice.dataset.shot;
+  guideImage.src='/landing/guide-'+choice.dataset.shot+'.jpg';
+  guideImage.alt=choice.dataset.label;
+ };
+}
 const rail=document.querySelector('.rail'), modal=document.querySelector('dialog');
 const [prev,next]=document.querySelectorAll('.arrows button');
 function sync(){
