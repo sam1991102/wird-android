@@ -43,7 +43,7 @@ def hit(label,pat,last=False,scroll=0):
         rows=nodes(label)
         n=find(rows,pat,last)
         if n:tap(*n[1:3]);return n[0]
-        if step<scroll:sh('input swipe 540 1630 540 650 420');wait()
+        if step<scroll:sh('input swipe 360 1080 360 480 420');wait()
     raise AssertionError(label+' missing '+pat+' '+str(rows[-8:]))
 def start():
     sh('am start -W -n '+pkg+'/.MainActivity')
@@ -65,10 +65,10 @@ def permissions(label):
     proof('grants-'+label,state)
     return state
 def setup():
-    for i in range(12):
+    for i in range(7):
         name='setup'+str(i)
         a=nodes(name)
-        snap(name)
+        snap(name);print(a[-5:])
         if find(a,'ابدأ وردك'):
             tap(*find(a,'ابدأ وردك')[1:3]);wait(4);return
         n=find(a,'^متابعة بمدينة|^فعل تنبيهات الأذان|^متابعة$|^Allow$|^السماح$')
@@ -135,7 +135,7 @@ def audio():
     assert count()==0
     proof('stopped',count())
 def run():
-    sh('wm density 280')
+    sh('wm size 720x1440');sh('wm density 300')
     print(adb('install','wird-357.apk'))
     first=package('357')
     sh('pm grant '+pkg+' android.permission.POST_NOTIFICATIONS')
@@ -157,5 +157,6 @@ def run():
     audio()
 try:run()
 finally:
+    (D/'crash.txt').write_text(sh('logcat -b crash -d'))
     snap('final')
     nodes('final')
