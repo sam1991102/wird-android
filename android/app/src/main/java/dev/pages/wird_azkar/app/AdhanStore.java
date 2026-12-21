@@ -306,6 +306,27 @@ public final class AdhanStore {
 
     // ---------- sound files ----------
 
+
+    // Match both origin and catalog version. The #t fragment affects playback only.
+    static String assetForSound(String sound) {
+        String url = absolute(sound);
+        String prefix = BASE + "/media/a/";
+        if (!url.startsWith(prefix)) return null;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("([0-9]+)[.]mp3[?]v=([0-9]+)").matcher(url.substring(prefix.length()));
+        return m.matches() ? "adhan/" + m.group(1) + "-" + m.group(2) + ".mp3" : null;
+    }
+
+    static android.content.res.AssetFileDescriptor openSound(Context c, String sound) {
+        String path = assetForSound(sound);
+        if (path == null) return null;
+        try {
+            return c.getAssets().openFd(path);
+        } catch (java.io.IOException missing) {
+            return null; // Later catalog versions still use the download cache.
+        }
+    }
+
     static File soundFile(Context c, String url) {
         if (url == null || url.isEmpty()) return null;
         if ((BASE + CUSTOM_SOUND).equals(url)) return customSound(c);
@@ -338,6 +359,9 @@ public final class AdhanStore {
             if (ev == null) continue;
             String s = ev.optString("sound", "");
             if (s.isEmpty() || (BASE + CUSTOM_SOUND).equals(absolute(s)) || !seen.add(absolute(s))) continue;
+            try (android.content.res.AssetFileDescriptor fd = openSound(c, s)) {
+                if (fd != null) continue;
+            } catch (java.io.IOException ignored) { /* fall through to cache */ }
             File f = soundFile(c, absolute(s));
             if (f != null && f.exists() && f.length() > 10_000) continue;
             download(absolute(s), f);
