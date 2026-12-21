@@ -4198,6 +4198,10 @@
    "type": "image/jpeg"
   },
   {
+   "name": "public-footer.html",
+   "type": "text/html; charset=utf-8"
+  },
+  {
    "name": "site.css",
    "type": "text/css; charset=utf-8"
   },
@@ -4973,6 +4977,7 @@
   "23-motion.css",
   "24-sage.css",
   "25-look.css",
+  "public-footer.css",
   "26-desktop.css",
   "27-home-daily.css",
   "28-sidebar.css",

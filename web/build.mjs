@@ -27,6 +27,15 @@ export function build() {
     // الصور والخطوط محفوظة base64؛ العنصر التالت (1) بيقول للـ Worker يفكّها لبايتات قبل ما يبعتها
     else F[f.name] = isBin(f.type) ? [f.type, read('site/' + f.name), 1] : [f.type, read('site/' + f.name)];
   }
+  const footer = F['public-footer.html'][1];
+  const footerCss = read('css/public-footer.css');
+  F['site.css'][1] += '\n' + footerCss;
+  F['landing.html'][1] = F['landing.html'][1].replace('</style>', () => footerCss + '</style>');
+  for (const name of ['index','landing','about','privacy','contact','404']) {
+    const page = F[name + '.html'];
+    if (!page[1].includes('<!-- PUBLIC_FOOTER -->')) throw Error('Missing footer in '+name);
+    page[1] = page[1].replace('<!-- PUBLIC_FOOTER -->', () => footer);
+  }
   // Keep the download page and the app on the same share payload.
   F['landing.html'][1] = F['landing.html'][1].replace('/* SHARE_WIRD_CARD */', () => read('ui/core/18c-share-wird.js'));
   /* رقم نسخة في روابط السكريبتات والستايل (index.html وقائمة الكاش في sw.js): المتصفح بيجيب كل الملفات من نفس النسخة،

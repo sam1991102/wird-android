@@ -98,12 +98,7 @@ ${(o.ld||[]).concat([{"@context":"https://schema.org","@type":"WebSite","name":"
 <div class="sh-cta"><a class="b b-line" href="/">${o.lang==="en"?"Open Wird":"افتح وِرد"}</a><a class="b b-gold" href="/download">${download}</a></div>
 <button class="sh-menu" type="button" aria-expanded="false" aria-controls="shNav" aria-label="${english?"Menu":"القائمة"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></header>
 <main id="main">${o.body}</main>
-<footer class="sf"><div class="w">${english?`<div><h4>Wird</h4><p>Free to use, without ads.</p></div><div><h4>Read in Arabic</h4><ul><li><a href="/الأذكار">Adhkar</a></li><li><a href="/القرآن-الكريم">Quran</a></li><li><a href="/مقالات">Articles</a></li></ul></div><div><h4>Information in Arabic</h4><ul><li><a href="/about.html">About</a></li><li><a href="/privacy.html">Privacy</a></li><li><a href="/contact.html">Contact</a></li></ul></div><div><h4>Get started</h4><a href="/download">Download Wird</a></div>`:`
-<div><a class="sh-logo" href="/">وِرْد</a><p>أذكار المسلم اليومية من القرآن والسنة، ومواقيت الصلاة، والمصحف. مجاني ومن غير إعلانات، ويعمل دون إنترنت.</p></div>
-<div><h4>الأذكار</h4><ul>${["morning","evening","sleep","prayer","wake","travel"].map(k=>`<li><a href="${enc(catPath(k))}">${TITLE[k]}</a></li>`).join("")}</ul></div>
-<div><h4>المواقيت</h4><ul>${P_CITIES.slice(0,6).map(c=>`<li><a href="${enc("/"+PRAY_ROOT+"/"+citySlug(c))}">مواقيت ${esc(c[1])}</a></li>`).join("")}</ul></div>
-<div><h4>وِرد</h4><ul><li><a href="/download">${download}</a></li><li><a href="${enc("/ما-الجديد")}">ما الجديد</a></li><li><a href="/about.html">عن وِرد</a></li><li><a href="/privacy.html">الخصوصية</a></li><li><a href="/contact.html">تواصل معنا</a></li></ul></div>
-<p class="sf-copy">وِرد مشروع مجاني لوجه الله.</p>`}</div></footer>
+${FILES["public-footer.html"][1]}
 <script>(function(){var h=document.getElementById("sh"),b=h.querySelector(".sh-menu");b.onclick=function(){var o=h.classList.toggle("open");b.setAttribute("aria-expanded",o)}})();</script>
 ${o.script||""}</body></html>`}
 const SITE_H=o=>({"content-type":"text/html; charset=utf-8","cache-control":"public, max-age="+(o||900)});
@@ -121,7 +116,7 @@ function kaabaKm(la,lo){const r=Math.PI/180,K=[21.4225,39.8262],a=Math.sin((K[0]
 /* عداد التسبيح: سبحة من المتصفح بتحفظ العدد على الجهاز */
 const TASBIH=[["سُبْحَانَ اللَّهِ",33],["الْحَمْدُ لِلَّهِ",33],["اللَّهُ أَكْبَرُ",34],["لَا إِلَهَ إِلَّا اللَّهُ",100],["أَسْتَغْفِرُ اللَّهَ",100],["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",100],["اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ",10]];
 /* ما الجديد: سجل يدوي لأهم التحديثات */
-const CHANGELOG=[["2026-11-28","موقع وِرد الجديد",["صفحة رئيسية بالسما الحية والصلاة القادمة","صفحات مواقيت الصلاة لـ٢٧ مدينة","التقويم الهجري واتجاه القبلة وعداد التسبيح","روابط عربية لكل الأذكار"]],["2026-11-27","تخصيص المظهر",["صفحة مظهر بإعدادات تفصيلية: الألوان والخطوط والزوايا والأيقونات","أنماط جاهزة: الافتراضي، وعصري، وبسيط","الإذاعة بقت تبويب كامل","تحديث تطبيق الأندرويد من داخل التطبيق"]],["2026-11-26","حركة وألوان",["انتقالات ناعمة بين التبويبات","أخضر ودهبي جديد للمظهر الافتراضي","القمر الحقيقي بمرحلته في السما"]]];
+const CHANGELOG=[["2026-12-21","الوصول السريع للمساعدة",["دليل الاستخدام والأسئلة الشائعة متاحان من أسفل صفحات الموقع"]],["2026-12-20","صفحات وِرد والتواصل",["دليل التثبيت على أندرويد وآيفون والكمبيوتر","نموذج ملاحظات خاص دون حساب","ستة مقالات مرتبطة بأقسام الأذكار"]],["2026-11-28","موقع وِرد الجديد",["صفحة رئيسية بالسما الحية والصلاة القادمة","صفحات مواقيت الصلاة لـ٢٧ مدينة","التقويم الهجري واتجاه القبلة وعداد التسبيح","روابط عربية لكل الأذكار"]],["2026-11-27","تخصيص المظهر",["صفحة مظهر بإعدادات تفصيلية: الألوان والخطوط والزوايا والأيقونات","أنماط جاهزة: الافتراضي، وعصري، وبسيط","الإذاعة بقت تبويب كامل","تحديث تطبيق الأندرويد من داخل التطبيق"]],["2026-11-26","حركة وألوان",["انتقالات ناعمة بين التبويبات","أخضر ودهبي جديد للمظهر الافتراضي","القمر الحقيقي بمرحلته في السما"]]];
 function changelogPage(origin){const url=origin+enc("/ما-الجديد"),gF=s=>new Intl.DateTimeFormat("ar-EG-u-nu-arab",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(s+"T12:00:00Z"));
  return siteShell({origin,path:"/ما-الجديد",url,title:"ما الجديد في وِرد — سجل التحديثات",desc:"آخر التحديثات والمميزات الجديدة في موقع وتطبيق وِرد للأذكار ومواقيت الصلاة.",
  body:`<div class="w pg"><p class="crumb"><a href="/">وِرد</a> · ما الجديد</p><h1>ما الجديد في وِرد</h1><p class="pg-lead">أهم التحديثات، الأحدث فوق.</p><div class="log">${CHANGELOG.map(c=>`<article><time datetime="${c[0]}">${gF(c[0])}</time><h3>${c[1]}</h3><ul>${c[2].map(x=>"<li>"+esc(x)+"</li>").join("")}</ul></article>`).join("")}</div></div>`})}
@@ -152,7 +147,12 @@ function policyIndex(main){
   return body.replace("</h1>",'</h1><details class="policy-index"><summary>انتقل إلى بند في السياسة</summary>'+links.join("")+'</details>');
 }
 function infoPage(f,origin){const h=FILES[f][1],g=r=>(h.match(r)||[])[1]||"";
-  const main=g(/<main[^>]*>([\s\S]*?)<\/main>/).replace(/<p class="eyebrow">[\s\S]*?<\/p>/,"");
+  let main=g(/<main[^>]*>([\s\S]*?)<\/main>/).replace(/<p class="eyebrow">[\s\S]*?<\/p>/,"");
+  if(f==="about.html"){
+    const links=[...["morning","evening","sleep","prayer","wake","travel"].map(k=>[catPath(k),TITLE[k]]),
+      ...P_CITIES.slice(0,6).map(c=>["/"+PRAY_ROOT+"/"+citySlug(c),"مواقيت "+c[1]])];
+    main+='<details class="policy-index"><summary>روابط الأذكار ومواقيت المدن</summary>'+links.map(([path,text])=>'<a href="'+enc(path)+'">'+esc(text)+'</a>').join("")+'</details>';
+  }
   const title=g(/<title>([^<]*)/),desc=g(/<meta name="description" content="([^"]*)/),path="/"+f;
   return siteShell({origin,path,url:origin+path,title,desc,body:'<div class="w pg info"><nav class="pg-crumb" aria-label="مسار التنقل"><a href="/">وِرد</a> · '+esc(title.split(" | ")[0])+'</nav>'+(f==='privacy.html'?policyIndex(main):main)+'</div>'})}
 /* صفحة التنزيل /download بقالب الموقع: أندرويد (APK) وآيفون (إضافة للشاشة الرئيسية) */

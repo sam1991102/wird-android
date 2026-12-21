@@ -5,8 +5,8 @@
 html.ios:not(.dark) .tb-strip{background:color-mix(in srgb,var(--primary) 6%,transparent)!important;border-top:1px solid color-mix(in srgb,var(--ink) 6%,transparent)}
 /* مساحة لمس كافية (٤٤ بكسل تقريبًا) للأزرار الصغيرة، من غير ما شكلها يتغيّر */
 .wp-reset{position:relative;min-width:36px;min-height:36px}
-.wp-reset::after,.footer a::after{content:"";position:absolute;inset:-8px}
-.footer a{position:relative;display:inline-block;padding:var(--s6) var(--s2)}
+.wp-reset::after{content:"";position:absolute;inset:-8px}
+
 /* ترتيب الطبقات: النوافذ فوق الصفحات الفرعية (كانت بتفتح وراها)، والمنبّه والأذان فوق كل حاجة */
 .wd-sheet{z-index:2147483200}
 .adhan-ov,.al-ov{z-index:2147483600}
