@@ -154,7 +154,10 @@ try{
  await tapListen();
  await only("/dhikr/");
  await close();
- await page.evaluate(()=>{__openRadio();document.querySelector(".rd-card").click()});
+ await page.evaluate(()=>__openRadio());
+ const hero=page.locator(".rd-hero");
+ assert.equal(await hero.getAttribute("data-state"),"idle");
+ await hero.locator("button").tap();
  await only("makkah");
  await page.locator(".rd-bt").tap();
  assert.equal(await panel.locator("[data-seek]").isVisible(),false);
@@ -167,6 +170,8 @@ try{
  assert.equal(await panel.locator(".rp-info img").getAttribute("src"),"/art/makkah-day.webp");
  await panel.locator("[data-next]").tap();
  await only("cairo");
+ await page.waitForFunction(()=>localStorage.getItem("wird-radio-last")==="cairo");
+ assert.equal(await hero.getAttribute("data-station"),"cairo");
  assert.equal(await page.locator(".rd-thumb").getAttribute("src"),"/art/cairo-day.webp");
  await panel.locator("[data-star]").tap();
  assert.equal(await panel.locator("[data-star]").getAttribute("aria-pressed"),"true");
@@ -186,6 +191,17 @@ try{
   await page.setViewportSize({width:320,height:520});
  }
  await panel.locator("[data-down]").tap();
+ await hero.locator("button").tap();
+ assert.equal(await hero.getAttribute("data-state"),"idle");
+ assert.equal(await hero.getAttribute("data-station"),"makkah");
+ assert.equal(await hero.locator(".rd-status").innerText(),"آخر استماع");
+ const find=page.locator(".rd-find");
+ await find.fill("القاهره");
+ assert.equal(await page.locator(".rd-card:visible:not([data-id=cairo])").count(),0);
+ assert.ok(await page.locator(".rd-card:visible").count());
+ await find.fill("");
+ await hero.locator("button").tap();
+ await only("makkah");
  await open();
  await tapListen();
  await only("/dhikr/");
