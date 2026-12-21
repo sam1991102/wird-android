@@ -110,7 +110,7 @@ for (const colorScheme of ['light', 'dark']) {
       waitUntil: 'domcontentloaded', timeout: 90000,
     });
     const tile = page.getByRole('button', { name: /^الجزء ١،/ });
-    const setup = page.getByRole('heading', { name: 'أين تصلّي؟', exact: true });
+    const setup = page.getByRole('heading', { name: 'أهلًا بك في وِرد', exact: true });
     const close = page.locator('.mp-bar [data-m=close]');
     // Give the default 600 ms setup timer and first-visit welcome time to run.
     await tile.waitFor({ state: 'visible' });

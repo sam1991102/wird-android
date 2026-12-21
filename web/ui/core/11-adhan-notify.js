@@ -111,7 +111,17 @@ function disable(){
   syncQueue=next.catch(()=>{});
   return next;
 }
-window.__wirdPush={sync,enable,disable,buildEvents,state:()=>S};
+async function test(){
+ try{
+  if(window.__WIRD_NATIVE){await window.Capacitor.Plugins.WirdAdhan.testNotification();return "أُرسل الإشعار التجريبي"}
+  await sync(true);
+  const sub=await getSub(false);
+  if(!sub)return "تعذّر الإرسال";
+  const r=await fetch("/api/push/test",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint})}).then(r=>r.json());
+  return r.ok?"أُرسل التنبيه — سيصلك خلال ثوانٍ":"تعذّر الإرسال";
+ }catch(err){return "تعذّر إرسال الإشعار"}
+}
+window.__wirdPush={test,sync,enable,disable,buildEvents,state:()=>S};
 
 /* ---- الأذان داخل التطبيق ---- */
 let audio=null,adhanBox=null;
@@ -190,7 +200,7 @@ function inject(){
     if(el.dataset.o){S[el.dataset.o]=el.checked?1:0;changed()}
     else if(el.id==="azSound"){S.sound=el.value;changed();updateSound(sec)}});
   sec.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
-    if(b.id==="azTest"){b.disabled=true;try{if(window.__WIRD_NATIVE){await window.Capacitor.Plugins.WirdAdhan.testNotification();toast("أُرسل الإشعار التجريبي");return}await sync(true);const sub=await getSub(false);const r=await fetch("/api/push/test",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:sub&&sub.endpoint})}).then(r=>r.json());toast(r.ok?"أُرسل التنبيه — سيصلك خلال ثوانٍ":"تعذّر الإرسال")}catch(err){toast("تعذّر إرسال الإشعار")}finally{updateTest(sec)}}
+    if(b.id==="azTest"){b.disabled=true;try{toast(await test())}finally{updateTest(sec)}}
     if(b.id==="azPrev"){const k=(document.getElementById("azSound")||{}).value||S.sound,src=(ADHANS[k]||{}).u;if(!src){toast("اختر صوتًا أولًا");return}if(!window.__pv){const p=window.__pv=new Audio();p.preload="auto";p.addEventListener("playing",()=>{const x=document.getElementById("azPrev");if(x){x.textContent="إيقاف";x.disabled=false}});p.addEventListener("waiting",()=>{const x=document.getElementById("azPrev");if(x&&!p.paused)x.textContent="جارٍ التحميل…"});const rs=()=>{const x=document.getElementById("azPrev");if(x){x.textContent="استمع";x.disabled=false}};p.addEventListener("pause",rs);p.addEventListener("ended",rs);p.addEventListener("error",()=>{rs();toast("تعذّر التشغيل، تأكد من الاتصال بالإنترنت")})}const p=window.__pv;if(!p.paused&&p.dataset.k===k){p.pause();return}p.pause();p.dataset.k=k;p.src=src;b.textContent="جارٍ التحميل…";p.play().catch(e=>{if(e&&e.name!=="AbortError"){b.textContent="استمع";toast("تعذّر التشغيل")}})}
   });
 }
