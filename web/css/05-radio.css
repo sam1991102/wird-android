@@ -123,7 +123,7 @@ html[data-view]:not([data-view="radio"]) main>section[data-v="radio"]{display:no
 .rd-hero::after{content:"";z-index:-1;background:linear-gradient(transparent 12%,color-mix(in srgb,black 16%,transparent) 29%,color-mix(in srgb,black 62%,transparent) 65%,color-mix(in srgb,black 86%,transparent))}
 .rd-hero:is([data-station="sabah"],[data-station="zilal"]) img{object-position:center 72%}
 .rd-hero.portrait>img{width:min(47%,300px);object-position:center 22%;right:auto;mask-image:linear-gradient(to right,black 68%,transparent)}
-.rd-hero[data-station="binhameed"]>img{width:min(62%,390px);left:max(-16%,-100px);object-position:center 78%}
+.rd-hero[data-station="binhameed"]>img{object-position:47% center}
 .rd-hero.portrait::after{background:linear-gradient(transparent 32%,color-mix(in srgb,black 62%,transparent))}
 .rd-hero.portrait .rd-caption{margin-left:min(30%,180px)}
 .rd-hero.portrait h2{font-size:var(--t-xl);overflow-wrap:anywhere}
