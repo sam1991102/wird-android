@@ -165,7 +165,7 @@ try{
  assert.equal(await panel.locator(".rp-voices img:visible").count(),0);
  await page.waitForFunction(()=>[".rd-card .rd-fl img",".rp-picks img"].every(sel=>{
   const images=[...document.querySelectorAll(sel)];
-  return images.length===27&&images.every(img=>img.naturalWidth>0&&/^\/(landing\/|art\/(qari-|radio-))/.test(new URL(img.src).pathname));
+  return images.length===28&&images.every(img=>img.naturalWidth>0&&/^\/(landing\/|art\/(qari-|radio-))/.test(new URL(img.src).pathname));
  }));
  assert.equal(await panel.locator(".rp-info img").getAttribute("src"),"/landing/pilgrimage.webp");
  await panel.locator("[data-next]").tap();
@@ -206,6 +206,10 @@ try{
  assert.ok(await page.locator(".rd-card:visible").count());
  await find.fill("ناصر القطامي");
  assert.equal(await page.locator(".rd-card:visible").getAttribute("data-id"),"qatami");
+ for(const name of ["احمد طالب حميد","إمام المسجد النبوي"]){
+  await find.fill(name);
+  assert.equal(await page.locator(".rd-card:visible").getAttribute("data-id"),"binhameed");
+ }
  await find.fill("الرقية");
  assert.equal(await page.locator(".rd-card:visible").getAttribute("data-id"),"ruqya");
  await find.fill("");
