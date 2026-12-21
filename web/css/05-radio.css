@@ -33,7 +33,7 @@ html[data-view]:not([data-view="home"]) #rdTile{display:none!important}
 
 /* الإذاعة كتبويب أساسي: نفس شكل الأذكار والمصحف */
 html[data-view]:not([data-view="radio"]) main>section[data-v="radio"]{display:none}
-html[data-view="radio"] .footer{display:none}
+
 .rd-tab .nt-body{padding-bottom:var(--s40)}
 .rd-tab .rd-top{padding:var(--s20) var(--s20) var(--s6);text-align:start}
 .rd-tab .rd-top h1{margin:0;font-size:var(--t-4xl);line-height:1.3;color:var(--ink);font-weight:800}

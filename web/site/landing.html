@@ -35,10 +35,10 @@ a{color:inherit}
 .wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,20px)}
 h1,h2,h3,p{margin:0}
 .nav{background:var(--green);color:white}
-.nav .wrap,footer .wrap,footer nav,.topics{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.nav .wrap,.topics{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .nav .wrap{min-height:68px}
 .logo{font:34px/1 WirdNast,Amiri,serif;color:#ffda78;text-decoration:none;padding-top:10px}
-.nav-cta,footer a{text-decoration:none}
+.nav-cta{text-decoration:none}
 
 .hero .wrap,.dl-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:36px}
 
@@ -62,9 +62,8 @@ li{margin-block:6px}
 .dl-grid{align-items:stretch;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}.dl-grid .card{display:flex;flex-direction:column}.dl-grid .btn{margin-top:auto}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px}
 .card p{margin:10px 0 18px}
-.topics,footer nav{justify-content:flex-start}
+.topics{justify-content:flex-start}
 .topics a{background:white;color:var(--deep);border:1px solid var(--line)}
-footer{background:var(--night);color:white;padding:30px 0}
 @media(max-width:820px){
 .hero .wrap,.dl-grid{grid-template-columns:1fr;gap:20px}
 .hero .wrap{text-align:center;padding-top:16px;min-height:0}
@@ -163,8 +162,6 @@ summary{padding:12px 0;color:var(--deep);font-weight:700}
 .scene,#manasik .scene{aspect-ratio:1.75}
 }
 .logo img{display:block}
-footer nav a{display:flex;align-items:center;min-height:2.8em}
-@media(max-width:42em){footer nav{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:.5rem}footer nav a{border-bottom:1px solid #ffffff30}}
 @media(prefers-color-scheme:dark){
  :root{color-scheme:dark;--cream:#0f1714;--paper:#17231e;--ink:#f0f4ef;--ink-2:#cad6cd;--deep:#b9e9cd;--line:#35463e;--gold-ink:#ebd7b3}
  .hero,.dl,.plan select,.topics a{background:var(--paper);color:var(--ink)}
@@ -290,10 +287,7 @@ footer nav a{display:flex;align-items:center;min-height:2.8em}
 </div></section>
 </main>
 
-<footer><div class="wrap">
- <a class="logo" href="/" aria-label="وِرد"><img width="60" src="/logo-word.png" alt="وِرد"></a>
- <nav aria-label="روابط الموقع"><a href="/مقالات">مقالات</a><a href="/en" lang="en">English</a><a href="/about.html">عن وِرد</a><a href="/privacy.html">الخصوصية</a><a href="/contact.html">تواصل معنا</a><a href="/">افتح التطبيق</a></nav>
-</div></footer>
+<!-- PUBLIC_FOOTER -->
 <script>
 const plan=document.querySelector('.plan'), duration=plan.querySelector('select');
 function previewPlan(){
