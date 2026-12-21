@@ -32,7 +32,15 @@ window.__khatmaEvents=days=>{const k=load();if(!k||k.pos>=TOT)return[];const out
  return out};
 const resync=()=>{try{window.__wirdPush&&__wirdPush.sync(true)}catch(e){}};
 /* واجهة */
-window.__khatma={load,plan,TOT};
+function startSetup(value){
+ const old=load();
+ if(old&&old.pos<TOT)return true;
+ const pages={p1:1,p2:2,p4:4}[value]||0;
+ const days=pages?TOT/pages:({d15:15,d30:30,d60:60})[value];
+ if(!days||!save({d0:dayIdx(),days,sp:1,pos:0,pages}))return false;
+ resync();return true;
+}
+window.__khatma={load,plan,TOT,startSetup};
 if($("#khatma"))return;
 /* كارت الختمة: بيتعرض في كارت المصحف في الرئيسية (33-mushaf-card.js)، وبيتفتح في صفحة لوحده من شريط الأجزاء في صفحة المصحف */
 const box=document.createElement("div");box.id="khatma";box.className="kh";

@@ -34,12 +34,30 @@ else {
   if (!s.wizard) fails.push('المعالج ما اتفتحش');
   if (!s.settings) fails.push('الإعدادات اتقفلت لما المعالج اتفتح (بيظهر الرئيسية لحظة)');
   for (let i = 0; i < 5 && (await st()).wizard; i++) {
-    await page.evaluate(() => { const m = document.querySelector('.su-ov [data-su="next"],.su-ov [data-su="later"],.su-ov [data-su="end"]'); if (m) m.click(); });
+    await page.evaluate(() => { const m = document.querySelector('.su-ov [data-su="quick"],.su-ov [data-su="apply"],.su-ov [data-su="next"],.su-ov [data-su="later"],.su-ov [data-su="end"]'); if (m) m.click(); });
     await page.waitForTimeout(400);
   }
   s = await st();
   if (s.wizard) fails.push('المعالج ما خلصش');
   else if (!s.settings) fails.push('بعد المعالج رجع للرئيسية بدل الإعدادات');
+}
+// Full path on a small screen. Deny web notifications and preserve an existing reading plan.
+await page.setViewportSize({width:320,height:520});
+await ctx.grantPermissions([], {origin:'http://localhost:'+PORT});
+const press=async action=>page.locator('.su-ov [data-su="'+action+'"]:visible').first().tap({timeout:5000});
+for(const mode of ['light','dark']){
+ await page.evaluate(m=>{window.__setTheme(m);window.__openSetup(true)},mode);
+ for(const action of ['custom','next','apply','back','apply','apply','enable'])await press(action);
+ await page.waitForFunction(()=>!!document.querySelector('.su-adhan .su-msg')?.textContent,null,{timeout:5000});
+ await press('later');
+ await press('apply');
+ if(mode==='light')await page.selectOption('#su-plan','p2');
+ else if(await page.locator('#su-plan').count())fails.push('خطة قائمة قابلة للاستبدال');
+ await press('apply');
+ await press('apply');
+ if(await page.locator('[data-su-summary="notifications"]').innerText()==='مفعّلة')fails.push('التنبيهات مفعلة رغم الرفض');
+ if(await page.evaluate(()=>window.__khatma.load()?.days)!==302)fails.push('خطة الصفحتين لم تحفظ');
+ await press('end');
 }
 if (errs.length) fails.push('أخطاء جافاسكريبت: ' + errs.join(' | '));
 async function checkSheets(dark){

@@ -89,6 +89,22 @@ try {
     let u0 = await launch(); await sleep(2500); await snap('fresh-1-geo');
     res('fresh: wizard opens for a new user', await js(`!!document.querySelector('.su-ov')`), await suText());
     res('fresh: no other sheet on top of the wizard', await js(`!document.querySelector('.wd-sheet,#onb:not([hidden]),.wsu')`));
+    for (const mode of ['light','dark']) {
+      const night = mode==='dark';
+      if (await js("document.documentElement.classList.contains('dark')")!==night) await su('theme');
+      await sleep(500);
+      res('welcome arches '+mode, await js(`!!document.querySelector('.su-arch') && document.documentElement.classList.contains('dark')===${night} && document.querySelector('.su-ov').scrollWidth<=innerWidth`));
+      await snap('welcome-'+mode);
+      for (const [action,screen] of [['custom','المدينة'],['next','المواقيت'],['apply','صوت الأذان'],['apply','الصلوات'],['later','الأذكار'],['apply','وِرد القرآن'],['apply','المظهر'],['apply','الملخص']]) {
+        const clicked=await su(action);
+        await sleep(300);
+        const ok=await js(`(()=>{const root=document.querySelector('.su-ov');return root?.getAttribute('aria-label')===${JSON.stringify(screen)} && root.scrollWidth<=innerWidth && root.querySelector('.su-body').scrollWidth<=root.clientWidth && document.documentElement.classList.contains('dark')===${night}})()`);
+        res('custom '+mode+' '+screen,clicked&&ok,await suText());
+      }
+      await snap('summary-'+mode);
+      await js('window.__openSetup(false)');
+    }
+    await su('quick'); await sleep(400);
     // الموقع: زرار «تحديد موقعي» ← نافذة أندرويد ← «أثناء استخدام التطبيق»
     adb('emu geo fix 46.6753 24.7136', true); // الرياض
     await su('locate'); const g = await tapText(/While using the app|Only this time|أثناء استخدام التطبيق|هذه المرة فقط/); await snap('fresh-2-geo-dialog');
@@ -97,6 +113,7 @@ try {
     await sleep(10000); let t = await suText();
     res('fresh: location found or a clear message', !/جارٍ تحديد موقعك…/.test(t), t);
     if (/أين تصلّي/.test(t)) { await su('next'); await sleep(1500) }
+    res('fresh: voice step',await su('apply')); await sleep(500);
     t = await suText(); await snap('fresh-3-adhan');
     res('fresh: adhan screen', /الأذان في وقته/.test(t), t);
     // تفعيل الأذان ← نافذة الإشعارات (أندرويد ١٣+) ← «سماح»

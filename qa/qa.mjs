@@ -228,8 +228,7 @@ for (const sk of SKINS) {
   await wait(2500); await shot(page, 'wizard-0');
   if (!(await vis(page, '.su-ov'))) bad('wizard', 'المعالج ما ظهرش لمستخدم جديد');
   else {
-    // ٤ شاشات: الموقع ← الأذان ← (خطوات الضمان) ← جاهز. «لاحقًا» في الأذان بيودّي على «جاهز» على طول
-    const steps = [['geo', '[data-su="next"]'], ['adhan', '[data-su="later"]'], ['done', '[data-su="end"]']];
+    const steps = [['welcome','[data-su="quick"]'],['geo', '[data-su="next"]'], ['voice','[data-su="apply"]'],['adhan', '[data-su="later"]'], ['done', '[data-su="end"]']];
     for (const [name, sel] of steps) {
       await wait(900); await shot(page, 'wizard-' + name);
       const b = await page.$('.su-ov ' + sel);
