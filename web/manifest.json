@@ -4703,6 +4703,14 @@
    "type": "image/webp"
   },
   {
+   "name": "art/radio-logo-cairo.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/radio-logo-saudi.png",
+   "type": "image/png"
+  },
+  {
    "name": "art/settings-arch.webp",
    "type": "image/webp"
   },

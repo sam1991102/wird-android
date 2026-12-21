@@ -31,7 +31,10 @@ const covers={
  huthq:"/landing/dawn.webp",tarateel:"/landing/book.webp",mukh:"/landing/library.webp",
  zilal:"/landing/dawn.webp",sahaba:"/landing/reading.webp"
 };
-const cover=s=>covers[s.id]||"/landing/listen.webp";
+// Station identities from https://misrquran.gov.eg/ and https://www.sba.sa/RadioChannel
+const logos={cairo:"/art/radio-logo-cairo.webp",saudi:"/art/radio-logo-saudi.png"};
+const backdrop=s=>covers[s.id]||"/landing/listen.webp";
+const cover=s=>logos[s.id]||backdrop(s);
 function radioControls(s){
  const index=ST.indexOf(s);
  return {portrait:cover(s),favorite:favs().includes(s.id),minutes:sleepMinutes,
@@ -74,7 +77,10 @@ function updateHero(label){
  if(hero.dataset.station!==station.id){
   hero.dataset.station=station.id;
   hero.classList.toggle("portrait",cover(station).includes("/qari-"));
-  hero.querySelector("img").src=cover(station);
+  hero.querySelector("img").src=backdrop(station);
+  const logo=hero.querySelector(".rd-logo");
+  logo.hidden=!logos[station.id];
+  if(!logo.hidden)logo.src=logos[station.id];else logo.removeAttribute("src");
   hero.querySelector("h2").textContent=station.name.replace(" — مكة المكرمة","").replace(" من القاهرة","");
   hero.querySelector(".rd-place").textContent=station.id==="makkah"?"مكة المكرمة":station.id==="cairo"?"القاهرة · مصر":station.sub;
  }
@@ -131,7 +137,7 @@ function fill(){var b=view.querySelector(".nt-body");
 function mount(){if(view)return view;var main=document.querySelector("main");if(!main)return null;
  view=document.createElement("section");view.id="radioView";view.className="container rd-page rd-tab";view.dataset.v="radio";
  view.innerHTML='<header class="rd-top"><h1>الإذاعة</h1></header>'+
- '<div class="rd-feature"><div class="rd-hero"><img alt=""><div class="rd-badge"><span class="rd-eq" aria-hidden="true"><b></b><b></b><b></b></span><span class="rd-status" role="status"></span></div>'+
+ '<div class="rd-feature"><div class="rd-hero"><img alt=""><div class="rd-identity"><div class="rd-badge"><span class="rd-eq" aria-hidden="true"><b></b><b></b><b></b></span><span class="rd-status" role="status"></span></div><img class="rd-logo" hidden alt=""></div>'+
  '<div class="rd-caption"><div><h2></h2><span class="rd-place"></span><span class="rd-duration"></span></div>'+
  '<button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12 6 21Z"/><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button></div></div>'+
  '<details class="rd-clock"><summary><span class="rd-sl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.4a8.2 8.2 0 0 1-11-11A8.8 8.8 0 1 0 20.7 14.4Z"/></svg></span><span class="rd-label">مؤقت النوم</span></summary><div class="rd-sl"><div class="skin-seg">'+[[0,"بدون"],[15,"١٥ د"],[30,"٣٠ د"],[60,"٦٠ د"]].map(function(x){return'<button type="button" aria-pressed="false" data-sl="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div></div></details>'+

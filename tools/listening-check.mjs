@@ -172,7 +172,11 @@ try{
  await only("cairo");
  await page.waitForFunction(()=>localStorage.getItem("wird-radio-last")==="cairo");
  assert.equal(await hero.getAttribute("data-station"),"cairo");
- assert.equal(await page.locator(".rd-thumb").getAttribute("src"),"/art/radio-cairo.webp");
+ assert.equal(await hero.locator(".rd-logo").getAttribute("src"),"/art/radio-logo-cairo.webp");
+ const liveColor=await hero.locator(".rd-badge").evaluate(b=>getComputedStyle(b).backgroundColor);
+ const [red,green,blue]=liveColor.match(/\d+/g).map(Number);
+ assert.ok(red>green*2&&red>blue*2,"Live badge must be red");
+ assert.equal(await page.locator(".rd-thumb").getAttribute("src"),"/art/radio-logo-cairo.webp");
  await panel.locator("[data-star]").tap();
  assert.equal(await panel.locator("[data-star]").getAttribute("aria-pressed"),"true");
  await panel.locator("[data-timer]").selectOption("15");
@@ -195,6 +199,7 @@ try{
  assert.equal(await hero.getAttribute("data-state"),"idle");
  assert.equal(await hero.getAttribute("data-station"),"makkah");
  assert.equal(await hero.locator(".rd-status").innerText(),"آخر استماع");
+ assert.notEqual(await hero.locator(".rd-badge").evaluate(b=>getComputedStyle(b).backgroundColor),liveColor);
  const find=page.locator(".rd-find");
  await find.fill("القاهره");
  assert.equal(await page.locator(".rd-card:visible:not([data-id=cairo])").count(),0);
