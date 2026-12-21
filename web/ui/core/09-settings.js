@@ -17,7 +17,7 @@ function themeNow(){return R.classList.contains("dark")?"dark":R.classList.conta
 function build(){ov=document.createElement("div");ov.className="st";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-labelledby","stT");ov.hidden=true;
  const R1=JSON.parse(get("wird-rem2","{}"));const r=(k,d)=>R1[k]!=null?R1[k]:d;
  ov.innerHTML='<header class="st-bar"><button type="button" class="r-btn" data-x aria-label="إغلاق"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><strong id="stT">الإعدادات</strong><span style="width:42px"></span></header>'+
- '<nav class="st-tabs" aria-label="أقسام الإعدادات"><a href="#st-look">المظهر</a><a href="#st-remind">التذكيرات</a><a href="#st-data">البيانات</a><a href="#st-about">عن وِرد</a></nav><div class="st-body">'+
+ '<div class="st-body">'+
  sec("look",I.sun,"المظهر",row("الوضع",seg("theme",[["light","فاتح"],["sepia","ورقي"],["dark","ليلي"]],themeNow()))+row("حجم خط الأذكار",seg("size",[["0","صغير"],["1","عادي"],["2","كبير"],["3","أكبر"],["4","الأكبر"]],get("wird-fs","1")))+row("الأرقام",seg("digits",[["ar","١٢٣"],["latin","123"]],get("wird-digits","ar")),"يُطبَّق بعد إعادة تحميل الصفحة")+row("الاهتزاز عند العدّ",sw("stVib",get("wird-vib","1")!=="0"),"على الهواتف التي تدعمه"))+
  sec("remind",I.bell,"التذكيرات",'<p class="st-note">هتصدّر ملف تضيفه إلى تطبيق التقويم. لو نفس التذكير مفعّل في وِرد، ممكن يوصلك إشعار من التطبيق وإشعار من التقويم.</p>'+
   '<h3>الأذكار اليومية</h3>'+row("أذكار الصباح",sw("rm_m",r("m",1))+tm("rt_m",r("tm","06:30")))+row("أذكار المساء",sw("rm_e",r("e",1))+tm("rt_e",r("te","17:30")))+row("أذكار النوم",sw("rm_s",r("s",0))+tm("rt_s",r("ts","22:30")))+
@@ -32,9 +32,10 @@ function build(){ov=document.createElement("div");ov.className="st";ov.setAttrib
   '<div class="ab-act"><button type="button" class="btn btn-primary ab-share">شارك وِرد</button><div class="st-links"><a href="/privacy.html">سياسة الخصوصية</a><a href="/contact.html">تواصل معنا</a><a href="https://www.youtube.com/@wird_azkar" target="_blank" rel="noopener">قناتنا على يوتيوب</a><a href="https://github.com/sam1991102/wird-android/issues/new?title=%D8%AA%D8%B5%D8%AD%D9%8A%D8%AD%20%D9%86%D8%B5%3A%20&body=%D9%85%D9%83%D8%A7%D9%86%20%D8%A7%D9%84%D9%86%D8%B5%20%28%D8%A7%D9%84%D9%82%D8%B3%D9%85%20%D9%88%D8%A7%D9%84%D8%B0%D9%83%D8%B1%20%D8%A3%D9%88%20%D8%A7%D9%84%D8%B3%D9%88%D8%B1%D8%A9%29%3A%0A%0A%D8%A7%D9%84%D8%AE%D8%B7%D8%A3%3A%0A%0A%D8%A7%D9%84%D8%B5%D9%88%D8%A7%D8%A8%20%D9%88%D8%A7%D9%84%D9%85%D8%B5%D8%AF%D8%B1%3A%0A&labels=%D8%AA%D8%B5%D8%AD%D9%8A%D8%AD-%D9%86%D8%B5" target="_blank" rel="noopener">بلّغ عن خطأ في نص</a><a href="/about.html">عن الموقع</a></div></div>'+
   '<p class="ab-dua">لا تنسونا من صالح دعائكم</p>')+'</div>';
  document.body.append(ov);
+ document.dispatchEvent(new Event("wird-settings-ready"));
  ov.querySelector("[data-x]").onclick=close;
- ov.addEventListener("click",e=>{const b=e.target.closest("[data-seg]");if(b){const g=b.dataset.seg,v=b.dataset.v;b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b));apply(g,v)}
-  const a=e.target.closest(".st-tabs a");if(a){e.preventDefault();ov.querySelector(a.getAttribute("href")).scrollIntoView({behavior:__wScrollBehavior(),block:"start"})}});
+ ov.querySelector("#st-look").addEventListener("click",e=>{const b=e.target.closest("[data-seg]");if(b){const g=b.dataset.seg,v=b.dataset.v;b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b));apply(g,v)}
+ });
  ov.querySelector("#stVib").onchange=e=>{put("wird-vib",e.target.checked?"1":"0")};
  ov.querySelector(".st-add").onclick=addAll;
  ov.querySelector(".ab-share").onclick=()=>window.__shareWird();
@@ -66,9 +67,9 @@ function addAll(){const $=s=>ov.querySelector(s)||document.querySelector(s),on=i
  const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//wird//ar","CALSCALE:GREGORIAN","X-WR-CALNAME:وِرد"].concat(E,["END:VCALENDAR"]).join("\r\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));a.download="wird-reminders.ics";document.body.append(a);a.click();a.remove();
  typeof toast==="function"&&toast("افتح الملف لإضافة "+AR(E.length)+" تذكيرًا إلى تقويمك")}
-let lf;function open(sectionId){lf=document.activeElement;if(!ov)build();ov.hidden=false;R.classList.add("reader-open");
+let lf;function open(sectionId){lf=document.activeElement;if(!ov)build();ov.hidden=false;window.__wSettingsMount?.(ov);R.classList.add("reader-open");
  ov.querySelectorAll('[data-seg="theme"]').forEach(b=>b.setAttribute("aria-checked",b.dataset.v===themeNow()));
- if(sectionId){const s=ov.querySelector("#st-"+sectionId);s&&setTimeout(()=>s.scrollIntoView({block:"start"}),30)}else ov.querySelector(".st-body").scrollTop=0;if(window.__wSettingsFocus)window.__wSettingsFocus(ov,lf);else ov.querySelector("[data-x]").focus()}
+ ov.querySelector(".st-body").scrollTop=0;if(window.__wSettingsFocus)window.__wSettingsFocus(ov,lf);else ov.querySelector("[data-x]").focus();if(sectionId)window.__openSettingsPage?.("st-"+sectionId)}
 function close(){ov.hidden=true;window.__wSettingsClose?.(ov);if(!document.querySelector(".reader:not([hidden]),.mp:not([hidden])"))R.classList.remove("reader-open");lf&&lf.focus&&lf.focus()}
 window.__openSettings=open;
 if(navigator.vibrate){const v0=navigator.vibrate.bind(navigator);navigator.vibrate=(...a)=>get("wird-vib","1")!=="0"&&v0(...a)}gb.onclick=()=>open();

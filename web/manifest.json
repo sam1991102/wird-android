@@ -4699,6 +4699,10 @@
    "type": "image/svg+xml"
   },
   {
+   "name": "art/settings-arch.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/wird-fajr.webp",
    "type": "image/webp"
   },
@@ -4935,7 +4939,6 @@
   "05-st-hub.js",
   "06-w-mirror.js",
   "07-w-ongoing.js",
-  "08-sh-seg.js",
   "09-skin-ios.js",
   "10-radio.js",
   "12-icons.js",

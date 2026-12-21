@@ -78,11 +78,11 @@ function html(s){var sw=function(id,on){return'<label class="st-sw"><input type=
  '<p class="st-note">لا يصلك خلال ربع الساعة التي تلي الأذان، ولا أثناء فتح التطبيق.</p>'+
  '<div class="dh-prev" aria-label="مثال للإشعار"><div class="dh-top"><span class="dh-app">و</span>وِرد · ذكر الساعة</div><b>'+a.title+'</b><p class="dh-tx">'+a.text+'</p><small>'+[a.fadl,a.src].filter(Boolean).join(" — ")+'</small><div class="dh-act"><span>ذكرتُها ✓</span><span>+'+ar(10)+'</span><span>لاحقًا</span></div></div>'+
  '</div>'}
-function build(){var st=document.querySelector(".st"),ad=st&&st.querySelector("#st-adhan");if(!ad||document.getElementById("st-dr"))return;
- var sec=document.createElement("section");sec.className="st-sec";sec.id="st-dr";sec.innerHTML=html(get());ad.after(sec);
+function build(){var body=document.querySelector(".st-body");if(!body||document.getElementById("st-dr"))return;
+ var sec=document.createElement("section");sec.className="st-sec";sec.id="st-dr";sec.innerHTML=html(get());body.append(sec);
  sec.addEventListener("change",function(e){var s=get(),t=e.target;
   if(t.id==="drOn"){s.on=t.checked;sec.querySelector(".dh-more").hidden=!s.on;if(s.on){var p=window.__wirdPush&&__wirdPush.state&&__wirdPush.state();if(p&&!p.on&&window.toast)toast("فعّل الإشعارات أولًا من «الإشعارات»")}}
   else if(t.id==="drEv")s.every=+t.value;else if(t.id==="drFrom")s.from=t.value;else if(t.id==="drTo")s.to=t.value;else if(t.id==="drHeads")s.heads=t.checked?1:0;else return;
   set(s)})}
-build();__wOnDom(build);
+build();document.addEventListener("wird-settings-ready",build);
 })();

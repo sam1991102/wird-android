@@ -57,6 +57,7 @@ const OPTIONAL=[
  "/art/wird-adhkar.webp",
  "/art/adhkar-times.webp",
  "/art/wird-daylight.webp",
+ "/art/settings-arch.webp",
  "/art/wird-fajr.webp",
  "/art/wird-maghrib.webp",
  "/art/wird-mushaf.webp",
