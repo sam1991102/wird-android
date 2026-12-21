@@ -21,12 +21,23 @@ public final class LaunchActivity extends Activity {
         splash.setImageResource(R.drawable.splash);
         splash.setScaleType(ImageView.ScaleType.CENTER_CROP);
         setContentView(splash);
+        // Start only once Android has attached and drawn the native window.
+        splash.postOnAnimation(() -> splash.post(this::prepareProvider));
+    }
+
+    private void prepareProvider() {
+        if (isFinishing() || isDestroyed()) return;
         ExecutorService worker = Executors.newSingleThreadExecutor();
         WebViewStartUpConfig config = new WebViewStartUpConfig.Builder(task ->
             worker.execute(() -> {
                 try { task.run(); }
                 catch (RuntimeException failure) { complete(worker, failure); }
-            })).build();
+            }))
+            // On legacy providers full startup calls WebSettings.getDefaultUserAgent
+            // on the worker, which can enter Chromium while Android binds resources.
+            // Leave UI startup to the actual Capacitor WebView on its owning thread.
+            .setShouldRunUiThreadStartUpTasks(false)
+            .build();
         WebViewCompat.startUpWebView(getApplicationContext(), config, result -> complete(worker, null));
     }
 
