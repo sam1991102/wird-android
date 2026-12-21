@@ -21,16 +21,17 @@ var ST=[
  {id:"sahaba",name:"صور من حياة الصحابة والتابعين",sub:"قصص",flag:"📜",g:2,u:["https://backup.qurango.net/radio/sahabah"]}];
 // Media3 can follow RadioJar directly; keep the site endpoint as an Android fallback.
 if(window.__BgAudio)ST.forEach(function(station){if(station.native)station.u.unshift(station.native)});
+// Cairo: Hesham Ebaid, CC0 https://commons.wikimedia.org/wiki/File:Muhamed_Ali_Mosque.jpg
 const covers={
- makkah:"makkah-day.webp",cairo:"cairo-day.webp",saudi:"riyadh-wide.webp",
- minsh:"qari-Elminshwey.jpg",minshm:"qari-Elminshwey.jpg",
- husr:"qari-Hussary.jpg",husrm:"qari-Hussary.jpg",
- basit:"qari-basit250.png",basitm:"qari-basit250.png",afasy:"qari-afasy.jpg",
- sudais:"makkah-dawn.webp",shuraim:"qari-shuraim.png",maher:"qari-Maher_Al_Mueaqly.jpg",
- huthq:"madinah-dawn.webp",tarateel:"wc-mushaf.webp",mukh:"wc-book.webp",
- zilal:"madinah-night.webp",sahaba:"wc-lantern.webp"
+ makkah:"/landing/pilgrimage.webp",cairo:"/art/radio-cairo.webp",saudi:"/landing/prayer.webp",
+ minsh:"/art/qari-Elminshwey.jpg",minshm:"/art/qari-Elminshwey.jpg",
+ husr:"/art/qari-Hussary.jpg",husrm:"/art/qari-Hussary.jpg",
+ basit:"/art/qari-basit250.png",basitm:"/art/qari-basit250.png",afasy:"/art/qari-afasy.jpg",
+ sudais:"/landing/pilgrimage.webp",shuraim:"/art/qari-shuraim.png",maher:"/art/qari-Maher_Al_Mueaqly.jpg",
+ huthq:"/landing/dawn.webp",tarateel:"/landing/book.webp",mukh:"/landing/library.webp",
+ zilal:"/landing/dawn.webp",sahaba:"/landing/reading.webp"
 };
-const cover=s=>"/art/"+(covers[s.id]||"wc-radio.webp");
+const cover=s=>covers[s.id]||"/landing/listen.webp";
 function radioControls(s){
  const index=ST.indexOf(s);
  return {portrait:cover(s),favorite:favs().includes(s.id),minutes:sleepMinutes,

@@ -4699,6 +4699,10 @@
    "type": "image/svg+xml"
   },
   {
+   "name": "art/radio-cairo.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/settings-arch.webp",
    "type": "image/webp"
   },

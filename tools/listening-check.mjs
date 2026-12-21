@@ -165,14 +165,14 @@ try{
  assert.equal(await panel.locator(".rp-voices img:visible").count(),0);
  await page.waitForFunction(()=>[".rd-card .rd-fl img",".rp-picks img"].every(sel=>{
   const images=[...document.querySelectorAll(sel)];
-  return images.length===18&&images.every(img=>img.naturalWidth>0);
+  return images.length===18&&images.every(img=>img.naturalWidth>0&&/^\/(landing\/|art\/(qari-|radio-))/.test(new URL(img.src).pathname));
  }));
- assert.equal(await panel.locator(".rp-info img").getAttribute("src"),"/art/makkah-day.webp");
+ assert.equal(await panel.locator(".rp-info img").getAttribute("src"),"/landing/pilgrimage.webp");
  await panel.locator("[data-next]").tap();
  await only("cairo");
  await page.waitForFunction(()=>localStorage.getItem("wird-radio-last")==="cairo");
  assert.equal(await hero.getAttribute("data-station"),"cairo");
- assert.equal(await page.locator(".rd-thumb").getAttribute("src"),"/art/cairo-day.webp");
+ assert.equal(await page.locator(".rd-thumb").getAttribute("src"),"/art/radio-cairo.webp");
  await panel.locator("[data-star]").tap();
  assert.equal(await panel.locator("[data-star]").getAttribute("aria-pressed"),"true");
  await panel.locator("[data-timer]").selectOption("15");
