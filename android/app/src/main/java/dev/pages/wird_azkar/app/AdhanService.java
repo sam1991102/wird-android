@@ -127,23 +127,34 @@ public class AdhanService extends Service {
                     .setContentType(isAlarm ? AudioAttributes.CONTENT_TYPE_SONIFICATION : AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build());
 
-            File f = AdhanStore.soundFile(this, AdhanStore.absolute(current.optString("sound", "")));
-            boolean custom = (AdhanStore.BASE + AdhanStore.CUSTOM_SOUND).equals(
-                    AdhanStore.absolute(current.optString("sound", "")));
-            if (f != null && f.exists() && f.length() > (custom ? 0 : 10_000)) {
-                player.setDataSource(f.getAbsolutePath());
-            } else {
-                String s = current.optString("sound", "");
-                if (!s.isEmpty() && !custom) {
-                    player.setDataSource(this, Uri.parse(AdhanStore.absolute(s))); // stream if not cached yet
-                } else {
-                    Uri def = RingtoneManager.getDefaultUri(isAlarm ? RingtoneManager.TYPE_ALARM : RingtoneManager.TYPE_NOTIFICATION);
-                    player.setDataSource(this, def);
-                }
-            }
+            setSource(current.optString("sound", ""), isAlarm);
             prepare(player, isAlarm, false);
         } catch (Exception e) {
             fallback(isAlarm);
+        }
+    }
+
+    private void setSource(String sound, boolean alarm) throws java.io.IOException {
+        try (android.content.res.AssetFileDescriptor fd = AdhanStore.openSound(this, sound)) {
+            if (fd != null) {
+                player.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
+                return;
+            }
+        }
+        String url = AdhanStore.absolute(sound);
+        boolean custom = (AdhanStore.BASE + AdhanStore.CUSTOM_SOUND).equals(url);
+        File file = AdhanStore.soundFile(this, url);
+        if (file != null && file.length() > (custom ? 0 : 10_000)) {
+            player.setDataSource(file.getAbsolutePath());
+        } else if (!url.isEmpty() && !custom) {
+            android.net.ConnectivityManager network = getSystemService(android.net.ConnectivityManager.class);
+            if (network == null || network.getActiveNetwork() == null) {
+                throw new java.io.IOException("No network for uncached adhan");
+            }
+            player.setDataSource(this, Uri.parse(url));
+        } else {
+            player.setDataSource(this, RingtoneManager.getDefaultUri(
+                    alarm ? RingtoneManager.TYPE_ALARM : RingtoneManager.TYPE_NOTIFICATION));
         }
     }
 
