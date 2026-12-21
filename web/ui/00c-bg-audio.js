@@ -103,6 +103,16 @@ function expand(){
    <details><summary>مصادر صور القرّاء</summary>
    العفاسي · quranic.ru، الحصري · Zubairkhan1، المنشاوي · ملكية عامة، المعيقلي · الشيخ هيثم الدخين
    <a href="https://commons.wikimedia.org/wiki/File:Maher_Al_Mueaqly.jpg" target="_blank" rel="noopener">الصورة الأصلية</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>
+   <p>صور من ويكيميديا كومنز بصيغة WebP، صُغّرت عند الحاجة.</p>
+   <ul>
+    <li><a href="https://commons.wikimedia.org/wiki/File:صورة_شخصية_الشيخ_ناصر_القطامي.jpg" target="_blank" rel="noopener">ناصر القطامي</a> · أيمن ذو الغنى · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Saad_al_Ghamdi.jpg" target="_blank" rel="noopener">سعد الغامدي</a> · الشيخ هيثم الدخين · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Abdullah_Al_Juhany_(Cropped).png" target="_blank" rel="noopener">عبدالله الجهني</a> · الشيخ هيثم الدخين · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Yasser_Al-Dosari_(cropped).jpg" target="_blank" rel="noopener">ياسر الدوسري</a> · MAL MALDIVE · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Ahmad_bin_Ali_Al-Ajmi.png" target="_blank" rel="noopener">أحمد العجمي</a> · أحمد زين · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Huthaify.jpg" target="_blank" rel="noopener">علي الحذيفي</a> · Km.jahiruddin md. Babur · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Abdul-Rahman_Al-Sudais_(Cropped,_2011).jpg" target="_blank" rel="noopener">عبدالرحمن السديس</a> · Prime Minister’s Office, Government of India (2011) · GODL India</li>
+   </ul>
    </details>
   </section>`;
   panel.querySelector("[data-downloads]").onclick=panel.querySelector("[data-storage]").onclick=()=>{panel.close();window.__openStorage()};

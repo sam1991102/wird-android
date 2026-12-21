@@ -121,8 +121,11 @@ html[data-view]:not([data-view="radio"]) main>section[data-v="radio"]{display:no
 }
 .rd-hero>img,.rd-hero::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 44%;z-index:-2}
 .rd-hero::after{content:"";z-index:-1;background:linear-gradient(transparent 12%,color-mix(in srgb,black 16%,transparent) 29%,color-mix(in srgb,black 62%,transparent) 65%,color-mix(in srgb,black 86%,transparent))}
-.rd-hero:is([data-station="huthq"],[data-station="zilal"]) img{object-position:center 72%}
-.rd-hero.portrait>img{width:60%;object-position:center 24%;right:auto;mask-image:linear-gradient(to right,black 56%,transparent)}
+.rd-hero:is([data-station="sabah"],[data-station="zilal"]) img{object-position:center 72%}
+.rd-hero.portrait>img{width:min(47%,300px);object-position:center 22%;right:auto;mask-image:linear-gradient(to right,black 68%,transparent)}
+.rd-hero.portrait::after{background:linear-gradient(transparent 32%,color-mix(in srgb,black 62%,transparent))}
+.rd-hero.portrait .rd-caption{margin-left:min(30%,180px)}
+.rd-hero.portrait h2{font-size:var(--t-xl);overflow-wrap:anywhere}
 .rd-badge{display:flex;align-items:center;gap:var(--s8);align-self:flex-start;background:color-mix(in srgb,black 63%,transparent);font-size:var(--t-sm);padding:var(--s4) var(--s12);border-radius:var(--rd-pill)}
 .rd-identity{display:flex;align-items:start;justify-content:space-between;gap:var(--s8)}
 .rd-logo,img[src*="/art/radio-logo-"]{object-fit:contain;object-position:center;background:var(--on-gold);padding:var(--s4);border-radius:var(--rd-m)}

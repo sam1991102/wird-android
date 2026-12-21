@@ -3777,6 +3777,34 @@
    "type": "image/jpeg"
   },
   {
+   "name": "art/qari-ghamdi.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/qari-qatami.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/qari-sudais.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/qari-dosari.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/qari-joh.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/qari-huthq.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/qari-ajmy.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/qari-Elminshwey.jpg",
    "type": "image/jpeg"
   },

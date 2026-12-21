@@ -15,10 +15,19 @@ var ST=[
  {id:"shuraim",name:"سعود الشريم",sub:"إمام الحرم المكي",flag:"🎙️",g:1,u:["https://backup.qurango.net/radio/saud_alshuraim"]},
  {id:"maher",name:"ماهر المعيقلي",sub:"إمام الحرم المكي",flag:"🎙️",g:1,u:["https://backup.qurango.net/radio/maher"]},
  {id:"huthq",name:"علي الحذيفي",sub:"رواية قالون عن نافع",flag:"🎙️",g:1,u:["https://backup.qurango.net/radio/ali_alhuthaifi_qalon"]},
+ {id:"qatami",name:"ناصر القطامي",sub:"مرتّل",g:1,u:["https://backup.qurango.net/radio/nasser_alqatami"]},
+ {id:"dosari",name:"ياسر الدوسري",sub:"مرتّل",g:1,u:["https://backup.qurango.net/radio/yasser_aldosari"]},
+ {id:"ajmy",name:"أحمد العجمي",sub:"مرتّل",g:1,u:["https://backup.qurango.net/radio/ahmad_alajmy"]},
+ {id:"ghamdi",name:"سعد الغامدي",sub:"مرتّل",g:1,u:["https://backup.qurango.net/radio/saad_alghamdi"]},
+ {id:"joh",name:"عبد الله عواد الجهني",sub:"مرتّل",g:1,u:["https://backup.qurango.net/radio/abdullah_aljohany"]},
  {id:"tarateel",name:"تراتيل قصيرة متميزة",sub:"تلاوات متنوعة هادئة",flag:"🌙",g:1,u:["https://backup.qurango.net/radio/tarateel"]},
  {id:"mukh",name:"المختصر في السيرة النبوية",sub:"سيرة",flag:"📜",g:2,u:["https://backup.qurango.net/radio/almukhtasar_fi_alsiyra"]},
  {id:"zilal",name:"في ظلال السيرة النبوية",sub:"٤٠٠ حلقة",flag:"📜",g:2,u:["https://backup.qurango.net/radio/fi_zilal_alsiyra"]},
- {id:"sahaba",name:"صور من حياة الصحابة والتابعين",sub:"قصص",flag:"📜",g:2,u:["https://backup.qurango.net/radio/sahabah"]}];
+ {id:"sahaba",name:"صور من حياة الصحابة والتابعين",sub:"قصص",flag:"📜",g:2,u:["https://backup.qurango.net/radio/sahabah"]},
+ {id:"tafsir",name:"المختصر في تفسير القرآن الكريم",sub:"MP3Quran",g:3,u:["https://backup.qurango.net/radio/mukhtasartafsir"]},
+ {id:"ruqya",name:"الرقية الشرعية",sub:"MP3Quran",g:3,u:["https://backup.qurango.net/radio/roqiah"]},
+ {id:"sabah",name:"أذكار الصباح",sub:"MP3Quran",g:3,u:["https://backup.qurango.net/radio/athkar_sabah"]},
+ {id:"masa",name:"أذكار المساء",sub:"MP3Quran",g:3,u:["https://backup.qurango.net/radio/athkar_masa"]}];
 // Media3 can follow RadioJar directly; keep the site endpoint as an Android fallback.
 if(window.__BgAudio)ST.forEach(function(station){if(station.native)station.u.unshift(station.native)});
 // Cairo: Hesham Ebaid, CC0 https://commons.wikimedia.org/wiki/File:Muhamed_Ali_Mosque.jpg
@@ -27,8 +36,11 @@ const covers={
  minsh:"/art/qari-Elminshwey.jpg",minshm:"/art/qari-Elminshwey.jpg",
  husr:"/art/qari-Hussary.jpg",husrm:"/art/qari-Hussary.jpg",
  basit:"/art/qari-basit250.png",basitm:"/art/qari-basit250.png",afasy:"/art/qari-afasy.jpg",
- sudais:"/landing/pilgrimage.webp",shuraim:"/art/qari-shuraim.png",maher:"/art/qari-Maher_Al_Mueaqly.jpg",
- huthq:"/landing/dawn.webp",tarateel:"/landing/book.webp",mukh:"/landing/library.webp",
+ sudais:"/art/qari-sudais.webp",shuraim:"/art/qari-shuraim.png",maher:"/art/qari-Maher_Al_Mueaqly.jpg",
+ qatami:"/art/qari-qatami.webp",dosari:"/art/qari-dosari.webp",ajmy:"/art/qari-ajmy.webp",
+ ghamdi:"/art/qari-ghamdi.webp",joh:"/art/qari-joh.webp",
+ tafsir:"/landing/reading.webp",ruqya:"/landing/book.webp",sabah:"/landing/dawn.webp",masa:"/landing/beads.webp",
+ huthq:"/art/qari-huthq.webp",tarateel:"/landing/book.webp",mukh:"/landing/library.webp",
  zilal:"/landing/dawn.webp",sahaba:"/landing/reading.webp"
 };
 // Station identities from https://misrquran.gov.eg/ and https://www.sba.sa/RadioChannel
@@ -44,7 +56,7 @@ function radioControls(s){
   timer:setSleep,stations:ST,cover,play,current:s
  };
 }
-var GN=["بث مباشر","القرّاء","السيرة والقصص"];
+var GN=["بث مباشر","القرّاء","السيرة والقصص","التفسير والرقية والأذكار"];
 var FK="wird-radio-fav";function favs(){try{return JSON.parse(localStorage.getItem(FK)||"[]")}catch(e){return[]}}function togFav(id){var f=favs(),i=f.indexOf(id);i<0?f.push(id):f.splice(i,1);try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}}
 var A=null,cur=null,ui=0,tries=0,retryT=0,sleepT=null,sleepAt=0,sleepMinutes=0,state="idle";
 function sources(s){return window.__BgAudio&&s.nativeFallback?s.nativeFallback:s.u}

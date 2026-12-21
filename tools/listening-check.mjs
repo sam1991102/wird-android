@@ -165,7 +165,7 @@ try{
  assert.equal(await panel.locator(".rp-voices img:visible").count(),0);
  await page.waitForFunction(()=>[".rd-card .rd-fl img",".rp-picks img"].every(sel=>{
   const images=[...document.querySelectorAll(sel)];
-  return images.length===18&&images.every(img=>img.naturalWidth>0&&/^\/(landing\/|art\/(qari-|radio-))/.test(new URL(img.src).pathname));
+  return images.length===27&&images.every(img=>img.naturalWidth>0&&/^\/(landing\/|art\/(qari-|radio-))/.test(new URL(img.src).pathname));
  }));
  assert.equal(await panel.locator(".rp-info img").getAttribute("src"),"/landing/pilgrimage.webp");
  await panel.locator("[data-next]").tap();
@@ -204,6 +204,10 @@ try{
  await find.fill("القاهره");
  assert.equal(await page.locator(".rd-card:visible:not([data-id=cairo])").count(),0);
  assert.ok(await page.locator(".rd-card:visible").count());
+ await find.fill("ناصر القطامي");
+ assert.equal(await page.locator(".rd-card:visible").getAttribute("data-id"),"qatami");
+ await find.fill("الرقية");
+ assert.equal(await page.locator(".rd-card:visible").getAttribute("data-id"),"ruqya");
  await find.fill("");
  await hero.locator("button").tap();
  await only("makkah");
