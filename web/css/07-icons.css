@@ -90,9 +90,9 @@ html.ic-wird .bottom-nav.nav5>[aria-current="page"] .ni{
  background:color-mix(in srgb,var(--look-tab-ink) 18%,transparent)!important;
 }
 .sh-hub .sh-row>.nt-ic{
- inline-size:28px;block-size:28px;flex:none;
- display:grid;place-items:center;
- --chip-bg:transparent;--chip-ink:var(--section-icon-gold);
+ inline-size:36px;block-size:36px;flex:none;
+ display:grid;place-items:center;border-radius:var(--rd-m);
+ --chip-bg:color-mix(in srgb,var(--primary) 10%,transparent);--chip-ink:var(--primary-ink,var(--ink));
 }
 .sh-hub .sh-row>.nt-ic>svg{
  width:24px;height:24px;fill:none;stroke:currentColor;

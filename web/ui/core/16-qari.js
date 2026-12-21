@@ -42,5 +42,6 @@
    night.onchange=()=>window.__wReaderState.saveNight(night.checked);
    const offline=sec.querySelector("#stMushafOffline");if(offline)offline.onclick=()=>{window.__closeOverlays?.(true);window.__goTab?.("home");requestAnimationFrame(()=>document.getElementById("quranCard")?.scrollIntoView({block:"center",behavior:"instant"}))};
    sec.querySelector("#qariSel").onchange=e=>{ls("wird-qari",e.target.value);T("القارئ: "+QARI[e.target.value][0])}}};
- const tick=()=>{addSet();addImgBtn()};tick();__wOnDom(()=>{clearTimeout(tick.t);tick.t=setTimeout(tick,120)});
+ addSet();document.addEventListener("wird-settings-ready",addSet);
+ const tick=addImgBtn;tick();__wOnDom(()=>{clearTimeout(tick.t);tick.t=setTimeout(tick,120)});
 })();

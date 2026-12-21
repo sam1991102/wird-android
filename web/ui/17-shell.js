@@ -19,9 +19,7 @@ if(openingSettings){
 }
 /* ارتفاع الشريط العلوي يتقاس مرة واحدة لما الإعدادات تتفتح: الصفحة بترجع «home» لحظة ورا الإعدادات فالشريط بيطول ويقصر وكانت الإعدادات بتتهز */var tb=document.querySelector(".topbar");if(so&&!tbLock&&tb&&tb.offsetHeight){tbLock=1;sp("--tb-h",tb.offsetHeight+"px")}if(!so){tbLock=0;if(tb&&tb.offsetHeight)sp("--tb-h",tb.offsetHeight+"px")}}}var tbLock=0;
 var q=0;function later(){if(q)return;q=setTimeout(function(){q=0;requestAnimationFrame(sync)},120)}new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]});addEventListener("resize",later);later();})();
-(function(){function W(ms){return new Promise(function(r){setTimeout(r,ms)})}
-async function page(id){if(!window.__openSettings)return null;__openSettings();await W(250);var st=[].find.call(document.querySelectorAll(".st"),function(x){return!x.hidden});var r=st&&st.querySelector('.sh-row[data-id="'+id+'"]');if(!r)return null;r.click();await W(450);return[].slice.call(document.querySelectorAll(".wp-page.sh-page")).pop()||null}
-window.__openSettingsPage=page;
+(function(){function page(id){return window.__openSettingsPage(id)}
 var MAP={update:function(){window.__wirdCheck?__wirdCheck():page("st-about")},adhan:function(){page("notif")},alarm:function(){page("st-alarm")}};
 /* بنود القائمة اللي بتروح لصفحة جوه الإعدادات: قائمة الموبايل (18e) بتاخد المسار من هنا */window.__wDrawerRoute=MAP})();
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".sb-ov [data-n]");if(!b||b.dataset.n==="set")return;[].forEach.call(document.querySelectorAll(".st"),function(s){if(!s.hidden){var x=s.querySelector(".st-bar [data-x]");x?x.click():s.hidden=true}});[].forEach.call(document.querySelectorAll(".wp-page.sh-page"),function(p){p.remove()})},true);

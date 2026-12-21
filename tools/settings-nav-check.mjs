@@ -26,7 +26,8 @@ const tap = () => page.locator('.bottom-nav.nav5 >> text=الإعدادات').fi
 await tap(); await page.waitForTimeout(800);
 if (!(await st()).settings) fails.push('الضغطة الأولى ما فتحتش الإعدادات');
 for (let i = 2; i <= 3; i++) { await tap(); await page.waitForTimeout(800); if (!(await st()).settings) fails.push(`الضغطة ${i} قفلت الإعدادات`); }
-const opened = await page.evaluate(() => { const b = [...document.querySelectorAll('b')].find(x => x.textContent.trim() === 'معالج الإعداد'); const t = b && b.closest('button'); if (!t) return false; t.click(); return true; });
+const opened = await page.locator('.sh-hero [data-id="x-setup"]').isVisible();
+if(opened) await page.locator('.sh-hero [data-id="x-setup"]').tap();
 if (!opened) fails.push('مفيش صف «معالج الإعداد» في الإعدادات');
 else {
   await page.waitForTimeout(500);
@@ -111,6 +112,25 @@ async function checkSheets(dark){
  await p.locator('.al-snz').tap();
  check(await p.locator('dialog.al-ov').count()===0,'الغفوة تركت المنبّه مفتوحًا');
  check(await p.evaluate(()=>document.activeElement.matches('.sh-row[data-id="st-adhan"]')),'رجوع التركيز');
+ const search=p.locator('.sh-search input');
+ await search.fill('الأيام البيض');
+ check(await p.locator('.sh-entry:visible').count()===1,'فلترة تذكير الصيام');
+ const toggle=p.locator('[data-toggle="st-fast"]');
+ await toggle.tap();
+ check(await toggle.getAttribute('aria-checked')==='true','مفتاح الصيام');
+ await p.locator('[data-id="st-fast"]').tap();
+ check(await p.locator('.sh-page [data-hf="on"]').isChecked(),'تزامن الصيام');
+ await p.locator('.sh-page .wp-back').tap();
+ await p.locator('.sh-page').waitFor({state:'detached'});
+ check(await search.inputValue()==='الأيام البيض','حفظ البحث');
+ await toggle.tap();
+ check(!await p.evaluate(()=>JSON.parse(localStorage.getItem('wird-hijri')).on),'حفظ الإيقاف');
+ await search.fill('');
+ await p.evaluate(()=>window.__openSettingsPage('st-alarm'));
+ await p.locator('.sh-page #alOn').waitFor({state:'attached'});
+ await p.keyboard.press('Escape');
+ await p.locator('.sh-page').waitFor({state:'detached'});
+ check(await p.locator('.st-body > #st-alarm').count()===1,'استعادة القسم');
  await p.close();
 }
 for(const dark of [false,true])await checkSheets(dark);

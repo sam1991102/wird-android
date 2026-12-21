@@ -193,7 +193,6 @@ function inject(){
   const ov=document.querySelector(".st");if(!ov||document.getElementById("st-adhan"))return;/* ممكن يكون منقول لصفحته، فالفحص على الصفحة كلها */
   const body=ov.querySelector(".st-body");if(!body)return;
   body.insertAdjacentHTML("afterbegin",html());
-  const tabs=ov.querySelector(".st-tabs");tabs&&tabs.insertAdjacentHTML("afterbegin",'<a href="#st-adhan">الأذان</a>');
   const sec=body.querySelector("#st-adhan");paint(sec);updateSound(sec);
   const changed=()=>{save(S);if(S.on)sync(true).catch(()=>{})};
   sec.addEventListener("change",e=>{const el=e.target;
@@ -204,8 +203,7 @@ function inject(){
     if(b.id==="azPrev"){const k=(document.getElementById("azSound")||{}).value||S.sound,src=(ADHANS[k]||{}).u;if(!src){toast("اختر صوتًا أولًا");return}if(!window.__pv){const p=window.__pv=new Audio();p.preload="auto";p.addEventListener("playing",()=>{const x=document.getElementById("azPrev");if(x){x.textContent="إيقاف";x.disabled=false}});p.addEventListener("waiting",()=>{const x=document.getElementById("azPrev");if(x&&!p.paused)x.textContent="جارٍ التحميل…"});const rs=()=>{const x=document.getElementById("azPrev");if(x){x.textContent="استمع";x.disabled=false}};p.addEventListener("pause",rs);p.addEventListener("ended",rs);p.addEventListener("error",()=>{rs();toast("تعذّر التشغيل، تأكد من الاتصال بالإنترنت")})}const p=window.__pv;if(!p.paused&&p.dataset.k===k){p.pause();return}p.pause();p.dataset.k=k;p.src=src;b.textContent="جارٍ التحميل…";p.play().catch(e=>{if(e&&e.name!=="AbortError"){b.textContent="استمع";toast("تعذّر التشغيل")}})}
   });
 }
-new MutationObserver(()=>inject()).observe(document.body,{childList:true,subtree:false});
-const o=window.__openSettings;if(o)window.__openSettings=function(){const r=o.apply(this,arguments);setTimeout(inject,0);return r};
+inject();document.addEventListener("wird-settings-ready",inject);
 
 /* مزامنة تلقائية عند الفتح وتغيّر المدينة/الطريقة */
 const kick=()=>{sync(false).catch(()=>{})};
