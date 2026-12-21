@@ -36,7 +36,7 @@ const covers={
  makkah:"/landing/pilgrimage.webp",cairo:"/art/radio-cairo.webp",saudi:"/landing/prayer.webp",
  minsh:"/art/qari-Elminshwey.jpg",minshm:"/art/qari-Elminshwey.jpg",
  husr:"/art/qari-Hussary.jpg",husrm:"/art/qari-Hussary.jpg",
- basit:"/art/qari-basit250.png",basitm:"/art/qari-basit250.png",afasy:"/art/qari-afasy.jpg",
+ basit:"/art/qari-basit.jpg",basitm:"/art/qari-basit.jpg",afasy:"/art/qari-afasy.jpg",
  sudais:"/art/qari-sudais.webp",shuraim:"/art/qari-shuraim.png",maher:"/art/qari-Maher_Al_Mueaqly.jpg",
  binhameed:"/art/qari-binhameed.jpg",
  qatami:"/art/qari-qatami.webp",dosari:"/art/qari-dosari.webp",ajmy:"/art/qari-ajmy.webp",
