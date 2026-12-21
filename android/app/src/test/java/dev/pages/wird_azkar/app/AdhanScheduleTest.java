@@ -8,6 +8,20 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class AdhanScheduleTest {
+    @Test public void clockJumpDoesNotPlayAnExpiredOrFuturePrayer() throws Exception {
+        JSONObject prayer = new JSONObject().put("kind", "adhan").put("t", NOW);
+        assertTrue(AlarmPlan.inDeliveryWindow(prayer, NOW));
+        assertTrue(AlarmPlan.inDeliveryWindow(prayer, NOW + 900_000L));
+        assertFalse(AlarmPlan.inDeliveryWindow(prayer, NOW + 900_001L));
+        assertFalse(AlarmPlan.inDeliveryWindow(prayer, NOW + 139 * 60_000L));
+        assertFalse(AlarmPlan.inDeliveryWindow(prayer, NOW - 60_000L));
+        prayer.put("kind", "notif").put("tag", "adhan-asr");
+        assertFalse(AlarmPlan.inDeliveryWindow(prayer, NOW + 901_000L));
+        prayer.put("tag", "dhikr-evening");
+        assertTrue(AlarmPlan.inDeliveryWindow(prayer, NOW + 901_000L));
+        prayer.put("kind", "alarm");
+        assertTrue(AlarmPlan.inDeliveryWindow(prayer, NOW + 901_000L));
+    }
     // Tuesday, before the US spring DST change. No dependence on host time.
     static final long NOW = 1772546400000L;
     static final long MIN = 60000L;

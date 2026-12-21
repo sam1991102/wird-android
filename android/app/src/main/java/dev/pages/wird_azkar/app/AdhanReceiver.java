@@ -48,7 +48,11 @@ public class AdhanReceiver extends BroadcastReceiver {
         String kind = ev.optString("kind", "notif");
         // WidgetTick owns prayer/midnight updates. Never wait for schedule
         // calculations before delivering the sound or notification.
-        try { deliver(c, ev, kind, raw); }
+        try {
+            if (AlarmPlan.inDeliveryWindow(ev, System.currentTimeMillis())) {
+                deliver(c, ev, kind, raw);
+            }
+        }
         finally {
             final PendingResult work = goAsync();
             AdhanStore.enqueue(c, false, work::finish);

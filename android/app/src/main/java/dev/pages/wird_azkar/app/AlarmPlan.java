@@ -16,6 +16,14 @@ final class AlarmPlan {
     final Set<Integer> cancel = new HashSet<>();
     final JSONArray retained = new JSONArray();
 
+    // A wall-clock jump can queue an old PendingIntent before TIME_SET re-arms
+    // the schedule. Only prayer deliveries expire. Personal alarms stay intact.
+    static boolean inDeliveryWindow(JSONObject event, long now) {
+        if (!WNotify.isAdhan(event) || "alarm".equals(event.optString("kind"))) return true;
+        long at = event.optLong("t");
+        return at > 0 && at >= now - 15 * 60_000L && at <= now + 1_000L;
+    }
+
     static boolean audible(JSONObject e) {
         String kind = e.optString("kind");
         return "alarm".equals(kind) || "adhan".equals(kind);
