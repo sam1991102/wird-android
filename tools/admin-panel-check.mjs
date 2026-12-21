@@ -77,3 +77,35 @@ assert.equal(element('#adminPassword').value,'');
 assert.equal(requests.length,2);
 assert.equal(requests[1].password,password);
 console.log('Admin CSP hashes, per-action authentication and credential cleanup passed');
+
+/* Private feedback uses the same per-action admin authentication. */
+const { DatabaseSync }=await import('node:sqlite');
+const inbox=new DatabaseSync(':memory:');
+const mailDB={
+  prepare(sql){
+    if(sql.startsWith("SELECT v FROM cfg"))return DB.prepare(sql);
+    return {sql,params:[],bind(...params){return {sql,params}}};
+  },
+  async batch(batch){
+    return batch.map(({sql,params})=>{
+      const stmt=inbox.prepare(sql);
+      return sql.startsWith('SELECT')?{results:stmt.all(...params)}:{meta:stmt.run(...params)};
+    });
+  }
+};
+const post=(path,data,extra={})=>adminRoutes(req(path,{
+  method:'POST',headers:{origin:'https://wird.example','Content-Type':'application/json',...extra},body:JSON.stringify(data)
+}),{DB:mailDB});
+const message={topic:"bug",message:"ملاحظة محلية تجريبية"};
+const readMail=data=>post('/api/admin/feedback',data,{'x-admin':password});
+assert.equal((await post('/api/feedback',message,{origin:'https://other.example'})).status,403);
+assert.equal((await post('/api/feedback',{...message,topic:'invalid'})).status,400);
+assert.equal((await post('/api/feedback',{...message,message:'x'.repeat(1501)})).status,400);
+assert.equal((await post('/api/feedback',message)).status,201);
+assert.equal((await post('/api/feedback',message)).status,429);
+assert.equal((await post('/api/admin/feedback',{})).status,401);
+const [entry]=(await (await readMail({})).json()).messages;
+assert.equal(entry.message,message.message);
+assert.deepEqual((await (await readMail({remove:entry.id,created:entry.created})).json()).messages,[]);
+inbox.close();
+console.log('Private feedback validation, submission, access and removal passed');
