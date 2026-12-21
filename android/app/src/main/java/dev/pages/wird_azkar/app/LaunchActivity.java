@@ -5,15 +5,13 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ImageView;
 import androidx.webkit.WebViewCompat;
-import androidx.webkit.WebViewOutcomeReceiver;
 import androidx.webkit.WebViewStartUpConfig;
-import androidx.webkit.WebViewStartUpResult;
-import androidx.webkit.WebViewStartupException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /** Allow the launcher to draw and handle input while Chromium initializes.
  * Notification and alarm intents still go directly to the existing singleTask. */
+@WebViewCompat.ExperimentalAsyncStartUp
 public final class LaunchActivity extends Activity {
     private boolean ready, resumed, forwarded;
 
@@ -29,15 +27,7 @@ public final class LaunchActivity extends Activity {
                 try { task.run(); }
                 catch (RuntimeException failure) { complete(worker, failure); }
             })).build();
-        WebViewCompat.startUpWebView(getApplicationContext(), config,
-            new WebViewOutcomeReceiver<WebViewStartUpResult, WebViewStartupException>() {
-                @Override public void onResult(WebViewStartUpResult result) {
-                    complete(worker, null);
-                }
-                @Override public void onError(WebViewStartupException error) {
-                    complete(worker, error);
-                }
-            });
+        WebViewCompat.startUpWebView(getApplicationContext(), config, result -> complete(worker, null));
     }
 
     private void complete(ExecutorService worker, Throwable failure) {

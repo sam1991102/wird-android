@@ -56,7 +56,7 @@ repositories {
 def hasFirebase = file('google-services.json').exists()
 
 dependencies {
-    implementation "androidx.webkit:webkit:1.16.0"
+    implementation "androidx.webkit:webkit:1.15.0"
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     if (hasFirebase) {
         implementation platform('com.google.firebase:firebase-bom:33.7.0')
