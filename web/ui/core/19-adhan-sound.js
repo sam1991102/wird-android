@@ -460,12 +460,11 @@ document.addEventListener("change", e => {
   p +
   "</svg>";
  const show = () => {
-  /* متطلعش فوق صفحة المستخدم فاتحها (إعدادات، مصحف، قارئ) */ if (
+  /* متطلعش فوق أي صفحة أو نافذة المستخدم فاتحها، ولا وهو في الإعداد أو القايمة أو بيسمع */
+  if (
    (document.documentElement.dataset.view || "home") !== "home" ||
-   document.querySelector(
-    ".st:not([hidden]),.wl-sheet,.wd-sheet:not([hidden]),#focus:not([hidden]),.su-ov,.rd-bar:not([hidden])"
-   ) ||
-   [...document.querySelectorAll(".wp-page,.mp")].some(e => e.offsetWidth)
+   window.__wOverlayOpen() ||
+   document.querySelector(".su-ov,.sb-ov:not(.closing),.rd-bar:not([hidden])")
   )
    return;
   ls("wird-welcome", String(Date.now()));

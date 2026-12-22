@@ -212,6 +212,8 @@
   );
  };
  const openOv = () => [...document.querySelectorAll(OV)].filter(el => vis(el) && !el.parentElement.closest(OV));
+ /* فيه نافذة أو صفحة مفتوحة فوق التطبيق؟ لأي رسالة تلقائية عايزة تتأكد إنها مش هتقاطع المستخدم */
+ window.__wOverlayOpen = () => openOv().length > 0;
  const closeOv = el => {
   const b = el.querySelector("#fClose,[data-x],.close,[aria-label='إغلاق'],[aria-label='رجوع']");
   if (b) b.click();
