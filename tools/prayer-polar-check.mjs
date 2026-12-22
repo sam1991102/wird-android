@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { declarations, fingerprint } from './source-decl.mjs';
+import { prayerDifferences } from './prayer-parity.mjs';
+import { declarations } from './source-decl.mjs';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const app=read('web/site/app.js'),worker=read('worker/routes.js');
 // التطبيق والخادم لازم يحسبوا المواقيت بنفس المعادلات وطرق الحساب بالظبط.
-const value=(source,name)=>fingerprint(source,[name]).replace(JSON.stringify(name),'"value"');
-for(const [name,server] of [['PT','PT'],['METHODS','P_METHODS']])assert.ok(value(app,name)===value(worker,server),name+' differs between app and worker');
+assert.deepEqual(prayerDifferences(app,worker),[]);
 const PT=runInNewContext(declarations(app,['PT'])+'; PT');
 const keys=['fajr','sunrise','dhuhr','asr','maghrib','isha'];
 for(const [month,offset] of [[6,2],[12,1]]){
