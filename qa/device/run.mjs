@@ -66,6 +66,18 @@ const tapText = async (re, tries = 6) => {
   }
   return null;
 };
+const focus = () => (adb('shell dumpsys window', true).match(/mCurrentFocus=[^\n]*/) || ['?'])[0].trim();
+// منتقي ملفات أندرويد ممكن يبلع اللمسة وهو لسه بيحمّل القائمة، فيفضل فاتح فوق التطبيق.
+// نعيد اللمس بس لو المنتقي لسه في الواجهة، ونرجّع عدد المرات للتقرير. شروط الاختبار نفسها ما بتتغيّرش.
+const leavePicker = async target => {
+  let extra = 0;
+  for (let i = 0; i < 3; i++) {
+    await sleep(2000);
+    if (!/documentsui/i.test(focus())) break;
+    if (await tapText(target, 1)) extra++;
+  }
+  return extra;
+};
 const su = async (act) => js(`(()=>{const b=document.querySelector('.su-ov [data-su="${act}"],.su-ov [data-rdy="${act}"]');if(!b)return false;b.click();return true})()`);
 const suText = () => js(`(document.querySelector('.su-ov')||{}).innerText?.replace(/\\s+/g,' ').slice(0,160)||''`);
 const launch = async (extra = '') => { adb(`shell am start -W -n ${PKG}/.MainActivity ${extra}`, true); await sleep(4000); const u = await connect(); await sleep(2500); return u };
@@ -209,6 +221,7 @@ try {
       })()`, 0, true);
       if (!/^wird-backup-\d{4}-\d{2}-\d{2}\.json$/.test(filename)) throw Error('Backup plugin missing');
       if (!await tapText(/^(save|حفظ)$/i)) throw Error('Document picker did not open');
+      const saveTaps = await leavePicker(/^(save|حفظ)$/i);
       for (let i = 0; i < 15 && !await js("!!localStorage.getItem('wird-backup-at')"); i++) await sleep(500);
       const backup = JSON.parse(adb('exec-out cat /sdcard/Download/' + filename));
       const hash = createHash('sha256').update(JSON.stringify(backup.data)).digest('hex');
@@ -224,15 +237,7 @@ try {
       })()`, 0, true);
       const savedFile = /^wird-backup-\d{4}-\d{2}-\d{2}(\.json)?$/;
       if (!await tapText(savedFile)) throw Error('Saved file missing from picker');
-      // منتقي ملفات أندرويد ممكن يبلع اللمسة وهو لسه بيحمّل القائمة، فيفضل فاتح فوق التطبيق.
-      // نعيد اللمس بس لو المنتقي لسه في الواجهة، ونسجّل العدد. شرط الاستعادة نفسه ما اتغيّرش.
-      const focus = () => (adb('shell dumpsys window', true).match(/mCurrentFocus=[^\n]*/) || ['?'])[0].trim();
-      let extraTaps = 0;
-      for (let i = 0; i < 3; i++) {
-        await sleep(2000);
-        if (!/documentsui/i.test(focus())) break;
-        if (await tapText(savedFile, 1)) extraTaps++;
-      }
+      const openTaps = await leavePicker(savedFile);
       let restored = false;
       for (let i = 0; i < 20 && !restored; i++) {
         await sleep(750);
@@ -244,9 +249,10 @@ try {
         toast:document.querySelector('.toast')?.textContent||''})`, 0).catch(e => e.message);
       if (!restored) await snap('restore-failed');
       res('native backup: reopen saved file and merge favorites', restored,
-        `extra picker taps: ${extraTaps}` + (restored ? '' : ` | ${focus()} | ${after}`));
+        `extra picker taps: save ${saveTaps}, open ${openTaps}` + (restored ? '' : ` | ${focus()} | ${after}`));
     } catch (error) {
-      res('native backup: document round trip', false, error.message.slice(0,120));
+      await snap('backup-failed');
+      res('native backup: document round trip', false, error.message.slice(0,120) + ' | ' + focus());
     }
 
     // Disposable fresh install only. Use a one-off alarm, not the direct test() call.
