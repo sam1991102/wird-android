@@ -135,9 +135,9 @@ function expand(){
    <h3>اختيار القارئ</h3><div class="rp-voices"></div>
    <small>تغيير القارئ يعيد السورة من البداية</small>
    <details><summary>مصادر صور القرّاء</summary>
-   العفاسي · quranic.ru، الحصري · Zubairkhan1، المنشاوي · ملكية عامة، المعيقلي · وليد أيوب
+   العفاسي · quranic.ru، الحصري · <a href="https://commons.wikimedia.org/wiki/File:بطاقة_شخصية_لمحمود_خليل_الحصري_(cropped).png" target="_blank" rel="noopener">صورة أرشيفية، ١٩٧٣</a>، المنشاوي · ملكية عامة، المعيقلي · وليد أيوب
    <a href="https://commons.wikimedia.org/wiki/File:Maher_Al_Mueaqly.png" target="_blank" rel="noopener">الصورة الأصلية</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>
-   <p>صور من ويكيميديا كومنز بصيغ JPEG وWebP، صُغّرت عند الحاجة.</p>
+   <p>صور من ويكيميديا كومنز بصيغ JPEG وPNG وWebP، صُغّرت عند الحاجة.</p>
    <ul>
     <li>عبد الباسط عبد الصمد · صورة مقدّمة من صاحب التطبيق</li>
     <li>أحمد بن طالب بن حميد · صورة مقدّمة من صاحب التطبيق تحمل علامة wmngovsa</li>

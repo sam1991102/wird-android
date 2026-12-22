@@ -78,7 +78,8 @@ try{
  };
  const touch=await page.context().newCDPSession(page);
  const swipe=async (selector,dx,dy=0)=>{
-  await page.locator(selector).scrollIntoViewIfNeeded();
+  await page.locator(selector).tap({trial:true});
+  await page.waitForFunction(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))},selector);
   const box=await page.locator(selector).boundingBox();
   const x=Math.round(box.x+box.width/2),y=Math.round(box.y+box.height/2);
   for(const [type,k] of [["touchStart",0],["touchMove",.5],["touchMove",1],["touchEnd",1]]){

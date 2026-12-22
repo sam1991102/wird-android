@@ -229,3 +229,8 @@ html.mo-off :is(.air-wave,.mini-wave) i{animation:none!important}
 }
 
 body:not(.focus-open):has(.rd-bar:not([hidden])) .toast{bottom:calc(172px + var(--safe-b,0px))}
+
+/* Frame the archival portrait above the document seal. */
+:is(.rd-tab .rd-hero,.rd-player .rp-info)>img[src$="qari-Hussary.png"]{object-position:center 31%;left:-3%;width:min(39%,140px);height:66%;mask-image:linear-gradient(to right,black 63%,transparent),linear-gradient(black 60%,transparent);mask-composite:intersect}
+.rd-bar .rd-thumb[src$="qari-Hussary.png"]{object-position:center 29%;left:-4px;width:78px}
+:is(.rd-card .rd-fl,.rp-voices) img[src$="qari-Hussary.png"]{object-position:center 27%;clip-path:circle(43%);transform:scale(1.15)}
