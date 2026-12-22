@@ -14,7 +14,7 @@ process.on('exit', () => { try { srv.kill(); } catch {} });
 for (let i = 0; i < 40; i++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch {} await new Promise(r => setTimeout(r, 250)); }
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
 const ctx = await browser.newContext({ viewport: { width: 393, height: 851 }, isMobile: true, hasTouch: true });
-await ctx.addInitScript(() => { localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); });
+await ctx.addInitScript(() => { localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); localStorage.setItem('wird-welcome', String(Date.now())); });
 const page = await ctx.newPage();
 const errs = []; page.on('pageerror', e => errs.push(e.message));
 await page.route(u => !/^https?:\/\/localhost/.test(u.href), r => r.abort());
@@ -67,7 +67,7 @@ async function checkSheets(dark){
  p.on('pageerror',e=>fails.push(e.message));
  await p.route(u=>!/^https?:\/\/localhost/.test(u.href),r=>r.abort());
  await p.addInitScript(d=>{
-  localStorage.setItem('wird-onboarded','1');localStorage.setItem('wird-setup-done','1');
+  localStorage.setItem('wird-onboarded','1'); localStorage.setItem('wird-welcome', String(Date.now()));localStorage.setItem('wird-setup-done','1');
   localStorage.setItem('wird-dark',String(d));localStorage.setItem('wird-theme',d?'dark':'light');
  },dark);
  if(!dark)await p.clock.install({time:new Date('2026-12-15T07:30:00Z')});
