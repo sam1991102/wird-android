@@ -180,24 +180,22 @@
   timer = 0,
   session = 0;
  function build() {
-  ov = document.createElement("dialog");
-  ov.className = "qx";
-  ov.setAttribute("role", "dialog");
-  ov.setAttribute("aria-modal", "true");
-  ov.setAttribute("aria-labelledby", "qxT");
-  ov.hidden = true;
-  ov.innerHTML =
-   '<header class="qx-top"><button type="button" class="r-btn qx-close" aria-label="إغلاق"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="qx-title"><strong id="qxT">اتجاه القبلة</strong><small class="qx-city"></small></div><span style="width:42px"></span></header>' +
+  const page = window.__wPage({
+   title: "اتجاه القبلة",
+   sub: "من " + P.name,
+   cls: "qx",
+   onClose() {
+    stop();
+    ov = null;
+    lastF && lastF.focus && lastF.focus();
+   }
+  });
+  ov = page.el;
+  page.body.innerHTML =
    '<div class="qx-body"><div class="qx-state" aria-live="polite"></div><p class="qx-src" role="status"></p><button type="button" class="btn btn-gold qx-start">تفعيل البوصلة</button><div class="qx-wrap">' +
    dial() +
    '</div><div class="qx-num"><b class="qx-b"></b><span>درجة من الشمال</span></div><div class="qx-facts"><div><b class="qx-km"></b><span>إلى مكة المكرمة</span></div><div><b class="qx-hd">—</b><span>اتجاه هاتفك</span></div></div>' +
    '<p class="qx-tip"></p></div>';
-  document.body.append(ov);
-  ov.querySelector(".qx-close").onclick = close;
-  ov.addEventListener("cancel", e => {
-   e.preventDefault();
-   close();
-  });
   ov.querySelector(".qx-start").onclick = start;
  }
  /* حروف الاتجاهات والدرجات بتفضل واقفة (مش مقلوبة) مهما لفّ القرص: بنعاكس لفّة القرص عليها */
@@ -209,13 +207,14 @@
    );
  }
  function render() {
+  /* الشريط السفلي بيشيل الصفحة على طول: نوقف حساس الاتجاه معاها */
+  if (!ov || !ov.isConnected) return stop();
   const b = bearing(),
    rose = ov.querySelector(".qx-rose"),
    tgt = ov.querySelector(".qx-target"),
    src = ov.querySelector(".qx-src");
   ov.querySelector(".qx-b").textContent = Math.round(b) + "°";
   ov.querySelector(".qx-km").textContent = dist().toLocaleString("en") + " كم";
-  ov.querySelector(".qx-city").textContent = "اتجاه القبلة من " + P.name;
   tgt.setAttribute("transform", "rotate(" + b.toFixed(1) + " 150 150)");
   const st = ov.querySelector(".qx-state"),
    tip = ov.querySelector(".qx-tip");
@@ -342,22 +341,12 @@
  }
  let lastF;
  function open() {
-  if (ov && !ov.hidden) return;
-  lastF = document.activeElement;
-  if (!ov) build();
-  ov.hidden = false;
-  ov.showModal();
-  document.documentElement.classList.add("reader-open");
-  render();
-  ov.querySelector(".qx-body").scrollTop = 0;
-  ov.querySelector(".qx-close").focus();
- }
- function close() {
+  if (ov && ov.isConnected) return;
   stop();
-  ov.close();
-  ov.hidden = true;
-  document.documentElement.classList.remove("reader-open");
-  lastF && lastF.focus && lastF.focus();
+  lastF = document.activeElement;
+  build();
+  render();
+  ov.querySelector(".wp-back").focus({ preventScroll: true });
  }
  window.__openQibla = open;
 })();

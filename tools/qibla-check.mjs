@@ -54,10 +54,20 @@ for (const dark of [false, true]) {
   await orient(116);
   await page.waitForSelector('.qx.ok');
   ok(await page.locator('.qx-rose').getAttribute('transform') === 'rotate(-244.00 150 150)', 'المؤشر والرسالة متزامنان بعد قراءة واحدة');
-  await page.locator('.qx-close').tap();
+  await page.locator('.qx .wp-back').tap();
   await orient(60);
   await page.evaluate(() => window.__openQibla());
+  await page.waitForFunction(() => document.querySelectorAll('.qx').length === 1); // القديمة لسه بتتقفل بحركة
   ok((await info(page)).m === 'calc' && await start.isVisible(), 'فتح جديد دون إعادة استخدام الحساس السابق');
+  /* الانتقال من الشريط السفلي بيشيل الصفحة على طول، ولازم الحساس يقف معاها */
+  await start.tap(); await orient(116); await page.waitForSelector('.qx.ok');
+  const errs = []; page.on('pageerror', e => errs.push(e.message));
+  await page.evaluate(() => window.__closeOverlays(true));
+  await orient(60); await W(100); await orient(70); await W(100);
+  await page.evaluate(() => window.__openQibla());
+  ok((await info(page)).m === 'calc' && !errs.length, 'الحساس يقف بعد الخروج من الشريط السفلي: ' + errs.join('|'));
+  await page.waitForFunction(() => window.__wOverlayOpen());
+  await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('.qx'));
   await ctx.close();
 }
 await browser.close();

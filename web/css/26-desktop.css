@@ -27,8 +27,8 @@
 .hpr-l li.past{opacity:1}.hpr-l li.past b,.hpr-l li.past span{color:var(--muted)}.hpr-l li.next{background:var(--primary);color:var(--on-primary);opacity:1}.hpr-l li.next span{color:inherit}
 /* الشاشات الفوقية (الهجري، ركن الأطفال، التعليم، القبلة، القارئ، العدّاد) على التابلت والكمبيوتر: بتسيب مكان الشريط الجانبي،
    فالتنقل يفضل ظاهر ومتاح والضغط عليه بيقفل الشاشة الفوقية ويروح للمكان المطلوب (ui/core/10-shell.js go) */
-@media (min-width:761px){.wp-page,.qx,.reader,#focus{inset-inline-start:118px!important;width:auto!important}}
-@media (min-width:761px) and (max-width:1000px){.wp-page,.qx,.reader,#focus{inset-inline-start:104px!important}}
+@media (min-width:761px){.wp-page,.reader,#focus{inset-inline-start:118px!important;width:auto!important}}
+@media (min-width:761px) and (max-width:1000px){.wp-page,.reader,#focus{inset-inline-start:104px!important}}
 /* كمّل من حيث وقفت + سورة اليوم */
 .ww-resume{margin:var(--s8) 0 0;color:var(--primary);font-weight:700}
 .sd{display:flex;align-items:center;justify-content:space-between;gap:var(--s12);background:var(--paper);border:1px solid var(--line);border-radius:var(--rd-l);padding:var(--s16) var(--s20)}

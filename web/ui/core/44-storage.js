@@ -19,7 +19,7 @@ function row(t,info){
  else if(t.id==="mushaf"){
   line=AR(info.pages)+" / ٦٠٤ صفحة · "+AR(info.fonts)+" / ٦٠٤ خط";
   var full=info.pages>=604&&info.fonts>=604;
-  acts+=dl?'<button type="button" class="btn btn-sm" data-s="dl"'+(full&&!st.on?" disabled":"")+'>'+(st.on?"إيقاف التحميل ("+AR(st.n)+" / ٦٠٤)":full?"المصحف كامل ✓":"تحميل المصحف كاملًا")+'</button>':"";
+  acts+=dl?'<button type="button" class="btn btn-primary btn-sm" data-s="dl"'+(full&&!st.on?" disabled":"")+'>'+(st.on?"إيقاف التحميل ("+AR(st.n)+" / ٦٠٤)":full?"المصحف كامل ✓":"تحميل المصحف كاملًا")+'</button>':"";
  }else line=AR(info.n)+" عنصر";
  if(!native)acts+='<button type="button" class="btn btn-ghost btn-sm" data-s="clear" data-c="'+t.cache+'"'+(info.n?"":" disabled")+'>مسح</button>';
  return '<div class="sg-row"><div class="sg-t"><b>'+t.name+'</b><small>'+t.sub+'</small><span class="sg-n">'+line+'</span></div><div class="sg-a">'+acts+'</div></div>';
@@ -34,7 +34,7 @@ async function paint(pg){
  pg.body.innerHTML='<div class="sg-sum"><b>'+mb(est.usage||0)+'</b><span>مستخدمة'+(est.quota?" من "+mb(est.quota)+" متاحة لوِرد":"")+'</span>'+
   '<div class="sg-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(pct)+'"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
   '<p class="sg-p">'+(persist?"التخزين محمي: المتصفح مش هيمسح ملفاتك لوحده ✓":"المتصفح ممكن يمسح الملفات لو المساحة قلّت.")+(persist?"":' <button type="button" class="btn btn-ghost btn-sm" data-s="persist">احمِ التخزين</button>')+'</p></div>'+
-  TYPES.map(function(t,i){return row(t,infos[i])}).join("")+
+  '<div class="sg-list">'+TYPES.map(function(t,i){return row(t,infos[i])}).join("")+'</div>'+
   '<p class="sg-note">المسح بيشيل الملفات المحفوظة بس. الختمة والتقدّم والمحفوظات والإعدادات مابتتمسحش.</p>';
 }
 window.__openStorage=function(){

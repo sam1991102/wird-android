@@ -7,7 +7,17 @@
 .sh-tx{flex:1;display:flex;flex-direction:column;gap:var(--s2);min-width:0}.sh-tx b{font-size:var(--t-base);font-weight:600}.sh-tx small{font-size:var(--t-xs);color:var(--muted);overflow-wrap:anywhere}
 .sh-ch{font-size:var(--t-xl);color:var(--muted,var(--muted));opacity:.6}.sh-ver{text-align:center;font-size:var(--t-xs);color:var(--muted,var(--muted));margin-top:var(--s20)}
 .sh-page .nt-body>.st-sec{display:block!important;margin:0;}.sh-page .nt-body>.st-sec>:first-child:not(.st-row):not(.st-note){display:none}.sh-page .nt-entry{display:none!important}
-.sh-page .nt-body>.st-sec{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;max-width:none}
+.sh-page .nt-body>.st-sec{box-shadow:none!important;padding:0!important;max-width:none}
+/* المظهر فيها بطاقاتها الخاصة */
+.sh-page .nt-body>#st-look{border:0!important;background:none!important}
+.sh-page .nt-body>.st-sec>.st-row:last-child{border-bottom:0}
+.sh-page .nt-body>.st-sec>.st-note{margin:0;padding-block:var(--s14) var(--s8)}
+.sh-page .nt-body>.st-sec>h3,.sh-page .nt-body>#st-about>ul{padding-inline:var(--s16)}
+.sh-page .nt-body>.st-sec>.az-more+.st-row{border-top:1px solid var(--line-2)}
+.sh-page .nt-body>.st-sec>.st-add{width:calc(100% - var(--s32));margin:var(--s14) var(--s16)}
+.sh-page .nt-body>.st-sec>.rdy-card{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
+.sh-page .nt-body>#st-about{padding:var(--s14) 0!important}
+.sh-page .nt-body>#st-about>.ab-act{padding-inline:var(--s16)}
 @media (min-width:761px){.bottom-nav.nav5::after{display:none!important}.sh-page .wp-body{max-width:720px;margin-inline:auto;width:100%;box-sizing:border-box}}
 @media (min-width:761px){html body .bottom-nav.nav5::after{display:none!important}}
 @media (min-width:761px){html.st-open:not(.sb-on) .wp-page.sh-page,html.st-open:not(.sb-on) .wp-page.nt-page:not(.rd-tab){right:104px!important}}
@@ -25,6 +35,7 @@
 [data-settings-layer] .wp-body{min-width:0;scroll-padding-block:var(--s16)}
 [data-settings-layer] .st-sw{min-width:48px;min-height:48px;display:inline-grid;align-items:center}
 [data-settings-layer] .st-sw span{height:28px}
+html:not(.ios) [data-settings-layer] .st-sw span{inset-block:var(--s10) auto}
 .st.hub>.st-body{padding-inline:0}
 .st.hub .sh-hub{
   padding-left:max(var(--s12),env(safe-area-inset-left,0px));

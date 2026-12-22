@@ -69,7 +69,7 @@ try {
         return [getComputedStyle(document.body).backgroundColor, fontSize, textAlign, fontFamily].join('|');
       }, view)]);
     }
-    for (const [name, call] of [['tools', '__openTools'], ['appearance', '__openSettingsPage']]) {
+    for (const [name, call] of [['tools', '__openTools'], ['qibla', '__openQibla'], ['month', '__openMonth'], ['storage', '__openStorage'], ['appearance', '__openSettingsPage']]) {
       await page.evaluate(call => window[call]('st-look'), call);
       await page.waitForSelector('.wp-page .wp-h h1');
       seen.push([name, await page.evaluate(() => {
@@ -81,6 +81,29 @@ try {
       await page.waitForFunction(() => !document.querySelector('.wp-page'));
     }
     for (const [name, style] of seen) assert.equal(style, seen[0][1], `${name} differs from ${seen[0][0]} with ${JSON.stringify(look)}`);
+    await context.close();
+  }
+
+  // أقسام الإعدادات جوه بطاقة، ومفيش عنصر لازق في حافتها أو خارج منها
+  {
+    const { context, page } = await open({});
+    await page.evaluate(() => window.__openSettings());
+    for (const id of ['st-adhan', 'st-alarm', 'st-dr', 'st-fast', 'st-remind', 'st-qari', 'st-data', 'st-about']) {
+      await page.evaluate(id => window.__openSettingsPage(id), id);
+      const problems = await page.evaluate(id => {
+        const section = document.getElementById(id), box = section.getBoundingClientRect(), bad = [];
+        if (parseFloat(getComputedStyle(section).borderTopWidth) < 1) bad.push('no card border');
+        for (const e of section.querySelectorAll('button,select,h3,strong,small,li,p,.st-sw')) {
+          const range = document.createRange(); range.selectNodeContents(e);
+          const r = e.matches('button,select,.st-sw') ? e.getBoundingClientRect() : range.getBoundingClientRect();
+          if (r.width && (r.left < box.left + 10 || r.right > box.right - 10)) bad.push(e.tagName + ' ' + e.textContent.trim().slice(0, 25));
+        }
+        return bad;
+      }, id);
+      assert.deepEqual(problems, [], `${id}: content touches the card edge`);
+      await page.evaluate(() => [...document.querySelectorAll('.wp-page')].pop().querySelector('.wp-back').click());
+      await page.waitForFunction(() => !document.querySelector('.wp-page'));
+    }
     await context.close();
   }
 

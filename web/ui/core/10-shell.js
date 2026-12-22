@@ -200,7 +200,7 @@
   if (ms.some(m => m.attributeName === "data-lib")) syncTitle();
   push();
  }).observe(R, { attributes: true, attributeFilter: ["data-view", "data-lib"] });
- const OV = "#focus,.mp,.reader,.st,.qx,.sheet,.ig-sheet,.install-sheet,.adhan-ov,.wd-sheet,.wp-page,.w-dlg";
+ const OV = "#focus,.mp,.reader,.st,.sheet,.ig-sheet,.install-sheet,.adhan-ov,.wd-sheet,.wp-page,.w-dlg";
  const vis = el => {
   if (!el.isConnected || el.hidden || !el.getClientRects().length) return false;
   const s = getComputedStyle(el);

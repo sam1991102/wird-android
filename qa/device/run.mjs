@@ -168,7 +168,7 @@ try {
     for (const dark of [false, true]) {
       const theme = dark ? 'night' : 'day';
       await js(`window.__setTheme("${theme==="night"?"dark":"light"}");true`);
-      for (const [key, selector] of Object.entries({ qibla: '.qx-close', search: '.tl-h', hajj: '.wp-tabs', radio: '.rd-grp' })) {
+      for (const [key, selector] of Object.entries({ qibla: '.qx-body', search: '.tl-h', hajj: '.wp-tabs', radio: '.rd-grp' })) {
         await js(`window.__wDrawer.act["${key}"]();true`);
         await sleep(1200);
         const fits = await js(`(() => {

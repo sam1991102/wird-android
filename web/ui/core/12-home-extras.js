@@ -232,24 +232,21 @@
    );
   }
   const place = typeof P !== "undefined" && P.name ? P.name : "";
-  const ov = document.createElement("div");
-  ov.className = "sheet mt-sheet";
-  ov.setAttribute("role", "dialog");
-  ov.setAttribute("aria-label", "جدول مواقيت الشهر");
-  ov.innerHTML = `<div class="mt-box"><header class="mt-head"><div><h2>مواقيت الصلاة — ٣٠ يومًا</h2><p>${place ? "حسب توقيت " + place : ""}</p></div><div class="mt-act"><button type="button" class="btn btn-ghost btn-sm" data-m="print">طباعة</button><button type="button" class="icon-btn" data-x aria-label="إغلاق">✕</button></div></header>
-<div class="mt-scroll"><table class="mt"><thead><tr><th scope="col">اليوم</th><th scope="col">الفجر</th><th scope="col">الشروق</th><th scope="col">الظهر</th><th scope="col">العصر</th><th scope="col">المغرب</th><th scope="col">العشاء</th></tr></thead><tbody>${rows.join("")}</tbody></table></div></div>`;
-  document.body.appendChild(ov);
-  const close = () => ov.remove();
-  ov.addEventListener("click", e => {
-   if (e.target === ov || e.target.closest("[data-x]")) close();
-   else if (e.target.closest('[data-m="print"]')) window.print();
+  const from = document.activeElement;
+  const page = window.__wPage({
+   title: "مواقيت ٣٠ يومًا",
+   sub: place ? "حسب توقيت " + place : "",
+   cls: "mt-page",
+   html: `<div class="mt-scroll"><table class="mt"><thead><tr><th scope="col">اليوم</th><th scope="col">الفجر</th><th scope="col">الشروق</th><th scope="col">الظهر</th><th scope="col">العصر</th><th scope="col">المغرب</th><th scope="col">العشاء</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`,
+   onClose: () => from && from.focus && from.focus()
   });
-  addEventListener("keydown", function k(e) {
-   if (e.key === "Escape") {
-    close();
-    removeEventListener("keydown", k);
-   }
-  });
+  const print = document.createElement("button");
+  print.type = "button";
+  print.className = "btn btn-ghost btn-sm mt-print";
+  print.textContent = "طباعة";
+  print.onclick = () => window.print();
+  page.el.querySelector(".wp-h").append(print);
+  page.el.querySelector(".wp-back").focus({ preventScroll: true });
  }
  window.__openMonth = open;
 })();
