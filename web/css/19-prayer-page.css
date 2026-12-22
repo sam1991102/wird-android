@@ -81,7 +81,7 @@ html.dark .pc2 .prayer-list li.cur .pl-st{color:var(--primary-ink)}
   width:min(960px,100% - var(--s28));padding-block:var(--s8) var(--s24);
   font-family:var(--font-ui);
 }
-#prayerPageTitle{font-size:var(--t-4xl);line-height:1.3;margin:0 0 var(--s16);color:var(--ink)}
+#prayerPageTitle{text-align:var(--title-align);font-size:var(--title-size);line-height:1.3;margin:0 0 var(--s16);color:var(--ink)}
 #prayer .prayer-card.pc2{
   display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s12);
   padding:0;border:0!important;background:none!important;box-shadow:none!important;overflow:visible;

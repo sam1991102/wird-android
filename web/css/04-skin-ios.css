@@ -23,7 +23,7 @@ html.ios body::before,html.ios body::after{display:none}
 .skin-seg{display:flex;gap:var(--s6);margin-top:var(--s6)}.skin-seg button{flex:1;padding:var(--s10) 0;border-radius:var(--rd-s);border:1px solid var(--line);background:var(--paper-2);color:var(--ink);font:inherit;cursor:pointer}.skin-seg button[aria-checked=true]{background:var(--primary);color:var(--on-primary);border-color:transparent}
 /* نمط أبل: عناوين كبيرة، مفاتيح iOS، أزرار مقسومة */
 html.ios .wp-page .wp-h{background:var(--bg)!important;background-image:none!important;color:var(--ink)!important;box-shadow:none!important;border-bottom:.5px solid var(--line)}
-html.ios .wp-page .wp-h h1{font-size:var(--t-4xl)!important;color:var(--ink)!important}
+html.ios .wp-page .wp-h h1{font-size:var(--title-size)!important;color:var(--ink)!important}
 html.ios .wp-page .wp-h p{color:var(--muted)!important;font-size:var(--t-sm)!important}
 html.ios .wp-page .wp-back{background:none!important;border:0!important;color:var(--primary)!important;font-size:var(--t-glyph)!important;box-shadow:none!important}
 html.ios .wp-page{background:var(--bg)!important}

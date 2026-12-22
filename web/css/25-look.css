@@ -39,6 +39,7 @@ html.ac-on.dark{
 }
 
 /* ٤) الخلفية والبطاقات ولون الكلام (في الفاتح والورقي) */
+html.bg-cream:not(.dark):not(.sepia){--bg:#f5f2ec;--paper:#f8f7f3;--paper-2:#efebe4}
 html.bg-white:not(.dark){--bg:#ffffff;--paper:#ffffff;--paper-2:#f6f7f8;--card:#ffffff;--line:#eceef1;--line-2:#f1f3f5}
 html.bg-gray:not(.dark){--bg:#f5f5f4;--paper:#ffffff;--paper-2:#f3f4f6;--card:#ffffff;--line:#e5e7eb;--line-2:#eef0f2;--chip-bg:#f3f4f6;--chip-ink:#384250}
 html.bg-custom:not(.dark){--bg:var(--bgc);--paper-2:color-mix(in srgb,var(--bgc) 80%,black 4%);--line:color-mix(in srgb,var(--bgc) 86%,black 14%)}
@@ -76,8 +77,25 @@ html.tb-light body .bottom-nav.nav5{background:var(--lk-bar)!important;border-to
 html.ic-thin #menuBtn svg{stroke-width:1.25}
 html.ic-fill #menuBtn svg{stroke-width:3}
 
+/* لون الأيقونات: رمز واحد لكل أيقونات التطبيق على خلفية الصفحة. اللون المختار بيتظبط عشان يفضل واضح في النهاري والليلي. */
+html{--icon-ink:var(--primary-ink)}
+html.icl-on:not(.dark){--icon-ink:var(--icl)}
+html.icl-on.dark{--icon-ink:color-mix(in srgb,var(--icl) 40%,var(--on-dark))}
+@supports (color:oklch(from red l c h)){
+  html.icl-on:not(.dark){--icon-ink:oklch(from var(--icl) min(l,.52) c h)}
+}
+/* عناوين الصفحات: حجم ومكان واحد من الإعدادات */
+html{--title-size:var(--t-3xl);--title-align:start}
+html.tz-small{--title-size:var(--t-2xl)}
+html.tz-large{--title-size:var(--t-4xl)}
+html.ta-center{--title-align:center}
+.wp-h>div{flex:1;min-width:0;text-align:var(--title-align)}
+.rd-top h1{flex:1;text-align:var(--title-align)}
+html.ta-center .wp-h>div{padding-inline-end:calc(var(--s48) + var(--s12))}
+.lk-th-title-small{font-size:var(--t-base)}.lk-th-title-normal{font-size:var(--t-xl)}.lk-th-title-large{font-size:var(--t-2xl)}
+
 /* ٧) التنقّل: لون التبويب المختار، وأسماء التبويبات (شكل الأيقونات في ui/12-icons.js) */
-html{--look-tab-ink:var(--primary-ink)}
+html{--look-tab-ink:var(--icon-ink)}
 html.on-gold{--look-tab-ink:var(--gold-ink)}
 html body .bottom-nav.nav5.nav5>[data-tab]:is(.is-lit,[aria-current=page]),
 html body .bottom-nav.nav5.nav5>[data-tab]:is(.is-lit,[aria-current=page]) .ni{
@@ -91,7 +109,7 @@ html.mo-off,html.mo-off *,html.mo-off *::before,html.mo-off *::after{animation-d
 html.mo-off :is(#skyCard .sk-moon,#skyCard .sk-stars,.topbar){animation:none!important}
 
 /* صفحة المظهر: معاينة حية فوق، وتحتها مجموعات، وكل اختيار بطاقة فيها شكله */
-:root{--font-lk-deco:"WirdNast","Amiri",serif;--font-lk-amiri:"Amiri",serif;--font-lk-taj:Tajawal,var(--font-ui);--font-lk-plex:"Plex Arabic",var(--font-ui);--lk-def:#127a4f;--lk-cream:#f5f2ec;--lk-white:#ffffff;--lk-gray:#eceef0;--lk-green:#127a4f;--lk-strip:#f8f4ef;--lk-ios:#f2f2f7;--lk-ios-ac:#007aff;--lk-shadow:0 1px 2px rgba(16,24,40,.06)}
+:root{--font-lk-deco:"WirdNast","Amiri",serif;--font-lk-amiri:"Amiri",serif;--font-lk-taj:Tajawal,var(--font-ui);--font-lk-plex:"Plex Arabic",var(--font-ui);--lk-def:#127a4f;--lk-soft:#faf9f6;--lk-cream:#f5f2ec;--lk-white:#ffffff;--lk-gray:#eceef0;--lk-green:#127a4f;--lk-strip:#f8f4ef;--lk-ios:#f2f2f7;--lk-ios-ac:#007aff;--lk-shadow:0 1px 2px rgba(16,24,40,.06)}
 #st-look>h2{margin-bottom:var(--s4)}
 #st-look{overflow:visible!important;contain:none!important}
 .lk{display:grid;gap:var(--s16)}
@@ -135,11 +153,14 @@ html.rd-round :is(.lk-lv-btn,.lk-lv-chip){border-radius:var(--rd-pill)}
 .lk-r.open .lk-rbi{visibility:visible;transition:none}
 .lk-r.open .lk-rb{grid-template-rows:1fr}
 .lk-rbi>*{margin:0 var(--s14) var(--s14)}
-.lk-host{padding:var(--s4) var(--s14)}
+.lk-host{padding:var(--s4) 0}
 .lk-host>.st-row,.lk-host>div{border:0!important;margin:0!important;background:none!important;padding:var(--s8) 0!important}
 .lk-host .st-l strong{font-weight:500}
 .lk-host[data-host="theme"] .st-row>.st-l{display:none}
-.lk-host[data-host="theme"] .st-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%}
+.lk-host>.st-row{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s8)}
+.lk-host .st-l strong{font-size:var(--t-md)}
+.lk-host .st-c,.lk-host .st-seg{width:100%;max-width:100%}
+.lk-host .st-seg{display:grid!important;grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:1fr!important}
 .lk-seg{display:flex!important;width:100%}.lk-seg button{flex:1;font-weight:500}
 .lk-lv-dh{padding:0 var(--s12) var(--s10);text-align:center;font-family:var(--font-text);font-size:var(--t-lg);color:var(--ink)}
 .lk-bgc{width:0;height:0;opacity:0;position:absolute}
@@ -154,7 +175,7 @@ html.rd-round :is(.lk-lv-btn,.lk-lv-chip){border-radius:var(--rd-pill)}
 .lk-th[class*="lk-th-preset"]::after{content:"";position:absolute;inset:auto 14% 12% 14%;height:34%;border-radius:var(--rd-xs);background:var(--lk-white);box-shadow:var(--lk-shadow)}
 .lk-th-preset-hadi::after{border-radius:var(--rd-pill)!important}
 .lk-th-preset-ios::after{background:var(--lk-ios-ac)!important;height:18%!important}
-.lk-th-bg-cream{background:var(--lk-cream)}.lk-th-bg-white{background:var(--lk-white)}.lk-th-bg-gray{background:var(--lk-gray)}.lk-th-bg-custom{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
+.lk-th-bg-soft{background:var(--lk-soft)}.lk-th-bg-cream{background:var(--lk-cream)}.lk-th-bg-white{background:var(--lk-white)}.lk-th-bg-gray{background:var(--lk-gray)}.lk-th-bg-custom{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
 .lk-th[class*="lk-th-bg"]::after,.lk-th[class*="lk-th-rd"]::after{content:"";width:58%;height:46%;background:var(--lk-white);box-shadow:var(--lk-shadow);border-radius:var(--rd-xs)}
 .lk-th-rd-sharp,.lk-th-rd-normal,.lk-th-rd-round{background:var(--bg)}
 .lk-th-rd-sharp::after{border-radius:var(--rd-2xs)!important}.lk-th-rd-normal::after{border-radius:var(--rd-s)!important}.lk-th-rd-round::after{border-radius:var(--rd-l)!important}
@@ -240,6 +261,8 @@ html.art-wc #prayer .prayer-head::after{content:"";position:absolute;z-index:0;p
 main>#season.season-home{order:1}
 html[data-view]:not([data-view="home"]) main>#season.season-home{display:none}
 #tasbih .tasbih-copy{min-width:0;max-width:100%}
+#tasbih .tasbih-copy>h2{font-size:var(--title-size);display:block!important;text-align:var(--title-align)}
+#tasbih .tasbih-copy>h2::before{display:none}
 #tasbih .phrase-chips{width:100%;min-width:0}
 main>#season.season-home{margin-inline:var(--s14);width:auto;max-width:none}
 

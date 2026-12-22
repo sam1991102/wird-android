@@ -106,15 +106,9 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
 
 /* Distinguish tabs by hue while keeping their contrast consistent. */
 @media (max-width:899px){
- .bottom-nav.nav5>[data-tab="home"]{--bottom-tab-hue:248}
- .bottom-nav.nav5>[data-tab="library"]{--bottom-tab-hue:52}
- .bottom-nav.nav5>[data-tab="mushaf"]{--bottom-tab-hue:155}
- .bottom-nav.nav5>[data-tab="radio"]{--bottom-tab-hue:24}
- .bottom-nav.nav5>[data-tab="prayer"]{--bottom-tab-hue:194}
- .bottom-nav.nav5>[data-tab="settings"]{--bottom-tab-hue:300}
  @supports (color:oklch(.44 .18 248)){
-  html body .bottom-nav.nav5>[data-tab]{--bottom-tab-ink:oklch(.44 .18 var(--bottom-tab-hue))}
-  html.dark body .bottom-nav.nav5>[data-tab]{--bottom-tab-ink:oklch(.83 .14 var(--bottom-tab-hue))}
+  html body .bottom-nav.nav5>[data-tab]{--bottom-tab-ink:var(--icon-ink)}
+  html body .bottom-nav.nav5>[data-tab]:is(.is-lit,[aria-current=page]){--bottom-tab-ink:var(--look-tab-ink)}
  }
  html body .bottom-nav.nav5.nav5 .nt{color:var(--bottom-tab-ink,var(--gold-ink))!important}
  html body .bottom-nav.nav5 .ni svg{
@@ -152,7 +146,7 @@ html.ic-wird body .bottom-nav.nav5.nav5>.is-lit .ni>svg.w-tab-outline{
  }
 }
 
-#lib2 .l2-si:has(.sb-k){background:none;color:var(--gold-ink)}
+#lib2 .l2-si:has(.sb-k){background:none;color:var(--icon-ink)}
 #lib2 .l2-si .sb-k{background:none;color:inherit}
 #lib2 .l2-si .sb-k svg{width:24px;height:24px}
 

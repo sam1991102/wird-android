@@ -5,8 +5,8 @@ html.dark #mushafView.mh,html.dark .qk{--mh-paper:#16201b;--mh-frame:#ae9678;--m
 #mushafView.mh button{font:inherit;cursor:pointer}
 /* المسرح الغامق والمصحف المفتوح */
 .mh-stage{background:var(--deep);padding:var(--s20) var(--s16) var(--s24);position:relative;border-radius:0 0 28px 28px}
-.mh-hd{display:flex;justify-content:space-between;align-items:center;color:#fff}
-.mh-hd h2{margin:0;font-family:var(--font-text);font-weight:400;font-size:var(--t-2xl);color:#fff;text-align:center}
+.mh-hd{display:flex;gap:var(--s8);align-items:center;color:#fff}
+.mh-hd h2{margin:0;font-family:var(--font-text);font-weight:400;font-size:var(--title-size);color:#fff;flex:1;order:-1;text-align:var(--title-align)}
 .mh-ic{width:38px;height:38px;border-radius:50%;background:#ffffff14;display:grid;place-items:center;color:#fff;border:0;padding:0}
 .mh-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
 .mh-book{margin:16px auto 0;width:100%;display:flex;filter:drop-shadow(0 14px 22px #0008);perspective:900px;background:none;border:0;padding:0;text-align:inherit}

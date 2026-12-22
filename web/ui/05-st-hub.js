@@ -322,8 +322,11 @@
    '</span><span class="sh-tx"><b>' +
    title +
    "</b>" +
-   (toggle ? "" : "<small>" + desc + "</small>") +
-   '</span><span class="sh-ch" aria-hidden="true">‹</span></button>' +
+   "<small>" +
+   desc +
+   "</small></span>" +
+   (toggle ? "" : '<span class="sh-ch" aria-hidden="true">‹</span>') +
+   "</button>" +
    toggle +
    "</div>"
   );

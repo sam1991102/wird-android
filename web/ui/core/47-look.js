@@ -8,7 +8,8 @@
   K = "wird-look";
  var DEF = {
   ac: "",
-  bg: "cream",
+  icl: "",
+  bg: "soft",
   bgc: "",
   card: "white",
   ink: "normal",
@@ -16,6 +17,8 @@
   onTab: "primary",
   font: "plex",
   deco: "diwani",
+  title: "normal",
+  talign: "start",
   textf: "amiri",
   weight: "normal",
   size: 100,
@@ -54,6 +57,12 @@
   ["#5b4b8a", "بنفسجي"],
   ["#22303c", "كحلي"]
  ];
+ /* نفس ألوان التطبيق للأيقونات، ومعاها الذهبي. الفاضي = نفس اللون الأساسي */
+ var ICS = [
+  ["", "اللون الأساسي"],
+  ["#765936", "ذهبي"]
+ ].concat(ACS.slice(1));
+ var COLORS = { ac: ACS, icl: ICS };
  var T = {
   "--t-2xs": 11,
   "--t-xs": 12,
@@ -84,13 +93,15 @@
   "--s48": 48
  };
  var CLS = {
-  bg: ["white", "gray", "custom"],
+  bg: ["cream", "white", "gray", "custom"],
   card: ["tint"],
   ink: ["soft", "strong"],
   bar: ["light"],
   onTab: ["gold"],
   font: ["plex"],
   deco: ["ui"],
+  title: ["small", "large"],
+  talign: ["center"],
   textf: ["ui"],
   weight: ["light", "bold"],
   lh: ["tight", "airy"],
@@ -110,6 +121,8 @@
   onTab: "on-",
   font: "f-",
   deco: "dc-",
+  title: "tz-",
+  talign: "ta-",
   textf: "tx-",
   weight: "w-",
   lh: "lh-",
@@ -145,14 +158,16 @@
    "الألوان",
    [
     ["ac", "اللون الأساسي", "الأزرار والتبويب المختار والعناوين المميزة", "color"],
+    ["icl", "لون الأيقونات", "لون واحد لكل أيقونات التطبيق", "color"],
     [
      "bg",
      "لون الخلفية",
      "",
      "tiles",
      [
+      ["soft", "أبيض هادي"],
+      ["white", "أبيض ناصع"],
       ["cream", "كريمي"],
-      ["white", "أبيض"],
       ["gray", "رمادي"],
       ["custom", "من اختيارك"]
      ]
@@ -231,6 +246,27 @@
      [
       ["diwani", "ديواني"],
       ["ui", "نفس خط التطبيق"]
+     ]
+    ],
+    [
+     "title",
+     "حجم عناوين الصفحات",
+     "عنوان كل صفحة بنفس الحجم",
+     "tiles",
+     [
+      ["small", "صغير"],
+      ["normal", "عادي"],
+      ["large", "كبير"]
+     ]
+    ],
+    [
+     "talign",
+     "مكان عناوين الصفحات",
+     "",
+     "seg",
+     [
+      ["start", "يمين"],
+      ["center", "في النص"]
      ]
     ],
     [
@@ -407,6 +443,16 @@
       }
      }
     } catch (e) {}
+    /* الخلفية بقت أبيض هادي في كل الصفحات: مرة واحدة للي كان محفوظ عنده «كريمي» (الافتراضي القديم) */
+    try {
+     if (!localStorage.getItem("wird-look-b2")) {
+      localStorage.setItem("wird-look-b2", "1");
+      if (!o.bg || o.bg === "cream") {
+       o.bg = "soft";
+       localStorage.setItem(K, JSON.stringify(o));
+      }
+     }
+    } catch (e) {}
     return Object.assign({}, DEF, o);
    }
   } catch (e) {}
@@ -436,8 +482,11 @@
   });
   c.toggle("ac-on", !!S.ac);
   c.remove("hadi");
-  if (S.ac) R.style.setProperty("--ac", S.ac);
-  else R.style.removeProperty("--ac");
+  c.toggle("icl-on", !!S.icl);
+  ["ac", "icl"].forEach(function (k) {
+   if (S[k]) R.style.setProperty("--" + k, S[k]);
+   else R.style.removeProperty("--" + k);
+  });
   if (S.bg === "custom" && S.bgc) R.style.setProperty("--bgc", S.bgc);
   else R.style.removeProperty("--bgc");
   scale(T, S.size / 100);
@@ -448,6 +497,7 @@
  function save() {
   try {
    localStorage.setItem("wird-look-a2", "1");
+   localStorage.setItem("wird-look-b2", "1");
    localStorage.setItem(K, JSON.stringify(S));
   } catch (e) {}
   apply();
@@ -493,9 +543,9 @@
       })[0][1]
     : "مخصّص";
   }
-  if (k === "ac") {
-   var a = ACS.filter(function (o) {
-    return o[0] === S.ac;
+  if (COLORS[k]) {
+   var a = COLORS[k].filter(function (o) {
+    return o[0] === S[k];
    })[0];
    return a ? a[1] : "من اختيارك";
   }
@@ -517,6 +567,7 @@
  };
  function thumb(k, v) {
   if (k === "icons") return '<svg viewBox="0 0 256 256" class="lk-ic">' + HOUSE[v] + "</svg>";
+  if (k === "title") return "وِرد";
   if (k === "font" || k === "textf" || k === "deco") return k === "deco" ? "الجمعة" : "بسم الله";
   return "";
  }
@@ -568,20 +619,26 @@
     '<div class="lk-sw" role="radiogroup" aria-label="' +
     r[1] +
     '">' +
-    ACS.map(function (a) {
-     return (
-      '<button type="button" role="radio" data-lk="ac" data-v="' +
-      a[0] +
-      '" aria-label="' +
-      a[1] +
-      '" title="' +
-      a[1] +
-      '" style="--sw:' +
-      (a[0] || "var(--lk-def)") +
-      '"></button>'
-     );
-    }).join("") +
-    '<label class="lk-pick" title="لون من اختيارك"><input type="color" data-lk="acc" aria-label="لون من اختيارك"></label></div>'
+    COLORS[k]
+     .map(function (a) {
+      return (
+       '<button type="button" role="radio" data-lk="' +
+       k +
+       '" data-v="' +
+       a[0] +
+       '" aria-label="' +
+       a[1] +
+       '" title="' +
+       a[1] +
+       '" style="--sw:' +
+       (a[0] || (k === "ac" ? "var(--lk-def)" : "var(--primary-ink)")) +
+       '"></button>'
+      );
+     })
+     .join("") +
+    '<label class="lk-pick" title="لون من اختيارك"><input type="color" data-lk="' +
+    k +
+    '-pick" aria-label="لون من اختيارك"></label></div>'
    );
   if (t === "range")
    return (
@@ -662,7 +719,7 @@
    var k = b.dataset.lk;
    if (k === "preset") b.setAttribute("aria-checked", String(b.dataset.v === p));
    else if (k === "size") b.value = String(S.size);
-   else if (k === "acc") b.value = S.ac || "#127a4f";
+   else if (/-pick$/.test(k)) b.value = S[k.slice(0, -5)] || S.ac || "#127a4f";
    else if (k === "bgc") b.value = S.bgc || "#f5f2ec";
    else if (b.dataset.v !== undefined) b.setAttribute("aria-checked", String(String(S[k]) === b.dataset.v));
   });
@@ -711,7 +768,7 @@
   if (!t.dataset || !t.dataset.lk) return;
   var k = t.dataset.lk;
   if (k === "size") set("size", t.value);
-  else if (k === "acc") set("ac", t.value);
+  else if (/-pick$/.test(k)) set(k.slice(0, -5), t.value);
   else if (k === "bgc") {
    S.bgc = t.value;
    set("bg", "custom");

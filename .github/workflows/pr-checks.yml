@@ -152,6 +152,14 @@ jobs:
         run: node tools/install-sheet-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Check gold text contrast in every theme
+        run: node tools/gold-text-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
+      - name: Check one background, title and icon colour across pages
+        run: node tools/look-unified-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
       - name: Check Qibla compass states
         run: node tools/qibla-check.mjs
         env:

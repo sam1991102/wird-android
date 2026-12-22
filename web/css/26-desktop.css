@@ -266,7 +266,7 @@
   padding-top:0;margin-top:var(--s12);
   & #lib2{
    grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s16);
-   & .l2-t{grid-column:1;grid-row:1;margin:0;align-self:center;font-size:var(--t-3xl)}
+   & .l2-t{grid-column:1;grid-row:1;margin:0;align-self:center;font-size:var(--title-size)}
    & .l2-search-row{grid-column:2/-1;grid-row:1;margin:0}
    & .l2-now{order:1;position:relative;isolation:isolate;overflow:hidden;margin:0;padding:var(--s12) var(--s24);gap:var(--s20);background:linear-gradient(95deg,var(--hero-a),var(--brand))}
    & .l2-now::before{display:block;content:"";position:absolute;inset:0 auto 0 0;width:40%;height:100%;background:url(/art/wird-adhkar.webp) left 73%/cover no-repeat;mask-image:linear-gradient(90deg,var(--brand) 45%,transparent 97%);z-index:-1}
