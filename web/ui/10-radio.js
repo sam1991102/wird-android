@@ -58,7 +58,7 @@ function radioControls(s){
   timer:setSleep,stations:ST,cover,play,current:s
  };
 }
-var GN=["بث مباشر","القرّاء","السيرة والقصص","التفسير والرقية والأذكار"];
+var GN=["إذاعات القرآن الكريم","القرّاء","السيرة والقصص","التفسير والرقية والأذكار"];
 var FK="wird-radio-fav";function favs(){try{return JSON.parse(localStorage.getItem(FK)||"[]")}catch(e){return[]}}function togFav(id){var f=favs(),i=f.indexOf(id);i<0?f.push(id):f.splice(i,1);try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}}
 var A=null,cur=null,ui=0,tries=0,retryT=0,sleepT=null,sleepAt=0,sleepMinutes=0,state="idle";
 function sources(s){return window.__BgAudio&&s.nativeFallback?s.nativeFallback:s.u}
@@ -100,28 +100,84 @@ function updateHero(label){
  }
  hero.dataset.state=state;
  hero.querySelector(".rd-status").textContent=cur?label:last?"آخر استماع":"محطة مقترحة";
- const btn=hero.querySelector("button");
+ const btn=hero.querySelector(".rd-main");
  const stopping=cur&&state!=="err";
  btn.setAttribute("aria-label",(stopping?"إيقاف ":"استمع إلى ")+station.name);
  btn.classList.toggle("stopping",!!stopping);
- hero.parentElement.querySelector(".rd-label").textContent="مؤقت النوم"+(sleepAt?" · يتوقف بعد "+AR(Math.max(1,Math.ceil((sleepAt-Date.now())/60000)))+" د":"");
+ page.querySelector(".rd-label").textContent="مؤقت النوم"+(sleepAt?" · يتوقف بعد "+AR(Math.max(1,Math.ceil((sleepAt-Date.now())/60000)))+" د":"");
+ hero.querySelector("[data-star-current]").setAttribute("aria-pressed",String(favs().includes(station.id)));
+ hero.querySelector("[data-open-player]").disabled=!cur;
  updateElapsed();
+}
+const categories=[["all","الكل"],["radio","إذاعات"],["readers","القرّاء"],["shows","برامج"],["saved","المفضلة"]];
+let category="all";
+const shapes={
+ play:"M7 4L20 12 7 20Z",
+ stop:"M5 5H19V19H5Z",
+ back:"M5 4V20M19 5L7 12 19 19Z",
+ next:"M19 4V20M5 5L17 12 5 19Z",
+ save:"M6 4Q6 3 8 3H16Q18 3 18 5V21L12 17 6 21Z",
+ expand:"M4 10V4H10M14 4H20V10M20 14V20H14M10 20H4V14",
+ search:"M18 10A7.5 7.5 0 1 1 3 10A7.5 7.5 0 1 1 18 10M16 16L21 21"
+};
+function glyph(name){
+ return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(["play","stop","next","back"].includes(name)?"currentColor":"none")+'" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+shapes[name]+'"/></svg>';
+}
+function stationTile(list){
+ const first=list[0];
+ const options=list.map(s=>{
+  const title=s.name+" · "+s.sub;
+  return '<div class="rd-choice" data-key="'+s.id+'">'+
+   '<button type="button" class="rd-listen" data-listen="'+s.id+'" aria-label="'+title+'">'+
+   '<span class="rd-symbol">'+glyph("play")+glyph("stop")+'</span><span>'+s.sub+'</span></button>'+
+   '<button type="button" class="rd-fav" data-fav="'+s.id+'" aria-label="حفظ '+title+'">'+glyph("save")+'</button></div>';
+ }).join("");
+ return '<article class="rd-card" data-id="'+first.id+'"><span class="rd-fl"><img src="'+cover(first)+'" alt=""></span>'+
+  '<div class="rd-tx"><b>'+first.name+'</b>'+options+'</div></article>';
+}
+function buildCatalog(){
+ const groups=GN.map((name,index)=>{
+  const byName=new Map();
+  for(const s of ST.filter(item=>item.g===index)){
+   if(!byName.has(s.name))byName.set(s.name,[]);
+   byName.get(s.name).push(s);
+  }
+  return '<section class="rd-section"><h3 class="rd-h">'+name+'</h3><div class="rd-grp">'+[...byName.values()].map(stationTile).join("")+'</div></section>';
+ });
+ view.querySelector(".rd-catalog").innerHTML=groups.join("");
 }
 function filterStations(){
  const normalize=text=>text.replace(/[ً-ٟـ]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").trim();
- const words=normalize(view.querySelector(".rd-find").value).split(/\s+/);
- let found=false;
- for(const group of view.querySelectorAll(".rd-grp")){
-  let match=false;
-  for(const item of group.querySelectorAll(".rd-card")){
-   const station=st(item.dataset.id);
-   const text=normalize(station.name+" "+station.sub);
-   item.hidden=!words.every(word=>text.includes(word));
-   if(!item.hidden)match=found=true;
-  }
-  group.hidden=group.previousElementSibling.hidden=!match;
+ const query=normalize(view.querySelector(".rd-find").value);
+ const words=query.split(/\s+/), saved=favs();
+ const active=query?"all":category;
+ for(const tab of view.querySelectorAll("[data-cat]"))tab.setAttribute("aria-pressed",String(active===tab.dataset.cat));
+ let count=0;
+ for(const choice of view.querySelectorAll(".rd-choice")){
+  const s=st(choice.dataset.key);
+  const group=s.g===0?"radio":s.g===1?"readers":"shows";
+  const match=active==="all"||active===group||active==="saved"&&saved.includes(s.id);
+  const text=normalize(s.name+" "+s.sub);
+  choice.hidden=!match||!words.every(word=>text.includes(word));
+  if(!choice.hidden)count++;
  }
- view.querySelector(".rd-empty").hidden=found;
+ for(const tile of view.querySelectorAll(".rd-card"))tile.hidden=!tile.querySelector(".rd-choice:not([hidden])");
+ for(const section of view.querySelectorAll(".rd-section"))section.hidden=!section.querySelector(".rd-card:not([hidden])");
+ const empty=view.querySelector(".rd-empty");
+ empty.hidden=count>0;
+ empty.textContent=active==="saved"?"احفظ محطتك بعلامة الحفظ لتظهر هنا.":"لا توجد محطة مطابقة";
+}
+function fill(){
+ filterStations();render();
+}
+function renderChoices(){
+ const saved=favs();
+ for(const choice of view.querySelectorAll(".rd-choice")){
+  const id=choice.dataset.key;
+  const active=cur===id&&state!=="err";
+  choice.querySelector(".rd-listen").setAttribute("aria-pressed",String(active));
+  choice.querySelector(".rd-fav").setAttribute("aria-pressed",String(saved.includes(id)));
+ }
 }
 function play(id){var s=st(id);if(!s)return;if(cur===id&&state!=="err"){stop();return}
  stopAudio();elapsed=started=0;cur=id;ui=0;tries=0;start();}
@@ -137,30 +193,63 @@ var AR=__ar;
 /* شريط التشغيل المصغّر */
 var page=null;
 function render(){var lbl=function(){return state==="live"?"مباشر":state==="buf"?"جارٍ التحميل…":state==="err"?"تعذّر الاتصال":"جارٍ الاتصال…"};if(cur){var s=st(cur);window.__wAudioFocus.present(A,s.name,lbl()+(sleepAt?" · يتوقف بعد "+AR(Math.max(1,Math.round((sleepAt-Date.now())/60000)))+" د":""),openPage,state==="live",null,radioControls(s))}
- if(page&&page.isConnected){updateHero(lbl());page.querySelectorAll(".rd-card").forEach(function(c){var on=c.dataset.id===cur;c.classList.toggle("on",on);c.querySelector(".rd-st").textContent=on?lbl():"";c.classList.toggle("live",on&&state==="live")});
+ if(page&&page.isConnected){updateHero(lbl());renderChoices();
   page.querySelectorAll("[data-sl]").forEach(function(b){var m=+b.dataset.sl;var selected=m===0?!sleepAt:m===sleepMinutes&&!!sleepAt;b.setAttribute("aria-pressed",selected)})}}
 /* الإذاعة تبويب حقيقي زي الرئيسية والمصحف والمواقيت: قسم جوه main بيظهر لما data-view="radio"،
    بيشترك معاهم في الشريط العلوي والسفلي وحركة الانتقال، من غير طبقة فوقية ولا قياس لمكان الشريط بالكود */
 var view=null;
-function fill(){var b=view.querySelector(".nt-body");
- var card=function(s){var f=favs().indexOf(s.id)>=0;return'<div class="rd-card" data-id="'+s.id+'"><span class="rd-fl"><img alt="" src="'+cover(s)+'"></span><div class="rd-tx"><b>'+s.name+'</b><small>'+s.sub+'</small><span class="rd-st"></span></div><button type="button" class="rd-fav'+(f?' on':'')+'" data-fav="'+s.id+'" aria-label="مفضلة" aria-pressed="'+(f?'true':'false')+'">'+(f?'★':'☆')+'</button><span class="rd-play" aria-hidden="true"><i class="rd-pl">▶</i><i class="rd-eq"><b></b><b></b><b></b></i></span></div>'};
- var fv=favs(),html=fv.length?'<h3 class="rd-h"><span class="rd-h-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 6 6.5.7-4.8 4.4 1.3 6.4-5.8-3.3-5.8 3.3 1.3-6.4L2.7 9.7l6.5-.7Z"/></svg></span> المفضلة</h3><div class="rd-grp">'+ST.filter(function(s){return fv.indexOf(s.id)>=0}).map(card).join("")+'</div>':"";
- GN.forEach(function(n,gi){html+=(gi===0?"":"")+'<h3 class="rd-h">'+n+'</h3><div class="rd-grp">'+ST.filter(function(s){return s.g===gi}).map(card).join("")+'</div>'});b.innerHTML=html+
- '<p class="rd-note">البث المباشر من الإذاعات الرسمية (misrquran.gov.eg — aloula.sa)، وإذاعات القرّاء والسيرة من موقع mp3quran.net. قد يتوقف الصوت على الآيفون عند قفل الشاشة.</p>';
- page=view;filterStations();render()}
 function mount(){if(view)return view;var main=document.querySelector("main");if(!main)return null;
  view=document.createElement("section");view.id="radioView";view.className="container rd-page rd-tab";view.dataset.v="radio";
- view.innerHTML='<header class="rd-top"><h1>الإذاعة</h1></header>'+
- '<div class="rd-feature"><div class="rd-hero"><img alt=""><div class="rd-identity"><div class="rd-badge"><span class="rd-eq" aria-hidden="true"><b></b><b></b><b></b></span><span class="rd-status" role="status"></span></div><img class="rd-logo" hidden alt=""></div>'+
- '<div class="rd-caption"><div><h2></h2><span class="rd-place"></span><span class="rd-duration"></span></div>'+
- '<button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3L21 12 6 21Z"/><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button></div></div>'+
- '<details class="rd-clock"><summary><span class="rd-sl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.4a8.2 8.2 0 0 1-11-11A8.8 8.8 0 1 0 20.7 14.4Z"/></svg></span><span class="rd-label">مؤقت النوم</span></summary><div class="rd-sl"><div class="skin-seg">'+[[0,"بدون"],[15,"١٥ د"],[30,"٣٠ د"],[60,"٦٠ د"]].map(function(x){return'<button type="button" aria-pressed="false" data-sl="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div></div></details>'+
- '<input type="search" class="rd-find" placeholder="ابحث عن إذاعة أو قارئ" aria-label="ابحث عن إذاعة أو قارئ"><p class="rd-empty" role="status" hidden>لا توجد محطة مطابقة</p></div><div class="nt-body"></div>';
- view.querySelector(".rd-find").addEventListener("input",filterStations);
- view.querySelector(".rd-hero button").onclick=function(){
-  if(cur&&state!=="err")stop();else play(featured().id);
- };
- view.addEventListener("click",function(e){var fb=e.target.closest("[data-fav]");if(fb){togFav(fb.dataset.fav);fill();return}var c=e.target.closest(".rd-card");if(c){play(c.dataset.id);return}var s=e.target.closest("[data-sl]");if(s)setSleep(+s.dataset.sl)});
+ const clock='<details class="rd-clock"><summary><span class="rd-sl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.4a8.2 8.2 0 0 1-11-11A8.8 8.8 0 1 0 20.7 14.4Z"/></svg></span><span class="rd-label">مؤقت النوم</span></summary><div class="rd-sl"><div class="skin-seg">'+[[0,"بدون"],[15,"١٥ د"],[30,"٣٠ د"],[60,"٦٠ د"]].map(function(x){return'<button type="button" aria-pressed="false" data-sl="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div></div></details>';
+ const note='<p class="rd-note">البث المباشر من الإذاعات الرسمية (misrquran.gov.eg — aloula.sa)، وإذاعات القرّاء والسيرة من موقع mp3quran.net. قد يتوقف الصوت على الآيفون عند قفل الشاشة.</p>';
+ view.innerHTML='<header class="rd-top"><h1>الإذاعة</h1>'+clock+'</header>'+
+ '<div class="rd-hero"><img alt=""><div class="rd-identity"><div class="rd-badge"><span class="rd-eq" aria-hidden="true"><b></b><b></b><b></b></span><span class="rd-status" role="status"></span></div><img class="rd-logo" hidden alt=""></div>'+
+ '<div class="rd-caption"><h2></h2><span class="rd-place"></span><span class="rd-duration"></span></div>'+
+ '<div class="rd-console"><button type="button" data-star-current aria-label="حفظ المحطة">'+glyph("save")+'</button>'+
+ '<button type="button" data-step="-1" aria-label="المحطة السابقة">'+glyph("next")+'</button>'+
+ '<button type="button" class="rd-main">'+glyph("play")+glyph("stop")+'</button>'+
+ '<button type="button" data-step="1" aria-label="المحطة التالية">'+glyph("back")+'</button>'+
+ '<button type="button" data-open-player aria-label="فتح المشغّل">'+glyph("expand")+'</button></div></div>'+
+ '<div class="rd-explore"><label class="rd-search">'+glyph("search")+'<input type="search" class="rd-find" placeholder="ابحث عن إذاعة أو قارئ" aria-label="ابحث عن إذاعة أو قارئ"></label>'+
+ '<div class="rd-filters" role="group" aria-label="أقسام الإذاعة">'+categories.map(([id,title])=>'<button type="button" data-cat="'+id+'">'+title+'</button>').join("")+'</div></div>'+
+ '<p class="rd-empty" role="status" hidden></p><div class="nt-body"><div class="rd-catalog"></div>'+note+'</div>';
+ page=view;
+ buildCatalog();
+ const search=view.querySelector(".rd-find");
+ search.addEventListener("input",filterStations);
+ view.querySelector(".rd-clock").addEventListener("toggle",function(){
+  if(this.open)this.querySelector("[aria-pressed=true]")?.focus({preventScroll:true});
+ });
+ view.addEventListener("click",function(e){
+  const btn=e.target.closest("button");
+  if(!btn){
+   const card=e.target.closest(".rd-card");
+   if(card){
+    const visible=card.querySelectorAll(".rd-choice:not([hidden])");
+    if(visible.length===1)play(visible[0].dataset.key);
+    else visible[0]?.querySelector("button").focus();
+   }
+   return;
+  }
+  const d=btn.dataset;
+  if(d.cat){category=d.cat;search.value="";filterStations();return}
+  if(d.listen){play(d.listen);return}
+  if(d.fav||btn.hasAttribute("data-star-current")){
+   togFav(d.fav||featured().id);fill();
+   if(btn.closest("[hidden]"))view.querySelector('[data-cat="saved"]').focus();
+   return;
+  }
+  if(d.sl!=null){setSleep(+d.sl);view.querySelector(".rd-clock").open=false;view.querySelector("summary").focus();return}
+  if(d.step){play(ST[(ST.indexOf(featured())+Number(d.step)+ST.length)%ST.length].id);return}
+  if(btn.hasAttribute("data-open-player")){window.__wAudioFocus.expandRadio();return}
+  if(btn.matches(".rd-main")){if(cur&&state!=="err")stop();else play(featured().id)}
+ });
+ if(window.IntersectionObserver){
+  const observer=new IntersectionObserver(entries=>{
+   document.documentElement.classList.toggle("rd-controls-visible",entries[0].intersectionRatio>.6);
+  },{threshold:[0,.6,1],rootMargin:"-88px 0px -88px"});
+  observer.observe(view.querySelector(".rd-console"));
+ }
  main.appendChild(view);fill();return view}
 function openPage(){mount();if(window.__goTab)__goTab("radio");else if(window.__setView)__setView("radio")}
 window.__openRadio=openPage;

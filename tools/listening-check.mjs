@@ -157,15 +157,15 @@ try{
  await page.evaluate(()=>__openRadio());
  const hero=page.locator(".rd-hero");
  assert.equal(await hero.getAttribute("data-state"),"idle");
- await hero.locator("button").tap();
+ await hero.locator(".rd-main").tap();
  await only("makkah");
- await page.locator(".rd-bt").tap();
+ await hero.locator("[data-open-player]").tap();
  assert.equal(await panel.locator("[data-seek]").isVisible(),false);
  assert.equal(await panel.locator(".rp-wave .rp-elapsed").count(),0);
  assert.equal(await panel.locator(".rp-voices img:visible").count(),0);
  await page.waitForFunction(()=>[".rd-card .rd-fl img",".rp-picks img"].every(sel=>{
   const images=[...document.querySelectorAll(sel)];
-  return images.length===28&&images.every(img=>img.naturalWidth>0&&/^\/(landing\/|art\/(qari-|radio-))/.test(new URL(img.src).pathname));
+  return images.length===(sel.includes("rd-card")?25:28)&&images.every(img=>img.naturalWidth>0&&/^\/(landing\/|art\/(qari-|radio-))/.test(new URL(img.src).pathname));
  }));
  assert.equal(await panel.locator(".rp-info img").getAttribute("src"),"/landing/pilgrimage.webp");
  await panel.locator("[data-next]").tap();
@@ -195,11 +195,19 @@ try{
   await page.setViewportSize({width:320,height:520});
  }
  await panel.locator("[data-down]").tap();
- await hero.locator("button").tap();
+ await hero.locator(".rd-main").tap();
  assert.equal(await hero.getAttribute("data-state"),"idle");
  assert.equal(await hero.getAttribute("data-station"),"makkah");
  assert.equal(await hero.locator(".rd-status").innerText(),"آخر استماع");
  assert.notEqual(await hero.locator(".rd-badge").evaluate(b=>getComputedStyle(b).backgroundColor),liveColor);
+ await page.locator('.rd-filters [data-cat=readers]').tap();
+ assert.equal(await page.locator('.rd-card[data-id=basit] [data-listen]').count(),2);
+ await page.locator('[data-fav=basitm]').tap();
+ await page.locator('.rd-filters [data-cat=saved]').tap();
+ assert.ok(await page.locator('[data-listen=basitm]').isVisible());
+ assert.ok(await page.locator('[data-listen=basit]').isHidden());
+ await page.locator('[data-fav=basitm]').tap();
+ await page.locator('.rd-filters [data-cat=all]').tap();
  const find=page.locator(".rd-find");
  await find.fill("القاهره");
  assert.equal(await page.locator(".rd-card:visible:not([data-id=cairo])").count(),0);
@@ -213,7 +221,7 @@ try{
  await find.fill("الرقية");
  assert.equal(await page.locator(".rd-card:visible").getAttribute("data-id"),"ruqya");
  await find.fill("");
- await hero.locator("button").tap();
+ await hero.locator(".rd-main").tap();
  await only("makkah");
  await open();
  await tapListen();

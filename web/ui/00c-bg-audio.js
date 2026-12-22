@@ -234,6 +234,7 @@ function clear(){
  }catch(e){}
 }
 window.__wAudioFocus={
+ expandRadio(){if(focus?.radio)expand()},
  claim(player,stop){
   if(focus?.player===player)return;
   const prior=focus;
@@ -260,6 +261,7 @@ window.__wAudioFocus={
    document.body.appendChild(bar);
   }
   bar.hidden=!open;
+  bar.classList.toggle("rd-station-bar",!!radio);
   const thumb=bar.querySelector(".rd-thumb");
   thumb.hidden=!radio;
   if(radio)thumb.src=radio.portrait;
