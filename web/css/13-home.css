@@ -16,7 +16,6 @@ html.ios #homeAlerts{--da-bg1:#0E1A3D;--da-bg2:#1E3A8A;--da-gold:var(--ivory)}
 .da-st{cursor:pointer;color:var(--da-ink);outline:none}
 .da-dot{fill:rgba(244,239,226,.12);stroke:rgba(244,239,226,.35);stroke-width:1.5;transition:fill .2s}
 .da-halo{fill:none;stroke:none}
-.da-st.is-past{opacity:.55}
 .da-st.is-now{color:#1A1405}
 .da-st.is-now .da-dot{fill:var(--da-gold);stroke:none}
 .da-st.is-now .da-halo{stroke:var(--da-gold);stroke-opacity:.45;stroke-width:2;animation:none;transform-box:fill-box;transform-origin:center}
@@ -62,6 +61,6 @@ html.ios #homeAlerts{--da-bg1:#0E1A3D;--da-bg2:#1E3A8A;--da-gold:var(--ivory)}
 #skyCard .sk-x-t i{font-style:normal;font-size:var(--t-md);font-weight:600}
 /* سطر الذكر: في المنتصف، أكبر، وبين خطين رفيعين؛ ووقت اليوم تحته صغير */
 #skyCard .sk-has-dhikr{display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;gap:var(--s4)!important;text-align:center}
-#skyCard .sk-dhikr{display:flex!important;align-items:center;gap:var(--s12);width:100%;justify-content:center;font-size:23px!important;line-height:1.5;margin:var(--s6) 0 0;order:0}
+#skyCard .sk-dhikr{align-items:center;gap:var(--s12);width:100%;justify-content:center;font-size:23px!important;line-height:1.5;margin:var(--s6) 0 0;order:0}
 #skyCard .sk-dhikr::before,#skyCard .sk-dhikr::after{content:"";flex:1;max-width:48px;height:1px;background:currentColor;opacity:.35}
 #skyCard .sk-has-dhikr>.sk-period{order:1;font-size:var(--t-xs);opacity:.7}

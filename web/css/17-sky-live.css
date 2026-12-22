@@ -55,7 +55,7 @@
 .w-skyl{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;border-radius:inherit}
 .w-skyl .sk-bg,.w-skyl .sk-scene{position:absolute;inset:0}
 /* ترتيب الطبقات جوه طبقة السما (الطبقات العامة ليها z-index سالب محسوب لكارت اليوم) */
-.w-skyl .sk-bg{z-index:0}.w-skyl .sk-scene{z-index:1}.w-skyl .sk-clouds{z-index:2}.w-skyl .sk-fx{z-index:3}
+.w-skyl .sk-bg{z-index:0}.w-skyl .sk-scene{z-index:1}.w-skyl .sk-clouds{z-index:2}
 .pc2 .prayer-head.w-sky{background:none!important;overflow:hidden;color:var(--on-dark);text-shadow:0 1px 6px color-mix(in srgb,var(--shade) 35%,transparent)}
 /* شارة الجو تحت زرار الإعدادات */
 .pc2 .prayer-head.w-sky .sk-wx{top:calc(var(--s24) + 44px);left:var(--s24)}

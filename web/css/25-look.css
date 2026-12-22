@@ -188,7 +188,7 @@ html.is-app #installBtn{display:none!important}
 
 /* رسومات مائية (المظهر ← الألوان ← رسومات مائية؛ مفعّلة في نمط «عصري»). مولّدة بـ Canva لوِرد وخلفيتها اتشالت (site/art/*.webp)، زينة بس: مش بتتداس ومش بتغطي الكلام */
 html.art-wc :is(#ratbCard,#ayCard,#surahDay,#webWelcome,.ayah-day .dy-card){position:relative;overflow:hidden;isolation:isolate}
-html.art-wc #webWelcome::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:no-repeat center/contain;opacity:.9}
+html.art-wc #webWelcome::after{content:"";position:absolute;z-index:-1;pointer-events:none;background:no-repeat center/contain}
 html.art-wc #webWelcome::after{background-image:url(/art/wc-mosque.webp);width:200px;height:150px;inset-inline-end:40%;bottom:0;opacity:.5;background-position:bottom center}
 html.art-wc.dark #webWelcome::after{opacity:.55}
 /* رسمة الوقت في بطاقة «وقتها الآن» في الأذكار: شروق للصباح، غروب للمساء، هلال للنوم، سجادة وسبحة لبعد الصلاة */
@@ -217,7 +217,6 @@ html.art-wc #prayer .prayer-head::after{content:"";position:absolute;z-index:0;p
 /* بطاقة المصحف في الرئيسية: «تحميل للقراءة بدون إنترنت» رابط هادي مش زرار بارز */
 .qk-dl{border-color:transparent;padding-inline:var(--s4);text-decoration:underline;text-underline-offset:3px;opacity:.75}
 /* «وِردي الخاص» أول قسم لما يكون فيه أذكار محفوظة (ui/core/49-web-home.js) */
-.l2-sh .l2-shb.is-mine-on{order:-1}
 
 /*review-1*/#focus .focus-fadl{color:inherit;font-weight:600}
 
@@ -286,9 +285,7 @@ html[data-view] body>.seo-ix,html.home-v2 body>.seo-ix{display:none}
 /* الكمبيوتر: شريط «أكمل» الصغير بعرض عمود المصحف بس، مش على عرض الشاشة كلها وتحت الشريط الجانبي */
 @media (min-width:1100px){.mh-mini{left:calc(50% - 339px);right:auto;width:560px;border-radius:0 0 var(--rd-m) var(--rd-m)}}
 /* لما الشاشة تصغر بعد ما كانت كبيرة: عمود الرئيسية الجانبي (كارت اليوم والمواقيت) يفضل في الرئيسية بس */
-html[data-view]:not([data-view="home"]) main>#homeAside{display:none}
 /* ولما الشاشة تصغر وانت في الرئيسية: كارت اليوم يرجع مكانه أول الصفحة (العمود الجانبي يتفك)، وجدول مواقيت الكمبيوتر يستخبى */
-@media (max-width:1099px){main>#homeAside{display:contents}#homeAside>#homePrayers{display:none}}
 
 /*sura-frame*/
 /* راس السورة في صفحة المصحف: إطار مزخرف بألوان وِرد — طرفين ثابتين بنسبتهم (نجمة ثمانية فيها نوع السورة وعدد آياتها) والنص بيتمط */
@@ -337,7 +334,7 @@ html:not(.art-wc) .tq-art{display:none}
   font-family:var(--font-ui);
 }
 
-#lib2 .l2-t{font-size:var(--t-4xl);color:var(--ink)}
+#lib2 .l2-t{color:var(--ink)}
 #lib2 :is(.l2-g,.l2-c,.l2-shb small),
 .sh-hub :is(.sh-g h2,.sh-tx small,.sh-ch){color:var(--muted)}
 #lib2 :is(.l2-list,.l2-shb),.sh-hub .sh-list{
@@ -417,13 +414,8 @@ html.bd-off :is(
 .rd-tab .rd-tx b,.sh-hub .sh-tx b{overflow-wrap:anywhere}
 .sh-hub .sh-tx small{white-space:normal;overflow-wrap:anywhere}
 #mushafView .mh-ic{flex:none;min-width:var(--w-control-size);min-height:var(--w-control-size)}
-#mushafView .mh-ic svg.wi{fill:none;stroke:none}
 
 @media (max-width:420px){
-  #prayer .pc2 .prayer-list li{
-    grid-template-columns:auto minmax(0,1fr) max-content max(var(--s48),3em) var(--w-control-size);
-  }
-  #prayer .pc2 .prayer-list li>span:not(.pl-ic){overflow-wrap:anywhere}
   .sh-page .st-seg{flex-wrap:wrap}
 }
 
