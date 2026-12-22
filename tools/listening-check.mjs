@@ -31,6 +31,8 @@ try{
   window.Audio=function(...args){const a=new Native(...args);players.push(a);return a};
  });
  await page.goto("http://localhost:8795/");
+ const mode=process.env.WIRD_TEST_THEME||"light";
+ await page.evaluate(t=>__setTheme(t),mode);
  // On compact screens a layout pass moves playback from the toolbar to the footer.
  const tapListen=async()=>{
   await page.waitForFunction(()=>{
@@ -74,9 +76,40 @@ try{
    return active.length===1&&active[0].src.includes(key);
   },fragment);
  };
+ const touch=await page.context().newCDPSession(page);
+ const swipe=async (selector,dx,dy=0)=>{
+  await page.locator(selector).scrollIntoViewIfNeeded();
+  const box=await page.locator(selector).boundingBox();
+  const x=Math.round(box.x+box.width/2),y=Math.round(box.y+box.height/2);
+  for(const [type,k] of [["touchStart",0],["touchMove",.5],["touchMove",1],["touchEnd",1]]){
+   await touch.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x:x+dx*k,y:y+dy*k}]});
+  }
+ };
+ const snapshots=async name=>{
+  if(!process.env.WIRD_SHOTS)return;
+  for(const theme of [mode]){
+   await page.evaluate(t=>__setTheme(t),theme);
+   await page.waitForTimeout(300);
+   await page.screenshot({path:process.env.WIRD_SHOTS+"/"+name+theme+".png"});
+  }
+ };
  await only("/dhikr/");
+ await snapshots("dhikrMini");
+ await page.locator(".rd-bt").tap();
+ await snapshots("dhikrFull");
+ await page.locator(".rd-player [data-down]").tap();
+ const before=await page.locator(".rd-bt small").innerText();
+ await swipe(".rd-bt",-60);
+ await page.waitForFunction(t=>document.querySelector(".rd-bt small").innerText!==t,before);
+ await swipe(".rd-bt",60);
+ await page.waitForFunction(t=>document.querySelector(".rd-bt small").innerText===t,before);
  await page.evaluate(()=>document.querySelector("[data-listen]").click());
  await only("mp3quran");
+ await snapshots("quranMini");
+ await swipe(".rd-bt",-60);
+ await only("/002.mp3");
+ await swipe(".rd-bt",60);
+ await only("/001.mp3");
  const panel=page.locator(".rd-player");
  await page.locator(".rd-bt").tap();
  await panel.locator("[data-toggle]").tap();
@@ -111,6 +144,7 @@ try{
    await page.waitForTimeout(300);
    await page.screenshot({path:process.env.WIRD_SHOTS+"/player-"+dark+".png"});
   }
+  await page.evaluate(t=>__setTheme(t),mode);
   await page.setViewportSize({width:320,height:520});
  }
  await panel.locator('[data-pane="chapters"]').tap();
@@ -149,7 +183,8 @@ try{
  }
  await page.locator(".rd-bp").click();
  assert.equal(await page.evaluate(()=>players.every(a=>a.paused)),true);
- await page.setViewportSize({width:320,height:520});
+ await page.evaluate(t=>__setTheme(t),mode);
+  await page.setViewportSize({width:320,height:520});
  await open();
  await tapListen();
  await only("/dhikr/");
@@ -159,6 +194,23 @@ try{
  assert.equal(await hero.getAttribute("data-state"),"idle");
  await hero.locator(".rd-main").tap();
  await only("makkah");
+ await swipe(".air-wave",-60);
+ await only("cairo");
+ await swipe(".air-wave",60);
+ await only("makkah");
+ await page.evaluate(()=>__goTab("home"));
+ await snapshots("radioMini");
+ await page.waitForFunction(()=>document.querySelector(".rd-bar.live"));
+ const animated=()=>page.locator(".mini-wave i").first().evaluate(el=>getComputedStyle(el).animationName);
+ assert.equal(await animated(),"wird-level");
+ await page.evaluate(()=>document.documentElement.classList.add("mo-off"));
+ assert.equal(await animated(),"none");
+ await page.evaluate(()=>document.documentElement.classList.remove("mo-off"));
+ await swipe(".rd-bt",-60);
+ await only("cairo");
+ await swipe(".rd-bt",60);
+ await only("makkah");
+ await page.evaluate(()=>__openRadio());
  await hero.locator("[data-open-player]").tap();
  const full=page.locator("dialog.rd-full");
  await full.locator(".rd-hero").waitFor();
@@ -192,6 +244,7 @@ try{
    await page.waitForTimeout(350);
    await page.screenshot({path:process.env.WIRD_SHOTS+"/stations-"+dark+".png"});
   }
+  await page.evaluate(t=>__setTheme(t),mode);
   await page.setViewportSize({width:320,height:520});
  }
  await full.locator(".rd-down").tap();
@@ -227,7 +280,8 @@ try{
  await tapListen();
  await only("/dhikr/");
  await close();
- await page.locator(".rd-bar .rd-bp").tap();
+ await swipe(".rd-bt",0,58);
+ await page.locator(".rd-bar").waitFor({state:"hidden"});
  assert.equal(await page.evaluate(()=>players.every(a=>a.paused)),true);
  // Exercise the end of a short queue with a missing middle recording.
  await page.evaluate(()=>{

@@ -50,7 +50,10 @@ const logos={cairo:"/art/radio-logo-cairo.webp",saudi:"/art/radio-logo-saudi.png
 const backdrop=s=>covers[s.id]||"/landing/listen.webp";
 const cover=s=>logos[s.id]||backdrop(s);
 function radioControls(s){
- return {portrait:cover(s),expand:expandStation};
+ const i=ST.indexOf(s);
+ return {portrait:cover(s),expand:expandStation,
+  next:()=>play(ST[(i+1)%ST.length].id),
+  prev:()=>play(ST[(i+ST.length-1)%ST.length].id)};
 }
 function expandStation(){
  const content=mount();
@@ -229,7 +232,7 @@ function mount(){if(view)return view;var main=document.querySelector("main");if(
  view.innerHTML='<header class="rd-top"><h1>الإذاعة</h1>'+clock+'</header>'+
  '<div class="rd-hero"><img alt=""><div class="rd-identity"><div class="rd-badge"><span class="rd-eq" aria-hidden="true"><b></b><b></b><b></b></span><span class="rd-status" role="status"></span></div><img class="rd-logo" hidden alt=""></div>'+
  '<div class="rd-caption"><h2></h2><span class="rd-place"></span><span class="rd-duration"></span></div>'+
- '<div class="rd-console"><button type="button" data-star-current aria-label="حفظ المحطة">'+glyph("save")+'</button>'+
+ '<div class="air-wave"></div><div class="rd-console"><button type="button" data-star-current aria-label="حفظ المحطة">'+glyph("save")+'</button>'+
  '<button type="button" data-step="-1" aria-label="المحطة السابقة">'+glyph("next")+'</button>'+
  '<button type="button" class="rd-main">'+glyph("play")+glyph("stop")+'</button>'+
  '<button type="button" data-step="1" aria-label="المحطة التالية">'+glyph("back")+'</button>'+
@@ -238,6 +241,8 @@ function mount(){if(view)return view;var main=document.querySelector("main");if(
  '<div class="rd-filters" role="group" aria-label="أقسام الإذاعة">'+categories.map(([id,title])=>'<button type="button" data-cat="'+id+'">'+title+'</button>').join("")+'</div></div>'+
  '<p class="rd-empty" role="status" hidden></p><div class="nt-body"><div class="rd-catalog"></div>'+note+'</div>';
  page=view;
+ window.__wAudioFocus.waveform(view.querySelector(".air-wave"),78);
+ window.__wAudioFocus.swipe(view.querySelector(".rd-hero"));
  buildCatalog();
  const search=view.querySelector(".rd-find");
  search.addEventListener("input",filterStations);

@@ -3,8 +3,46 @@
 (function(){"use strict";
 // Web and native playback share focus, including a word preview over a recitation.
 let focus=null,bar,panel;
+function waveform(node,count){
+ node.setAttribute("aria-hidden","true");
+ for(let i=0;i<count;i++){
+  const line=document.createElement("i");
+  line.style.height=(16+80*Math.abs(Math.sin(i*5)*Math.sin(i*.34)))+"%";
+  node.append(line);
+ }
+}
+// Physical swipe left advances; keep taps and multi-touch gestures independent.
+function swipe(node,mini=false){
+ let start,blockUntil=0;
+ node.addEventListener("pointerdown",e=>{
+  start=null;blockUntil=0;
+  if(!e.isPrimary||e.button||e.target.closest("input,button:not(.rd-bt,.rd-bo)"))return;
+  start={x:e.clientX,y:e.clientY,id:e.pointerId,session:focus};
+  e.target.setPointerCapture(e.pointerId);
+ });
+ node.addEventListener("pointercancel",()=>{start=null});
+ node.addEventListener("pointerup",e=>{
+  const a=start;start=null;
+  if(!a||a.id!==e.pointerId||!focus||a.session!==focus)return;
+  const dx=e.clientX-a.x,dy=e.clientY-a.y;
+  const actions=mini?(focus.radio||focus.options):node.classList.contains("rd-hero")?focus.radio:focus.options;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<42)return;
+  blockUntil=performance.now()+450;
+  if(mini&&dy>Math.abs(dx)*1.35)focus.stop();
+  else if(Math.abs(dx)>Math.abs(dy)*1.35)actions?.[dx<0?"next":"prev"]?.();
+ });
+ node.addEventListener("click",e=>{
+  if(e.detail&&performance.now()<blockUntil){e.preventDefault();e.stopImmediatePropagation()}
+ },true);
+}
 function controls(){
- if(!panel||!focus)return;
+ if(!focus)return;
+ const a=focus.player;
+ if(bar&&focus.options){
+  const value=Number.isFinite(a.duration)&&a.duration>0?a.currentTime/a.duration:0;
+  bar.style.setProperty("--played",Math.min(100,Math.max(0,value*100))+"%");
+ }
+ if(!panel||!panel.open)return;
  const {player,options}=focus;
  const toggle=panel.querySelector("[data-toggle]");
  toggle.hidden=!options;
@@ -72,7 +110,6 @@ function expand(){
    <div class="rp-info"><img alt="" hidden><div><h2></h2><p></p></div><button data-source aria-label="فتح مصدر الصوت">${icon("M3 6h18M3 12h10M3 18h10m4-6 5 3-5 3Z")}</button></div>
    <div class="rp-wave" dir="ltr"><div aria-hidden="true"></div><input type="range" data-seek aria-label="موضع الاستماع" min="0" step="any" dir="ltr" hidden></div>
    <div class="rd-time" dir="ltr" hidden><span></span><span></span></div>
-  </section>
    <div class="rp-controls" dir="ltr">
     <button data-prev aria-label="السورة السابقة">${icon(skip,true)}</button>
     <button data-jump="-10" aria-label="رجوع عشر ثوان">${icon(jump)}<small>١٠</small></button>
@@ -80,6 +117,7 @@ function expand(){
     <button data-jump="10" aria-label="تقديم عشر ثوان">${icon(jump,true)}<small>١٠</small></button>
     <button data-next aria-label="السورة التالية">${icon(skip)}</button>
    </div>
+  </section>
    <div class="rp-tools">
     <button data-repeat aria-label="تكرار السورة">${icon("M3 10V8q0-3 3-3h14l-3-3m3 3-3 3M21 14v2q0 3-3 3H4l3 3m-3-3 3-3")}</button>
     <select dir="ltr" data-speed aria-label="سرعة التشغيل" hidden><option value="0.75">٠٫٧٥×</option><option value="1">١×</option><option value="1.25">١٫٢٥×</option><option value="1.5">١٫٥×</option><option value="2">٢×</option></select>
@@ -122,12 +160,8 @@ function expand(){
   panel.querySelector("[data-cycle]").onclick=()=>focus.options.cycle();
   panel.querySelector("[data-auto]").onclick=()=>focus.options.follow();
   // Decorative waveform. Only the elapsed portion represents playback data.
-  const bars=panel.querySelector(".rp-wave div");
-  for(let i=0;i<52;i++){
-   const bar=document.createElement("i");
-   bar.style.height=(15+83*Math.abs(Math.sin(i*5)*Math.sin(i*.34)))+"%";
-   bars.append(bar);
-  }
+  waveform(panel.querySelector(".rp-wave div"),52);
+  swipe(panel.querySelector(".rp-info"));
   document.body.append(panel);
   panel.querySelector("[data-down]").onclick=()=>panel.close();
   panel.querySelector("[data-stop]").onclick=()=>focus?.stop();
@@ -187,12 +221,13 @@ function expand(){
  if(art)img.src=art;
  for(const key of ["prev","next"]){
   const button=panel.querySelector("[data-"+key+"]");
-  button.hidden=!options?.voices;
+  button.hidden=!options;
+  button.setAttribute("aria-label",options?.voices?(key==="next"?"السورة التالية":"السورة السابقة"):(key==="next"?"الذكر التالي":"الذكر السابق"));
   button.disabled=!options?.[key];
   button.onclick=options?.[key]||null;
  }
- controls();
  if(!panel.open){panel.showModal();panel.scrollTop=0}
+ controls();
 }
 const events=["playing","pause","timeupdate","durationchange"];
 function detach(){
@@ -207,6 +242,7 @@ function clear(){
  }catch(e){}
 }
 window.__wAudioFocus={
+ waveform,swipe,
  claim(player,stop){
   if(focus?.player===player)return;
   const prior=focus;
@@ -227,20 +263,27 @@ window.__wAudioFocus={
   if(!bar){
    bar=document.createElement("div");
    bar.className="rd-bar sb-push";
-   bar.innerHTML='<button type="button" class="rd-bp" aria-label="إيقاف">■</button><img class="rd-thumb" alt="" hidden><button class="rd-bt" type="button" aria-label="توسيع المشغّل"><b></b><small></small></button><button type="button" class="rd-bo" aria-label="فتح مصدر الصوت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>';
+   bar.innerHTML='<button type="button" class="rd-bp" aria-label="إيقاف"></button><img class="rd-thumb" alt="" hidden><button class="rd-bt" type="button" aria-label="توسيع المشغّل"><b></b><small></small></button><button type="button" class="rd-bo" aria-label="فتح مصدر الصوت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>';
    bar.querySelector(".rd-bp").onclick=()=>focus?.stop();
    bar.querySelector(".rd-bt").onclick=expand;
+   const wave=document.createElement("span");
+   wave.className="mini-wave";
+   waveform(wave,42);
+   bar.querySelector(".rd-bt").append(wave);
+   swipe(bar,true);
    document.body.appendChild(bar);
   }
   bar.hidden=!open;
   bar.classList.toggle("rd-station-bar",!!radio);
   const thumb=bar.querySelector(".rd-thumb");
-  thumb.hidden=!radio;
-  if(radio)thumb.src=radio.portrait;
+  const cover=radio?.portrait||options?.portrait;
+  thumb.hidden=!cover;
+  if(cover&&thumb.getAttribute("src")!==cover)thumb.src=cover;
   bar.querySelector(".rd-bo").onclick=open;
   bar.querySelector("b").textContent=title;
-  bar.querySelector("small").textContent=detail;
+  bar.querySelector("small").textContent=detail.split(" · ")[0];
   bar.classList.toggle("live",live);
+  controls();
   try{
    const m=navigator.mediaSession;
    if(m){

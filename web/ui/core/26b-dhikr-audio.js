@@ -38,8 +38,13 @@
   }
   if(!s)return;
   const title=catName(s.reader.cat);
+  const adjacent=step=>{
+   let i=s.index+step;
+   while(i>=0&&i<s.reader.list.length&&!file(s.reader.list[i]))i+=step;
+   return i>=0&&i<s.reader.list.length?()=>{if(active===s)track(s,i)}:null;
+  };
   hub.present(s.audio,title,"ذكر "+__ar(s.index+1)+" من "+__ar(s.reader.list.length)+" · "+map.credit,
-   visible(s)?null:()=>{if(active!==s)return;openFocus(s.reader.cat);F=s.reader;F.i=s.index;renderFocus()},true,{});
+   visible(s)?null:()=>{if(active!==s)return;openFocus(s.reader.cat);F=s.reader;F.i=s.index;renderFocus()},true,{portrait:"/art/settings-dhikr.webp",prev:adjacent(-1),next:adjacent(1)});
  }
  function stop(){
   const s=active;
