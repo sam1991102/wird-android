@@ -35,7 +35,7 @@ if(window.__BgAudio)ST.forEach(function(station){if(station.native)station.u.uns
 const covers={
  makkah:"/landing/pilgrimage.webp",cairo:"/art/radio-cairo.webp",saudi:"/landing/prayer.webp",
  minsh:"/art/qari-Elminshwey.jpg",minshm:"/art/qari-Elminshwey.jpg",
- husr:"/art/qari-Hussary.jpg",husrm:"/art/qari-Hussary.jpg",
+ husr:"/art/qari-Hussary.png",husrm:"/art/qari-Hussary.png",
  basit:"/art/qari-basit.jpg",basitm:"/art/qari-basit.jpg",afasy:"/art/qari-afasy.jpg",
  sudais:"/art/qari-sudais.webp",shuraim:"/art/qari-shuraim.png",maher:"/art/qari-Maher_Al_Mueaqly.jpg",
  binhameed:"/art/qari-binhameed.jpg",
@@ -50,13 +50,40 @@ const logos={cairo:"/art/radio-logo-cairo.webp",saudi:"/art/radio-logo-saudi.png
 const backdrop=s=>covers[s.id]||"/landing/listen.webp";
 const cover=s=>logos[s.id]||backdrop(s);
 function radioControls(s){
- const index=ST.indexOf(s);
- return {portrait:cover(s),favorite:favs().includes(s.id),minutes:sleepMinutes,
-  prev:()=>play(ST[(index+ST.length-1)%ST.length].id),
-  next:()=>play(ST[(index+1)%ST.length].id),
-  toggle(){togFav(s.id);if(view?.isConnected)fill();else render()},
-  timer:setSleep,stations:ST,cover,play,current:s
+ const i=ST.indexOf(s);
+ return {portrait:cover(s),expand:expandStation,
+  next:()=>play(ST[(i+1)%ST.length].id),
+  prev:()=>play(ST[(i+ST.length-1)%ST.length].id)};
+}
+function expandStation(){
+ const content=mount();
+ if(!content||content.closest("dialog"))return;
+ const dialog=document.createElement("dialog");
+ dialog.className="rd-full";
+ dialog.setAttribute("aria-label","مشغّل الإذاعة");
+ const anchor=document.createElement("div");
+ anchor.style.height=content.offsetHeight+"px";
+ const down=document.createElement("button");
+ down.type="button";
+ down.className="rd-down";
+ down.setAttribute("aria-label","تصغير المشغّل");
+ down.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
+ down.onclick=()=>dialog.close();
+ content.before(anchor);
+ const wasHidden=content.hidden;
+ content.hidden=false;
+ content.removeAttribute("data-v");
+ content.querySelector(".rd-top").prepend(down);
+ dialog.append(content);
+ document.body.append(dialog);
+ dialog.onclose=()=>{
+  down.remove();
+  content.dataset.v="radio";
+  content.hidden=wasHidden;
+  anchor.replaceWith(content);
+  dialog.remove();
  };
+ dialog.showModal();
 }
 var GN=["إذاعات القرآن الكريم","القرّاء","السيرة والقصص","التفسير والرقية والأذكار"];
 var FK="wird-radio-fav";function favs(){try{return JSON.parse(localStorage.getItem(FK)||"[]")}catch(e){return[]}}function togFav(id){var f=favs(),i=f.indexOf(id);i<0?f.push(id):f.splice(i,1);try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}}
@@ -205,7 +232,7 @@ function mount(){if(view)return view;var main=document.querySelector("main");if(
  view.innerHTML='<header class="rd-top"><h1>الإذاعة</h1>'+clock+'</header>'+
  '<div class="rd-hero"><img alt=""><div class="rd-identity"><div class="rd-badge"><span class="rd-eq" aria-hidden="true"><b></b><b></b><b></b></span><span class="rd-status" role="status"></span></div><img class="rd-logo" hidden alt=""></div>'+
  '<div class="rd-caption"><h2></h2><span class="rd-place"></span><span class="rd-duration"></span></div>'+
- '<div class="rd-console"><button type="button" data-star-current aria-label="حفظ المحطة">'+glyph("save")+'</button>'+
+ '<div class="air-wave"></div><div class="rd-console"><button type="button" data-star-current aria-label="حفظ المحطة">'+glyph("save")+'</button>'+
  '<button type="button" data-step="-1" aria-label="المحطة السابقة">'+glyph("next")+'</button>'+
  '<button type="button" class="rd-main">'+glyph("play")+glyph("stop")+'</button>'+
  '<button type="button" data-step="1" aria-label="المحطة التالية">'+glyph("back")+'</button>'+
@@ -214,6 +241,8 @@ function mount(){if(view)return view;var main=document.querySelector("main");if(
  '<div class="rd-filters" role="group" aria-label="أقسام الإذاعة">'+categories.map(([id,title])=>'<button type="button" data-cat="'+id+'">'+title+'</button>').join("")+'</div></div>'+
  '<p class="rd-empty" role="status" hidden></p><div class="nt-body"><div class="rd-catalog"></div>'+note+'</div>';
  page=view;
+ window.__wAudioFocus.waveform(view.querySelector(".air-wave"),78);
+ window.__wAudioFocus.swipe(view.querySelector(".rd-hero"));
  buildCatalog();
  const search=view.querySelector(".rd-find");
  search.addEventListener("input",filterStations);
@@ -241,7 +270,7 @@ function mount(){if(view)return view;var main=document.querySelector("main");if(
   }
   if(d.sl!=null){setSleep(+d.sl);view.querySelector(".rd-clock").open=false;view.querySelector("summary").focus();return}
   if(d.step){play(ST[(ST.indexOf(featured())+Number(d.step)+ST.length)%ST.length].id);return}
-  if(btn.hasAttribute("data-open-player")){window.__wAudioFocus.expandRadio();return}
+  if(btn.hasAttribute("data-open-player")){expandStation();return}
   if(btn.matches(".rd-main")){if(cur&&state!=="err")stop();else play(featured().id)}
  });
  if(window.IntersectionObserver){

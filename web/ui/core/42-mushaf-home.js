@@ -99,7 +99,7 @@ function bindDirectory(input,msg){
   ["محمود خليل الحصري","Hussary","mahmoud-husary"],
   ["محمد صديق المنشاوي","Elminshwey","muhammad-minshawi"],
   ["ماهر المعيقلي","Maher_Al_Mueaqly","maher-muaiqly"]
- ].map(([name,file,path])=>({name,file,portrait:"/art/qari-"+file+".jpg",base:path.startsWith("https:")?path:"https://cdn.mp3quran.net/audio/"+path+"/r1/"}));
+ ].map(([name,file,path])=>({name,file,portrait:"/art/qari-"+file+(file==="Hussary"?".png":".jpg"),base:path.startsWith("https:")?path:"https://cdn.mp3quran.net/audio/"+path+"/r1/"}));
  let voice=voices[0],turn=0,repeat=false,continuous=false;
  try{voice=voices.find(x=>x.file===localStorage.getItem("wird-surah-voice"))||voice}catch(e){}
  function stop(){
