@@ -18,7 +18,6 @@
  const localV=()=>caches.keys().then(k=>Math.max(0,...k.map(x=>+((x.match(/^wird-v(\d+)$/)||[])[1]||0)))).catch(()=>0);
  const serverV=()=>fetch("/sw.js?_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>+((t.match(/wird-v(\d+)/)||[])[1]||0)).catch(()=>0);
  const hard=async()=>{T("جارٍ تنزيل التحديث…");try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>!/mushaf/.test(k)).map(k=>caches.delete(k)))}catch(e){}const u=new URL(location.href);u.searchParams.set("u",Date.now());location.replace(u.href)};
- window.__wirdHardUpdate=hard;
  const banner=()=>{if(document.querySelector(".upd-bar:not(.inst-bar)"))return;const b=document.createElement("div");b.className="upd-bar";b.setAttribute("role","status");b.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button type="button" class="btn btn-sm">تحديث الآن</button><button type="button" class="upd-x" aria-label="لاحقًا">×</button>';b.querySelector(".btn").onclick=hard;b.querySelector(".upd-x").onclick=()=>b.remove();document.querySelector(".inst-bar")&&document.querySelector(".inst-bar").remove();document.body.appendChild(b)};
  window.__wirdUpd=banner;
  let busy=0;const check=async()=>{if(busy)return;busy=1;try{const[s,l]=await Promise.all([serverV(),localV()]);if(s&&l&&s>l)banner()}finally{busy=0}};

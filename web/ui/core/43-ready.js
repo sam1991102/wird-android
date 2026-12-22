@@ -4,7 +4,7 @@
 var N=!!window.__WIRD_NATIVE,st=null,subs=[];
 var ar=function(n){return String(n).replace(/\d/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]})};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
-function plug(){return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.WirdAdhan}
+const plug=window.__wAdhanPlugin;
 function push(){return window.__wirdPush?__wirdPush.state():{}}
 function alarmOn(){try{return!!(JSON.parse(ls("wird-alarm")||"{}")||{}).on}catch(e){return false}}
 var IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);

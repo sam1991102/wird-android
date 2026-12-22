@@ -3,7 +3,7 @@ var J=function(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null
 var SV=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 var ar=__ar;
 var T=function(m){try{toast(m)}catch(e){}};
-function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+const today=window.__wDay;
 /* ---------- ١) التكملة من آخر مكان ---------- */
 var o0=window.openFocus,r0=window.renderFocus,c0=window.closeFocus,restoring=false;
 if(typeof r0==="function"){window.renderFocus=function(){var x=r0.apply(this,arguments);window.__wirdCalm&&__wirdCalm.paint();return x}}

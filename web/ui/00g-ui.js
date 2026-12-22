@@ -63,7 +63,4 @@ function next(){if(busy||!q.length)return;busy=true;var it=q.shift(),o=it.o,prev
  d.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();done(false)}
   if(e.key==="Tab"){var b=d.querySelectorAll("button"),f=b[0],l=b[b.length-1];if(e.shiftKey&&document.activeElement===f){e.preventDefault();l.focus()}else if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f.focus()}}});
  document.body.appendChild(d);setTimeout(function(){d.querySelector(o.danger?".w-dlg-no":".w-dlg-ok").focus()},30)}
-/* زرار الرجوع في أندرويد يقفل رسالة التأكيد كإلغاء */
-window.__wConfirmOpen=function(){return !!document.querySelector(".w-dlg:not(.out)")};
-window.__wConfirmCancel=function(){var b=document.querySelector(".w-dlg:not(.out) .w-dlg-no");if(b){b.click();return true}return false};
 })();

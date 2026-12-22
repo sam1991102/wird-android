@@ -1,6 +1,6 @@
 
 /*w-ongoing*/(function(){if(!window.__WIRD_NATIVE)return;
-function pl(){return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.WirdAdhan}
+const pl=window.__wAdhanPlugin;
 var K="wird-ongoing";function on(){try{return localStorage.getItem(K)==="1"}catch(e){return false}}
 function push(){var p=pl();if(p&&p.setOngoing)try{p.setOngoing({on:on()})}catch(e){}}
 setTimeout(push,2500);

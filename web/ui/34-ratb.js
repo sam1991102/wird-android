@@ -10,7 +10,7 @@ var L=[
 ];
 var AR=function(n){return String(n).replace(/\d/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]})};
 var K="wird-ratb";
-function day(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+const day=window.__wDay;
 function load(){var o={};try{o=JSON.parse(localStorage.getItem(K))||{}}catch(e){}if(o.d!==day())o={d:day(),c:{},i:o.i||0};o.c=o.c||{};return o}
 function save(o){try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
 var S=load(),el=null;

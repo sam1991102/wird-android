@@ -222,14 +222,29 @@ try {
         __wirdBackup.import();
         return true;
       })()`, 0, true);
-      if (!await tapText(/^wird-backup-\d{4}-\d{2}-\d{2}(\.json)?$/)) throw Error('Saved file missing from picker');
+      const savedFile = /^wird-backup-\d{4}-\d{2}-\d{2}(\.json)?$/;
+      if (!await tapText(savedFile)) throw Error('Saved file missing from picker');
+      // منتقي ملفات أندرويد ممكن يبلع اللمسة وهو لسه بيحمّل القائمة، فيفضل فاتح فوق التطبيق.
+      // نعيد اللمس بس لو المنتقي لسه في الواجهة، ونسجّل العدد. شرط الاستعادة نفسه ما اتغيّرش.
+      const focus = () => (adb('shell dumpsys window', true).match(/mCurrentFocus=[^\n]*/) || ['?'])[0].trim();
+      let extraTaps = 0;
+      for (let i = 0; i < 3; i++) {
+        await sleep(2000);
+        if (!/documentsui/i.test(focus())) break;
+        if (await tapText(savedFile, 1)) extraTaps++;
+      }
       let restored = false;
       for (let i = 0; i < 20 && !restored; i++) {
         await sleep(750);
         restored = await js(`!!window.__wirdBackup && localStorage['wird-favorites']==='[5,1,3]' &&
           !localStorage.getItem('restore:wird:v1')`, 0).catch(()=>false);
       }
-      res('native backup: reopen saved file and merge favorites', restored);
+      const after = restored ? '' : await js(`JSON.stringify({favorites:localStorage['wird-favorites'],
+        journal:!!localStorage.getItem('restore:wird:v1'),visible:document.visibilityState,
+        toast:document.querySelector('.toast')?.textContent||''})`, 0).catch(e => e.message);
+      if (!restored) await snap('restore-failed');
+      res('native backup: reopen saved file and merge favorites', restored,
+        `extra picker taps: ${extraTaps}` + (restored ? '' : ` | ${focus()} | ${after}`));
     } catch (error) {
       res('native backup: document round trip', false, error.message.slice(0,120));
     }
