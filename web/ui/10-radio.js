@@ -50,13 +50,37 @@ const logos={cairo:"/art/radio-logo-cairo.webp",saudi:"/art/radio-logo-saudi.png
 const backdrop=s=>covers[s.id]||"/landing/listen.webp";
 const cover=s=>logos[s.id]||backdrop(s);
 function radioControls(s){
- const index=ST.indexOf(s);
- return {portrait:cover(s),favorite:favs().includes(s.id),minutes:sleepMinutes,
-  prev:()=>play(ST[(index+ST.length-1)%ST.length].id),
-  next:()=>play(ST[(index+1)%ST.length].id),
-  toggle(){togFav(s.id);if(view?.isConnected)fill();else render()},
-  timer:setSleep,stations:ST,cover,play,current:s
+ return {portrait:cover(s),expand:expandStation};
+}
+function expandStation(){
+ const content=mount();
+ if(!content||content.closest("dialog"))return;
+ const dialog=document.createElement("dialog");
+ dialog.className="rd-full";
+ dialog.setAttribute("aria-label","مشغّل الإذاعة");
+ const anchor=document.createElement("div");
+ anchor.style.height=content.offsetHeight+"px";
+ const down=document.createElement("button");
+ down.type="button";
+ down.className="rd-down";
+ down.setAttribute("aria-label","تصغير المشغّل");
+ down.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
+ down.onclick=()=>dialog.close();
+ content.before(anchor);
+ const wasHidden=content.hidden;
+ content.hidden=false;
+ content.removeAttribute("data-v");
+ content.querySelector(".rd-top").prepend(down);
+ dialog.append(content);
+ document.body.append(dialog);
+ dialog.onclose=()=>{
+  down.remove();
+  content.dataset.v="radio";
+  content.hidden=wasHidden;
+  anchor.replaceWith(content);
+  dialog.remove();
  };
+ dialog.showModal();
 }
 var GN=["إذاعات القرآن الكريم","القرّاء","السيرة والقصص","التفسير والرقية والأذكار"];
 var FK="wird-radio-fav";function favs(){try{return JSON.parse(localStorage.getItem(FK)||"[]")}catch(e){return[]}}function togFav(id){var f=favs(),i=f.indexOf(id);i<0?f.push(id):f.splice(i,1);try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}}
@@ -241,7 +265,7 @@ function mount(){if(view)return view;var main=document.querySelector("main");if(
   }
   if(d.sl!=null){setSleep(+d.sl);view.querySelector(".rd-clock").open=false;view.querySelector("summary").focus();return}
   if(d.step){play(ST[(ST.indexOf(featured())+Number(d.step)+ST.length)%ST.length].id);return}
-  if(btn.hasAttribute("data-open-player")){window.__wAudioFocus.expandRadio();return}
+  if(btn.hasAttribute("data-open-player")){expandStation();return}
   if(btn.matches(".rd-main")){if(cur&&state!=="err")stop();else play(featured().id)}
  });
  if(window.IntersectionObserver){

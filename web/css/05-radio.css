@@ -78,13 +78,6 @@ html[data-view]:not([data-view="radio"]) main>section[data-v="radio"]{display:no
 .rd-fl img,.rd-thumb{width:44px;height:44px;object-fit:cover;object-position:center 28%;border-radius:var(--rd-m)}
 .rd-thumb{width:36px;height:36px}
 .rd-bar .rd-bt{overflow:hidden}
-.rd-player [data-live-stop]{width:3.8rem;height:3.8rem;border-radius:50%;background:var(--primary);color:var(--on-dark)}
-.rd-player [data-live-stop] svg,.rd-player [data-star][aria-pressed=true] svg{fill:currentColor}
-.rp-stations{text-align:start}
-.rp-stations label,.rd-player .rp-picks button{display:flex;gap:var(--s8);align-items:center}
-.rd-player .rp-picks button{width:100%;text-align:start;padding:var(--s8);font-size:var(--t-sm)}
-.rp-picks small{display:block}
-.rd-player .rp-picks img{width:44px;height:44px;object-position:center 28%}
 .rp-info img{object-position:center 28%}
 
 .rd-player .rp-tabs{display:flex;align-items:center;margin-block:var(--s12);gap:var(--s4)}
@@ -106,7 +99,7 @@ html[data-view]:not([data-view="radio"]) main>section[data-v="radio"]{display:no
 .rd-logo,img[src*="/art/radio-logo-"]{object-fit:contain;object-position:center;background:var(--on-gold);padding:var(--s4);border-radius:var(--rd-m)}
 .rd-identity .rd-logo{width:min(44%,138px);height:54px;box-sizing:border-box}
 .rd-hero[data-station=saudi] .rd-logo{width:54px}
-:is(.rd-fl,.rp-info,.rp-picks) img[src*="/art/radio-logo-"],.rd-thumb[src*="/art/radio-logo-"]{object-fit:contain;object-position:center;aspect-ratio:1}
+:is(.rd-fl,.rp-info) img[src*="/art/radio-logo-"],.rd-thumb[src*="/art/radio-logo-"]{object-fit:contain;object-position:center;aspect-ratio:1}
 .rd-hero[data-state=live] .rd-badge{background:var(--danger);color:var(--on-dark)}
 .rd-hero[data-state=live] .rd-status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-inline-end:var(--s6);vertical-align:middle}
 .rd-hero[data-state=live] .rd-eq{display:flex}
@@ -120,7 +113,7 @@ html[data-view]:not([data-view="radio"]) main>section[data-v="radio"]{display:no
 .rd-tab :is(button,summary){font:inherit;cursor:pointer}
 .rd-tab button{border:0;background:transparent;color:inherit;padding:0}
 .rd-tab svg{width:21px;height:21px;flex:none}
-.rd-clock{position:relative;max-width:100%}
+.rd-clock{position:relative;max-width:100%;margin-inline-start:auto}
 .rd-clock summary{display:flex;align-items:center;gap:var(--s6);min-height:44px;color:var(--ink-2);border-radius:var(--rd-pill);padding-inline:var(--s12);background:var(--paper-2)}
 .rd-clock summary::-webkit-details-marker{display:none}
 .rd-clock summary .rd-label{font-size:var(--t-sm)}
@@ -171,3 +164,12 @@ html[data-view]:not([data-view="radio"]) main>section[data-v="radio"]{display:no
  .rd-console .rd-main{height:44px;flex-basis:44px}
  .rd-search{margin-block:var(--s8) var(--s4)}
 }
+
+.rd-full{margin:auto;padding:0;border:none;background:var(--paper);color:var(--ink);width:min(100%,620px);max-width:100%;height:100dvh;max-height:100%;overscroll-behavior:contain}
+.rd-full::backdrop{background:var(--shade)}
+.rd-full .rd-tab{display:block;padding:var(--s12) 0 calc(var(--s16) + env(safe-area-inset-bottom))}
+.rd-full .rd-top{position:sticky;top:0;background:var(--paper);z-index:5;padding-top:env(safe-area-inset-top)}
+.rd-full .rd-top h1{flex:1}
+.rd-full .rd-down{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--line);color:inherit}
+.rd-down svg{width:22px;height:22px}
+.rd-full [data-open-player]{display:none}

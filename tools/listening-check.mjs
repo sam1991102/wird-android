@@ -160,15 +160,13 @@ try{
  await hero.locator(".rd-main").tap();
  await only("makkah");
  await hero.locator("[data-open-player]").tap();
- assert.equal(await panel.locator("[data-seek]").isVisible(),false);
- assert.equal(await panel.locator(".rp-wave .rp-elapsed").count(),0);
- assert.equal(await panel.locator(".rp-voices img:visible").count(),0);
- await page.waitForFunction(()=>[".rd-card .rd-fl img",".rp-picks img"].every(sel=>{
-  const images=[...document.querySelectorAll(sel)];
-  return images.length===(sel.includes("rd-card")?25:28)&&images.every(img=>img.naturalWidth>0&&/^\/(landing\/|art\/(qari-|radio-))/.test(new URL(img.src).pathname));
- }));
- assert.equal(await panel.locator(".rp-info img").getAttribute("src"),"/landing/pilgrimage.webp");
- await panel.locator("[data-next]").tap();
+ const full=page.locator("dialog.rd-full");
+ await full.locator(".rd-hero").waitFor();
+ assert.equal(await full.locator(".rd-card").count(),25);
+ assert.equal(await full.locator("[data-listen]").count(),28);
+ await page.waitForFunction(()=>[...document.querySelectorAll(".rd-card .rd-fl img")].every(img=>img.naturalWidth>0&&/^\/(landing\/|art\/(qari-|radio-))/.test(new URL(img.src).pathname)));
+ assert.equal(await hero.locator(":scope > img").getAttribute("src"),"/landing/pilgrimage.webp");
+ await full.locator("[data-step='1']").tap();
  await only("cairo");
  await page.waitForFunction(()=>localStorage.getItem("wird-radio-last")==="cairo");
  assert.equal(await hero.getAttribute("data-station"),"cairo");
@@ -177,14 +175,16 @@ try{
  const [red,green,blue]=liveColor.match(/\d+/g).map(Number);
  assert.ok(red>green*2&&red>blue*2,"Live badge must be red");
  assert.equal(await page.locator(".rd-thumb").getAttribute("src"),"/art/radio-logo-cairo.webp");
- await panel.locator("[data-star]").tap();
- assert.equal(await panel.locator("[data-star]").getAttribute("aria-pressed"),"true");
- await panel.locator("[data-timer]").selectOption("15");
- assert.match(await panel.locator(".rp-info p").innerText(),/يتوقف/);
- await panel.locator("[data-timer]").selectOption("0");
- await panel.locator("[data-prev]").tap();
+ await full.locator("[data-star-current]").tap();
+ assert.equal(await full.locator("[data-star-current]").getAttribute("aria-pressed"),"true");
+ await full.locator("summary").tap();
+ await full.locator("[data-sl='15']").tap();
+ assert.match(await full.locator("summary").innerText(),/يتوقف/);
+ await full.locator("summary").tap();
+ await full.locator("[data-sl='0']").tap();
+ await full.locator("[data-step='-1']").tap();
  await only("makkah");
- assert.equal(await panel.evaluate(p=>p.scrollWidth<=p.clientWidth),true);
+ assert.equal(await full.evaluate(p=>p.scrollWidth<=p.clientWidth),true);
  if(process.env.WIRD_SHOTS){
   await page.setViewportSize({width:390,height:844});
   for(const dark of [false,true]){
@@ -194,7 +194,7 @@ try{
   }
   await page.setViewportSize({width:320,height:520});
  }
- await panel.locator("[data-down]").tap();
+ await full.locator(".rd-down").tap();
  await hero.locator(".rd-main").tap();
  assert.equal(await hero.getAttribute("data-state"),"idle");
  assert.equal(await hero.getAttribute("data-station"),"makkah");

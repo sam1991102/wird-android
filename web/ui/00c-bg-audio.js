@@ -55,6 +55,7 @@ function selectPane(key){
  Array.from(list.children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i+1===o.number)));
 }
 function expand(){
+ if(focus?.radio)return focus.radio.expand();
  if(!focus?.open)return;
  if(!panel){
   panel=document.createElement("dialog");
@@ -75,7 +76,7 @@ function expand(){
    <div class="rp-controls" dir="ltr">
     <button data-prev aria-label="السورة السابقة">${icon(skip,true)}</button>
     <button data-jump="-10" aria-label="رجوع عشر ثوان">${icon(jump)}<small>١٠</small></button>
-    <button data-live-stop aria-label="إيقاف البث">${icon("M6 6h12v12H6Z")}</button><button data-toggle><span>${icon("M8 5v14M16 5v14")}</span><span>${icon("M6 4v16l13-8Z")}</span></button>
+    <button data-toggle><span>${icon("M8 5v14M16 5v14")}</span><span>${icon("M6 4v16l13-8Z")}</span></button>
     <button data-jump="10" aria-label="تقديم عشر ثوان">${icon(jump,true)}<small>١٠</small></button>
     <button data-next aria-label="السورة التالية">${icon(skip)}</button>
    </div>
@@ -84,11 +85,6 @@ function expand(){
     <select dir="ltr" data-speed aria-label="سرعة التشغيل" hidden><option value="0.75">٠٫٧٥×</option><option value="1">١×</option><option value="1.25">١٫٢٥×</option><option value="1.5">١٫٥×</option><option value="2">٢×</option></select>
     <button data-storage>التنزيلات</button>
    </div>
-  <section class="rp-stations" hidden>
-   <div class="rp-heading"><button data-star aria-label="المفضلة">${icon("M12 21 3 12C-3 4 7 0 12 7c5-7 15-3 9 5Z")}</button>
-   <label>مؤقت النوم <select data-timer><option value="0">بدون</option><option value="15">١٥ دقيقة</option><option value="30">٣٠ دقيقة</option><option value="60">٦٠ دقيقة</option></select></label></div>
-   <h3>المحطات</h3><div class="rp-picks"></div>
-  </section>
   <section class="rp-chapters" hidden></section>
   <section class="rp-settings" hidden>
    <h3>إعدادات الاستماع</h3>
@@ -125,9 +121,6 @@ function expand(){
   for(const b of panel.querySelectorAll("[data-pane]"))b.onclick=()=>selectPane(b.dataset.pane);
   panel.querySelector("[data-cycle]").onclick=()=>focus.options.cycle();
   panel.querySelector("[data-auto]").onclick=()=>focus.options.follow();
-  panel.querySelector("[data-live-stop]").onclick=()=>focus?.stop();
-  panel.querySelector("[data-star]").onclick=()=>focus?.radio?.toggle();
-  panel.querySelector("[data-timer]").onchange=e=>focus?.radio?.timer(Number(e.target.value));
   // Decorative waveform. Only the elapsed portion represents playback data.
   const bars=panel.querySelector(".rp-wave div");
   for(let i=0;i<52;i++){
@@ -149,25 +142,7 @@ function expand(){
   panel.querySelector("[data-speed]").onchange=e=>{if(focus?.options)focus.player.playbackRate=Number(e.target.value)};
   panel.querySelector("[data-seek]").oninput=e=>{if(focus?.options)focus.player.currentTime=Number(e.target.value);controls()};
  }
- const {metadata,options,radio}=focus;
- panel.querySelector(".rp-stations").hidden=!radio;
- panel.querySelector("[data-live-stop]").hidden=!radio;
- if(radio){
-  panel.querySelector("[data-star]").setAttribute("aria-pressed",String(radio.favorite));
-  panel.querySelector("[data-timer]").value=String(radio.minutes);
-  const picks=panel.querySelector(".rp-picks");
-  if(!picks.childElementCount)for(const station of radio.stations){
-   const button=document.createElement("button"),pic=document.createElement("img");
-   pic.alt="";pic.src=radio.cover(station);
-   const label=document.createElement("span"),detail=document.createElement("small");
-   detail.textContent=station.sub;
-   label.append(station.name,detail);
-   button.append(pic,label);
-   button.onclick=()=>{if(focus?.radio&&focus.radio.current.id!==station.id)focus.radio.play(station.id);panel.scrollTop=0};
-   picks.append(button);
-  }
-  radio.stations.forEach((station,i)=>picks.children[i].setAttribute("aria-pressed",String(station===radio.current)));
- }
+ const {metadata,options}=focus;
  panel.querySelector("h2").textContent=metadata.title;
  panel.querySelector("p").textContent=metadata.artist;
  panel.querySelector("strong").textContent=options?.voices?"القرآن الكريم":options?"الأذكار":"الإذاعة";
@@ -177,7 +152,7 @@ function expand(){
  selectPane(panel.open?panel.dataset.pane:"controls");
  panel.querySelector("[data-repeat]").hidden=!options?.voices;
  panel.querySelector(".rp-tools").hidden=!options;
- panel.querySelector(".rp-controls").hidden=!options&&!radio;
+ panel.querySelector(".rp-controls").hidden=!options;
  panel.querySelector("[data-storage]").hidden=!!options?.voices||!window.__openStorage;
  if(options?.voices){
   for(const [key,pressed,action] of [["repeat",options.repeat,options.cycle],["follow",options.continuous,options.follow]]){
@@ -207,16 +182,14 @@ function expand(){
   if(!options.queue.length)queue.textContent="آخر سورة في المصحف";
  }
  const img=panel.querySelector(".rp-info img");
- const art=radio?.portrait||options?.portrait;
+ const art=options?.portrait;
  img.hidden=!art;
  if(art)img.src=art;
  for(const key of ["prev","next"]){
   const button=panel.querySelector("[data-"+key+"]");
-  const actions=radio||options;
-  button.hidden=!radio&&!options?.voices;
-  button.setAttribute("aria-label",(radio?"المحطة":"السورة")+(key==="prev"?" السابقة":" التالية"));
-  button.disabled=!actions?.[key];
-  button.onclick=actions?.[key]||null;
+  button.hidden=!options?.voices;
+  button.disabled=!options?.[key];
+  button.onclick=options?.[key]||null;
  }
  controls();
  if(!panel.open){panel.showModal();panel.scrollTop=0}
@@ -234,7 +207,6 @@ function clear(){
  }catch(e){}
 }
 window.__wAudioFocus={
- expandRadio(){if(focus?.radio)expand()},
  claim(player,stop){
   if(focus?.player===player)return;
   const prior=focus;
