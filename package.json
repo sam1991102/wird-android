@@ -16,6 +16,7 @@
     "@capacitor/core": "7.6.11"
   },
   "devDependencies": {
+    "esbuild": "0.25.12",
     "typescript": "5.9.3"
   },
   "overrides": {

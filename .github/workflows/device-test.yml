@@ -70,8 +70,9 @@ jobs:
         run: |
           export VERSION_CODE=$((306 + GITHUB_RUN_NUMBER))
           export GITHUB_RUN_NUMBER=$VERSION_CODE
+          npm ci || npm install
           node web/app-bundle.mjs
-          (npm ci || npm install) && npx cap sync android
+          npx cap sync android
           cd android && chmod +x gradlew && "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon -q :app:testDebugUnitTest assembleDebug
           cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/new.apk"
 
