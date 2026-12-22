@@ -37,7 +37,7 @@ const env = { ASSETS: { async fetch(request) {
   }
 } } };
 
-http.createServer(async (incoming, outgoing) => {
+const server = http.createServer(async (incoming, outgoing) => {
   try {
     const url = new URL(incoming.url, 'http://' + incoming.headers.host);
     if (url.pathname === '/api/ping' && incoming.method === 'POST') {
@@ -66,4 +66,7 @@ http.createServer(async (incoming, outgoing) => {
     if (!outgoing.headersSent) outgoing.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' });
     outgoing.end('Preview could not load this page.');
   }
-}).listen(PORT, () => console.log('wird local on http://localhost:' + PORT));
+});
+// الافتراضي ٥ ثواني بيقفل اتصالًا خاملًا والمتصفح لسه بيبعت عليه طلب، فالفحوصات تفشل عشوائيًا بـ ECONNRESET
+server.keepAliveTimeout = 120_000;
+server.listen(PORT, () => console.log('wird local on http://localhost:' + PORT));
