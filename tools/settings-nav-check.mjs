@@ -67,7 +67,7 @@ async function checkSheets(dark){
  p.on('pageerror',e=>fails.push(e.message));
  await p.route(u=>!/^https?:\/\/localhost/.test(u.href),r=>r.abort());
  await p.addInitScript(d=>{
-  localStorage.setItem('wird-onboarded','1'); localStorage.setItem('wird-welcome', String(Date.now()));localStorage.setItem('wird-setup-done','1');
+  localStorage.setItem('wird-onboarded','1');localStorage.setItem('wird-setup-done','1');
   localStorage.setItem('wird-dark',String(d));localStorage.setItem('wird-theme',d?'dark':'light');
  },dark);
  if(!dark)await p.clock.install({time:new Date('2026-12-15T07:30:00Z')});
