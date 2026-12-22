@@ -2,8 +2,8 @@
 /*st-hub*/.st.hub .st-body>.st-sec,.st.hub .st-body>section{display:none!important}
 .sh-hub{padding:var(--s8) var(--s16) var(--s32)}.sh-g{margin:var(--s14) 0 var(--s6)}.sh-g h2{font-size:var(--t-sm);font-weight:600;color:var(--muted,var(--muted));margin:0 var(--s6) var(--s8)}
 .sh-list{background:var(--paper);border:1px solid var(--line,color-mix(in srgb,var(--on-dark) 7%,transparent));border-radius:var(--rd-l);overflow:hidden}
-.sh-row{display:flex;align-items:center;gap:var(--s8);width:100%;padding:var(--s10);background:none;border:0;color:inherit;font:inherit;text-align:right;cursor:pointer}
-.sh-entry+.sh-entry{border-top:1px solid var(--line,color-mix(in srgb,var(--on-dark) 7%,transparent))}.sh-row:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.sh-row{display:flex;align-items:center;gap:var(--s12);width:100%;min-height:68px;padding:var(--s10) var(--s12);background:none;border:0;color:inherit;font:inherit;text-align:right;cursor:pointer}
+.sh-list>*+*{border-top:1px solid var(--line,color-mix(in srgb,var(--on-dark) 7%,transparent))}.sh-row:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .sh-tx{flex:1;display:flex;flex-direction:column;gap:var(--s2);min-width:0}.sh-tx b{font-size:var(--t-base);font-weight:600}.sh-tx small{font-size:var(--t-xs);color:var(--muted);overflow-wrap:anywhere}
 .sh-ch{font-size:var(--t-xl);color:var(--muted,var(--muted));opacity:.6}.sh-ver{text-align:center;font-size:var(--t-xs);color:var(--muted,var(--muted));margin-top:var(--s20)}
 .sh-page .nt-body>.st-sec{display:block!important;margin:0;}.sh-page .nt-body>.st-sec>:first-child:not(.st-row):not(.st-note){display:none}.sh-page .nt-entry{display:none!important}
@@ -31,7 +31,6 @@
   padding-right:max(var(--s12),env(safe-area-inset-right,0px));
 }
 @media(max-width:480px){
-  .sh-page .lk-host .st-seg{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-columns:auto;grid-auto-flow:row;max-width:100%}
   .sh-page .st-seg button,.sh-page .lk-seg button{min-width:0;overflow-wrap:anywhere;padding-inline:var(--s4)}
   .sh-page .lk-seg{flex-wrap:wrap}
   .sh-page .lk-rv{white-space:normal}
@@ -52,7 +51,7 @@
  -webkit-mask-image:linear-gradient(to right,black 42%,transparent);
  mask-image:linear-gradient(to right,black 42%,transparent);
 }
-.sh-hero h1{color:var(--on-dark);font:700 var(--t-2xl) var(--font-text);margin:0 0 var(--s8)}
+.sh-hero h1{color:var(--on-dark);font:400 var(--title-size)/1.3 var(--font-deco);margin:0 0 var(--s8)}
 .sh-hero button{background:var(--gold);color:var(--on-gold,var(--paper));border:none;font:inherit;font-weight:600;min-height:44px;padding-inline:var(--s12);border-radius:var(--rd-m)}
 .sh-hub .sh-search{position:relative;margin-top:calc(-1 * var(--s16));margin-inline:var(--s6)}
 .sh-search input::placeholder{color:var(--muted);opacity:1}
@@ -61,16 +60,15 @@
 .sh-entry{display:flex;align-items:center}
 .sh-entry[hidden],.sh-row[hidden]{display:none}
 .sh-entry .sh-row{min-width:0;flex:1}
-.sh-entry .sh-tx{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--s6);overflow-wrap:anywhere}
 .sh-entry .sh-tx small{white-space:normal}
 .sh-entry [role=switch]{display:grid;place-items:center;position:relative;background:none;border:none;width:64px;height:48px}
 .sh-entry [role=switch]:before,.sh-entry [role=switch]:after{content:"";position:absolute;border-radius:var(--rd-pill,50vw)}
-.sh-entry [role=switch]:before{width:44px;height:26px;background:var(--muted)}
+.sh-entry [role=switch]:before{width:44px;height:26px;background:var(--switch-off)}
 .sh-entry [role=switch]:after{width:20px;height:20px;background:var(--paper);right:13px}
 .sh-entry [aria-checked=true]:before{background:var(--primary)}
 .sh-entry [aria-checked=true]:after{right:auto;left:13px}
 
-.st .sh-hub .rdy-card:not([hidden]){display:flex;gap:var(--s8);padding:var(--s6) var(--s10)}
+.st .sh-hub .rdy-card:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:var(--s8);padding:var(--s8) var(--s12)}
 .sh-hub .rdy-tx b{font-size:var(--t-sm)}
 .sh-hub .rdy-card .rdy-i,.sh-hub .rdy-tx small{display:none}
 .st .sh-hub .rdy-card .rdy-go{margin:0;max-width:50%;min-height:44px}
