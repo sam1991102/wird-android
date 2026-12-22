@@ -32,8 +32,17 @@ rec('التطبيق القديم يعرض الإطار القديم',(await fram
 const cachesBefore=await a.evaluate(()=>caches.keys());
 // نحدّث إلى النسخة B ونستنى التفعيل
 version='b';
-await a.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update();for(let i=0;i<50&&!(reg.active&&reg.active.scriptURL&&await caches.keys().then(k=>k.some(x=>/bbbb/.test(x))));i++)await new Promise(r=>setTimeout(r,200))});
-await a.waitForTimeout(1500);
+// اسم الخزنة بيظهر من أول التثبيت قبل ما الملفات تكمل، فالعلامة الصح إن النسخة نفسها اتفعّلت
+// (الصفحة بتعيد تحميل نفسها مع التفعيل، فبنسأل من بره بأسئلة قصيرة).
+await a.evaluate(async()=>{(await navigator.serviceWorker.getRegistration()).update().catch(()=>{})});
+const settled=()=>a.evaluate(async()=>{
+ const reg=await navigator.serviceWorker.getRegistration();
+ return !reg.installing&&!reg.waiting&&reg.active?.state==='activated'&&(await caches.keys()).some(k=>/bbbb/.test(k));
+}).catch(()=>false);
+let activated=false;
+for(let i=0;i<150&&!activated;i++){activated=await settled();if(!activated)await new Promise(r=>setTimeout(r,200))}
+rec('نسخة B اتفعّلت',activated);
+await a.waitForLoadState('load');await a.waitForTimeout(1500);
 const cachesAfter=await a.evaluate(()=>caches.keys());
 rec('نسخة B اتثبّتت',cachesAfter.some(k=>/bbbb/.test(k)),cachesAfter.join(' '));
 rec('كاشات المصحف والتفسير ما اتمسحتش',['wird-mushaf-v1','wird-tafsir-v1'].every(k=>cachesAfter.includes(k)||!cachesBefore.includes(k)));
