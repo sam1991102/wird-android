@@ -53,7 +53,7 @@ function setup(android){
   return {t,L:{y:2026,m:12,d:1+k},events:Object.fromEntries(Object.entries(t).map(([p,h])=>[p,at(h)])),at,isFri:false};
  };
  if(android)runInNewContext(native,scope);
- runInNewContext(savePrayer+'\n'+city+'\n'+push,scope);
+ runInNewContext(read('web/ui/00a-report.js')+savePrayer+'\n'+city+'\n'+push,scope);
  async function advance(ms){
   expire+=ms;
   for(const [id,{fn,time}] of [...timers])if(time<=expire){timers.delete(id);fn()}

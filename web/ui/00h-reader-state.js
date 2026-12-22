@@ -98,7 +98,7 @@ if(window.__WIRD_NATIVE&&!recoveryBlocked)try{
   persist(legacy);
  }else if(stored)mirror(stored);
  else if(legacy.page||legacy.night!=null)persist(legacy);
-}catch(e){}
+}catch(e){window.__wReport("reader state",e)}
 // A failed Android write must not replace a newer local city on restart.
 function savePrayer(state){
  var text=JSON.stringify(state);
@@ -225,7 +225,7 @@ if(nativeReady)try{
   if(bookmarks.length)sendBookmarks(bookmarks);
   nativeBookmarks=true;
  }
-}catch(e){}
+}catch(e){window.__wReport("bookmarks",e)}
 window.__wReaderState={
  savePrayer:savePrayer,
  savePage:function(page,sura){

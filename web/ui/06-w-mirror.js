@@ -12,9 +12,7 @@
    K.forEach(function (k) {
     o[k] = localStorage.getItem(k);
    });
-   try {
-    p.setData({ items: o });
-   } catch (e) {}
+   window.__wTry("widget data", () => p.setData({ items: o }));
   }, 400);
  }
  var si = Storage.prototype.setItem,

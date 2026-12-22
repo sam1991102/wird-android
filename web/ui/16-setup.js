@@ -274,7 +274,7 @@ function saveChecks(){
 function applyDetail(){
  var val=id=>ov.querySelector("#su-"+id)?.value;
  if(cur===6){var method=val("method");P.mUser=method==="auto"?0:1;P.method=P.mUser?method:__prayerAutoMethod();P.asr=+val("asr");savePrayer()}
- if(cur===7){saveChecks();if(snd().S.on)__wirdPush.sync(true).catch(()=>{})}
+ if(cur===7){saveChecks();if(snd().S.on)window.__wTry("adhan sync",()=>__wirdPush.sync(true))}
  if(cur===10&&val("plan")&&val("plan")!=="none"&&!window.__khatma.startSetup(val("plan")))return;
  if(editing||cur===6&&quick){back();return}
  go(({6:4,4:1,7:10,10:8,8:3})[cur]);
@@ -306,7 +306,7 @@ function chooseSound(id){
  localStorage.setItem("wird-push",JSON.stringify(S));
  if(id==="none")localStorage.setItem("wird-snd-none","1");else localStorage.removeItem("wird-snd-none");
  paintSounds();
- if(S.on)__wirdPush.sync(true).catch(()=>{});
+ if(S.on)window.__wTry("adhan sync",()=>__wirdPush.sync(true));
 }
 function changeMode(mode){
  window.__setTheme(mode);

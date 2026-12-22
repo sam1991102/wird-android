@@ -215,6 +215,8 @@
    })()
   );
   ok("مافيش أخطاء برمجية من وقت الفتح", !ERR.length, ERR.slice(0, 5).join(" | "));
+  var W = window.__wirdWarnings;
+  ok("تنبيهات اتعامل معاها التطبيق (للمعلومة): " + ar(W.length), true, W.slice(-5).join(" | "));
   try {
    var OKF = /^(Tajawal|Plex Arabic|Amiri|Amiri Quran|WirdNast|qcf\d+)$/,
     bf = {};

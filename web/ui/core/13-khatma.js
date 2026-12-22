@@ -110,9 +110,7 @@
   return out;
  };
  const resync = () => {
-  try {
-   window.__wirdPush && __wirdPush.sync(true);
-  } catch (e) {}
+  window.__wTry("adhan sync", () => window.__wirdPush?.sync(true));
  };
  /* واجهة */
  function startSetup(value) {

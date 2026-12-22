@@ -183,9 +183,7 @@
   try {
    localStorage.setItem("wird-dr", JSON.stringify(s));
   } catch (e) {}
-  try {
-   window.__wirdPush && __wirdPush.sync(true);
-  } catch (e) {}
+  window.__wTry("adhan sync", () => window.__wirdPush?.sync(true));
  }
  var mins = function (hm) {
   var p = String(hm || "0:0").split(":");

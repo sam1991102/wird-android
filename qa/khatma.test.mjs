@@ -14,7 +14,7 @@ function setup(overrides={}){
  prayerDay:i=>({L:{y:2026,m:12,d:13+i},events:{fajr:1,isha:2},t:{isha:1}}),
  __ar:String,__wOnView(){},__wEvery(){},addEventListener:(k,f)=>events[k]=f,toast:t=>messages.push(t),setTimeout:(f)=>(timers.push(f),timers.length),clearTimeout:i=>{if(i)timers[i-1]=null}};
  ctx.window=ctx;
- runInNewContext(source('ui/core/13-khatma.js'),ctx);
+ runInNewContext(source('ui/00a-report.js')+source('ui/core/13-khatma.js'),ctx);
  return {ctx,input,messages,events,timers,load:ctx.__khatma.load,press:k=>click({target:{closest:()=>({id:k,dataset:{k}})}})};
 }
 test('opening a page never completes it',()=>{

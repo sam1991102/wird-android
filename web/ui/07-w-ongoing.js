@@ -11,10 +11,7 @@
  }
  function push() {
   var p = pl();
-  if (p && p.setOngoing)
-   try {
-    p.setOngoing({ on: on() });
-   } catch (e) {}
+  if (p && p.setOngoing) window.__wTry("ongoing notification", () => p.setOngoing({ on: on() }));
  }
  setTimeout(push, 2500);
  function add(pg) {
@@ -52,10 +49,7 @@
  }
  function pushS() {
   var p = pl();
-  if (p && p.setRespectSilent)
-   try {
-    p.setRespectSilent({ on: onS() });
-   } catch (e) {}
+  if (p && p.setRespectSilent) window.__wTry("silent mode setting", () => p.setRespectSilent({ on: onS() }));
  }
  setTimeout(pushS, 2600);
  function addS(pg) {
