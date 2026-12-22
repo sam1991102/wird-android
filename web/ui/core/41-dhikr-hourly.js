@@ -54,7 +54,6 @@ function ev(it,at,s){var b=it.text+(it.fadl||it.src?"\n"+[it.fadl,it.src].filter
 window.__dhikrEvents=function(days){var s=get();if(!s.on)return[];var out=[];
  for(var k=0;k<Math.min(days||4,4);k++){var d;try{d=prayerDay(k)}catch(e){break}var D=d.L,base=Date.UTC(D.y,D.m-1,D.d),hs=slots(s,d.t),its=pickDay(Math.floor(base/864e5),hs,d.t,d.isFri);
   hs.forEach(function(h,i){out.push(ev(its[i],d.at(h),s))})}return out};
-window.__dhikrList=L;
 
 /* ===== الضغطات من الإشعار (قلتها / +١٠) بترجع لعدّاد اليوم ===== */
 function taps(){var pl=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.WirdAdhan;if(!pl||!pl.dhikrTaps)return;

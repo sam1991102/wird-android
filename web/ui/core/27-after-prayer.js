@@ -291,7 +291,7 @@ boot();__wOnDom(function(){clearTimeout(boot.t);boot.t=setTimeout(function(){apU
 ;(function(){var ar=__ar;
 var J=function(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},SV=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 var PR=["fajr","dhuhr","asr","maghrib","isha"],NM={fajr:"الفجر",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء"};
-function key(d){d=d||new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+const key=window.__wDay;
 var IQ=function(){return Object.assign({fajr:25,dhuhr:20,asr:20,maghrib:10,isha:20},J("wird-iqama",{}))};
 /* متابعة الصلوات */
 function mark(){var L=document.getElementById("prayerList");if(!L)return;var db=J("wird-salah",{}),day=db[key()]||{};var now=null;try{now=prayerDay(0)}catch(e){}

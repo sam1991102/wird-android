@@ -55,7 +55,6 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-img]
   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"وِرد"});t.classList.remove("show")}
   else{const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=file.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);t.textContent="تم حفظ الصورة";setTimeout(()=>t.classList.remove("show"),1800)}}
  catch(err){if(err&&err.name==="AbortError")t.classList.remove("show");else{t.textContent="تعذّر تجهيز الصورة";setTimeout(()=>t.classList.remove("show"),1800)}}},true);
-window.__wirdRender=render;
 })();
 (()=>{"use strict";
 const KEY="wird-mine-order";let order=[];try{order=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}

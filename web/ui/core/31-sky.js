@@ -23,7 +23,7 @@ function draw(){var s=document.querySelector(".tb-strip");if(!s)return;var el=s.
  if(el.dataset.h!==html){el.innerHTML=html;el.dataset.h=html}el.setAttribute("title",label);el.setAttribute("aria-label",label);el.setAttribute("role","img")}
 setTimeout(draw,1200);__wEvery(60,draw);document.addEventListener("visibilitychange",function(){if(!document.hidden)draw()});
 __wOnDom(function(){if(!document.querySelector(".tb-strip .sky"))draw()});
-window.__skyDraw=draw;})();
+})();
 
 ;(function(){/* ===== بطاقة السماء (v225): شمس وقمر حقيقيان حسب مدينة المستخدم ===== */
 var ar=__ar;
@@ -85,7 +85,7 @@ function paint(){var el=build();if(!el)return;var st=state(),d=hDay();if(el.data
  var ch=document.querySelector(".tb-strip .tp-chip b");put(el,".sk-period",ch?ch.textContent:"");
  var n=window.__prayerClock;if(n){put(el,".sk-np",n.n+" بعد");put(el,".sk-cd",n.count)}}
 requestAnimationFrame(paint);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",paint);/* كارت السماء في الرئيسية بس: لا يوجد داعي يتحسب كل ثانية وهو مش ظاهر */__wEverySec(function(){if(!document.hidden&&(document.documentElement.dataset.view||"home")==="home")paint()});document.addEventListener("visibilitychange",function(){if(!document.hidden){last="";paint()}});
-window.__skyCard=paint;})();
+})();
 
 
 ;(function(){/* ===== ترتيب الرئيسية (v227): بلا تكرار ===== */

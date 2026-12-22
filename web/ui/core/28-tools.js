@@ -4,7 +4,7 @@
 var ar=__ar;
 var J=function(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},SV=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 var T=function(m){window.toast&&toast(m)};var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-function dk(d){d=d||new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+const dk=window.__wDay;
 function wk(d){d=d||new Date();var t=new Date(d);t.setHours(0,0,0,0);t.setDate(t.getDate()-((t.getDay()+1)%7));return dk(t)}
 var root=null;
 function page(id,title,sub,html,back){if(root)root.remove();root=document.createElement("div");root.className="wp-page tl-page";root.id=id;root.innerHTML='<header class="wp-h"><button type="button" class="wp-back" aria-label="رجوع">→</button><div><h1>'+title+'</h1><p>'+sub+'</p></div></header><div class="wp-body">'+html+'</div>';document.body.appendChild(root);document.documentElement.classList.add("wp-open");root.querySelector(".wp-back").onclick=function(){back?back():close()};if(!history.state||!history.state.tl)try{history.pushState({tl:1},"","/tools")}catch(e){}requestAnimationFrame(function(){root&&root.classList.add("in")});return root}

@@ -26,7 +26,7 @@
   if(ref){x.font="500 34px Amiri, serif";x.fillStyle=GOLD;x.fillText(ref,W/2,H-200)}
   x.fillStyle=INK;x.font="44px WirdNast, Amiri, serif";x.fillText("وِرد",W/2,H-128);
   x.font="500 24px system-ui, sans-serif";x.fillStyle="rgba(18,63,48,.6)";x.direction="ltr";x.fillText("wird-azkar.pages.dev",W/2,H-90);
-  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));window.__lastShareBlob=blob;const file=new File([blob],"wird.png",{type:"image/png"});
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const file=new File([blob],"wird.png",{type:"image/png"});
   if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],text:"من تطبيق وِرد — ثبّته من هنا: https://wird-azkar.pages.dev/?i=1"}).catch(()=>{});
   else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="wird.png";a.click();T("تم حفظ الصورة")}}catch(e){T("تعذّر إنشاء الصورة")}};
  const addImgBtn=()=>{[["#ayText",".ayah-day:not(.hadith-day)"],["#hdText",".hadith-day"]].forEach(([tx,sec])=>{const s=document.querySelector(sec);if(!s||s.querySelector(".img-sh"))return;const act=s.querySelector(".dy-act");if(!act)return;const b=document.createElement("button");b.type="button";b.className="btn btn-ghost btn-sm img-sh";b.textContent="شارك كصورة";b.onclick=()=>{const t=(s.querySelector(tx)||{}).textContent||"";const ref=(s.querySelector(".dy-ref")||{}).textContent||"";if(t.length>3)__shareImg(t.trim(),ref)};act.appendChild(b)});
