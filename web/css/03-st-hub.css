@@ -45,11 +45,12 @@
  background:linear-gradient(120deg,var(--primary),color-mix(in srgb,var(--primary) 40%,var(--on-gold)));color:var(--on-dark);border-radius:0 0 var(--rd-l) var(--rd-l);
 }
 .sh-hero:before,.sh-hero:after{content:"";position:absolute;inset:0;z-index:-1}
-.sh-hero:before{background:var(--su-flower) left -80px center/170px no-repeat,var(--su-flower) right -75px top -50px/154px no-repeat;opacity:.26}
+.sh-hero:before{background:var(--su-flower) right -75px top -50px/154px no-repeat;opacity:.26}
 .sh-hero:after{
- inset:auto auto -22px 6%;height:100%;width:38%;max-width:180px;
- background:url(/art/settings-arch.webp) center 45%/cover;
- border-radius:50% 50% 0 0 / 45% 45% 0 0;border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:4px;
+ right:auto;width:min(50%,210px);
+ background:url(/art/settings-arch.webp) center 48%/cover no-repeat;
+ -webkit-mask-image:linear-gradient(to right,black 42%,transparent);
+ mask-image:linear-gradient(to right,black 42%,transparent);
 }
 .sh-hero h1{color:var(--on-dark);font:700 var(--t-2xl) var(--font-text);margin:0 0 var(--s8)}
 .sh-hero button{background:var(--gold);color:var(--on-gold,var(--paper));border:none;font:inherit;font-weight:600;min-height:44px;padding-inline:var(--s12);border-radius:var(--rd-m)}
