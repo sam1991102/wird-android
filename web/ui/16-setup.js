@@ -43,8 +43,20 @@ function planLabel(){
 function goal(){
  cur=10;
  var k=window.__khatma?.load(),active=k&&k.pos<604;
- show('<h1>وِردك من القرآن</h1>'+cover("book")+(active?'<p>خطتك الحالية محفوظة · '+planLabel()+'</p>':'<p>اختر قدرًا تقدر تداوم عليه، أو ابدأ بدون خطة.</p><div class="su-card su-fields"></div>')+
- '<div class="su-foot"><button class="su-main" data-su="apply">متابعة</button></div>',"su-detail");
+ var summary="";
+ if(active){
+  var progress=window.__khatma.plan(k);
+  var remaining=window.__khatma.TOT-k.pos;
+  var today=progress.ahead?"أكملت وِرد اليوم":
+   progress.from===progress.to?"اقرأ صفحة "+ar(String(progress.from)):
+   "اقرأ من صفحة "+ar(String(progress.from))+" إلى "+ar(String(progress.to));
+  summary='<section class="su-card su-plan" aria-label="خطتك الحالية"><strong>خطتك الحالية محفوظة</strong>'+
+   '<p>'+planLabel()+' · المتبقي '+ar(String(remaining))+' صفحة</p>'+
+   '<progress max="100" value="'+Math.max(0,Math.min(100,progress.pct))+'" aria-label="تقدّم الختمة"></progress>'+
+   '<p><strong>وِرد اليوم</strong> · '+today+'</p></section>';
+ }
+ show('<h1>وِردك من القرآن</h1>'+cover("book")+(active?summary:'<p>اختر قدرًا تقدر تداوم عليه، أو ابدأ بدون خطة.</p><div class="su-card su-fields"></div>')+
+ '<div class="su-foot"><button class="su-main" data-su="apply">متابعة</button></div>',active?"su-detail su-active-plan":"su-detail");
  if(!active)selectField("ابدأ من الفاتحة","plan",{none:"بدون خطة",p1:"صفحة يوميًا",p2:"صفحتان يوميًا",p4:"٤ صفحات يوميًا",d15:"ختمة في ١٥ يومًا",d30:"ختمة في ٣٠ يومًا",d60:"ختمة في ٦٠ يومًا"},"none");
 }
 

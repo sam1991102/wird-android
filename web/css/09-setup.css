@@ -90,3 +90,7 @@ html.su-on{overflow:hidden}
   .st .rdy-card,#azReady.rdy-card,.nt-rdy.rdy-card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start}
   :is(.st .rdy-card,#azReady.rdy-card,.nt-rdy.rdy-card) :is(.rdy-go,.rdy-off){grid-column:2;justify-self:start;max-width:100%}
 }
+
+.su-active-plan .su-body{flex:0 1 auto}
+.su-plan{display:grid;gap:var(--s6)}
+.su-plan progress{inline-size:100%;accent-color:var(--primary)}
