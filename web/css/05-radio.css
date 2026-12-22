@@ -234,3 +234,14 @@ body:not(.focus-open):has(.rd-bar:not([hidden])) .toast{bottom:calc(172px + var(
 :is(.rd-tab .rd-hero,.rd-player .rp-info)>img[src$="qari-Hussary.png"]{object-position:center 31%;left:-3%;width:min(39%,140px);height:66%;mask-image:linear-gradient(to right,black 63%,transparent),linear-gradient(black 60%,transparent);mask-composite:intersect}
 .rd-bar .rd-thumb[src$="qari-Hussary.png"]{object-position:center 29%;left:-4px;width:78px}
 :is(.rd-card .rd-fl,.rp-voices) img[src$="qari-Hussary.png"]{object-position:center 27%;clip-path:circle(43%);transform:scale(1.15)}
+
+@media(min-width:600px){
+ .rd-bar{max-inline-size:480px;min-height:60px;inset-inline-start:auto;inset-inline-end:var(--s16);width:calc(100% - 2 * var(--s16));--thumb-width:80px}
+ .mini-wave{height:14px;max-inline-size:220px}
+ .air-wave{max-inline-size:430px;width:100%;align-self:center}
+ :is(.mini-wave,.air-wave) i{max-inline-size:3px}
+}
+@media(min-width:960px){
+ html.sb-on .rd-bar{inset-inline-start:auto;max-width:min(480px,calc(100% - var(--sb-w) - 2 * var(--s32)))}
+ html.sb-on.sb-full .rd-bar{max-width:min(480px,calc(100% - var(--sb-wf) - 2 * var(--s32)))}
+}
