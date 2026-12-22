@@ -39,11 +39,11 @@ export function build() {
   }
   // Keep the download page and the app on the same share payload.
   F['landing.html'][1] = F['landing.html'][1].replace('/* SHARE_WIRD_CARD */', () => read('ui/core/18c-share-wird.js'));
-  /* سكريبتات التطبيق بتتنشر من غير المسافات والتعليقات عشان التحميل يخف. الأسماء والمنطق زي ما هم،
+  /* سكريبتات التطبيق وملف الستايل بتتنشر من غير المسافات والتعليقات عشان التحميل يخف. الأسماء والمنطق زي ما هم،
      وكل سطر ~٥٠٠ حرف عشان رقم السطر في سجل الأخطاء يفضل مفيد. */
-  for (const k of ['app.js', 'ui.js', 'ui2.js', 'ui3.js']) {
-    F[k][1] = transformSync(F[k][1], { minifyWhitespace: true, legalComments: 'none', lineLimit: 500, charset: 'utf8' }).code;
-  }
+  const compact = { minifyWhitespace: true, legalComments: 'none', charset: 'utf8' };
+  for (const k of ['app.js', 'ui.js', 'ui2.js', 'ui3.js']) F[k][1] = transformSync(F[k][1], { ...compact, lineLimit: 500 }).code;
+  F['styles.css'][1] = transformSync(F['styles.css'][1], { ...compact, loader: 'css' }).code;
   /* رقم نسخة في روابط السكريبتات والستايل (index.html وقائمة الكاش في sw.js): المتصفح بيجيب كل الملفات من نفس النسخة،
      فمستحيل الكاش القديم يدّي ملف قديم مع ملفات جديدة في نفس الفتحة */
   const V = ['styles.css', 'data.js', 'app.js', 'ui.js', 'ui2.js', 'ui3.js'];
