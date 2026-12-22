@@ -3777,6 +3777,38 @@
    "type": "image/jpeg"
   },
   {
+   "name": "art/qari-binhameed.jpg",
+   "type": "image/jpeg"
+  },
+  {
+   "name": "art/qari-ghamdi.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/qari-qatami.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/qari-sudais.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/qari-dosari.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/qari-joh.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/qari-huthq.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/qari-ajmy.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/qari-Elminshwey.jpg",
    "type": "image/jpeg"
   },
@@ -3785,8 +3817,8 @@
    "type": "image/jpeg"
   },
   {
-   "name": "art/qari-basit250.png",
-   "type": "image/png"
+   "name": "art/qari-basit.jpg",
+   "type": "image/jpeg"
   },
   {
    "name": "art/qari-shuraim.png",
@@ -4697,6 +4729,18 @@
   {
    "name": "art/pc-mosque.svg",
    "type": "image/svg+xml"
+  },
+  {
+   "name": "art/radio-cairo.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/radio-logo-cairo.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/radio-logo-saudi.png",
+   "type": "image/png"
   },
   {
    "name": "art/settings-arch.webp",

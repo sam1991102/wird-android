@@ -101,8 +101,20 @@ function expand(){
    <h3>اختيار القارئ</h3><div class="rp-voices"></div>
    <small>تغيير القارئ يعيد السورة من البداية</small>
    <details><summary>مصادر صور القرّاء</summary>
-   العفاسي · quranic.ru، الحصري · Zubairkhan1، المنشاوي · ملكية عامة، المعيقلي · الشيخ هيثم الدخين
-   <a href="https://commons.wikimedia.org/wiki/File:Maher_Al_Mueaqly.jpg" target="_blank" rel="noopener">الصورة الأصلية</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>
+   العفاسي · quranic.ru، الحصري · Zubairkhan1، المنشاوي · ملكية عامة، المعيقلي · وليد أيوب
+   <a href="https://commons.wikimedia.org/wiki/File:Maher_Al_Mueaqly.png" target="_blank" rel="noopener">الصورة الأصلية</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>
+   <p>صور من ويكيميديا كومنز بصيغ JPEG وWebP، صُغّرت عند الحاجة.</p>
+   <ul>
+    <li>عبد الباسط عبد الصمد · صورة مقدّمة من صاحب التطبيق</li>
+    <li>أحمد بن طالب بن حميد · صورة مقدّمة من صاحب التطبيق تحمل علامة wmngovsa</li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:صورة_شخصية_الشيخ_ناصر_القطامي.jpg" target="_blank" rel="noopener">ناصر القطامي</a> · أيمن ذو الغنى · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Saad_al_Ghamdi.jpg" target="_blank" rel="noopener">سعد الغامدي</a> · الشيخ هيثم الدخين · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Abdullah_Awad_Al-Juhany.png" target="_blank" rel="noopener">عبدالله الجهني</a> · Sazwanmisuari · CC0</li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Yasser_Al-Dosari.png" target="_blank" rel="noopener">ياسر الدوسري</a> · أحمد زين · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Ahmad_bin_Ali_Al-Ajmi.png" target="_blank" rel="noopener">أحمد العجمي</a> · أحمد زين · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Ali_al-Hudhayfi.jpg" target="_blank" rel="noopener">علي الحذيفي</a> · آيات · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Abdul-Rahman_Al-Sudais_(Cropped,_2011).jpg" target="_blank" rel="noopener">عبدالرحمن السديس</a> · Prime Minister’s Office, Government of India (2011) · GODL India</li>
+   </ul>
    </details>
   </section>`;
   panel.querySelector("[data-downloads]").onclick=panel.querySelector("[data-storage]").onclick=()=>{panel.close();window.__openStorage()};
@@ -222,6 +234,7 @@ function clear(){
  }catch(e){}
 }
 window.__wAudioFocus={
+ expandRadio(){if(focus?.radio)expand()},
  claim(player,stop){
   if(focus?.player===player)return;
   const prior=focus;
@@ -248,6 +261,7 @@ window.__wAudioFocus={
    document.body.appendChild(bar);
   }
   bar.hidden=!open;
+  bar.classList.toggle("rd-station-bar",!!radio);
   const thumb=bar.querySelector(".rd-thumb");
   thumb.hidden=!radio;
   if(radio)thumb.src=radio.portrait;
