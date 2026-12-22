@@ -62,7 +62,7 @@ html.su-on{overflow:hidden}
 .rdy-st:last-child{border-bottom:0}
 .rdy-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:var(--t-sm);font-weight:700;background:var(--paper-2);color:var(--muted);border:1px solid var(--line)}
 .rdy-st.ok .rdy-n{background:var(--primary);border-color:var(--primary);color:var(--on-dark)}
-.rdy-st.now .rdy-n{border-color:var(--gold);color:var(--gold)}
+.rdy-st.now .rdy-n{border-color:var(--gold-ink);color:var(--gold-ink)}
 .rdy-st.later{opacity:.5}
 .rdy-b{flex:1;min-width:0}
 .rdy-b b{display:block;font-size:var(--t-base);color:var(--ink)}
@@ -78,7 +78,7 @@ html.su-on{overflow:hidden}
 /* بطاقة حالة الأذان (صفحة الأذان والإشعارات والمواقيت) */
 .rdy-card{display:flex;align-items:center;gap:var(--s12);padding:var(--s14);margin-bottom:var(--s14);border-radius:var(--rd-l);background:var(--paper);border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line))}
 .rdy-card.ok{border-color:var(--line)}
-.rdy-i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:color-mix(in srgb,var(--gold) 20%,transparent);color:var(--gold)}
+.rdy-i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:color-mix(in srgb,var(--gold-ink) 14%,transparent);color:var(--gold-ink)}
 .rdy-card.ok .rdy-i{background:var(--primary);color:var(--on-dark)}
 .rdy-tx{flex:1;min-width:0}
 .rdy-tx b{display:block;font-size:var(--t-base);color:var(--ink)}
