@@ -57,6 +57,14 @@ export function build() {
     F['sw.js'][1] = sw.replace(q, '"/' + k + '?v=' + ver + '"');
   }
   F['sw.js'][1] = F['sw.js'][1].replace('"/learn-data.js"', '"/learn-data.js?v=' + ver + '"');
+  // iOS requests launch stills before the web app runs. Their HTTP cache is immutable.
+  F['index.html'][1] = F['index.html'][1].replace(
+    /href="\/(ios\/splash-\d+x\d+\.jpg)"/g,
+    (_, name) => {
+      const version = createHash('sha256').update(F[name][1], 'base64').digest('hex').slice(0, 16);
+      return 'href="/' + name + '?v=' + version + '"';
+    }
+  );
   // Keep a new installation separate from the shell serving existing tabs.
   // The reader requests this frame at a stable URL, including in already installed apps.
   // Refresh its shell cache even when only the artwork changes.
