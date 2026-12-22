@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { declarations } from './source-decl.mjs';
 
 const app=readFileSync(new URL('../web/site/app.js',import.meta.url),'utf8');
 const library=readFileSync(new URL('../web/ui/core/25b-library-groups.js',import.meta.url),'utf8');
-const slice=(source,start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)));
 let now,prayers={};
 class RiyadhClock extends Date {
  constructor(...args){super(...(args.length?args:[now]));}
@@ -12,10 +12,8 @@ class RiyadhClock extends Date {
 }
 const context={Date:RiyadhClock,__tzF:{},P:{tz:'Asia/Kuala_Lumpur'},window:{},prayerDay:()=>({t:prayers})};
 context.window=context;
-const clock=slice(app,'function tzOffset(','const PNAMES=')
- +slice(app,'function __nowH(','window.__cityH=')
- +slice(app,'function timeCategory(','const slugFromPath=')
- +slice(library,'var prayerKeys=','function build(');
+const clock=declarations(app,['tzOffset','localParts','__nowH','timeCategory'])+'\n'
+ +declarations(library,['prayerKeys','currentDhikr']);
 now=Date.UTC(2026,10,1,5);
 const choose=runInNewContext('const initial=timeCategory();\n'+clock+'\n({initial,currentDhikr,timeCategory})',context);
 assert.equal(choose.initial,'prayer');
