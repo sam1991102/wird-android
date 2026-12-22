@@ -15,7 +15,7 @@ const W = ms => new Promise(r => setTimeout(r, ms));
 
 for (const [name, vp] of [['m', { width: 393, height: 851 }], ['d', { width: 1280, height: 800 }]]) {
   const ctx = await browser.newContext({ viewport: vp });
-  await ctx.addInitScript(() => { try { localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); } catch {} });
+  await ctx.addInitScript(() => { try { localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); localStorage.setItem('wird-welcome', String(Date.now())); } catch {} });
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.route(u => !/^https?:\/\/localhost/.test(u.href), r => r.abort());
   // The web server has no bundled Mushaf index. This test opens Al-Fatihah,

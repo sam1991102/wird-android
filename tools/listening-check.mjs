@@ -25,7 +25,7 @@ try{
  });
  await page.addInitScript(()=>{
   localStorage.setItem("wird-setup-done","1");
-  localStorage.setItem("wird-onboarded","1");
+  localStorage.setItem("wird-onboarded","1"); localStorage.setItem("wird-welcome", String(Date.now()));
   const Native=Audio;
   window.players=[];
   window.Audio=function(...args){const a=new Native(...args);players.push(a);return a};
