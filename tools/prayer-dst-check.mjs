@@ -2,23 +2,16 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { declarations } from './source-decl.mjs';
 
 const dayMs = 86400000;
 const source = readFileSync(new URL('../web/site/app.js', import.meta.url), 'utf8');
 
-function section(code, start, end) {
-  const from = code.indexOf(start);
-  const to = code.indexOf(end, from);
-  assert(from >= 0 && to > from, start);
-  return code.slice(from, to);
-}
-
 function engine(code, settings, now, baseline = false) {
   const clock = class extends Date { static now() { return now.value; } };
-  const helpers = section(code, 'function tzOffset(', 'const PNAMES=');
-  const astronomy = section(code, 'const PT=', ',METHOD_NAMES=') + ';';
-  const day = section(code, baseline ? 'function prayerDay(' : 'function prayerWallTime(', 'let toastT');
-  return runInNewContext(helpers + astronomy + day + '\nprayerDay', { Date: clock, P: settings, __tzF: {} });
+  const names = ['tzOffset', 'localParts', 'PT', 'METHODS', 'prayerDay'];
+  if (!baseline) names.push('prayerWallTime', 'prayerDays', 'calculatePrayerDay');
+  return runInNewContext(declarations(code, names) + '\nprayerDay', { Date: clock, P: settings, __tzF: {} });
 }
 
 const cases = [

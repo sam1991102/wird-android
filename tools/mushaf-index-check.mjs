@@ -26,7 +26,7 @@ for(let i=0;i<60;i++){
   if(i%2===0)assert.equal(p,juz[i/2]);
 }
 const expected='var HIZB='+JSON.stringify(starts)+',SURA_PAGE='+JSON.stringify(surahs)+';';
-const line=/^var HIZB=.*;$/m;
+const line=/(?<=^ *)var HIZB=.*;$/m;
 assert.match(script,line);
 if(process.argv.includes('--write'))writeFileSync(source,script.replace(line,expected));
 else assert.equal(script.match(line)[0],expected,'Refresh with node tools/mushaf-index-check.mjs --write');

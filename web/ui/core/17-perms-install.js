@@ -1,37 +1,186 @@
-
-
-(function(){
- const T=m=>typeof toast==="function"&&toast(m);
- const sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
- const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
- const sheet=(html)=>{const s=document.createElement("div");s.className="wd-sheet pm-sheet";s.setAttribute("role","dialog");s.setAttribute("aria-modal","true");s.innerHTML='<div class="wd-card"><button type="button" class="wd-x" data-x aria-label="إغلاق">×</button>'+html+'</div>';s.addEventListener("click",e=>{if(e.target===s||e.target.closest("[data-x]"))s.remove()});document.body.appendChild(s);return s};
+(function () {
+ const T = m => typeof toast === "function" && toast(m);
+ const sa = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+ const ios =
+  /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+ const sheet = html => {
+  const s = document.createElement("div");
+  s.className = "wd-sheet pm-sheet";
+  s.setAttribute("role", "dialog");
+  s.setAttribute("aria-modal", "true");
+  s.innerHTML =
+   '<div class="wd-card"><button type="button" class="wd-x" data-x aria-label="إغلاق">×</button>' + html + "</div>";
+  s.addEventListener("click", e => {
+   if (e.target === s || e.target.closest("[data-x]")) s.remove();
+  });
+  document.body.appendChild(s);
+  return s;
+ };
  /* ===== دعوة التثبيت (آيفون وأندرويد) ===== */
- if(sa)return;let bip=null;window.addEventListener("beforeinstallprompt",e=>{bip=e});
- const iosGuide=()=>{sheet('<div class="wd-word" style="font-size:1.5rem">ثبّت وِرد على الآيفون</div><ol class="pm-ol"><li>اضغط زر <b>المشاركة</b> <svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg> في أسفل سفاري.</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>اضغط <b>«إضافة»</b>، ثم افتح وِرد من أيقونته.</li></ol><p class="wd-meta">بعد التثبيت ستعمل الإشعارات وتنبيه الأذان، ويفتح كتطبيق مستقل.</p>'+(/crios|fxios|edgios/i.test(navigator.userAgent)?'<p class="wd-meta" style="color:var(--gold)">ملاحظة: افتح الموقع من متصفح سفاري أولًا.</p>':'')+'<div style="text-align:center;margin-top:1rem"><button type="button" class="btn" data-x>فهمت</button></div>')};
- window.__wirdInstall=async()=>{if(bip){bip.prompt();const r=await bip.userChoice.catch(()=>({}));bip=null;document.querySelector(".inst-bar")&&document.querySelector(".inst-bar").remove();if(r&&r.outcome==="accepted")T("جارٍ التثبيت…")}else if(ios)iosGuide();else sheet('<div class="wd-word" style="font-size:1.4rem">ثبّت وِرد</div><p class="wd-meta">من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p><div style="text-align:center;margin-top:1rem"><button type="button" class="btn" data-x>فهمت</button></div>')};
- document.addEventListener("click",e=>{const ib=e.target.closest("#installBtn");if(ib&&ios&&!bip){e.stopImmediatePropagation();e.preventDefault();iosGuide()}},true);
+ if (sa) return;
+ let bip = null;
+ window.addEventListener("beforeinstallprompt", e => {
+  bip = e;
+ });
+ const iosGuide = () => {
+  sheet(
+   '<div class="wd-word" style="font-size:1.5rem">ثبّت وِرد على الآيفون</div><ol class="pm-ol"><li>اضغط زر <b>المشاركة</b> <svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-4px" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg> في أسفل سفاري.</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>اضغط <b>«إضافة»</b>، ثم افتح وِرد من أيقونته.</li></ol><p class="wd-meta">بعد التثبيت ستعمل الإشعارات وتنبيه الأذان، ويفتح كتطبيق مستقل.</p>' +
+    (/crios|fxios|edgios/i.test(navigator.userAgent)
+     ? '<p class="wd-meta" style="color:var(--gold)">ملاحظة: افتح الموقع من متصفح سفاري أولًا.</p>'
+     : "") +
+    '<div style="text-align:center;margin-top:1rem"><button type="button" class="btn" data-x>فهمت</button></div>'
+  );
+ };
+ window.__wirdInstall = async () => {
+  if (bip) {
+   bip.prompt();
+   const r = await bip.userChoice.catch(() => ({}));
+   bip = null;
+   document.querySelector(".inst-bar") && document.querySelector(".inst-bar").remove();
+   if (r && r.outcome === "accepted") T("جارٍ التثبيت…");
+  } else if (ios) iosGuide();
+  else
+   sheet(
+    '<div class="wd-word" style="font-size:1.4rem">ثبّت وِرد</div><p class="wd-meta">من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p><div style="text-align:center;margin-top:1rem"><button type="button" class="btn" data-x>فهمت</button></div>'
+   );
+ };
+ document.addEventListener(
+  "click",
+  e => {
+   const ib = e.target.closest("#installBtn");
+   if (ib && ios && !bip) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    iosGuide();
+   }
+  },
+  true
+ );
 })();
 
-(function(){
+(function () {
  /* جوه تطبيق الأندرويد الملفات جوه الـAPK: التحديث هناك في 46-app-update.js */
- if(!("serviceWorker" in navigator)||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return;const T=m=>typeof toast==="function"&&toast(m);const lbl=v=>__ar(v);
- const localV=()=>caches.keys().then(k=>Math.max(0,...k.map(x=>+((x.match(/^wird-v(\d+)$/)||[])[1]||0)))).catch(()=>0);
- const serverV=()=>fetch("/sw.js?_="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>+((t.match(/wird-v(\d+)/)||[])[1]||0)).catch(()=>0);
- const hard=async()=>{T("جارٍ تنزيل التحديث…");try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>!/mushaf/.test(k)).map(k=>caches.delete(k)))}catch(e){}const u=new URL(location.href);u.searchParams.set("u",Date.now());location.replace(u.href)};
- const banner=()=>{if(document.querySelector(".upd-bar:not(.inst-bar)"))return;const b=document.createElement("div");b.className="upd-bar";b.setAttribute("role","status");b.innerHTML='<span>يوجد تحديث جديد للتطبيق</span><button type="button" class="btn btn-sm">تحديث الآن</button><button type="button" class="upd-x" aria-label="لاحقًا">×</button>';b.querySelector(".btn").onclick=hard;b.querySelector(".upd-x").onclick=()=>b.remove();document.querySelector(".inst-bar")&&document.querySelector(".inst-bar").remove();document.body.appendChild(b)};
- window.__wirdUpd=banner;
- let busy=0;const check=async()=>{if(busy)return;busy=1;try{const[s,l]=await Promise.all([serverV(),localV()]);if(s&&l&&s>l)banner()}finally{busy=0}};
+ if (
+  !("serviceWorker" in navigator) ||
+  (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())
+ )
+  return;
+ const T = m => typeof toast === "function" && toast(m);
+ const lbl = v => __ar(v);
+ const localV = () =>
+  caches
+   .keys()
+   .then(k => Math.max(0, ...k.map(x => +((x.match(/^wird-v(\d+)$/) || [])[1] || 0))))
+   .catch(() => 0);
+ const serverV = () =>
+  fetch("/sw.js?_=" + Date.now(), { cache: "no-store" })
+   .then(r => r.text())
+   .then(t => +((t.match(/wird-v(\d+)/) || [])[1] || 0))
+   .catch(() => 0);
+ const hard = async () => {
+  T("جارٍ تنزيل التحديث…");
+  try {
+   const rs = await navigator.serviceWorker.getRegistrations();
+   await Promise.all(rs.map(r => r.unregister()));
+   const ks = await caches.keys();
+   await Promise.all(ks.filter(k => !/mushaf/.test(k)).map(k => caches.delete(k)));
+  } catch (e) {}
+  const u = new URL(location.href);
+  u.searchParams.set("u", Date.now());
+  location.replace(u.href);
+ };
+ const banner = () => {
+  if (document.querySelector(".upd-bar:not(.inst-bar)")) return;
+  const b = document.createElement("div");
+  b.className = "upd-bar";
+  b.setAttribute("role", "status");
+  b.innerHTML =
+   '<span>يوجد تحديث جديد للتطبيق</span><button type="button" class="btn btn-sm">تحديث الآن</button><button type="button" class="upd-x" aria-label="لاحقًا">×</button>';
+  b.querySelector(".btn").onclick = hard;
+  b.querySelector(".upd-x").onclick = () => b.remove();
+  document.querySelector(".inst-bar") && document.querySelector(".inst-bar").remove();
+  document.body.appendChild(b);
+ };
+ window.__wirdUpd = banner;
+ let busy = 0;
+ const check = async () => {
+  if (busy) return;
+  busy = 1;
+  try {
+   const [s, l] = await Promise.all([serverV(), localV()]);
+   if (s && l && s > l) banner();
+  } finally {
+   busy = 0;
+  }
+ };
  /* نظّف رابط ?u= بعد التحديث */
- try{const u=new URL(location.href);if(u.searchParams.has("u")){u.searchParams.delete("u");history.replaceState(history.state,"",u.pathname+u.search+u.hash);setTimeout(()=>T("تم تحديث التطبيق"),1200)}}catch(e){}
- document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")check()});setTimeout(check,4000);__wEvery(1200,check);
+ try {
+  const u = new URL(location.href);
+  if (u.searchParams.has("u")) {
+   u.searchParams.delete("u");
+   history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+   setTimeout(() => T("تم تحديث التطبيق"), 1200);
+  }
+ } catch (e) {}
+ document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") check();
+ });
+ setTimeout(check, 4000);
+ __wEvery(1200, check);
  /* فحص من القائمة الجانبية: بيفحص في مكانه ويقول النتيجة، من غير ما يفتح صفحة */
- window.__wirdCheck=async()=>{T("جارٍ التحقق من التحديث…");const[sv,lv]=await Promise.all([serverV(),localV()]);
-  if(!sv){T("تعذّر التحقق، تأكد من الاتصال بالإنترنت");return}
-  if(sv>lv||!lv){banner();T("فيه إصدار جديد ("+lbl(sv)+")")}else T("أنت على أحدث إصدار ("+lbl(lv)+")")};
+ window.__wirdCheck = async () => {
+  T("جارٍ التحقق من التحديث…");
+  const [sv, lv] = await Promise.all([serverV(), localV()]);
+  if (!sv) {
+   T("تعذّر التحقق، تأكد من الاتصال بالإنترنت");
+   return;
+  }
+  if (sv > lv || !lv) {
+   banner();
+   T("فيه إصدار جديد (" + lbl(sv) + ")");
+  } else T("أنت على أحدث إصدار (" + lbl(lv) + ")");
+ };
  /* زر الإعدادات: فحص حقيقي من الخادم */
- document.addEventListener("click",async e=>{const b=e.target.closest("#updChk");if(!b)return;e.stopImmediatePropagation();e.preventDefault();const s=b.closest(".st-upd")&&b.closest(".st-upd").querySelector(".upd-s");b.disabled=true;b.classList.add("is-busy");s&&(s.textContent="جارٍ التحقق…");
-  const[sv,lv]=await Promise.all([serverV(),localV()]);b.disabled=false;b.classList.remove("is-busy");
-  if(!sv){s&&(s.textContent="تعذّر التحقق، تأكد من الاتصال بالإنترنت");return}
-  if(sv>lv||!lv){s&&(s.textContent="فيه إصدار جديد ("+lbl(sv)+")، اضغط للتحديث");const k=b.querySelector(".upd-k");if(k){k.textContent="حدّث";b.classList.add("is-ready")}else b.textContent="تحديث الآن";b.onclick=null;b.addEventListener("click",ev=>{ev.stopImmediatePropagation();hard()},{once:true,capture:true});banner()}
-  else{s&&(s.textContent="أنت على أحدث إصدار ("+lbl(lv)+")");T("التطبيق محدّث لآخر إصدار")}},true);
+ document.addEventListener(
+  "click",
+  async e => {
+   const b = e.target.closest("#updChk");
+   if (!b) return;
+   e.stopImmediatePropagation();
+   e.preventDefault();
+   const s = b.closest(".st-upd") && b.closest(".st-upd").querySelector(".upd-s");
+   b.disabled = true;
+   b.classList.add("is-busy");
+   s && (s.textContent = "جارٍ التحقق…");
+   const [sv, lv] = await Promise.all([serverV(), localV()]);
+   b.disabled = false;
+   b.classList.remove("is-busy");
+   if (!sv) {
+    s && (s.textContent = "تعذّر التحقق، تأكد من الاتصال بالإنترنت");
+    return;
+   }
+   if (sv > lv || !lv) {
+    s && (s.textContent = "فيه إصدار جديد (" + lbl(sv) + ")، اضغط للتحديث");
+    const k = b.querySelector(".upd-k");
+    if (k) {
+     k.textContent = "حدّث";
+     b.classList.add("is-ready");
+    } else b.textContent = "تحديث الآن";
+    b.onclick = null;
+    b.addEventListener(
+     "click",
+     ev => {
+      ev.stopImmediatePropagation();
+      hard();
+     },
+     { once: true, capture: true }
+    );
+    banner();
+   } else {
+    s && (s.textContent = "أنت على أحدث إصدار (" + lbl(lv) + ")");
+    T("التطبيق محدّث لآخر إصدار");
+   }
+  },
+  true
+ );
 })();
