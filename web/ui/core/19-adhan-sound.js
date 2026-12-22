@@ -107,7 +107,7 @@
  }
  const soundId = () => Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
  const rearm = () => {
-  if (native()) window.__wirdPush?.sync(true).catch(function () {});
+  if (native()) window.__wTry("adhan sync", () => window.__wirdPush?.sync(true));
  };
  let busy = false;
  get("adhan")
@@ -412,10 +412,7 @@
     try {
      localStorage.setItem(K, j);
     } catch (e) {}
-    if (init(l))
-     try {
-      window.__wirdPush && __wirdPush.sync(true);
-     } catch (e) {}
+    if (init(l)) window.__wTry("adhan sync", () => window.__wirdPush?.sync(true));
    })
    .catch(function () {});
 })();

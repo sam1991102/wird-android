@@ -66,9 +66,7 @@
   } catch (e) {}
   clearTimeout(syncT);
   syncT = setTimeout(function () {
-   try {
-    if (s.on && window.__wirdPush) __wirdPush.sync(true);
-   } catch (e) {}
+   if (s.on) window.__wTry("adhan sync", () => window.__wirdPush?.sync(true));
   }, 600);
  }
  function C(p) {

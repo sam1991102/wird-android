@@ -245,9 +245,7 @@
    o[k] = e.target.checked ? 1 : 0;
    if (k === "on") o.on = e.target.checked;
    J("wird-hijri", o);
-   try {
-    __wirdPush.sync();
-   } catch (x) {}
+   window.__wTry("adhan sync", () => window.__wirdPush?.sync());
    if (k === "on" && o.on) {
     const p = window.__wirdPush && __wirdPush.state && __wirdPush.state();
     T(p && !p.on ? "فعّل الإشعارات أولًا من الإعدادات" : "تم تفعيل تذكير الصيام");

@@ -31,7 +31,9 @@
  const save = s => {
   try {
    localStorage.setItem("wird-push", JSON.stringify(s));
-  } catch (e) {}
+  } catch (e) {
+   window.__wReport("save adhan settings", e);
+  }
  };
  let S = load();
  const isIOS =
@@ -193,16 +195,24 @@
   }
   try {
    if (window.__khatmaEvents) ev.push(...window.__khatmaEvents(days));
-  } catch (x) {}
+  } catch (x) {
+   window.__wReport("khatma reminders", x);
+  }
   try {
    if (window.__dhikrEvents) ev.push(...window.__dhikrEvents(days));
-  } catch (x) {}
+  } catch (x) {
+   window.__wReport("dhikr reminders", x);
+  }
   try {
    if (window.__hijriEvents) ev.push(...window.__hijriEvents(days));
-  } catch (x) {}
+  } catch (x) {
+   window.__wReport("hijri reminders", x);
+  }
   try {
    if (window.__alarmEvents) ev.push(...window.__alarmEvents(days));
-  } catch (x) {}
+  } catch (x) {
+   window.__wReport("fajr alarm reminders", x);
+  }
   const out = ev.filter(e => e.t > now + 30e3).sort((a, b) => a.t - b.t);
   if (out.length) {
    const last = out[out.length - 1].t;
@@ -519,7 +529,7 @@
   updateSound(sec);
   const changed = () => {
    save(S);
-   if (S.on) sync(true).catch(() => {});
+   if (S.on) window.__wTry("adhan sync", () => sync(true));
   };
   sec.addEventListener("change", e => {
    const el = e.target;
@@ -601,7 +611,7 @@
 
  /* مزامنة تلقائية عند الفتح وتغيّر المدينة/الطريقة */
  const kick = () => {
-  sync(false).catch(() => {});
+  window.__wTry("adhan sync", () => sync(false));
  };
  setTimeout(kick, 4000);
  document.addEventListener("visibilitychange", () => {

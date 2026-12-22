@@ -11,7 +11,9 @@
   SV = function (k, v) {
    try {
     localStorage.setItem(k, JSON.stringify(v));
-   } catch (e) {}
+   } catch (e) {
+    window.__wReport("save " + k, e);
+   }
   };
  function T(m) {
   window.toast && toast(m);
@@ -78,9 +80,7 @@
    o.on = r.querySelector("#apOn").checked;
    o.min = +r.querySelector("#apMin").value;
    SV("wird-after", o);
-   try {
-    __wirdPush.sync(true);
-   } catch (e) {}
+   window.__wTry("adhan sync", () => window.__wirdPush?.sync(true));
    T(o.on ? "سيصلك تذكير بعد كل صلاة" : "أُوقف تذكير ما بعد الصلاة");
   };
   r.querySelector("#apOn").onchange = sv;
@@ -505,7 +505,9 @@
   SV = function (k, v) {
    try {
     localStorage.setItem(k, JSON.stringify(v));
-   } catch (e) {}
+   } catch (e) {
+    window.__wReport("save " + k, e);
+   }
   };
  var PR = ["fajr", "dhuhr", "asr", "maghrib", "isha"],
   NM = { fajr: "الفجر", dhuhr: "الظهر", asr: "العصر", maghrib: "المغرب", isha: "العشاء" };

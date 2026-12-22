@@ -135,7 +135,9 @@
   let confirmed = false;
   try {
    confirmed = await __wirdPush.sync(true, true);
-  } catch (e) {}
+  } catch (e) {
+   window.__wReport("fajr alarm sync", e);
+  }
   if (id === changeId) T(confirmed ? message : "تعذّر تأكيد جدول المنبّه، راجع الأذونات وأعد المحاولة");
  }
  /* شاشة المنبّه */
@@ -144,9 +146,8 @@
   osc = null,
   snzT = null;
  const stopSound = () => {
-  /* في التطبيق: نوقف منبّه الأندرويد كمان */ try {
-   window.__WIRD_NATIVE && window.__wirdNative && __wirdNative.stop();
-  } catch (e) {}
+  /* في التطبيق: نوقف منبّه الأندرويد كمان */
+  if (window.__WIRD_NATIVE && window.__wirdNative) window.__wTry("stop alarm", () => __wirdNative.stop());
   try {
    au && au.pause();
   } catch (e) {}
@@ -231,19 +232,17 @@
    dismiss();
    clearTimeout(snzT);
    snzT = setTimeout(showAlarm, 10 * 60e3);
-   try {
-    navigator.serviceWorker.ready
-     .then(r => r.pushManager.getSubscription())
-     .then(
-      s =>
-       s &&
-       fetch("/api/alarm/snooze", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ endpoint: s.endpoint, min: 10 })
-       })
-     );
-   } catch (e) {}
+   window.__wTry("snooze alarm", async () => {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+    if (!subscription) return;
+    const response = await fetch("/api/alarm/snooze", {
+     method: "POST",
+     headers: { "content-type": "application/json" },
+     body: JSON.stringify({ endpoint: subscription.endpoint, min: 10 })
+    });
+    if (!response.ok) throw Error("HTTP " + response.status);
+   });
    T("سيرنّ المنبّه بعد ١٠ دقائق");
   };
  };
@@ -343,9 +342,8 @@
    }
   });
   sec.querySelector("#alTest").onclick = () => {
-   /* في التطبيق: نرنّ المنبّه الحقيقي (نفس صوت وإشعار الفجر) */ try {
-    if (window.__WIRD_NATIVE && window.__wirdNative) __wirdNative.test("alarm");
-   } catch (e) {}
+   /* في التطبيق: نرنّ المنبّه الحقيقي (نفس صوت وإشعار الفجر) */
+   if (window.__WIRD_NATIVE && window.__wirdNative) window.__wTry("test alarm", () => __wirdNative.test("alarm"));
    showAlarm();
   };
  };
@@ -486,9 +484,7 @@
    } catch (x) {}
    o[k] = k === "on" ? e.target.checked : e.target.checked ? 1 : 0;
    localStorage.setItem("wird-hijri", JSON.stringify(o));
-   try {
-    __wirdPush.sync(true);
-   } catch (x) {}
+   window.__wTry("adhan sync", () => window.__wirdPush?.sync(true));
    T("تم الحفظ");
   });
   body.append(s);

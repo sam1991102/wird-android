@@ -11,7 +11,7 @@ function media(){
  const bridge={addListener(_,handler){emit=handler}};
  for(const op of ['pause','resume','play','stop','seek'])bridge[op]=async data=>{calls.push({op,...data})};
  const window={__WIRD_NATIVE:true,Capacitor:{Plugins:{WirdMedia:bridge}}};
- runInNewContext(source('ui/00c-bg-audio.js'),{window,Capacitor:window.Capacitor,navigator:{},document:{title:'Wird'},setTimeout:()=>1,clearTimeout(){}});
+ runInNewContext(source('ui/00a-report.js')+source('ui/00c-bg-audio.js'),{window,console,Capacitor:window.Capacitor,navigator:{},document:{title:'Wird'},setTimeout:()=>1,clearTimeout(){}});
  return {calls,emit:event=>emit(event),audio:()=>new window.__BgAudio(),stop:window.__bgAudioStop};
 }
 test('audio ownership ignores stale errors, seeks and queued starts',async()=>{
@@ -77,4 +77,17 @@ test('download resumes missing entries, rejects partial caches and honours cance
  await files.download(new AbortController().signal,()=>{});
  assert.deepEqual(requests,['/mushaf/114.json']);
  assert.equal(await files.complete(cache),true);
+});
+
+test('handled failures are recorded once, sync or async, and never thrown',async()=>{
+ const window={},warned=[];
+ runInNewContext(source('ui/00a-report.js'),{window,console:{warn:(...parts)=>warned.push(parts.join(' '))}});
+ assert.equal(await window.__wTry('ok',async()=>7),7);
+ await window.__wTry('sync',()=>{throw Error('boom')});
+ await window.__wTry('async',async()=>{throw Error('offline')});
+ await window.__wTry('async',async()=>{throw Error('offline')});
+ assert.deepEqual([...window.__wirdWarnings],['sync: boom','async: offline']);
+ assert.equal(warned.length,3);
+ for(let i=0;i<40;i++)window.__wReport('many',i);
+ assert.equal(window.__wirdWarnings.length,30);
 });

@@ -749,9 +749,7 @@
     var l = J("wird-rahim", []);
     l.push({ n: n, d: +r.querySelector("#rhD").value });
     SV("wird-rahim", l.slice(0, 15));
-    try {
-     __wirdPush.sync(true);
-    } catch (x) {}
+    window.__wTry("adhan sync", () => window.__wirdPush?.sync(true));
     T("سنذكّرك بالتواصل مع " + n);
     pRahim();
     return;
@@ -761,9 +759,7 @@
     var l2 = J("wird-rahim", []);
     l2.splice(+d.dataset.del, 1);
     SV("wird-rahim", l2);
-    try {
-     __wirdPush.sync(true);
-    } catch (x) {}
+    window.__wTry("adhan sync", () => window.__wirdPush?.sync(true));
     pRahim();
    }
   });

@@ -433,7 +433,7 @@
    this._src = src;
    if (!src && current === this) {
     release(this);
-    P.stop().catch(() => {});
+    window.__wTry("audio stop", () => P.stop());
    }
   }
  });
@@ -443,7 +443,8 @@
   },
   set: function (v) {
    this._t = +v || 0;
-   if (current === this && this._played === this._src && this._played) P.seek({ t: this._t }).catch(function () {});
+   if (current === this && this._played === this._src && this._played)
+    window.__wTry("audio seek", () => P.seek({ t: this._t }));
   }
  });
  Object.defineProperty(B, "ended", {
@@ -527,7 +528,7 @@
    this._live = false;
    if (current === this) {
     current = null;
-    P.stop().catch(() => {});
+    window.__wTry("audio stop", () => P.stop());
    }
    this._fire("error");
   }
@@ -570,7 +571,7 @@
   this._dog(false);
   if (current !== this || this.paused) return;
   this.paused = true;
-  P.pause().catch(() => {});
+  window.__wTry("audio pause", () => P.pause());
   this._fire("pause");
  };
  B.load = function () {};
@@ -589,7 +590,7 @@
  window.__BgAudio = BgAudio;
  /* إيقاف من خارج المشغلات (زر الإيقاف العام) */
  window.__bgAudioStop = function () {
-  P.stop().catch(function () {});
+  window.__wTry("audio stop", () => P.stop());
   if (current) {
    const old = current;
    release(old);
