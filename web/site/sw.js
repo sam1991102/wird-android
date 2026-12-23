@@ -61,7 +61,7 @@ const OPTIONAL=[
  "/art/wird-fajr.webp",
  "/art/wird-maghrib.webp",
  "/art/wird-mushaf.webp",
- "/art/wird-night.webp",
+ "/art/riyadh-night.webp",
  "/art/wird-tasbih.webp"
 ];
 const STATIC=/\.(?:js|css|woff2|png|svg|jpg|jpeg|webp|json|webmanifest|ico)$/;
