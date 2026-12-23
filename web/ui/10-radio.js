@@ -32,6 +32,36 @@
    g: 0,
    u: ["https://stream.radiojar.com/0tpy1h0kxtzuv"]
   },
+  /* إذاعات رسمية تابعة لهيئات الدول. كل عنوان متاخد من مشغّل الهيئة نفسها (24 ديسمبر 2026):
+     jrtv.gov.jo — maraya.sba.net.ae/live/8 — bna.bh/LiveTVRadio — my.radioalgerie.dz/coran */
+  {
+   id: "jordan",
+   name: "إذاعة القرآن الكريم الأردنية",
+   sub: "مؤسسة الإذاعة والتلفزيون · عمّان",
+   g: 0,
+   u: ["https://jrtv-live.ercdn.net/jrradio/quranradio.m3u8"]
+  },
+  {
+   id: "sharjah",
+   name: "إذاعة القرآن الكريم من الشارقة",
+   sub: "هيئة الشارقة للإذاعة والتلفزيون · الإمارات",
+   g: 0,
+   u: ["https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8"]
+  },
+  {
+   id: "bahrain",
+   name: "إذاعة القرآن الكريم من البحرين",
+   sub: "البث الرسمي · المنامة",
+   g: 0,
+   u: ["https://5c7b683162943.streamlock.net/live/ngrp:radio-106-1_all/playlist.m3u8"]
+  },
+  {
+   id: "algeria",
+   name: "إذاعة القرآن الكريم الجزائرية",
+   sub: "الإذاعة الجزائرية · الجزائر",
+   g: 0,
+   u: ["https://webradio1.tda.dz:8001/Coran_64K.mp3"]
+  },
   {
    id: "minsh",
    name: "محمد صديق المنشاوي",
@@ -219,6 +249,8 @@
  };
  // Station identities from https://misrquran.gov.eg/ and https://www.sba.sa/RadioChannel
  const logos = { cairo: "/art/radio-logo-cairo.webp", saudi: "/art/radio-logo-saudi.png" };
+ // إذاعات الدول التانية بعلم الدولة، مش بشعار الإذاعة
+ for (const id of ["jordan", "sharjah", "bahrain", "algeria"]) logos[id] = "/art/radio-logo-" + id + ".png";
  const backdrop = s => covers[s.id] || "/landing/listen.webp";
  const cover = s => logos[s.id] || backdrop(s);
  function radioControls(s) {
@@ -523,10 +555,7 @@
   var source = sources(s)[ui],
    url = new URL(source, location.origin);
   if (source.indexOf("/api/") === 0) url.searchParams.set("t", String(Date.now()));
-  A.src = url.href;
-  A.play().catch(function () {
-   if (A.src === url.href) retry();
-  });
+  attach(url.href);
   if ("mediaSession" in navigator)
    try {
     navigator.mediaSession.metadata = new MediaMetadata({
@@ -540,6 +569,59 @@
      start();
     });
    } catch (e) {}
+ }
+ /* بث HLS: أبل وتطبيق أندرويد بيشغّلوه لوحدهم، وباقي المتصفحات محتاجة hls.js (بتتحمّل أول مرة بس) */
+ var hls = null,
+  hlsReady = null,
+  request = 0;
+ function loadHls() {
+  hlsReady ||= new Promise(function (resolve, reject) {
+   const script = document.createElement("script");
+   script.src = "/lib/hls.js";
+   script.onload = () => resolve(window.Hls);
+   script.onerror = () => {
+    hlsReady = null;
+    script.remove();
+    reject(new Error("hls.js"));
+   };
+   document.head.append(script);
+  });
+  return hlsReady;
+ }
+ function detachHls() {
+  request++;
+  if (hls) hls.destroy();
+  hls = null;
+ }
+ function attach(href) {
+  detachHls();
+  const mine = request;
+  const go = () =>
+   A.play().catch(function () {
+    if (mine === request) retry();
+   });
+  const direct = () => {
+   A.src = href;
+   go();
+  };
+  if (!href.includes(".m3u8") || window.__BgAudio || /apple/i.test(navigator.vendor)) return direct();
+  loadHls().then(
+   Hls => {
+    if (mine !== request) return;
+    if (!Hls.isSupported()) return direct();
+    // العامل محتاج blob: وسياسة الموقع بتسمح بملفاته بس
+    hls = new Hls({ enableWorker: false });
+    hls.on(Hls.Events.ERROR, (_, problem) => {
+     if (problem.fatal && mine === request) retry();
+    });
+    hls.loadSource(href);
+    hls.attachMedia(A);
+    go();
+   },
+   () => {
+    if (mine === request) direct();
+   }
+  );
  }
  function retry() {
   if (state === "idle" || state === "err" || !cur || retryT) return;
@@ -567,6 +649,7 @@
  function stopAudio() {
   clearTimeout(retryT);
   retryT = 0;
+  detachHls();
   if (A) {
    clearTimeout(A._w);
    try {

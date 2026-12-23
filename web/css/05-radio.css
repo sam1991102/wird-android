@@ -99,6 +99,8 @@ html[data-view]:not([data-view="radio"]) main>section[data-v="radio"]{display:no
 .rd-logo,img[src*="/art/radio-logo-"]{object-fit:contain;object-position:center;background:var(--on-gold);padding:var(--s4);border-radius:var(--rd-m)}
 .rd-identity .rd-logo{width:min(44%,138px);height:54px;box-sizing:border-box}
 .rd-hero[data-station=saudi] .rd-logo{width:54px}
+/* علم الدولة: على قدّه من غير خلفية */
+.rd-hero:is([data-station=jordan],[data-station=sharjah],[data-station=bahrain],[data-station=algeria]) .rd-logo{width:auto;height:36px;padding:0;background:none;border-radius:var(--rd-xs);box-shadow:var(--sh-1)}
 :is(.rd-fl,.rp-info) img[src*="/art/radio-logo-"],.rd-thumb[src*="/art/radio-logo-"]{object-fit:contain;object-position:center;aspect-ratio:1}
 .rd-hero[data-state=live] .rd-badge{background:var(--danger);color:var(--on-dark)}
 .rd-hero[data-state=live] .rd-status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-inline-end:var(--s6);vertical-align:middle}

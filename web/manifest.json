@@ -4739,6 +4739,26 @@
    "type": "image/webp"
   },
   {
+   "name": "art/radio-logo-jordan.png",
+   "type": "image/png"
+  },
+  {
+   "name": "art/radio-logo-sharjah.png",
+   "type": "image/png"
+  },
+  {
+   "name": "art/radio-logo-bahrain.png",
+   "type": "image/png"
+  },
+  {
+   "name": "art/radio-logo-algeria.png",
+   "type": "image/png"
+  },
+  {
+   "name": "lib/hls.js",
+   "type": "text/javascript; charset=utf-8"
+  },
+  {
    "name": "art/radio-logo-saudi.png",
    "type": "image/png"
   },
