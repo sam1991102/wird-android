@@ -230,21 +230,36 @@
   o.querySelector(".al-snz").onclick = () => {
    stopSound();
    dismiss();
-   clearTimeout(snzT);
-   snzT = setTimeout(showAlarm, 10 * 60e3);
-   window.__wTry("snooze alarm", async () => {
-    const registration = await navigator.serviceWorker.ready;
-    const subscription = await registration.pushManager.getSubscription();
-    if (!subscription) return;
-    const response = await fetch("/api/alarm/snooze", {
-     method: "POST",
-     headers: { "content-type": "application/json" },
-     body: JSON.stringify({ endpoint: subscription.endpoint, min: 10 })
-    });
-    if (!response.ok) throw Error("HTTP " + response.status);
-   });
-   T("سيرنّ المنبّه بعد ١٠ دقائق");
+   snooze();
   };
+ };
+ /* يسجّل الغفوة برّه الصفحة: في نظام أندرويد أو على الخادم. بيرجّع true لو اتسجّلت فعلًا */
+ const saveSnooze = async () => {
+  if (window.__WIRD_NATIVE) return !!(await __wirdNative.snooze(10)).armed;
+  const registration = await navigator.serviceWorker?.getRegistration();
+  const subscription = await registration?.pushManager?.getSubscription();
+  if (!subscription) return false;
+  const response = await fetch("/api/alarm/snooze", {
+   method: "POST",
+   headers: { "content-type": "application/json" },
+   body: JSON.stringify({ endpoint: subscription.endpoint, min: 10 }),
+   signal: AbortSignal.timeout(8000)
+  });
+  if (response.status !== 201) throw Error("HTTP " + response.status);
+  return true;
+ };
+ const snooze = async () => {
+  clearTimeout(snzT);
+  /* مؤقّت الصفحة بيشتغل طول ما وِرد مفتوح، وبيتلغي على أندرويد لو النظام هو اللي هيرنّ */
+  const timer = (snzT = setTimeout(showAlarm, 10 * 60e3));
+  let saved = false;
+  try {
+   saved = await saveSnooze();
+  } catch (e) {
+   window.__wReport("snooze alarm", e);
+  }
+  if (saved && window.__WIRD_NATIVE) clearTimeout(timer);
+  T(saved ? "سيرنّ المنبّه بعد ١٠ دقائق" : "أبقِ وِرد مفتوحًا ليرنّ المنبّه بعد ١٠ دقائق");
  };
  window.__showAlarm = showAlarm;
  if (/[?&]alarm=1/.test(location.search)) {

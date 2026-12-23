@@ -286,7 +286,8 @@ public final class AdhanStore {
         return false;
     }
 
-    static void snooze(Context c, JSONObject ev, int minutes) {
+    /** Returns false when the system alarm was not installed. */
+    static boolean snooze(Context c, JSONObject ev, int minutes) {
         try {
             JSONObject copy = new JSONObject(ev.toString());
             copy.put("t", System.currentTimeMillis() + minutes * 60_000L);
@@ -296,7 +297,11 @@ public final class AdhanStore {
             copy.put("id", 900000 + n);
             AlarmManager am = c.getSystemService(AlarmManager.class);
             setAlarm(c, am, copy, copy.getInt("id"), canExact(c));
-        } catch (Exception e) { android.util.Log.w("WirdAdhan", "Snooze failed", e); }
+            return true;
+        } catch (Exception e) {
+            android.util.Log.w("WirdAdhan", "Snooze failed", e);
+            return false;
+        }
     }
 
     // ---------- sound files ----------

@@ -111,6 +111,8 @@ async function checkSheets(dark){
  await p.evaluate(()=>window.__showAlarm());
  await p.locator('.al-snz').tap();
  check(await p.locator('dialog.al-ov').count()===0,'الغفوة تركت المنبّه مفتوحًا');
+ // مفيش اشتراك إشعارات هنا، فالغفوة محفوظة في الصفحة بس، ولازم نقول كده
+ await p.waitForFunction(()=>/أبقِ وِرد مفتوحًا/.test(document.body.innerText),null,{timeout:4000}).catch(()=>check(false,'الغفوة وعدت بالرنين من غير ما تتسجّل'));
  check(await p.evaluate(()=>document.activeElement.matches('.sh-row[data-id="st-adhan"]')),'رجوع التركيز');
  const search=p.locator('.sh-search input');
  await search.fill('الأيام البيض');

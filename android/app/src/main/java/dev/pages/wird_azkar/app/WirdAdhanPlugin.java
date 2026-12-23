@@ -343,6 +343,27 @@ public class WirdAdhanPlugin extends Plugin {
         call.resolve();
     }
 
+    /** The on-screen snooze. Uses the same system alarm as the notification action:
+     *  a page timer stops once the screen locks or the app is closed. snooze({minutes}) → {armed} */
+    @PluginMethod
+    public void snooze(PluginCall call) {
+        try {
+            org.json.JSONObject ev = new org.json.JSONObject();
+            ev.put("kind", "alarm");
+            ev.put("tag", "alarm-snooze");
+            ev.put("title", "⏰ منبّه الفجر");
+            ev.put("body", "انتهت الغفوة — قم لصلاة الفجر");
+            ev.put("url", "/?alarm=1#prayer");
+            ev.put("sound", "");
+            int minutes = Math.max(1, Math.min(30, call.getInt("minutes", 10)));
+            JSObject r = new JSObject();
+            r.put("armed", AdhanStore.snooze(getContext(), ev, minutes));
+            call.resolve(r);
+        } catch (org.json.JSONException e) {
+            call.reject("snooze failed", e);
+        }
+    }
+
     /** One monotonic flag, independent of the WebView profile. No permissions or settings. */
     @PluginMethod
     public void setupState(PluginCall call) {

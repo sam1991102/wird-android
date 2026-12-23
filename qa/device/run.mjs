@@ -322,6 +322,23 @@ try {
       res('background: stop leaves no audio', remaining === 0, 'players ' + remaining);
       res('background: stop releases service', !running());
       res('background: stop releases wake lock', !awake());
+      // The on-screen snooze must be a system alarm: the page timer dies with the screen.
+      const snoozed = () => (adb('shell dumpsys alarm').match(/dev\.pages\.wird_azkar\.app\.FIRE/g) || []).length;
+      const before = snoozed();
+      await js(`(()=>{document.querySelector('.al-ov')?.remove();window.__showAlarm();document.querySelector('.al-snz').click();return true})()`, 0);
+      await sleep(2500);
+      res('background: on-screen snooze arms a system alarm', snoozed() > before, `${before} -> ${snoozed()}`);
+      const again = await js(`Capacitor.Plugins.WirdAdhan.snooze({minutes:1})`, 0);
+      adb('shell input keyevent KEYCODE_HOME');
+      adb('shell input keyevent KEYCODE_SLEEP');
+      let rang = false;
+      for (let i = 0; i < 80 && !rang; i++) { await sleep(1000); rang = running() && awake(); }
+      res('background: snooze rings with the screen off', again?.armed === true && rang);
+      adb('shell input keyevent KEYCODE_WAKEUP');
+      adb('shell wm dismiss-keyguard', true);
+      await connect();
+      await js('Capacitor.Plugins.WirdAdhan.stop().then(()=>true)');
+      await sleep(1500);
     } catch (error) {
       res('background: scheduled alarm', false, error.message.slice(0,160));
     } finally {
