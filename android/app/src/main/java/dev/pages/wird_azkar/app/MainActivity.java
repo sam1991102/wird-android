@@ -45,8 +45,6 @@ public class MainActivity extends BridgeActivity {
             }
         });
         siteFromAppOrNetwork();
-        AdhanStore.ensureChannels(this);
-        AdhanStore.enqueue(this, true, null);
         siteReady = true;
         lockScreen(getIntent());
         goTo(getIntent(), 2500);

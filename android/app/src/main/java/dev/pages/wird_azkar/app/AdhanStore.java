@@ -105,24 +105,19 @@ public final class AdhanStore {
         NotificationChannel playing = new NotificationChannel(CH_PLAYING, "تشغيل الأذان", NotificationManager.IMPORTANCE_LOW);
         playing.setSound(null, null);
 
-        nm.createNotificationChannel(adhan);
-        nm.createNotificationChannel(alarm);
-        nm.createNotificationChannel(general);
-        try { nm.deleteNotificationChannel("wird_general_v1"); } catch (Exception ignored) {}
-        nm.createNotificationChannel(playing);
-
         NotificationChannel dhikr = new NotificationChannel(CH_DHIKR, "ذكر الساعة", NotificationManager.IMPORTANCE_HIGH);
         dhikr.setDescription("ذكر قصير بيظهر فوق الشاشة كل فترة");
         dhikr.setSound(null, null);
         dhikr.enableVibration(true);
         dhikr.setVibrationPattern(new long[]{0, 40});
         dhikr.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
-        nm.createNotificationChannel(dhikr);
 
         NotificationChannel dhikrQuiet = new NotificationChannel(CH_DHIKR_QUIET, "ذكر الساعة (هادي)", NotificationManager.IMPORTANCE_LOW);
         dhikrQuiet.setDescription("ذكر قصير في الإشعارات من غير ما يظهر فوق الشاشة");
         dhikrQuiet.setSound(null, null);
-        nm.createNotificationChannel(dhikrQuiet);
+        nm.createNotificationChannels(java.util.Arrays.asList(
+                adhan, alarm, general, playing, dhikr, dhikrQuiet));
+        try { nm.deleteNotificationChannel("wird_general_v1"); } catch (Exception ignored) {}
         channelsReady = true;
     }
 

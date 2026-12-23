@@ -44,7 +44,18 @@ public class WirdAdhanPlugin extends Plugin {
 
     @Override
     public void load() {
-        AdhanStore.ensureChannels(getContext());
+        // Capacitor queues plugin calls on this same worker. Register before the
+        // first status/test call without blocking Activity creation on Binder.
+        Context app = getContext().getApplicationContext();
+        execute(() -> {
+            try {
+                AdhanStore.ensureChannels(app);
+            } catch (RuntimeException error) {
+                android.util.Log.w("WirdAdhan", "Channel registration failed", error);
+            } finally {
+                AdhanStore.enqueue(app, true, null);
+            }
+        });
     }
 
     @PluginMethod
