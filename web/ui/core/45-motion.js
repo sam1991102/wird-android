@@ -1,17 +1,58 @@
-;(function(){/* الحركة: انتقال ناعم بين التبويبات بـ View Transitions (خاصية في المتصفح، من غير مكتبات).
-  الاتجاه حسب ترتيب التبويب في الشريط السفلي، والشريطين العلوي والسفلي ثابتين مش بيتحركوا.
-  بيتقفل لوحده مع «تقليل الحركة» أو لو المتصفح مش بيدعمه، فيرجع للتبديل العادي. */
-var R=document.documentElement;
-var orig=window.__setView;if(typeof orig!=="function"||!document.startViewTransition)return;
-/* على WebView التنقل مباشر، وحركة الأيقونات بتفضل حسب إعداد المظهر. */
-if(window.__WIRD_NATIVE)return;
-function idx(v){var a=[].slice.call(document.querySelectorAll(".bottom-nav [data-tab]")).map(function(x){return x.dataset.tab});var i=a.indexOf(v);return i<0?0:i}
-window.__setView=function(v,top){
- if(R.dataset.view===v||!__wMotionEnabled()||document.hidden)return orig.apply(this,arguments);
- var args=arguments,self=this;R.dataset.vtDir=idx(v)>idx(R.dataset.view)?"fwd":"back";
- var t=document.startViewTransition(function(){orig.apply(self,args)});
- /* انتقال اتلغى عشان جه بعده انتقال تاني: طبيعي، مش خطأ */
- [t.ready,t.updateCallbackDone].forEach(function(p){p&&p.catch(function(){})});
- t.finished.catch(function(){}).finally(function(){delete R.dataset.vtDir});
-};
+/* الحركة: التبويب الجديد بيدخل من الجنب حسب ترتيبه في الشريط السفلي، والشريطين ثابتين.
+   التبديل نفسه بيحصل فورًا، والحركة شكل بس فوقه. ما نستخدمش View Transitions هنا: المتصفح بيأجّل التبديل
+   ويحط صورة فوق الصفحة طول الحركة، فأي ضغطة في الوقت ده بتضيع.
+   element.animate مش CSS animation، لأن html.nav-fast بيقفل حركات CSS بعد الضغط على الشريط.
+   بتتقفل مع «تقليل الحركة»، وعلى WebView التنقل مباشر. */
+(function () {
+ var R = document.documentElement,
+  main = document.getElementById("main"),
+  switchView = window.__setView,
+  running = null;
+ if (typeof switchView !== "function" || !main || !main.animate || window.__WIRD_NATIVE) return;
+ function order(view) {
+  var tabs = [].map.call(document.querySelectorAll(".bottom-nav [data-tab]"), function (tab) {
+   return tab.dataset.tab;
+  });
+  return Math.max(0, tabs.indexOf(view));
+ }
+ function stop() {
+  if (running) running.cancel();
+  running = null;
+ }
+ window.__setView = function (view) {
+  var from = R.dataset.view;
+  if (from === view || !window.__wMotionEnabled() || document.hidden) {
+   if (from !== view) stop();
+   return switchView.apply(this, arguments);
+  }
+  var css = getComputedStyle(R),
+   side = order(view) > order(from) ? "14%" : "-14%",
+   timing = {
+    duration: parseFloat(css.getPropertyValue("--dur-view")) * 1000,
+    easing: css.getPropertyValue("--ease-out-ios").trim()
+   };
+  stop();
+  switchView.apply(this, arguments);
+  var animation = main.animate(
+   [
+    { transform: "translateX(" + side + ")", opacity: 0 },
+    { transform: "none", opacity: 1 }
+   ],
+   timing
+  );
+  running = animation;
+  animation.onfinish = function () {
+   if (running === animation) running = null;
+  };
+ };
+ /* العنصر المتحرك بيبقى مرجع لأي position:fixed جواه (السبحة بملء الشاشة، شريط المصحف المصغّر).
+    أول ما المستخدم يتعامل مع الصفحة نقفل الحركة فتفضل العناصر دي في مكانها. */
+ addEventListener("click", stop, true);
+ addEventListener(
+  "scroll",
+  function () {
+   if (running && scrollY > 0) stop();
+  },
+  { passive: true }
+ );
 })();

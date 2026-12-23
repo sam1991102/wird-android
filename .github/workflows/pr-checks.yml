@@ -160,6 +160,10 @@ jobs:
         run: node tools/look-unified-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Check every bottom-bar tap lands during the page entrance
+        run: node tools/tab-tap-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
       - name: Check Qibla compass states
         run: node tools/qibla-check.mjs
         env:
