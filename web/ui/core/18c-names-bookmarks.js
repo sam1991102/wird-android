@@ -115,7 +115,7 @@
          esc(sname(b.s)) +
          " — " +
          ar(b.a) +
-         '</span><span><button type="button" class="btn btn-ghost btn-sm" data-b="go">افتح</button><button type="button" class="btn btn-ghost btn-sm" data-b="del">حذف</button></span></div><details><summary>' +
+         '</span><span><button type="button" class="btn btn-ghost btn-sm" data-b="go">افتح</button><button type="button" class="btn btn-danger btn-sm" data-b="del">حذف</button></span></div><details><summary>' +
          (b.n ? '<span class="bm-note-preview">' + esc(b.n.split(/\r?\n/)[0]) + "</span>" : "أضف ملاحظة") +
          '</summary><textarea class="bm-n" aria-label="ملاحظة الآية" placeholder="أضف ملاحظة أو تدبّرًا…" rows="2">' +
          esc(b.n || "") +

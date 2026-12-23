@@ -1,0 +1,30 @@
+/* الأزرار: لون واحد متدرج لكل أزرار التطبيق، ولون الكلام محسوب منه.
+   --btn-1 و--btn-2 طرفين التدرج و--btn-ink الكلام. من غير اختيار بيمشوا مع اللون الأساسي،
+   ومع اختيار من المظهر بيتحسبوا في ui/core/47-look.js (buttonColors) عشان الكلام يفضل واضح على الطرفين.
+   body:not(#_) بترفع أولوية القاعدة فوق قواعد الصفحات القديمة، عشان مفيش زرار يفضل بلونه الخاص.
+   برّه عن قصد: كروت الأقسام، الشريط السفلي، مفاتيح التشغيل، عدّاد التسبيح ومسبحة الرئيسية، وأزرار المسح (btn-danger). */
+html{--btn-mix:38%;--btn-1:var(--primary);--btn-2:color-mix(in srgb,var(--primary),black var(--btn-mix));--btn-ink:var(--on-primary);--btn-fill:linear-gradient(155deg,var(--btn-1),var(--btn-2))}
+html.btg-soft{--btn-mix:18%}
+html.btg-flat{--btn-mix:0%}
+html.ios.dark{--btn-2:color-mix(in srgb,var(--primary),white var(--btn-mix))}
+
+html body:not(#_):not(#_) :is(
+ .btn:not(.btn-danger),.da-go,.mh-go,.rd-main,.l2-now,.l2-all,.rt-nav,.wp-back,.pc-city,#prayerSettingsBtn,.pc-day button:not(.pc-dt),.r-play,.r-qari,.mh-khb,.rd-listen[aria-pressed=true] .rd-symbol,
+ .rdy-go,.wp-lap,.lp-open-b,.al-up,.w-dlg-ok:not(.danger),.pt-adj button,.su-main,#minusBtn,#resetBtn,#fullBtn,
+ .st-seg button[aria-checked=true],.kh-opts button[aria-checked=true],.skin-seg button[aria-checked=true],.pt-seg button[aria-checked=true],
+ .ay-tabs button[aria-selected=true],.hd-seg button[aria-selected=true],.rd-clock button[aria-pressed=true],.rd-filters button[aria-pressed=true],
+ .mh-switch button[aria-pressed=true],.su-duo button[aria-pressed=true],.kl-chip[aria-pressed=true],.wp-tab.on,#phraseChips button.active,#targetSeg button.active
+){background:var(--btn-fill)!important;color:var(--btn-ink)!important;--icon-ink:var(--btn-ink);--chip-ink:var(--btn-ink);border-color:transparent!important;box-shadow:var(--sh-1),inset 0 1px 0 color-mix(in srgb,white 22%,transparent)!important}
+html body:not(#_):not(#_) :is(.btn:not(.btn-danger),.da-go,.mh-go,.rd-main,.l2-now,.l2-all,.rt-nav,.wp-back,.pc-city,#prayerSettingsBtn,.pc-day button:not(.pc-dt),.r-play,.r-qari,.rdy-go,.wp-lap,.lp-open-b,.al-up,.pt-adj button,.kh-opts button[aria-checked=true],#minusBtn,#resetBtn,#fullBtn) :is(svg,span,b,small,strong,i,em){color:inherit!important}
+html body:not(#_):not(#_) :is(.btn:not(.btn-danger),.wp-back,.pc-day button,.rt-nav,.r-play,.r-qari,.mh-go,.da-go,.rd-main,.pc-city,#prayerSettingsBtn) .w-page-gold{color:inherit!important;fill:currentColor!important}
+html body:not(#_):not(#_) .l2-now .l2-ring b{background:var(--btn-2)!important}
+/* فوق سطح ملوّن أو صورة: حد فاتح عشان الزرار يبان حتى لو لونه قريب من اللي تحته */
+html body:not(#_):not(#_) :not(#_) :is(.topbar .btn,.rd-main,.mh-go,.pc-city,#prayerSettingsBtn,.al-ov .btn,.adhan-act .btn,.rdy-go){box-shadow:0 0 0 1.5px color-mix(in srgb,var(--on-dark) 70%,transparent)!important}
+html body:not(#_):not(#_):not(#_) .btn[aria-pressed=true]{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--btn-ink) 65%,transparent)!important}
+/* المسح والحذف: أحمر دايمًا، فمايتلخبطش مع زر عادي */
+html body:not(#_):not(#_) .btn.btn-danger{background:color-mix(in srgb,var(--danger-ink) 9%,var(--paper))!important;color:var(--danger-ink)!important;border:1px solid color-mix(in srgb,var(--danger-ink) 40%,transparent)!important;box-shadow:none!important}
+.lk-th-btng-soft,.lk-th-btng-clear,.lk-th-btng-flat{color:var(--btn-ink)}
+.lk-th-btng-soft{background:linear-gradient(155deg,var(--btn-1),color-mix(in srgb,var(--btn-1),black 18%))}
+.lk-th-btng-clear{background:linear-gradient(155deg,var(--btn-1),color-mix(in srgb,var(--btn-1),black 38%))}
+.lk-th-btng-flat{background:var(--btn-1)}
+.lk-lv-btn{background:var(--btn-fill)!important;color:var(--btn-ink)!important}

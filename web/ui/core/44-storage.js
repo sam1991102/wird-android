@@ -21,7 +21,7 @@ function row(t,info){
   var full=info.pages>=604&&info.fonts>=604;
   acts+=dl?'<button type="button" class="btn btn-primary btn-sm" data-s="dl"'+(full&&!st.on?" disabled":"")+'>'+(st.on?"إيقاف التحميل ("+AR(st.n)+" / ٦٠٤)":full?"المصحف كامل ✓":"تحميل المصحف كاملًا")+'</button>':"";
  }else line=AR(info.n)+" عنصر";
- if(!native)acts+='<button type="button" class="btn btn-ghost btn-sm" data-s="clear" data-c="'+t.cache+'"'+(info.n?"":" disabled")+'>مسح</button>';
+ if(!native)acts+='<button type="button" class="btn btn-danger btn-sm" data-s="clear" data-c="'+t.cache+'"'+(info.n?"":" disabled")+'>مسح</button>';
  return '<div class="sg-row"><div class="sg-t"><b>'+t.name+'</b><small>'+t.sub+'</small><span class="sg-n">'+line+'</span></div><div class="sg-a">'+acts+'</div></div>';
 }
 async function paint(pg){
