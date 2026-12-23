@@ -322,21 +322,23 @@ try {
       res('background: stop leaves no audio', remaining === 0, 'players ' + remaining);
       res('background: stop releases service', !running());
       res('background: stop releases wake lock', !awake());
-      // The on-screen snooze must be a system alarm: the page timer dies with the screen.
-      const minutesLeft = () => [...adb('shell dumpsys alarm').matchAll(/Alarm\{\S+ type \d+ origWhen (\d+) whenElapsed \d+ (\S+?)\}/g)]
-        .filter(alarm => alarm[2] === PKG).map(alarm => (alarm[1] - adb('shell date +%s') * 1000) / 60000);
-      const inTen = () => minutesLeft().filter(left => left > 9 && left <= 10).length;
-      const before = inTen();
-      await js(`(()=>{document.querySelector('.al-ov')?.remove();window.__showAlarm();document.querySelector('.al-snz').click();return true})()`, 0);
-      await sleep(2500);
-      const after = inTen();
-      res('background: on-screen snooze arms a system alarm', after === before + 1, JSON.stringify({before, after, minutesLeft: minutesLeft().slice(0, 12)}));
-      const again = await js(`Capacitor.Plugins.WirdAdhan.snooze({minutes:1})`, 0);
+      // The page timer dies with the screen, so the on-screen snooze must be a system alarm.
+      // Tap the real button, shortened to one minute, and wait for the ring itself.
+      await js(`(()=>{
+        const arm=window.__wirdNative.snooze;
+        window.__wirdNative.snooze=()=>{window.__wirdNative.snooze=arm;return arm(1).then(r=>(window.__qaSnooze=r))};
+        document.querySelector('.al-ov')?.remove();
+        window.__showAlarm();
+        document.querySelector('.al-snz').click();
+        return true;
+      })()`, 0);
+      await sleep(2000);
+      const again = await js(`({armed:window.__qaSnooze?.armed,note:document.querySelector('#toast,.toast')?.textContent||''})`, 0);
       adb('shell input keyevent KEYCODE_HOME');
       adb('shell input keyevent KEYCODE_SLEEP');
       let rang = false;
       for (let i = 0; i < 80 && !rang; i++) { await sleep(1000); rang = running() && awake(); }
-      res('background: snooze rings with the screen off', again?.armed === true && rang);
+      res('background: on-screen snooze rings with the screen off', again?.armed === true && rang, JSON.stringify(again));
       adb('shell input keyevent KEYCODE_WAKEUP');
       adb('shell wm dismiss-keyguard', true);
       await connect();
