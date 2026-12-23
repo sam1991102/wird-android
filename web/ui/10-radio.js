@@ -249,7 +249,7 @@
  };
  // Station identities from https://misrquran.gov.eg/ and https://www.sba.sa/RadioChannel
  const logos = { cairo: "/art/radio-logo-cairo.webp", saudi: "/art/radio-logo-saudi.png" };
- // إذاعات الدول التانية بعلم الدولة، مش بشعار الإذاعة
+ // شعارات الأردن والشارقة والجزائر من مواقع هيئاتها. البحرين بعلم الدولة: موقعها الرسمي مفيهوش شعار للإذاعة
  for (const id of ["jordan", "sharjah", "bahrain", "algeria"]) logos[id] = "/art/radio-logo-" + id + ".png";
  const backdrop = s => covers[s.id] || "/landing/listen.webp";
  const cover = s => logos[s.id] || backdrop(s);
