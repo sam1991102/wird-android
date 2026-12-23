@@ -16,6 +16,8 @@ async function open(dark = false) {
   const ctx = await browser.newContext({ viewport: { width: 320, height: 520 }, isMobile: true, hasTouch: true });
   await ctx.addInitScript(dark => { try { localStorage.setItem("wird-theme-v2","1"); localStorage.setItem("wird-theme-mode","manual"); localStorage.setItem("wird-dark",JSON.stringify(dark)); localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); localStorage.setItem('wird-welcome', String(Date.now())); localStorage.setItem('wird-prayer', JSON.stringify({ name: 'الرياض', lat: 24.7136, lng: 46.6753, tz: 'Asia/Riyadh', method: 'uq', mUser: 1, asr: 1 })); } catch {} }, dark);
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
+  // ساعة ثابتة بعيد عن مواعيد الصلاة، عشان نافذة الأذان ماتظهرش في نص الفحص
+  await page.clock.setFixedTime(new Date('2026-12-22T07:00:00Z'));
   await page.route(u => !/^https?:\/\/localhost/.test(u.href), r => r.abort());
   await page.goto(`http://localhost:${PORT}/`); await W(1800);
   await page.evaluate(() => window.__openQibla()); await W(600);

@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
+// ساعة ثابتة بعيد عن مواعيد الصلاة، عشان نافذة الأذان ماتظهرش في نص الفحص
+const CLOCK = new Date('2026-12-22T07:00:00Z');
 
 const PORT = 8817;
 const server = spawn(process.execPath, ['web/serve.mjs'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
@@ -19,7 +21,7 @@ const browser = await chromium.launch({ executablePath: process.env.PW_CHROME })
 try {
   for (const [name, [open, expected]] of Object.entries(cases)) {
     const context = await browser.newContext({ viewport: { width: 393, height: 851 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
-    const page = await context.newPage();
+    const page = await context.newPage(); await page.clock.setFixedTime(CLOCK);
     await page.route(url => url.hostname !== 'localhost', route => route.abort());
     // The prompt waits on one timer. Hold it so the screen is always open first, whatever the machine speed.
     await page.addInitScript(() => {

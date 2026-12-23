@@ -25,7 +25,7 @@
     if (c) el = c;
    }
    el.scrollTop = k.y;
-   if (k.win) window.scrollTo(0, k.win);
+   if (k.win) window.scrollTo({ top: k.win, behavior: "instant" });
   }
   n.classList.add("in", "wp-noanim");
   go();

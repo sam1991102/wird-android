@@ -22,6 +22,8 @@ async function open({ reduced = false, look, native = false, cpu = 1 } = {}) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: reduced ? 'reduce' : 'no-preference' });
   const page = await context.newPage();
   const errors = [];
+  // ساعة ثابتة بعيد عن مواعيد الصلاة، عشان نافذة الأذان ماتظهرش في نص الفحص
+  await page.clock.setFixedTime(new Date('2026-12-22T07:00:00Z'));
   // السيرفر هنا بيقدّم ملفات الواجهة بس، فتحميل خطوط المصحف بيفشل: ده الخطأ الوحيد المتوقع
   page.on('pageerror', error => { if (error.message !== 'A network error occurred.') errors.push(error.message); });
   await page.route(url => url.origin !== new URL(origin).origin, route => route.abort());
@@ -127,6 +129,30 @@ try {
       assert.deepEqual(await state(), HOME, `${openLayer}: fast taps over an open layer`);
     }
     assert.deepEqual(errors, []);
+    await context.close();
+  }
+
+  // قفل أي نافذة بيرجّع نفس مكان الصفحة فورًا، مش بتمرير ناعم من فوق
+  {
+    const { context, page, settle } = await open();
+    await page.evaluate(() => window.__goTab('library'));
+    await wait(500);
+    await page.evaluate(() => scrollTo({ top: 700, behavior: 'instant' }));
+    await page.waitForFunction(() => scrollY === 700);
+    for (const [openLayer, close] of [['__openQibla', '.wp-back'], ['__openSettings', '.st [aria-label="إغلاق"]']]) {
+      await page.evaluate(name => window[name](), openLayer);
+      await page.waitForFunction(() => document.documentElement.classList.contains('ov-lock'));
+      const seen = await page.evaluate(close => new Promise(done => {
+        const seen = [];
+        document.querySelector(close).click();
+        (function look() {
+          if (!document.documentElement.classList.contains('ov-lock')) seen.push(Math.round(scrollY));
+          if (seen.length < 12) requestAnimationFrame(look); else done(seen);
+        })();
+      }), close);
+      assert.deepEqual([...new Set(seen)], [700], `${openLayer}: the page must not travel back to its place (${seen})`);
+      await settle();
+    }
     await context.close();
   }
 

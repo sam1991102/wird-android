@@ -7,6 +7,8 @@
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
+// ساعة ثابتة بعيد عن مواعيد الصلاة، عشان نافذة الأذان ماتظهرش في نص الفحص
+const CLOCK = new Date('2026-12-22T07:00:00Z');
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -38,7 +40,7 @@ function overlap(a, b) { return a.l < b.r + MIN_GAP && b.l < a.r + MIN_GAP && a.
 for (const [w, h] of SIZES) {
   for (const dark of [false, true]) {
     for (const kind of ['long', 'short', 'shortFresh']) {
-      const page = await browser.newPage({ viewport: { width: w, height: h } });
+      const page = await browser.newPage({ viewport: { width: w, height: h } }); await page.clock.setFixedTime(CLOCK);
       await page.addInitScript(() => { localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); });
       await page.route(u => !/^https?:\/\/localhost/.test(u.href), r => r.abort());
       const errs = []; page.on('pageerror', e => errs.push(e.message));

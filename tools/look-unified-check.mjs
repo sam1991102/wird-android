@@ -19,6 +19,8 @@ const browser = await chromium.launch({ executablePath: process.env.PW_CHROME })
 async function open(look, theme = 'light') {
   const context = await browser.newContext({ viewport: { width: 393, height: 851 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   const page = await context.newPage();
+  // ساعة ثابتة بعيد عن مواعيد الصلاة، عشان نافذة الأذان ماتظهرش في نص الفحص
+  await page.clock.setFixedTime(new Date('2026-12-22T07:00:00Z'));
   await page.route(url => url.origin !== new URL(origin).origin, route => route.abort());
   await page.addInitScript(([look, theme]) => {
     if (localStorage.getItem('look-seeded')) return;

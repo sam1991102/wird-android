@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { build } from '../web/build.mjs';
+// ساعة ثابتة بعيد عن مواعيد الصلاة، عشان نافذة الأذان ماتظهرش في نص الفحص
+const CLOCK = new Date('2026-12-22T07:00:00Z');
 
 const samples = [
   ['<div class="nm-c"><b>x</b></div>', '.nm-c b'],
@@ -15,7 +17,7 @@ const samples = [
 ];
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROME });
 try {
-  const page = await browser.newPage();
+  const page = await browser.newPage(); await page.clock.setFixedTime(CLOCK);
   await page.setContent(`<style>${build()['styles.css'][1]}</style>` + samples.map(([html]) => html).join(''));
   for (const theme of ['', 'sepia', 'dark', 'ios', 'ios dark']) {
     const ratios = await page.evaluate(([theme, selectors]) => {

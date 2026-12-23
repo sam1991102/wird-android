@@ -3,6 +3,8 @@
 // التشغيل: node tools/library-cards-check.mjs
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
+// ساعة ثابتة بعيد عن مواعيد الصلاة، عشان نافذة الأذان ماتظهرش في نص الفحص
+const CLOCK = new Date('2026-12-22T07:00:00Z');
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require('playwright-core')); } catch { ({ chromium } = require('/tmp/node_modules/playwright-core')); }
 const PORT = 8815, srv = spawn(process.execPath, ['web/serve.mjs'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
@@ -15,7 +17,7 @@ for (const dark of [0, 1]) for (const skin of ['classic', 'ios']) {
   const tag = `${dark ? 'ليلي' : 'نهاري'}/${skin}`;
   const c = await b.newContext({ viewport: { width: 320, height: 520 } });
   await c.addInitScript(([dark, skin]) => { localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); localStorage.setItem('wird-theme-v2', '1'); localStorage.setItem('wird-theme-mode', 'manual'); localStorage.setItem('wird-dark', JSON.stringify(!!dark)); localStorage.setItem('wird-skin', skin) }, [dark, skin]);
-  const p = await c.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
+  const p = await c.newPage(); await p.clock.setFixedTime(CLOCK); const errs = []; p.on('pageerror', e => errs.push(String(e)));
   await p.route(u => !/^https?:\/\/localhost/.test(u.href), r => r.abort());
   await p.goto(`http://localhost:${PORT}/`); await W(2200);
   // الهيدر
