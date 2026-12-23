@@ -39,7 +39,8 @@
    name: "إذاعة القرآن الكريم الأردنية",
    sub: "مؤسسة الإذاعة والتلفزيون · عمّان",
    g: 0,
-   u: ["https://jrtv-live.ercdn.net/jrradio/quranradio.m3u8"]
+   // مش quranradio.m3u8: بيعلن مسار فيديو فاضي، فمشغّل آيفون بيستناه ومابيبدأش
+   u: ["https://jrtv-live.ercdn.net/jrradio/quranradiovideo.m3u8"]
   },
   {
    id: "sharjah",
