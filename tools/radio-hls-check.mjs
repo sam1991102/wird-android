@@ -32,7 +32,7 @@ try {
     const url = new URL(route.request().url());
     const media = /\.(m3u8|ts)$/.exec(url.pathname);
     if (!media || !online) return route.abort();
-    if (media[1] === 'm3u8') streams.push(url.hostname);
+    if (media[1] === 'm3u8') streams.push(url.hostname + url.pathname);
     return media[1] === 'm3u8'
       ? route.fulfill({ body: fixture('live.m3u8'), headers: cors, contentType: 'application/vnd.apple.mpegurl' })
       : route.fulfill({ body: fixture(url.pathname.split('/').pop()), headers: cors, contentType: 'video/mp2t' });
@@ -64,7 +64,12 @@ try {
     await live(id);
   }
   assert.equal(scripts.length, 1, 'hls.js should load once');
-  assert.deepEqual([...new Set(streams)], ['jrtv-live.ercdn.net', 'live.kwikmotion.com', '5c7b683162943.streamlock.net']);
+  // عنوان الأردن بالذات: quranradio.m3u8 فيه مسار فيديو فاضي بيوقف مشغّل آيفون
+  assert.deepEqual([...new Set(streams)], [
+    'jrtv-live.ercdn.net/jrradio/quranradiovideo.m3u8',
+    'live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8',
+    '5c7b683162943.streamlock.net/live/ngrp:radio-106-1_all/playlist.m3u8',
+  ]);
 
   // الإيقاف بيقفل الاتصال: مفيش طلبات بعده
   await hero.locator('.rd-main').click();
