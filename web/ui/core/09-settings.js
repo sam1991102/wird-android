@@ -169,7 +169,7 @@
     "" +
      row(
       "مسح التقدّم",
-      '<button type="button" class="btn btn-ghost st-reset">مسح</button>',
+      '<button type="button" class="btn btn-danger st-reset">مسح</button>',
       "يحذف العدّ والإحصائيات من هذا الجهاز"
      )
    ) +

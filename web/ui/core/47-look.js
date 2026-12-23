@@ -9,6 +9,8 @@
  var DEF = {
   ac: "",
   icl: "",
+  btn: "",
+  btng: "clear",
   bg: "soft",
   bgc: "",
   card: "white",
@@ -62,7 +64,18 @@
   ["", "اللون الأساسي"],
   ["#765936", "ذهبي"]
  ].concat(ACS.slice(1));
- var COLORS = { ac: ACS, icl: ICS };
+ /* الأزرار: نفس الألوان، ومعاها ألوان فاتحة كلامها بيبقى غامق لوحده */
+ var BTS = [
+  ["", "اللون الأساسي"],
+  ["#e3b341", "ذهبي"],
+  ["#8a1f6b", "أرجواني"],
+  ["#1f5fa8", "أزرق"],
+  ["#0f766e", "فيروزي"],
+  ["#7d2e3a", "عنابي"],
+  ["#7a5a3a", "بني"],
+  ["#22303c", "كحلي"]
+ ];
+ var COLORS = { ac: ACS, icl: ICS, btn: BTS };
  var T = {
   "--t-2xs": 11,
   "--t-xs": 12,
@@ -100,6 +113,7 @@
   onTab: ["gold"],
   font: ["plex"],
   deco: ["ui"],
+  btng: ["soft", "flat"],
   title: ["small", "large"],
   talign: ["center"],
   textf: ["ui"],
@@ -121,6 +135,7 @@
   onTab: "on-",
   font: "f-",
   deco: "dc-",
+  btng: "btg-",
   title: "tz-",
   talign: "ta-",
   textf: "tx-",
@@ -157,8 +172,20 @@
   [
    "الألوان",
    [
-    ["ac", "اللون الأساسي", "الأزرار والتبويب المختار والعناوين المميزة", "color"],
+    ["ac", "اللون الأساسي", "الأشرطة والعناوين المميزة", "color"],
     ["icl", "لون الأيقونات", "لون واحد لكل أيقونات التطبيق", "color"],
+    ["btn", "لون الأزرار", "لون واحد لكل الأزرار، ولون الكلام بيتظبط لوحده", "color"],
+    [
+     "btng",
+     "تدرّج الأزرار",
+     "",
+     "tiles",
+     [
+      ["soft", "هادي"],
+      ["clear", "واضح"],
+      ["flat", "من غير تدرّج"]
+     ]
+    ],
     [
      "bg",
      "لون الخلفية",
@@ -473,6 +500,48 @@
    else R.style.setProperty(n, Math.round(map[n] * k * 10) / 10 + "px");
   });
  }
+ /* طرفين التدرج ولون الكلام من لون واحد. الكلام أبيض على الغامق وغامق على الفاتح، والتدرج بيبعد عن لون الكلام،
+   فأقل تباين (٤٫٥) بيبقى عند اللون نفسه. اللون اللي في النص بيتغمّق سنة لحد ما الأبيض يبان عليه. */
+ function buttonColors(hex, amount) {
+  var WHITE = [255, 255, 255],
+   DARK = [28, 24, 18],
+   BLACK = [0, 0, 0];
+  function light(c) {
+   return c.reduce(function (sum, v, i) {
+    v /= 255;
+    return sum + (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)) * [0.2126, 0.7152, 0.0722][i];
+   }, 0);
+  }
+  function contrast(a, b) {
+   a = light(a);
+   b = light(b);
+   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  }
+  function mix(a, b, t) {
+   return a.map(function (v, i) {
+    return Math.round(v + (b[i] - v) * t);
+   });
+  }
+  var base = [1, 3, 5].map(function (i) {
+   return parseInt(hex.slice(i, i + 2), 16);
+  });
+  var dark = contrast(base, WHITE) < 4.5 && contrast(base, DARK) >= 4.5;
+  while (!dark && contrast(base, WHITE) < 4.5) base = mix(base, BLACK, 0.04);
+  return {
+   "--btn-1": dark ? mix(base, WHITE, amount) : base,
+   "--btn-2": dark ? base : mix(base, BLACK, amount),
+   "--btn-ink": dark ? DARK : WHITE
+  };
+ }
+ function paintButtons() {
+  var hex = S.btn || S.ac,
+   valid = /^#[0-9a-f]{6}$/i.test(hex),
+   colors = valid ? buttonColors(hex, { soft: 0.18, clear: 0.38, flat: 0 }[S.btng]) : {};
+  ["--btn-1", "--btn-2", "--btn-ink"].forEach(function (name) {
+   if (valid) R.style.setProperty(name, "rgb(" + colors[name].join() + ")");
+   else R.style.removeProperty(name);
+  });
+ }
  function apply() {
   var c = R.classList;
   Object.keys(CLS).forEach(function (k) {
@@ -487,6 +556,7 @@
    if (S[k]) R.style.setProperty("--" + k, S[k]);
    else R.style.removeProperty("--" + k);
   });
+  paintButtons();
   if (S.bg === "custom" && S.bgc) R.style.setProperty("--bgc", S.bgc);
   else R.style.removeProperty("--bgc");
   scale(T, S.size / 100);
@@ -568,6 +638,7 @@
  function thumb(k, v) {
   if (k === "icons") return '<svg viewBox="0 0 256 256" class="lk-ic">' + HOUSE[v] + "</svg>";
   if (k === "title") return "وِرد";
+  if (k === "btng") return "زرار";
   if (k === "font" || k === "textf" || k === "deco") return k === "deco" ? "الجمعة" : "بسم الله";
   return "";
  }
@@ -631,7 +702,7 @@
        '" title="' +
        a[1] +
        '" style="--sw:' +
-       (a[0] || (k === "ac" ? "var(--lk-def)" : "var(--primary-ink)")) +
+       (a[0] || (k === "ac" ? "var(--lk-def)" : k === "btn" ? "var(--primary)" : "var(--primary-ink)")) +
        '"></button>'
       );
      })

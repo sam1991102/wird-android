@@ -168,7 +168,7 @@
    '</small></div><div class="st-c"><button type="button" class="btn btn-ghost btn-sm" data-cu="pick">' +
    (has() ? "تغيير" : "اختيار ملف") +
    "</button>" +
-   (has() ? '<button type="button" class="btn btn-ghost btn-sm" data-cu="del">حذف</button>' : "") +
+   (has() ? '<button type="button" class="btn btn-danger btn-sm" data-cu="del">حذف</button>' : "") +
    '<input type="file" hidden></div>';
   const host = sel.closest(".st-row") || sel.parentElement;
   host.after(r);

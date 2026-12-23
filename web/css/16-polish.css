@@ -141,6 +141,7 @@ html dialog.wd-sheet:is(.wl-sheet,.al-ov){
 }
 dialog.wd-sheet::backdrop{background:transparent}
 dialog.wl-sheet .wl-card{max-height:calc(100% - env(safe-area-inset-top,0px) - var(--s8))}
+html dialog.wd-sheet.al-ov{color:var(--on-dark)}
 dialog.al-ov{overflow:auto}
 dialog.al-ov .al-in{margin-block:auto}
 
