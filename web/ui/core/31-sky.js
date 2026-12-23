@@ -448,12 +448,12 @@
   );
  }
  /* المشهد (شمس بمكانها الحقيقي / قمر بطوره / نجوم) — بيستخدمه كارت اليوم وكارت المواقيت */
- /* بالليل القمر بيمشي على نفس القوس الصغير بتاع الشمس في الرئيسية: من بعد المغرب لحد الفجر */
+ /* بالليل القمر بيمشي على نفس القوس الصغير بتاع الشمس في الرئيسية: من المغرب لحد الفجر */
  function nightF() {
   try {
    var t = prayerDay(0).t,
     h = cityH(),
-    a = t.maghrib + 0.6,
+    a = t.maghrib,
     z = t.fajr + 24;
    if (h < t.fajr) h += 24;
    return Math.max(0, Math.min(1, (h - a) / (z - a)));
@@ -461,22 +461,29 @@
    return 0.5;
   }
  }
+ /* بعد الغروب القمر بيوضح بالتدريج في حوالي ٢٠ دقيقة، فالسما ما تفضلش فاضية بين الشمس والقمر */
+ function moonFade() {
+  return Math.min(1, 0.55 + (cityH() - prayerDay(0).t.maghrib) * 1.5);
+ }
  function scene() {
   var st = state(),
    d = hDay(),
-   nf = st.s === "night" ? nightF() : 0;
+   dusk = st.s === "twilight",
+   night = st.s === "night" || dusk,
+   nf = night ? nightF() : 0,
+   op = dusk ? moonFade().toFixed(2) : "1";
   var mh = "";
-  if (st.s === "night") {
+  if (night) {
    var hx = 54 - 26 * nf,
     hy = 128 - 78 * Math.sin(Math.PI * nf);
    mh = moonSVG((((Date.now() / 864e5 - 10962.76) % 29.530589) + 29.530589) % 29.530589).replace(
     '<svg class="sk-moon"',
-    '<svg class="sk-moon" style="--hx:' + hx.toFixed(1) + "%;--hy:" + hy.toFixed(0) + 'px"'
+    '<svg class="sk-moon" style="--hx:' + hx.toFixed(1) + "%;--hy:" + hy.toFixed(0) + "px;opacity:" + op + '"'
    );
   }
   return {
-   key: st.s + "|" + (st.s === "night" ? d + "|" + Math.round(nf * 40) : Math.round(st.f * 60)),
-   html: (st.s === "night" || st.s === "twilight" ? stars() : "") + (st.s === "night" ? mh : sunEl(st.f, st.s))
+   key: st.s + "|" + (night ? d + "|" + Math.round(nf * 40) + "|" + op : Math.round(st.f * 60)),
+   html: (night ? stars() : "") + mh + (st.s === "night" ? "" : sunEl(st.f, st.s))
   };
  }
  window.__skyScene = function () {

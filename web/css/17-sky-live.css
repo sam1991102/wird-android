@@ -80,7 +80,7 @@
 .w-sky[data-landmark="riyadh"]{
   --landmark-dawn:url(/art/wird-fajr.webp);
   --landmark-day:url(/art/wird-daylight.webp);
-  --landmark-night:url(/art/wird-night.webp);
+  --landmark-night:url(/art/riyadh-night.webp);
 }
 .w-sky[data-landmark="makkah"]{
   --landmark-dawn:url(/art/makkah-dawn.webp);
