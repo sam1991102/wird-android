@@ -222,8 +222,8 @@ try{
  await hero.locator("[data-open-player]").tap();
  const full=page.locator("dialog.rd-full");
  await full.locator(".rd-hero").waitFor();
- assert.equal(await full.locator(".rd-card").count(),25);
- assert.equal(await full.locator("[data-listen]").count(),28);
+ assert.equal(await full.locator(".rd-card").count(),29);
+ assert.equal(await full.locator("[data-listen]").count(),32);
  await page.waitForFunction(()=>[...document.querySelectorAll(".rd-card .rd-fl img")].every(img=>img.naturalWidth>0&&/^\/(landing\/|art\/(qari-|radio-))/.test(new URL(img.src).pathname)));
  assert.equal(await hero.locator(":scope > img").getAttribute("src"),"/landing/pilgrimage.webp");
  await full.locator("[data-step='1']").tap();
