@@ -82,8 +82,10 @@ try{
   await page.waitForFunction(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))},selector);
   const box=await page.locator(selector).boundingBox();
   const x=Math.round(box.x+box.width/2),y=Math.round(box.y+box.height/2);
-  for(const [type,k] of [["touchStart",0],["touchMove",.5],["touchMove",1],["touchEnd",1]]){
+  // سحبة ولمسة بسرعة الإيد: Chrome بيتجاهل أي ضغطة خلال ~١٠٠ مللي ثانية بعد السحبة (بيعتبرها إيقاف للحركة).
+  for(const [type,k] of [["touchStart",0],...[1,2,3,4,5,6].map(n=>["touchMove",n/6]),["touchEnd",1]]){
    await touch.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x:x+dx*k,y:y+dy*k}]});
+   await page.waitForTimeout(type==="touchEnd"?250:16);
   }
  };
  const snapshots=async name=>{
@@ -104,7 +106,7 @@ try{
  await page.waitForFunction(t=>document.querySelector(".rd-bt small").innerText!==t,before);
  await swipe(".rd-bt",60);
  await page.waitForFunction(t=>document.querySelector(".rd-bt small").innerText===t,before);
- await page.evaluate(()=>document.querySelector("[data-listen]").click());
+ await page.evaluate(()=>{document.querySelector("[data-index=surahs]").click();document.querySelector(".mh-chapter [data-listen]").click()});
  await only("mp3quran");
  await snapshots("quranMini");
  await swipe(".rd-bt",-60);

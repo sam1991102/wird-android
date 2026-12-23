@@ -437,7 +437,7 @@ try {
   // Check the packaged player, not just direct calls to the Android plugin.
   await js('__closeOverlays(true);__goTab("mushaf");true');
   await sleep(1500);
-  await js('document.querySelector("[data-listen]").click();true');
+  await js('document.querySelector("[data-index=surahs]").click();document.querySelector(".mh-chapter [data-listen]").click();true');
   let reciting=false;
   for(let i=0;i<40&&!reciting;i++){
     await sleep(500);
