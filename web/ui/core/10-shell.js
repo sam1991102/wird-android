@@ -266,7 +266,7 @@
   const b = document.body.style;
   b.position = b.top = b.left = b.right = b.width = "";
   R.classList.remove("ov-lock");
-  scrollTo(0, lockY);
+  scrollTo({ top: lockY, behavior: "instant" });
  };
  const LOCKSEL = OV + ",.tasbih-full";
  /* Esc بيقفل الصفحات الفوقية العامة (wp-page) والبحث (wd-sheet) — الباقي (القارئ، القبلة، العدّاد…) ليه Esc بتاعه */

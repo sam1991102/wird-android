@@ -3,6 +3,8 @@
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync } from 'node:fs';
+// ساعة ثابتة بعيد عن مواعيد الصلاة، عشان نافذة الأذان ماتظهرش في نص الفحص
+const CLOCK = new Date('2026-12-22T07:00:00Z');
 const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require('playwright-core')); } catch { ({ chromium } = require('/tmp/node_modules/playwright-core')); }
@@ -19,7 +21,7 @@ const YT = 'aqz-KE-bpKQ';
 async function run(name, vp, dark) {
   const ctx = await browser.newContext({ viewport: vp, isMobile: vp.width < 600, hasTouch: vp.width < 600 });
   await ctx.addInitScript(d => { try { localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); localStorage.setItem('wird-welcome', String(Date.now()));  } catch {} }, dark);
-  const page = await ctx.newPage(); const errs = [], ext = [];
+  const page = await ctx.newPage(); await page.clock.setFixedTime(CLOCK); const errs = [], ext = [];
   page.on('pageerror', e => errs.push(e.message));
   await page.route(u => !/^https?:\/\/localhost/.test(u.href), r => { ext.push(r.request().url()); r.abort(); });
   /* الفهرس بمعرّف يوتيوب لأول قصة، عشان نجرّب الواجهة بالفيديو */

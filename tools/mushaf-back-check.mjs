@@ -2,6 +2,8 @@
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
+// ساعة ثابتة بعيد عن مواعيد الصلاة، عشان نافذة الأذان ماتظهرش في نص الفحص
+const CLOCK = new Date('2026-12-22T07:00:00Z');
 const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require('playwright-core')); } catch { ({ chromium } = require('/tmp/node_modules/playwright-core')); }
@@ -16,7 +18,7 @@ const W = ms => new Promise(r => setTimeout(r, ms));
 for (const [name, vp] of [['m', { width: 393, height: 851 }], ['d', { width: 1280, height: 800 }]]) {
   const ctx = await browser.newContext({ viewport: vp });
   await ctx.addInitScript(() => { try { localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); localStorage.setItem('wird-welcome', String(Date.now())); } catch {} });
-  const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
+  const page = await ctx.newPage(); await page.clock.setFixedTime(CLOCK); const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.route(u => !/^https?:\/\/localhost/.test(u.href), r => r.abort());
   // The web server has no bundled Mushaf index. This test opens Al-Fatihah,
   // so provide only its surah-to-page mapping without relying on the network.
@@ -108,7 +110,7 @@ for (const colorScheme of ['light', 'dark']) {
       localStorage.setItem('wird-theme-v2', '1');
       localStorage.setItem('wird-theme-mode', 'device');
     });
-    const page = await ctx.newPage();
+    const page = await ctx.newPage(); await page.clock.setFixedTime(CLOCK);
     await page.route(url => url.hostname !== 'localhost', route => route.abort());
     const network = await ctx.newCDPSession(page);
     await network.send('Network.enable');

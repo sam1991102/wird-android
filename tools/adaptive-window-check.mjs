@@ -2,6 +2,8 @@
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
+// ساعة ثابتة بعيد عن مواعيد الصلاة، عشان نافذة الأذان ماتظهرش في نص الفحص
+const CLOCK = new Date('2026-12-22T07:00:00Z');
 const {chromium}=createRequire(import.meta.url)('playwright-core');
 const port=8858,url='http://localhost:'+port+'/';
 const server=spawn(process.execPath,['web/serve.mjs'],{env:{...process.env,PORT:String(port)}});
@@ -30,7 +32,7 @@ try {
     const app=await next;
     await app.waitForSelector('#skyCard');
     assert(await app.evaluate(()=>matchMedia('(display-mode: standalone)').matches));
-    const settings=await context.newPage();
+    const settings=await context.newPage(); await settings.clock.setFixedTime(CLOCK);
     await settings.goto('chrome://settings/appearance');
     for(const page of [tab,app]){
       const client=await context.newCDPSession(page);

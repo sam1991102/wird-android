@@ -1,11 +1,13 @@
 import {createRequire} from "node:module";
 import assert from "node:assert/strict";
 import {build} from "../web/build.mjs";
+// ساعة ثابتة بعيد عن مواعيد الصلاة، عشان نافذة الأذان ماتظهرش في نص الفحص
+const CLOCK = new Date('2026-12-22T07:00:00Z');
 const {chromium}=createRequire(import.meta.url)("playwright-core");
 const files=build();
 const browser=await chromium.launch({executablePath:process.env.PW_CHROME,args:["--mute-audio"]});
 try{
- const page=await browser.newPage({viewport:{width:320,height:520},hasTouch:true,isMobile:true,serviceWorkers:"block"});
+ const page=await browser.newPage({viewport:{width:320,height:520},hasTouch:true,isMobile:true,serviceWorkers:"block"}); await page.clock.setFixedTime(CLOCK);
  page.setDefaultTimeout(10000);
  await page.route("**/*",route=>{
   const url=new URL(route.request().url());

@@ -368,7 +368,7 @@
   const b = document.body.style;
   b.position = b.top = b.left = b.right = b.width = "";
   document.documentElement.classList.remove("adhan-open");
-  scrollTo(0, lockY);
+  scrollTo({ top: lockY, behavior: "instant" });
  }
  function stopAdhan() {
   if (audio) {

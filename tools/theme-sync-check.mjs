@@ -2,6 +2,8 @@
 // التشغيل: node tools/theme-sync-check.mjs
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
+// ساعة ثابتة بعيد عن مواعيد الصلاة، عشان نافذة الأذان ماتظهرش في نص الفحص
+const CLOCK = new Date('2026-12-22T07:00:00Z');
 const require = createRequire(import.meta.url);
 let chromium; try { ({ chromium } = require('playwright-core')); } catch { ({ chromium } = require('/tmp/node_modules/playwright-core')); }
 const PORT = 8812, srv = spawn(process.execPath, ['web/serve.mjs'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
@@ -9,7 +11,7 @@ for (let i = 0; i < 80; i++) { try { if ((await fetch(`http://localhost:${PORT}/
 const b = await chromium.launch({ executablePath: process.env.PW_CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const c = await b.newContext({ viewport: { width: 393, height: 851 } });
 await c.addInitScript(() => { localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); localStorage.setItem('wird-theme-v2', '1'); localStorage.setItem('wird-theme-mode', 'manual'); localStorage.setItem('wird-dark', 'false') });
-const p = await c.newPage(); await p.route(u => !/^https?:\/\/localhost/.test(u.href), r => r.abort());
+const p = await c.newPage(); await p.clock.setFixedTime(CLOCK); await p.route(u => !/^https?:\/\/localhost/.test(u.href), r => r.abort());
 await p.goto(`http://localhost:${PORT}/`); await new Promise(r => setTimeout(r, 2000));
 const W = ms => new Promise(r => setTimeout(r, ms));
 const st = () => p.evaluate(() => { const R = document.documentElement; const seg = [...document.querySelectorAll('#st-look [data-seg="theme"],#st-look .st-auto')].filter(x => x.getAttribute('aria-checked') === 'true').map(x => x.dataset.v || x.dataset.seg); return { mode: R.classList.contains('dark') ? 'dark' : R.classList.contains('sepia') ? 'sepia' : 'light', saved: localStorage.getItem('wird-theme-mode'), seg } });

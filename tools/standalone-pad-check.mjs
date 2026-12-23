@@ -4,6 +4,8 @@
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
+// ساعة ثابتة بعيد عن مواعيد الصلاة، عشان نافذة الأذان ماتظهرش في نص الفحص
+const CLOCK = new Date('2026-12-22T07:00:00Z');
 const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require('playwright-core')); } catch { ({ chromium } = require('/tmp/node_modules/playwright-core')); }
@@ -19,7 +21,7 @@ const fails = []; let checks = 0;
 for (const [w, h] of SIZES) for (const bottom of INSETS) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
   await ctx.addInitScript(() => { localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); Object.defineProperty(navigator, 'standalone', { get: () => true }); });
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); await page.clock.setFixedTime(CLOCK);
   await page.route(u => !/^https?:\/\/localhost/.test(u.href), r => r.abort());
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'display-mode', value: 'standalone' }] });
