@@ -189,7 +189,32 @@ self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{}}catch(x)
  const tag=d.tag||"wird";const body=d.body||"";const options={body:tag.startsWith("adhan-")?body.split("\n",1)[0]:body,tag,renotify:true,icon:"/icon-192.png",badge:"/badge-96.png",dir:"rtl",lang:"ar",timestamp:d.t||Date.now(),data:{url:d.url||"/"},vibrate:tag.startsWith("alarm")?[800,300,800,300,800,300,1200]:tag.startsWith("adhan")?[300,150,300,150,600]:[150,80,150],requireInteraction:tag.startsWith("adhan")||tag.startsWith("alarm"),actions:tag.startsWith("alarm")?[{action:"snooze",title:"غفوة ١٠ دقائق"},{action:"up",title:"استيقظت"}]:[]};
  const received=pushQueue.then(()=>showPushOnce(d,options));
  pushQueue=received.catch(()=>{});e.waitUntil(received)});
-self.addEventListener("notificationclick",e=>{e.notification.close();if(e.action==="snooze"){e.waitUntil(self.registration.pushManager.getSubscription().then(s=>s&&fetch("/api/alarm/snooze",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:s.endpoint,min:10})})).catch(()=>{}));return}if(e.action==="up")return;let url=new URL((e.notification.data&&e.notification.data.url)||"/",self.location.origin);if(url.origin!==self.location.origin)url=new URL("/",self.location.origin);url.searchParams.set("wird-notification","1");url=url.href;const m=url.match(/[?&]adhan=(\w+)/);
+// A snooze that was not stored must not look like one that was.
+// The wanted time is kept with the push receipts, so Background Sync can store it once the network returns.
+const SNOOZE="/__push_receipt/snooze";
+async function storeSnooze(at){
+ const min=Math.round((at-Date.now())/60000);
+ if(min<1)return;
+ const sub=await self.registration.pushManager.getSubscription();
+ const saved=await fetch("/api/alarm/snooze",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:sub.endpoint,min}),signal:AbortSignal.timeout(8000)});
+ if(saved.status!==201)throw Error("HTTP "+saved.status);
+}
+async function snooze(){
+ const at=Date.now()+600000;
+ try{await storeSnooze(at)}catch{
+  await self.registration.showNotification("لم تُسجّل الغفوة بعد",{body:"لا يوجد اتصال. افتح وِرد وأبقِه مفتوحًا ليرنّ المنبّه.",tag:"snooze-failed",icon:"/icon-192.png",badge:"/badge-96.png",dir:"rtl",lang:"ar",requireInteraction:true,data:{url:"/?alarm=1#prayer"}});
+  try{await (await caches.open(PUSH_RECEIPTS)).put(SNOOZE,new Response(String(at)));await self.registration.sync.register("wird-snooze")}catch{}
+ }
+}
+self.addEventListener("sync",e=>{
+ if(e.tag==="wird-snooze")e.waitUntil((async()=>{
+  const cache=await caches.open(PUSH_RECEIPTS),saved=await cache.match(SNOOZE);
+  if(!saved)return;
+  await storeSnooze(Number(await saved.text()));
+  await cache.delete(SNOOZE);
+ })());
+});
+self.addEventListener("notificationclick",e=>{e.notification.close();if(e.action==="snooze"){e.waitUntil(snooze());return}if(e.action==="up")return;let url=new URL((e.notification.data&&e.notification.data.url)||"/",self.location.origin);if(url.origin!==self.location.origin)url=new URL("/",self.location.origin);url.searchParams.set("wird-notification","1");url=url.href;const m=url.match(/[?&]adhan=(\w+)/);
  e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(cs=>{for(const c of cs){if(new URL(c.url).origin===self.location.origin&&"focus"in c){return c.focus().then(w=>{if(m)w.postMessage({type:"adhan",p:m[1]});else if(w.navigate)return w.navigate(url)})}}return clients.openWindow(url)}))});
 
 self.addEventListener("message",e=>{if(e.data==="skip")self.skipWaiting()});

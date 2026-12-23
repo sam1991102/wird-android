@@ -322,6 +322,28 @@ try {
       res('background: stop leaves no audio', remaining === 0, 'players ' + remaining);
       res('background: stop releases service', !running());
       res('background: stop releases wake lock', !awake());
+      // The page timer dies with the screen, so the on-screen snooze must be a system alarm.
+      // Tap the real button, shortened to one minute, and wait for the ring itself.
+      await js(`(()=>{
+        const plugin=window.__wAdhanPlugin;
+        window.__wAdhanPlugin=()=>({snooze:()=>{window.__wAdhanPlugin=plugin;return plugin().snooze({minutes:1}).then(r=>(window.__qaSnooze=r))}});
+        document.querySelector('.al-ov')?.remove();
+        window.__showAlarm();
+        document.querySelector('.al-snz').click();
+        return true;
+      })()`, 0);
+      await sleep(2000);
+      const again = await js(`({armed:window.__qaSnooze?.armed,note:document.querySelector('#toast,.toast')?.textContent||'',warnings:(window.__wirdWarnings||[]).slice(-4)})`, 0);
+      adb('shell input keyevent KEYCODE_HOME');
+      adb('shell input keyevent KEYCODE_SLEEP');
+      let rang = false;
+      for (let i = 0; i < 80 && !rang; i++) { await sleep(1000); rang = running() && awake(); }
+      res('background: on-screen snooze rings with the screen off', again?.armed === true && rang, JSON.stringify(again));
+      adb('shell input keyevent KEYCODE_WAKEUP');
+      adb('shell wm dismiss-keyguard', true);
+      await connect();
+      await js('Capacitor.Plugins.WirdAdhan.stop().then(()=>true)');
+      await sleep(1500);
     } catch (error) {
       res('background: scheduled alarm', false, error.message.slice(0,160));
     } finally {
@@ -378,6 +400,8 @@ try {
   // ٢) الترقية للنسخة الجديدة (الموقع جوه التطبيق)
   adb(`install -r -g ${NEW}`);
   u = await launch();
+  const channelReady = await js("Capacitor.Plugins.WirdAdhan.status().then(s => s.adhanChannel)", 0);
+  res('adhan channel ready on first status after upgrade', channelReady === true);
   if(PREVIOUS){
     const code=await js("fetch('/app-version.json').then(r=>r.json()).then(v=>v.code)");
     res('candidate versionCode increased',code>306,String(code));
@@ -457,6 +481,79 @@ try {
   await js('document.querySelector(".rd-player[open] [data-stop]")?.click();true');
   await sleep(2500);
   res('stopping from player ends recitation',players()===0 && !await js('document.querySelector(".rd-player")?.open'));
+  // Switch using the packaged UI. Count actual Android audio players while the
+  // WebView is in the background; the native owner must change on each handoff.
+  {
+    const mediaState=()=>js('Capacitor.Plugins.WirdMedia.state()',0);
+    const mode=await js('localStorage.getItem("wird-theme-mode")||"auto"');
+    const restore=mode==="manual"?await js('document.documentElement.classList.contains("dark")?"dark":document.documentElement.classList.contains("sepia")?"sepia":"light"'):mode;
+    const samples=[];
+    for(const theme of ["light","dark"]){
+      await js(`window.__setTheme("${theme}");true`);
+      for(const kind of ["surah","radio","dhikr"]){
+        const previous=(await mediaState()).owner;
+        const counts=[];
+        await js('document.querySelector(":is(.rd-player,.rd-full)[open]")?.close();__closeOverlays(true);true');
+        if(kind==="surah"){
+          await js('__goTab("mushaf");true');
+          await sleep(900);
+          await js('document.querySelector("[data-index=surahs]").click();document.querySelector(".mh-chapter [data-listen]").click();true',0,true);
+        }else if(kind==="radio"){
+          await js('__openRadio();document.querySelector(\'[data-listen="minsh"]\').click();true',0,true);
+        }else{
+          await js('openFocus("morning");F.i=F.list.findIndex(t=>t.id===1);renderFocus();true');
+          await sleep(900);
+          await js('document.querySelector("#focus [data-a=audio]:not([hidden])").click();true',0,true);
+        }
+        let state;
+        for(let i=0;i<55;i++){
+          counts.push(players());
+          state=await mediaState();
+          if(state?.playing&&state.owner&&state.owner!==previous&&counts.at(-1)===1)break;
+          await sleep(500);
+        }
+        const name=theme+" "+kind;
+        res(name+" takes audio focus",!!state?.playing&&!!state.owner&&state.owner!==previous&&state.items===1,JSON.stringify(state));
+        if(kind!=="dhikr")await js('document.querySelector(".rd-bar:not([hidden]) .rd-bt")?.click();true');
+        await sleep(1200);
+        const fits=await js(`(()=>{
+          const panel=document.querySelector(".rd-player[open]");
+          if(document.documentElement.classList.contains("dark")!==${theme==="dark"})return false;
+          if("${kind}"==="dhikr")return !document.querySelector("#focus").hidden;
+          if("${kind}"==="radio"){
+            const full=document.querySelector(".rd-full[open]"),covers=[...full?.querySelectorAll(".rd-card .rd-fl img")||[]];
+            return !!full&&full.scrollWidth<=full.clientWidth+2&&covers.length>0&&covers.every(x=>x.naturalWidth);
+          }
+          if(!panel||panel.scrollWidth>panel.clientWidth+2||panel.querySelectorAll(".rp-wave i").length!==52)return false;
+          return [...panel.querySelectorAll(".rp-voices img")].filter(x=>x.naturalWidth).length===4;
+        })()`);
+        res(name+" player layout and artwork",fits);
+        await snap("player-"+theme+"-"+kind);
+        adb('shell input keyevent KEYCODE_HOME');
+        await sleep(1500);
+        adb('shell input keyevent KEYCODE_SLEEP');
+        await sleep(2000);
+        const asleep=/mWakefulness=Asleep|mWakefulness=Dozing/.test(adb('shell dumpsys power'));
+        const locked=[];
+        for(let i=0;i<6;i++){await sleep(2000);locked.push(players())}
+        adb('shell input keyevent KEYCODE_WAKEUP',true);
+        adb('shell wm dismiss-keyguard',true);
+        await sleep(1200);
+        await launch();
+        const after=await mediaState();
+        res(name+" single player with screen off",asleep&&locked.every(n=>n===1)&&Math.max(...counts)===1&&after?.playing&&after.owner===state.owner&&after.items===1,
+            JSON.stringify({asleep,counts,locked,owner:after.owner,t:after.t}));
+        samples.push({name,previous,state,asleep,counts,locked,after});
+        fs.writeFileSync(OUT+"/playback.json",JSON.stringify(samples,null,2));
+        if(kind==="dhikr")await js('closeFocus();true');
+        await sleep(700);
+      }
+    }
+    await js('document.querySelector(".rd-bar:not([hidden]) .rd-bp")?.click();true');
+    await sleep(2000);
+    res("end shared playback after handoffs",players()===0&&!(await mediaState()).playing);
+    await js(`window.__setTheme(${JSON.stringify(restore)});true`);
+  }
   const msvc = () => /MediaService/.test(adb(`shell dumpsys activity services ${PKG}`, true));
   await js(`Capacitor.Plugins.WirdMedia.play({src:'https://backup.qurango.net/radio/mohammed_siddiq_alminshawi',title:'اختبار الإذاعة',owner:'qa'}).then(()=>1)`, 0);
   let m1 = 0;

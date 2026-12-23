@@ -16,7 +16,7 @@ const db={
   prepare(query){
     const bind=(...params)=>({
       run:()=>sql.prepare(query).run(...params),
-      first:async()=>sql.prepare(query).get(...params),
+      first:async column=>{const row=sql.prepare(query).get(...params);return column?row?.[column]:row??null},
       all:async()=>({results:sql.prepare(query).all(...params)})
     });
     return {...bind(),bind};
@@ -121,4 +121,51 @@ await Promise.all([receive(message),receive(message)]);
 await receiver()(message);
 assert.equal(shown.length,1);
 assert.equal(shown[0][1].body,'٤:٥٤ ص • نيويورك');
+// The snooze answers 201 only when it is stored, and a schedule sync must not erase it.
+{
+ const api=runInNewContext(workerScript+'\n({adminRoutes,pushApi})',{...context,URL,Request,Response,Headers});
+ const post=(path,body)=>new Request('https://wird.example'+path,{method:'POST',headers:{origin:'https://wird.example','content-type':'application/json','cf-connecting-ip':String(Math.random())},body:typeof body==='string'?body:JSON.stringify(body)});
+ const snooze=async(body,database=db)=>(await api.adminRoutes(post('/api/alarm/snooze',body),{DB:database})).status;
+ const endpoint='https://fcm.googleapis.com/fcm/send/sleeper';
+ sql.exec('ALTER TABLE subs ADD COLUMN created INTEGER');
+ const sync=async(...tags)=>{
+  const r=post('/api/push/sync',{sub:{endpoint,keys:{p256dh:'A'.repeat(87),auth:'A'.repeat(22)}},events:tags.map(tag=>({t:now+3600000,title:'x',tag,url:'/'}))});
+  assert.equal((await api.pushApi(r,{DB:db},new URL(r.url))).status,200);
+ };
+ await sync('alarm-fajr');
+ const kept=()=>sql.prepare("SELECT count(*) n FROM ev WHERE tag LIKE 'alarm-snz-%'").get().n;
+ assert.equal(await snooze({endpoint:'native://wird',min:10}),404);
+ assert.equal(await snooze('not json'),400);
+ assert.equal(await snooze({endpoint},{prepare(){throw Error('D1 down')}}),503);
+ assert.equal(kept(),0);
+ for(let i=0;i<3;i++)assert.equal(await snooze({endpoint,min:10}),201);
+ assert.equal(await snooze({endpoint,min:10}),409);
+ assert.equal(kept(),3);
+ await sync('alarm-fajr','adhan-fajr');
+ assert.equal(kept(),3,'a schedule sync erased a pending snooze');
+ assert.equal(sql.prepare("SELECT count(*) n FROM ev WHERE tag='alarm-fajr'").get().n,1,'the old schedule must still be replaced');
+ await sync('adhan-fajr');
+ assert.equal(kept(),0,'turning the alarm off must cancel its snooze');
+}
+// A failed snooze from the notification must tell the user, then store itself when the network returns.
+for(const [status,notices] of [[201,0],[404,1],[503,1],[0,1]]){
+ const events=new Map(),notes=[],stored=new Map(),syncs=[],sent=[];let done,online=status;
+ const box={match:async key=>stored.get(key)?.clone(),put:async(key,value)=>{stored.set(key,value)},delete:async key=>stored.delete(key)};
+ runInNewContext(sw,{URL,Response,Date:Clock,AbortSignal,caches:{open:async()=>box},fetch:async(_url,o)=>{if(!online)throw Error('offline');sent.push(JSON.parse(o.body).min);return {status:online}},self:{
+  location:{origin:'https://wird.example'},addEventListener:(event,fn)=>events.set(event,fn),
+  registration:{pushManager:{getSubscription:async()=>({endpoint:'x'})},sync:{register:async tag=>{syncs.push(tag)}},showNotification:async(...args)=>{notes.push(args)}}
+ }});
+ const fire=async(name,event)=>{events.get(name)({...event,waitUntil:promise=>{done=promise}});await done};
+ await fire('notificationclick',{action:'snooze',notification:{close(){}}});
+ assert.equal(notes.length,notices,'snooze status '+status);
+ assert.equal(syncs.length,notices);
+ if(status===0){
+  await assert.rejects(fire('sync',{tag:'wird-snooze'}),'a failed retry must stay queued');
+  online=201;now+=4*minute;
+  await fire('sync',{tag:'wird-snooze'});
+  assert.deepEqual(sent,[6],'the retry must keep the original ring time');
+  await fire('sync',{tag:'wird-snooze'});
+  assert.equal(sent.length,1);
+ }
+}
 console.log('Web Push: D1-style retry, expiry, concurrent claim, subscription cleanup and client dedup checks passed');

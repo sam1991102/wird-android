@@ -128,6 +128,9 @@ try{
  await panel.locator("[data-prev]").tap();
  await only("/001.mp3");
  const seek=panel.locator("[data-seek]");
+ // After a track change the old duration can remain visible until loadstart.
+ await page.waitForFunction(()=>players.some(a=>!a.paused&&a.currentSrc.includes("/001.mp3")
+  &&a.readyState>=2&&a.seekable.length&&a.seekable.end(0)>=a.duration*0.35));
  // Resolve the live control and wait for layout stability after changing tracks.
  await seek.tap({trial:true});
  const position=await seek.evaluate(el=>({x:el.clientWidth*0.35,y:el.clientHeight/2}));
