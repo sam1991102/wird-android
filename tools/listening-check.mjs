@@ -104,7 +104,7 @@ try{
  await page.waitForFunction(t=>document.querySelector(".rd-bt small").innerText!==t,before);
  await swipe(".rd-bt",60);
  await page.waitForFunction(t=>document.querySelector(".rd-bt small").innerText===t,before);
- await page.evaluate(()=>document.querySelector("[data-listen]").click());
+ await page.evaluate(()=>{document.querySelector("[data-index=surahs]").click();document.querySelector(".mh-chapter [data-listen]").click()});
  await only("mp3quran");
  await snapshots("quranMini");
  await swipe(".rd-bt",-60);

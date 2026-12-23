@@ -14,7 +14,7 @@ const fails = []; const ok = (c, m) => { if (!c) fails.push(m); };
 const W = ms => new Promise(r => setTimeout(r, ms));
 async function open(dark = false) {
   const ctx = await browser.newContext({ viewport: { width: 320, height: 520 }, isMobile: true, hasTouch: true });
-  await ctx.addInitScript(dark => { try { localStorage.setItem("wird-theme-v2","1"); localStorage.setItem("wird-theme-mode","manual"); localStorage.setItem("wird-dark",JSON.stringify(dark)); localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); localStorage.setItem('wird-prayer', JSON.stringify({ name: 'الرياض', lat: 24.7136, lng: 46.6753, tz: 'Asia/Riyadh', method: 'uq', mUser: 1, asr: 1 })); } catch {} }, dark);
+  await ctx.addInitScript(dark => { try { localStorage.setItem("wird-theme-v2","1"); localStorage.setItem("wird-theme-mode","manual"); localStorage.setItem("wird-dark",JSON.stringify(dark)); localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1'); localStorage.setItem('wird-welcome', String(Date.now())); localStorage.setItem('wird-prayer', JSON.stringify({ name: 'الرياض', lat: 24.7136, lng: 46.6753, tz: 'Asia/Riyadh', method: 'uq', mUser: 1, asr: 1 })); } catch {} }, dark);
   const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(e.message));
   await page.route(u => !/^https?:\/\/localhost/.test(u.href), r => r.abort());
   await page.goto(`http://localhost:${PORT}/`); await W(1800);

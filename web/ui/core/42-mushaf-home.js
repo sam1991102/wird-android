@@ -252,6 +252,7 @@
   });
  }
 
+ /* السور والأحزاب والصفحات مخفية في الأول، وكل قسم بيتبني أول ما يتفتح: ده أغلب عناصر الصفحة */
  function directory() {
   var labels = { surahs: "السور", juz: "الأجزاء", hizb: "الأحزاب", pages: "الصفحات" };
   var switches = Object.keys(labels)
@@ -277,7 +278,6 @@
    ar(IDX.length) +
    " سورة</small></div>" +
    '<div class="mh-grid" data-k="all">' +
-   IDX.map(chapter).join("") +
    "</div></div>" +
    '<div id="mh-juz"><div class="mh-sec mh-jh"><b>الأجزاء الثلاثون</b><small>اختر جزءًا للقراءة</small></div><div class="mh-strip" role="group" aria-label="الأجزاء الثلاثون">' +
    JUZ.map(function (p, i) {
@@ -299,9 +299,7 @@
     );
    }).join("") +
    "</div></div>" +
-   '<div id="mh-hizb" hidden><div data-k="hizb-status" role="status"></div>' +
-   quarters() +
-   "</div>" +
+   '<div id="mh-hizb" hidden><div data-k="hizb-status" role="status"></div></div>' +
    '<div id="mh-pages" hidden><div class="mh-wheel" role="listbox" tabindex="0" aria-label="اختيار الصفحة"></div>' +
    '<form class="mh-pick"><input class="wds-field" aria-label="رقم الصفحة" placeholder="اكتب رقم الصفحة" inputmode="numeric" autocomplete="off">' +
    '<button type="submit" class="wds-action"></button><button type="button" class="mh-save-page"></button></form>' +
@@ -310,9 +308,15 @@
  }
  function bindDirectory(input, msg) {
   var tabs = v.querySelectorAll("[data-index]");
-  var tiles = Array.from(v.querySelectorAll('[data-k="all"] .mh-sc'), function (b) {
-   return [b.parentElement, searchName(nm(+b.dataset.s - 1))];
-  });
+  var tiles = [];
+  function surahs() {
+   if (tiles.length) return;
+   var grid = v.querySelector('[data-k="all"]');
+   grid.innerHTML = IDX.map(chapter).join("");
+   tiles = Array.from(grid.children, function (row, i) {
+    return [row, searchName(nm(i))];
+   });
+  }
   var selected = "juz";
   var loaded = false;
   var audio = new (window.__BgAudio || Audio)(),
@@ -439,8 +443,10 @@
     t.setAttribute("aria-pressed", String(active));
     v.querySelector("#mh-" + t.dataset.index).hidden = !active;
    });
+   if (key === "surahs") surahs();
    if (key === "hizb" && !loaded) {
     loaded = true;
+    v.querySelector("#mh-hizb").insertAdjacentHTML("beforeend", quarters());
     loadQuarters();
    }
    if (key === "pages") pages();
@@ -563,11 +569,12 @@
   function filter() {
    var q = searchName(input.value),
     count = 0;
+   if (q) surahs();
    tiles.forEach(function (row) {
     row[0].hidden = !!q && !row[1].includes(q);
     if (!row[0].hidden) count++;
    });
-   put("matches", q ? ar(count) + " من " + ar(tiles.length) : ar(tiles.length) + " سورة");
+   put("matches", q ? ar(count) + " من " + ar(IDX.length) : ar(IDX.length) + " سورة");
    msg.textContent = q && !count ? "اضغط بحث للانتقال إلى صفحة أو آية أو البحث في النص" : "";
    v.querySelector(".mh-today").hidden = !!q;
    show(q ? "surahs" : selected);
