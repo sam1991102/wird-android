@@ -323,11 +323,14 @@ try {
       res('background: stop releases service', !running());
       res('background: stop releases wake lock', !awake());
       // The on-screen snooze must be a system alarm: the page timer dies with the screen.
-      const snoozed = () => (adb('shell dumpsys alarm').match(/dev\.pages\.wird_azkar\.app\.FIRE/g) || []).length;
-      const before = snoozed();
+      const minutesLeft = () => [...adb('shell dumpsys alarm').matchAll(/Alarm\{\S+ type \d+ origWhen (\d+) whenElapsed \d+ (\S+?)\}/g)]
+        .filter(alarm => alarm[2] === PKG).map(alarm => (alarm[1] - adb('shell date +%s') * 1000) / 60000);
+      const inTen = () => minutesLeft().filter(left => left > 9 && left <= 10).length;
+      const before = inTen();
       await js(`(()=>{document.querySelector('.al-ov')?.remove();window.__showAlarm();document.querySelector('.al-snz').click();return true})()`, 0);
       await sleep(2500);
-      res('background: on-screen snooze arms a system alarm', snoozed() > before, `${before} -> ${snoozed()}`);
+      const after = inTen();
+      res('background: on-screen snooze arms a system alarm', after === before + 1, JSON.stringify({before, after, minutesLeft: minutesLeft().slice(0, 12)}));
       const again = await js(`Capacitor.Plugins.WirdAdhan.snooze({minutes:1})`, 0);
       adb('shell input keyevent KEYCODE_HOME');
       adb('shell input keyevent KEYCODE_SLEEP');
@@ -488,13 +491,13 @@ try {
       for(const kind of ["surah","radio","dhikr"]){
         const previous=(await mediaState()).owner;
         const counts=[];
-        await js('document.querySelector(".rd-player[open]")?.close();__closeOverlays(true);true');
+        await js('document.querySelector(":is(.rd-player,.rd-full)[open]")?.close();__closeOverlays(true);true');
         if(kind==="surah"){
           await js('__goTab("mushaf");true');
           await sleep(900);
           await js('document.querySelector("[data-index=surahs]").click();document.querySelector(".mh-chapter [data-listen]").click();true',0,true);
         }else if(kind==="radio"){
-          await js('__openRadio();document.querySelector(\'.rd-card[data-id="minsh"]\').click();true',0,true);
+          await js('__openRadio();document.querySelector(\'[data-listen="minsh"]\').click();true',0,true);
         }else{
           await js('openFocus("morning");F.i=F.list.findIndex(t=>t.id===1);renderFocus();true');
           await sleep(900);
@@ -515,8 +518,11 @@ try {
           const panel=document.querySelector(".rd-player[open]");
           if(document.documentElement.classList.contains("dark")!==${theme==="dark"})return false;
           if("${kind}"==="dhikr")return !document.querySelector("#focus").hidden;
+          if("${kind}"==="radio"){
+            const full=document.querySelector(".rd-full[open]"),covers=[...full?.querySelectorAll(".rd-card .rd-fl img")||[]];
+            return !!full&&full.scrollWidth<=full.clientWidth+2&&covers.length>0&&covers.every(x=>x.naturalWidth);
+          }
           if(!panel||panel.scrollWidth>panel.clientWidth+2||panel.querySelectorAll(".rp-wave i").length!==52)return false;
-          if("${kind}"==="radio")return [...panel.querySelectorAll(".rp-picks img")].filter(x=>x.naturalWidth).length===18;
           return [...panel.querySelectorAll(".rp-voices img")].filter(x=>x.naturalWidth).length===4;
         })()`);
         res(name+" player layout and artwork",fits);
