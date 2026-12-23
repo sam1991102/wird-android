@@ -325,15 +325,15 @@ try {
       // The page timer dies with the screen, so the on-screen snooze must be a system alarm.
       // Tap the real button, shortened to one minute, and wait for the ring itself.
       await js(`(()=>{
-        const arm=window.__wirdNative.snooze;
-        window.__wirdNative.snooze=()=>{window.__wirdNative.snooze=arm;return arm(1).then(r=>(window.__qaSnooze=r))};
+        const plugin=window.__wAdhanPlugin;
+        window.__wAdhanPlugin=()=>({snooze:()=>{window.__wAdhanPlugin=plugin;return plugin().snooze({minutes:1}).then(r=>(window.__qaSnooze=r))}});
         document.querySelector('.al-ov')?.remove();
         window.__showAlarm();
         document.querySelector('.al-snz').click();
         return true;
       })()`, 0);
       await sleep(2000);
-      const again = await js(`({armed:window.__qaSnooze?.armed,note:document.querySelector('#toast,.toast')?.textContent||''})`, 0);
+      const again = await js(`({armed:window.__qaSnooze?.armed,note:document.querySelector('#toast,.toast')?.textContent||'',warnings:(window.__wirdWarnings||[]).slice(-4)})`, 0);
       adb('shell input keyevent KEYCODE_HOME');
       adb('shell input keyevent KEYCODE_SLEEP');
       let rang = false;

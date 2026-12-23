@@ -147,15 +147,25 @@ assert.equal(shown[0][1].body,'٤:٥٤ ص • نيويورك');
  await sync('adhan-fajr');
  assert.equal(kept(),0,'turning the alarm off must cancel its snooze');
 }
-// A failed snooze from the notification must tell the user.
+// A failed snooze from the notification must tell the user, then store itself when the network returns.
 for(const [status,notices] of [[201,0],[404,1],[503,1],[0,1]]){
- const events=new Map(),notes=[];let done;
- runInNewContext(sw,{URL,Response,Date:Clock,AbortSignal,caches:{open:async()=>cache},fetch:async()=>{if(!status)throw Error('offline');return {status}},self:{
+ const events=new Map(),notes=[],stored=new Map(),syncs=[],sent=[];let done,online=status;
+ const box={match:async key=>stored.get(key)?.clone(),put:async(key,value)=>{stored.set(key,value)},delete:async key=>stored.delete(key)};
+ runInNewContext(sw,{URL,Response,Date:Clock,AbortSignal,caches:{open:async()=>box},fetch:async(_url,o)=>{if(!online)throw Error('offline');sent.push(JSON.parse(o.body).min);return {status:online}},self:{
   location:{origin:'https://wird.example'},addEventListener:(event,fn)=>events.set(event,fn),
-  registration:{pushManager:{getSubscription:async()=>({endpoint:'x'})},showNotification:async(...args)=>{notes.push(args)}}
+  registration:{pushManager:{getSubscription:async()=>({endpoint:'x'})},sync:{register:async tag=>{syncs.push(tag)}},showNotification:async(...args)=>{notes.push(args)}}
  }});
- events.get('notificationclick')({action:'snooze',notification:{close(){}},waitUntil:promise=>{done=promise}});
- await done;
+ const fire=async(name,event)=>{events.get(name)({...event,waitUntil:promise=>{done=promise}});await done};
+ await fire('notificationclick',{action:'snooze',notification:{close(){}}});
  assert.equal(notes.length,notices,'snooze status '+status);
+ assert.equal(syncs.length,notices);
+ if(status===0){
+  await assert.rejects(fire('sync',{tag:'wird-snooze'}),'a failed retry must stay queued');
+  online=201;now+=4*minute;
+  await fire('sync',{tag:'wird-snooze'});
+  assert.deepEqual(sent,[6],'the retry must keep the original ring time');
+  await fire('sync',{tag:'wird-snooze'});
+  assert.equal(sent.length,1);
+ }
 }
 console.log('Web Push: D1-style retry, expiry, concurrent claim, subscription cleanup and client dedup checks passed');

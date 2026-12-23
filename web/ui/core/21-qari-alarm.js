@@ -235,7 +235,7 @@
  };
  /* يسجّل الغفوة برّه الصفحة: في نظام أندرويد أو على الخادم. بيرجّع true لو اتسجّلت فعلًا */
  const saveSnooze = async () => {
-  if (window.__WIRD_NATIVE) return !!(await __wirdNative.snooze(10)).armed;
+  if (window.__WIRD_NATIVE) return !!(await __wAdhanPlugin().snooze({ minutes: 10 })).armed;
   const registration = await navigator.serviceWorker?.getRegistration();
   const subscription = await registration?.pushManager?.getSubscription();
   if (!subscription) return false;
@@ -248,8 +248,17 @@
   if (response.status !== 201) throw Error("HTTP " + response.status);
   return true;
  };
+ /* مفيش نت: المتصفح بيسجّلها أول ما الاتصال يرجع، حتى لو وِرد مقفول (sw.js) */
+ const retrySnooze = async at => {
+  const registration = await navigator.serviceWorker?.getRegistration();
+  if (!registration?.sync || !(await registration.pushManager.getSubscription())) return;
+  const cache = await caches.open("wird-push-seen-v1");
+  await cache.put("/__push_receipt/snooze", new Response(String(at)));
+  await registration.sync.register("wird-snooze");
+ };
  const snooze = async () => {
   clearTimeout(snzT);
+  const at = Date.now() + 10 * 60e3;
   /* مؤقّت الصفحة بيشتغل طول ما وِرد مفتوح، وبيتلغي على أندرويد لو النظام هو اللي هيرنّ */
   const timer = (snzT = setTimeout(showAlarm, 10 * 60e3));
   let saved = false;
@@ -257,6 +266,7 @@
    saved = await saveSnooze();
   } catch (e) {
    window.__wReport("snooze alarm", e);
+   if (!window.__WIRD_NATIVE) window.__wTry("snooze retry", () => retrySnooze(at));
   }
   if (saved && window.__WIRD_NATIVE) clearTimeout(timer);
   T(saved ? "سيرنّ المنبّه بعد ١٠ دقائق" : "أبقِ وِرد مفتوحًا ليرنّ المنبّه بعد ١٠ دقائق");
