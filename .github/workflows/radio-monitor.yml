@@ -1,0 +1,37 @@
+# يجرّب روابط الإذاعات كل ٦ ساعات، ويفتح بلاغ واحد لو رابط وقع ويقفله لما يرجع
+name: Radio monitor
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - web/site/radio-sources.json
+      - tools/radio-monitor.mjs
+      - .github/workflows/radio-monitor.yml
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: radio-monitor-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  streams:
+    name: Radio streams
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: '22'
+      - name: Try every stream (pull request)
+        if: github.event_name == 'pull_request'
+        run: node tools/radio-monitor.mjs
+      - name: Try every stream and keep one issue up to date
+        if: github.event_name != 'pull_request'
+        run: node tools/radio-monitor.mjs --issue
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

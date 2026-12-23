@@ -28,6 +28,11 @@ export function build() {
     // الصور والخطوط محفوظة base64؛ العنصر التالت (1) بيقول للـ Worker يفكّها لبايتات قبل ما يبعتها
     else F[f.name] = isBin(f.type) ? [f.type, read('site/' + f.name), 1] : [f.type, read('site/' + f.name)];
   }
+  // عناوين البث: نفس الملف بيتبني جوه الكود وبيتقدّم من /api/radio/sources
+  const radio = JSON.stringify(JSON.stringify(JSON.parse(F['radio-sources.json'][1])));
+  const slot = Object.keys(F).filter(k => /^ui[23]?\.js$/.test(k) && F[k][1].includes('"@RADIO_SOURCES@"'));
+  if (slot.length !== 1) throw new Error('عناوين الإذاعة: مكانها في 10-radio.js لازم يكون واحد');
+  F[slot[0]][1] = F[slot[0]][1].replace('"@RADIO_SOURCES@"', () => radio);
   const footer = F['public-footer.html'][1];
   const footerCss = read('css/public-footer.css');
   F['site.css'][1] += '\n' + footerCss;
