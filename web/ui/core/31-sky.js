@@ -541,6 +541,7 @@
       );
      };
     put(el, ".sk-wd", F.wd.format(now));
+    __wName.prayer(el.querySelector(".sk-wd"), F.wd.format(now)); /* «الجمعة» بس ليها لوحة */
     fitWd(el);
     put(el, ".sk-city", typeof P !== "undefined" && P.name ? P.name : "");
     var hp = F.hj.formatToParts(now);

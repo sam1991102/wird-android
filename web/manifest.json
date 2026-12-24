@@ -4735,6 +4735,494 @@
    "type": "image/svg+xml"
   },
   {
+   "name": "art/adhan-arch.svg",
+   "type": "image/svg+xml"
+  },
+  {
+   "name": "art/sura-band.svg",
+   "type": "image/svg+xml"
+  },
+  {
+   "name": "art/names/fajr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/dhuhr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/asr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/maghrib.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/isha.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/jumuah.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s1.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s3.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s4.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s5.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s6.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s7.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s8.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s9.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s10.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s11.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s12.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s13.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s14.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s15.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s16.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s17.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s18.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s19.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s20.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s21.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s22.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s23.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s24.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s25.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s26.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s27.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s28.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s29.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s30.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s31.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s32.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s33.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s34.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s35.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s36.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s37.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s38.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s39.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s40.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s41.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s42.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s43.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s44.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s45.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s46.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s47.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s48.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s49.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s50.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s51.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s52.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s53.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s54.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s55.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s56.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s57.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s58.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s59.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s60.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s61.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s62.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s63.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s64.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s65.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s66.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s67.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s68.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s69.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s70.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s71.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s72.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s73.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s74.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s75.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s76.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s77.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s78.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s79.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s80.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s81.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s82.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s83.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s84.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s85.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s86.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s87.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s88.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s89.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s90.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s91.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s92.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s93.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s94.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s95.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s96.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s97.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s98.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s99.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s100.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s101.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s102.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s103.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s104.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s105.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s106.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s107.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s108.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s109.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s110.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s111.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s112.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s113.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/names/s114.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/radio-cairo.webp",
    "type": "image/webp"
   },
@@ -4939,6 +5427,7 @@
   "00a-report.js",
   "00b-dom.js",
   "00g-ui.js",
+  "00i-names.js",
   "00h-reader-state.js",
   "00c-bg-audio.js",
   "00d-qlocal.js",
@@ -5061,6 +5550,7 @@
   "29-kids-lib.css",
   "30-storage.css",
   "31-buttons.css",
+  "32-names.css",
   "design-system.css"
  ],
  "uiSplit": [
