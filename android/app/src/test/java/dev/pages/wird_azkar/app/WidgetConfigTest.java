@@ -8,7 +8,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class WidgetConfigTest {
-    @Test public void oldSettingsKeepContentChoicesAndMoveToEmerald() {
+    @Test public void oldSettingsKeepContentChoicesAndMoveToEmerald() throws Exception {
         WidgetData.Cfg c = WidgetData.Cfg.from(new JSONObject("{\"v\":2,\"style\":6,\"hijri\":false,\"ar\":false,\"h12\":false,\"sunrise\":true}"));
         assertEquals(WidgetData.T_EMERALD, c.theme);
         assertFalse(c.hijri); assertFalse(c.arDigits); assertFalse(c.h12);
