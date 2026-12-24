@@ -87,16 +87,16 @@ final class WidgetRender {
         // النظام بيرفض ويدجت صورها أكبر من مرة ونص الشاشة؛ بنقسم المساحة على (بالطول/بالعرض) × (نهاري/ليلي).
         double limit = Math.min(1_200_000, 1.2 * dm.widthPixels * dm.heightPixels / (both ? 4 : 2));
         float k = Math.min(Math.min(density, 3f), (float) Math.sqrt(limit / (wDp * (double) hDp)));
-        float r = radius(c, density);
+        float round = radius(c, density);
         AppRes res = new AppRes(c);
         Bitmap nb = canvas(wDp, hDp, k);
-        WidgetArt.Slot s = WidgetArt.draw(res, nb, k, type, night, m, wDp, hDp, r);
+        WidgetArt.Slot s = WidgetArt.draw(res, nb, k, type, night, m, wDp, hDp, round);
 
         RemoteViews v = new RemoteViews(c.getPackageName(), s.center ? R.layout.w_card_center : R.layout.w_card);
         int on = g.arDigits ? R.id.w_timer_ar : R.id.w_timer_en, off = g.arDigits ? R.id.w_timer_en : R.id.w_timer_ar;
         if (both) {
             Bitmap db = canvas(wDp, hDp, k);
-            WidgetArt.draw(res, db, k, type, day, m, wDp, hDp, r);
+            WidgetArt.draw(res, db, k, type, day, m, wDp, hDp, round);
             v.setIcon(R.id.w_bg, "setImageIcon", Icon.createWithBitmap(db), Icon.createWithBitmap(nb));
             v.setColorInt(on, "setTextColor", day.ink, night.ink);
         } else {
