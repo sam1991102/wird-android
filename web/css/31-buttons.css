@@ -13,7 +13,7 @@ html body:not(#_):not(#_) :is(
  .rdy-go,.wp-lap,.lp-open-b,.al-up,.w-dlg-ok:not(.danger),.pt-adj button,.su-main,#minusBtn,#resetBtn,#fullBtn,
  .st-seg button[aria-checked=true],.kh-opts button[aria-checked=true],.skin-seg button[aria-checked=true],.pt-seg button[aria-checked=true],
  .ay-tabs button[aria-selected=true],.hd-seg button[aria-selected=true],.rd-clock button[aria-pressed=true],.rd-filters button[aria-pressed=true],
- .mh-switch button[aria-pressed=true],.su-duo button[aria-pressed=true],.kl-chip[aria-pressed=true],.wp-tab.on,#phraseChips button.active,#targetSeg button.active
+ .mh-switch button[aria-pressed=true],.su-duo button[aria-pressed=true],.wp-tab.on,#phraseChips button.active,#targetSeg button.active
 ){background:var(--btn-fill)!important;color:var(--btn-ink)!important;--icon-ink:var(--btn-ink);--chip-ink:var(--btn-ink);border-color:transparent!important;box-shadow:var(--sh-1),inset 0 1px 0 color-mix(in srgb,white 22%,transparent)!important}
 html body:not(#_):not(#_) :is(.btn:not(.btn-danger),.da-go,.mh-go,.rd-main,.l2-now,.l2-all,.rt-nav,.wp-back,.pc-city,#prayerSettingsBtn,.pc-day button:not(.pc-dt),.r-play,.r-qari,.rdy-go,.wp-lap,.lp-open-b,.al-up,.pt-adj button,.kh-opts button[aria-checked=true],#minusBtn,#resetBtn,#fullBtn) :is(svg,span,b,small,strong,i,em){color:inherit!important}
 html body:not(#_):not(#_) :is(.btn:not(.btn-danger),.wp-back,.pc-day button,.rt-nav,.r-play,.r-qari,.mh-go,.da-go,.rd-main,.pc-city,#prayerSettingsBtn) .w-page-gold{color:inherit!important;fill:currentColor!important}
