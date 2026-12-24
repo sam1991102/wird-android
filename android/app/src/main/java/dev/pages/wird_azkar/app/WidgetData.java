@@ -7,7 +7,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.Configuration;
 import android.os.Build;
 
 import org.json.JSONObject;
@@ -42,88 +41,39 @@ final class WidgetData {
     }
 
     /* ---------------- إعدادات كل ويدجت ---------------- */
-    static final int AUTO = 0;
-    /** ألوان الخلفية (0 = تلقائي حسب وضع الجهاز). */
-    static final int[] BG = {AUTO, 0xFF0F2A22, 0xFF000000, 0xFF1B2340, 0xFF3A2350, 0xFF4A1622, 0xFF12355B, 0xFFF3EBDD, 0xFFFFFFFF};
-    static final String[] BG_N = {"تلقائي", "أخضر", "أسود", "كحلي", "بنفسجي", "عنابي", "أزرق", "رملي", "أبيض"};
-    static final int[] AC = {AUTO, 0xFFE2C27F, 0xFF3FB27F, 0xFF4AA3DF, 0xFFF0A03C, 0xFFE06C9F, 0xFF8A8CF5, 0xFFFFFFFF, 0xFFE8836B};
-    static final String[] FONT_N = {"خط الجهاز", "تجوّل", "المراعي", "أميري"};
-    static final String[] FONT_K = {"", "tajawal", "almarai", "amiri"};
-    static final String[] AC_N = {"حسب النمط", "ذهبي", "أخضر", "أزرق", "برتقالي", "وردي", "بنفسجي", "أبيض", "مرجاني"};
+    static final int T_EMERALD = 0, T_WHITE = 1, T_PRAYER = 2, T_AUTO = 3;
+    static final String[] THEME_N = {"زمردي", "أبيض", "حسب الصلاة", "تلقائي"};
 
     static final class Cfg {
-        int alpha = 96, bg = 0, ac = 0, text = 0, size = 1, style = 0, grad = 0, sheen = 35, font = 1;
-        boolean hijri = true, timer = true, arDigits = true, h12 = true, ampm = true, sunrise = true, extra = true, dhikr = true;
+        int theme = T_EMERALD;
+        boolean hijri = true, timer = true, arDigits = true, h12 = true, ampm = true, sunrise = false, extra = true;
 
         JSONObject json() {
             JSONObject o = new JSONObject();
             try {
-                o.put("v", 2).put("alpha", alpha).put("bg", bg).put("ac", ac).put("text", text).put("size", size)
-                 .put("hijri", hijri).put("timer", timer).put("ar", arDigits).put("h12", h12).put("ampm", ampm)
-                 .put("style", style).put("grad", grad).put("sheen", sheen).put("font", font).put("sunrise", sunrise).put("extra", extra).put("dhikr", dhikr);
+                o.put("v", 3).put("theme", theme).put("hijri", hijri).put("timer", timer).put("ar", arDigits)
+                 .put("h12", h12).put("ampm", ampm).put("sunrise", sunrise).put("extra", extra);
             } catch (Exception ignored) {}
             return o;
         }
 
+        /** الإعدادات القديمة (قبل v3): بنحتفظ باختيارات المحتوى، والأنماط القديمة بتبقى زمردي. */
         static Cfg from(JSONObject o) {
             Cfg c = new Cfg();
             if (o == null) return c;
-            c.alpha = o.optInt("alpha", c.alpha); c.bg = o.optInt("bg", c.bg); c.ac = o.optInt("ac", c.ac);
-            c.text = o.optInt("text", c.text); c.size = o.optInt("size", c.size);
             c.hijri = o.optBoolean("hijri", c.hijri); c.timer = o.optBoolean("timer", c.timer);
-            c.arDigits = o.optBoolean("ar", c.arDigits); c.h12 = o.optBoolean("h12", c.h12); c.ampm = o.optBoolean("ampm", c.ampm);
-            c.style = o.optInt("style", c.style); c.grad = o.optInt("grad", c.grad); c.sheen = o.optInt("sheen", c.sheen); c.font = o.optInt("font", c.font);
+            c.arDigits = o.optBoolean("ar", c.arDigits); c.h12 = o.optBoolean("h12", c.h12);
+            c.ampm = o.optBoolean("ampm", c.ampm); c.extra = o.optBoolean("extra", c.extra);
+            if (o.optInt("v", 1) < 3) return c;
             c.sunrise = o.optBoolean("sunrise", c.sunrise);
-            if (!o.has("v")) { // إعدادات محفوظة قبل إضافة الثيمات: نحوّلها للترتيب الجديد
-                if (o.has("style")) c.style = Math.min(7, o.optInt("style", 0) + 4);
-                if (o.has("ac")) c.ac = Math.min(AC.length - 1, o.optInt("ac", 0) + 1);
-            } c.extra = o.optBoolean("extra", c.extra); c.dhikr = o.optBoolean("dhikr", c.dhikr);
+            c.theme = Math.max(0, Math.min(THEME_N.length - 1, o.optInt("theme", c.theme)));
             return c;
         }
-
-        Cfg copy() { return from(json()); }
-
-        int bgColor(Context ctx) {
-            int v = BG[Math.max(0, Math.min(bg, BG.length - 1))];
-            if (v != AUTO) return v;
-            int night = ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-            return night == Configuration.UI_MODE_NIGHT_NO ? 0xFFF7F3EA : 0xFF0F2A22;
-        }
-
-        boolean light(Context ctx) {
-            if (text == 1) return false;
-            if (text == 2) return true;
-            int c = WidgetBg.effective(ctx, this);
-            double l = (0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255)) / 255;
-            return l > 0.62;
-        }
-
-        int fg(Context ctx) { return light(ctx) ? 0xFF1C2622 : 0xFFFFFFFF; }
-        int muted(Context ctx) { return light(ctx) ? 0xB31C2622 : 0xB3FFFFFF; }
-
-        int accent(Context ctx) {
-            int a = AC[Math.max(0, Math.min(ac, AC.length - 1))];
-            if (a == AUTO) {
-                if (style >= 0 && style < 4) return WidgetBg.THEME[style][2];
-                a = light(ctx) ? 0xFF765936 : 0xFFF4EBD9;
-            }
-            if (light(ctx) && a == 0xFFFFFFFF) return 0xFF0F6B4C;
-            if (light(ctx) && a == 0xFFE2C27F) return 0xFF9C7420;
-            return a;
-        }
-
-        float scale() { return size == 0 ? 0.86f : size == 2 ? 1.16f : 1f; }
     }
 
     static Cfg cfg(Context c, int id, int type) {
         try { String s = p(c).getString("cfg:" + id, null); if (s != null) return Cfg.from(new JSONObject(s)); } catch (Exception ignored) {}
-        Cfg defaults = new Cfg();
-        defaults.style = WidgetBg.GLASS_AUTO;
-        if (type == WidgetRender.TIMES) {
-            defaults.sunrise = false;
-            defaults.hijri = false;
-        }
-        return defaults;
+        return new Cfg();
     }
 
     static void saveCfg(Context c, int id, Cfg cfg) { p(c).edit().putString("cfg:" + id, cfg.json().toString()).apply(); }
@@ -162,7 +112,10 @@ final class WidgetData {
             AlarmManager am = c.getSystemService(AlarmManager.class);
             Intent i = new Intent(c, WidgetTick.class).setAction(WidgetTick.ACT_TICK);
             PendingIntent pi = PendingIntent.getBroadcast(c, 7701, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            if (!any(c)) { am.cancel(pi); return; }
+            // تحريك شريط التقدّم كل ربع ساعة من غير ما نصحّي الجهاز: لو الشاشة مقفولة بيستنى لما تتفتح.
+            PendingIntent slow = PendingIntent.getBroadcast(c, 7704, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            if (!any(c)) { am.cancel(pi); am.cancel(slow); return; }
+            am.set(AlarmManager.RTC, System.currentTimeMillis() + AlarmManager.INTERVAL_FIFTEEN_MINUTES, slow);
             long now = System.currentTimeMillis(), at = Long.MAX_VALUE;
             JSONObject P = prayer(c);
             for (int d = 0; d < 2; d++) {

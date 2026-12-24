@@ -3,7 +3,6 @@ package dev.pages.wird_azkar.app;
 import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.content.Intent;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
@@ -12,10 +11,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -65,10 +62,10 @@ public class WidgetConfigActivity extends Activity {
         root.addView(sub);
 
         preview = new FrameLayout(this);
-        int h = type == WidgetRender.FULL ? 330 : 170;
-        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(type == WidgetRender.NEXT || type == WidgetRender.MUSHAF ? dp(190) : ViewGroup.LayoutParams.MATCH_PARENT, dp(h));
+        int h = WidgetRender.SIZE[type][1] + 20;
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(type == WidgetRender.NEXT || type == WidgetRender.MUSHAF ? dp(WidgetRender.SIZE[type][0] + 20) : ViewGroup.LayoutParams.MATCH_PARENT, dp(h));
         pl.gravity = Gravity.CENTER_HORIZONTAL;
-        pl.setMargins(dp(20), dp(4), dp(20), dp(12));
+        pl.setMargins(dp(12), dp(4), dp(12), dp(12));
         GradientDrawable chk = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF5B6E8C, 0xFF8C5B7A});
         chk.setCornerRadius(dp(26));
         FrameLayout wall = new FrameLayout(this);
@@ -84,46 +81,22 @@ public class WidgetConfigActivity extends Activity {
         sv.addView(box);
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        LinearLayout c1 = card(box, "الخلفية");
-        c1.addView(label("النمط"));
-        c1.addView(chips(java.util.Arrays.copyOfRange(WidgetBg.STYLE_N, 0, 4), cfg.style < 4 ? cfg.style : -1, v -> { cfg.style = v; refreshStyle(); }));
-        c1.addView(chips(java.util.Arrays.copyOfRange(WidgetBg.STYLE_N, 4, 8), cfg.style >= 4 && cfg.style < 8 ? cfg.style - 4 : -1, v -> { cfg.style = v + 4; if (cfg.style == 4 && cfg.alpha > 70) cfg.alpha = 45; refreshStyle(); }));
-        c1.addView(chips(new String[]{"زجاج حسب وضع الجهاز"}, cfg.style == WidgetBg.GLASS_AUTO ? 0 : -1,
-                v -> { cfg.style = WidgetBg.GLASS_AUTO; refreshStyle(); }));
-        c1.addView(label("التدرّج (لنمط التدرّج)"));
-        c1.addView(swatches(null, WidgetBg.GRAD_N, 2));
-        c1.addView(label("اللون (لنمط اللون السادة)"));
-        c1.addView(swatches(WidgetData.BG, WidgetData.BG_N, 0));
-        c1.addView(label("الكثافة"));
-        c1.addView(seek(cfg.alpha, v -> { cfg.alpha = v; draw(); }));
-        c1.addView(label("اللمعة والحافة المضيئة"));
-        c1.addView(seek(cfg.sheen, v -> { cfg.sheen = v; draw(); }));
-
-        LinearLayout c2 = card(box, "الألوان والخط");
-        c2.addView(label("لون التمييز"));
-        c2.addView(swatches(WidgetData.AC, WidgetData.AC_N, 1));
-        c2.addView(label("لون النص"));
-        c2.addView(chips(new String[]{"تلقائي", "فاتح", "داكن"}, cfg.text, v -> { cfg.text = v; draw(); }));
-        if (android.os.Build.VERSION.SDK_INT >= 26) {
-            c2.addView(label("الخط"));
-            c2.addView(chips(WidgetData.FONT_N, cfg.font, v -> { cfg.font = v; draw(); }));
-        }
-        c2.addView(label("حجم الخط"));
-        c2.addView(chips(new String[]{"صغير", "عادي", "كبير"}, cfg.size, v -> { cfg.size = v; draw(); }));
+        LinearLayout c1 = card(box, "اللون");
+        c1.addView(chips(WidgetData.THEME_N, cfg.theme, v -> { cfg.theme = v; draw(); }));
 
         LinearLayout c3 = card(box, "المحتوى");
-        if (type != WidgetRender.DHIKR && type != WidgetRender.MUSHAF) {
+        boolean prayers = type != WidgetRender.DHIKR && type != WidgetRender.MUSHAF;
+        if (prayers) {
             sw(c3, "التاريخ الهجري", cfg.hijri, v -> cfg.hijri = v);
             sw(c3, "نظام ١٢ ساعة", cfg.h12, v -> cfg.h12 = v);
             sw(c3, "إظهار ص / م", cfg.ampm, v -> cfg.ampm = v);
         }
-        if (type == WidgetRender.NEXT || type == WidgetRender.FULL) sw(c3, "العدّاد والوقت المنقضي", cfg.timer, v -> cfg.timer = v);
-        if (type == WidgetRender.DAY || type == WidgetRender.TIMES) sw(c3, "الوقت الباقي على الصلاة القادمة", cfg.timer, v -> cfg.timer = v);
-        if (type == WidgetRender.TIMES || type == WidgetRender.FULL) sw(c3, "وقت الشروق", cfg.sunrise, v -> cfg.sunrise = v);
+        if (type != WidgetRender.DAY && prayers) sw(c3, "العدّاد التنازلي", cfg.timer, v -> cfg.timer = v);
+        if (prayers && type != WidgetRender.NEXT) sw(c3, "وقت الشروق", cfg.sunrise, v -> cfg.sunrise = v);
         if (type == WidgetRender.FULL) {
             sw(c3, "منتصف الليل والثلث الأخير", cfg.extra, v -> cfg.extra = v);
         }
-        sw(c3, "الأرقام العربية (١٢٣)", cfg.arDigits, v -> cfg.arDigits = v);
+        if (type != WidgetRender.DHIKR) sw(c3, "الأرقام العربية (١٢٣)", cfg.arDigits, v -> cfg.arDigits = v);
 
         TextView save = t("حفظ", 16, 0xFF0B1F19, true);
         save.setGravity(Gravity.CENTER);
@@ -149,7 +122,7 @@ public class WidgetConfigActivity extends Activity {
     private void draw() {
         try {
             preview.removeAllViews();
-            View v = WidgetRender.render(this, cfg, type, 0).apply(this, preview);
+            View v = WidgetRender.render(this, cfg, type, 0, WidgetRender.SIZE[type][0], WidgetRender.SIZE[type][1]).apply(this, preview);
             preview.addView(v, new FrameLayout.LayoutParams(-1, -1));
         } catch (Exception ignored) {}
     }
@@ -174,51 +147,6 @@ public class WidgetConfigActivity extends Activity {
         return c;
     }
 
-    private TextView label(String s) {
-        TextView t = t(s, 13, MUTED, false);
-        t.setPadding(0, dp(8), 0, dp(4));
-        return t;
-    }
-
-    private View swatches(int[] colors, String[] names, int kind) {
-        HorizontalScrollView hs = new HorizontalScrollView(this);
-        hs.setHorizontalScrollBarEnabled(false);
-        LinearLayout row = new LinearLayout(this);
-        hs.addView(row);
-        for (int i = 0; i < names.length; i++) {
-            final int idx = i;
-            LinearLayout cell = new LinearLayout(this);
-            cell.setOrientation(LinearLayout.VERTICAL);
-            cell.setGravity(Gravity.CENTER_HORIZONTAL);
-            cell.setPadding(dp(4), dp(2), dp(4), dp(2));
-            View dot = new View(this);
-            GradientDrawable d = kind == 2 ? new GradientDrawable(GradientDrawable.Orientation.TL_BR, WidgetBg.GRAD[i])
-                    : colors[i] == WidgetData.AUTO
-                    ? new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFFF7F3EA, 0xFF0F2A22})
-                    : new GradientDrawable();
-            if (kind != 2 && colors[i] != WidgetData.AUTO) d.setColor(colors[i]);
-            d.setShape(GradientDrawable.OVAL);
-            boolean on = kind == 0 ? cfg.bg == i : kind == 1 ? cfg.ac == i : cfg.grad == i;
-            d.setStroke(dp(on ? 3 : 1), on ? 0xFFCDE9DB : 0x40FFFFFF);
-            dot.setBackground(d);
-            cell.addView(dot, new LinearLayout.LayoutParams(dp(38), dp(38)));
-            TextView n = t(names[i], 11, on ? FG : MUTED, false);
-            n.setPadding(0, dp(3), 0, 0);
-            cell.addView(n);
-            cell.setOnClickListener(v -> {
-                if (kind == 0) { cfg.bg = idx; cfg.style = 7; } else if (kind == 1) cfg.ac = idx; else { cfg.grad = idx; cfg.style = 6; }
-                ViewGroup p = (ViewGroup) hs.getParent();
-                int at = p.indexOfChild(hs);
-                p.removeView(hs);
-                p.addView(swatches(colors, names, kind), at);
-                if (kind != 1) refreshStyle();
-                draw();
-            });
-            row.addView(cell);
-        }
-        return hs;
-    }
-
     private View chips(String[] labels, int sel, IntCb cb) {
         LinearLayout row = new LinearLayout(this);
         for (int i = 0; i < labels.length; i++) {
@@ -241,23 +169,6 @@ public class WidgetConfigActivity extends Activity {
             row.addView(c, lp);
         }
         return row;
-    }
-
-    private View seek(int val, IntCb cb) {
-        SeekBar sb = new SeekBar(this);
-        sb.setMax(100);
-        sb.setProgress(val);
-        sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            public void onProgressChanged(SeekBar s, int p, boolean u) { if (u) cb.on(p); }
-            public void onStartTrackingTouch(SeekBar s) {}
-            public void onStopTrackingTouch(SeekBar s) {}
-        });
-        return sb;
-    }
-
-    private void refreshStyle() {
-        setContentView(ui());
-        draw();
     }
 
     private void sw(LinearLayout parent, String label, boolean val, BoolCb cb) {

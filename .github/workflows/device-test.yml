@@ -14,7 +14,10 @@ on:
       - 'android/app/src/main/java/**/AlarmPlan.java'
       - 'android/app/src/main/java/**/ReminderSchedule.java'
       - 'android/app/src/main/java/**/WNotify.java'
+      - 'android/app/src/main/java/**/Widget*.java'
+      - 'android/app/src/main/res/**'
       - 'android/app/src/test/**'
+      - 'android/app/src/androidTest/**'
       - 'web/site/app.js'
       - 'web/ui/00h-reader-state.js'
       - 'web/ui/core/27-after-prayer.js'
@@ -73,8 +76,9 @@ jobs:
           npm ci || npm install
           node web/app-bundle.mjs
           npx cap sync android
-          cd android && chmod +x gradlew && "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon -q :app:testDebugUnitTest assembleDebug
+          cd android && chmod +x gradlew && "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon -q :app:testDebugUnitTest assembleDebug :app:assembleDebugAndroidTest
           cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/new.apk"
+          cp app/build/outputs/apk/androidTest/debug/*.apk "$GITHUB_WORKSPACE/widget-test.apk"
 
       - name: Keep the APK under test for reproduction
         if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
@@ -108,7 +112,9 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu guest -no-boot-anim -camera-back none -camera-front none -no-snapshot-save
-          script: node qa/device/run.mjs old.apk new.apk previous.apk
+          script: |
+            node qa/device/run.mjs old.apk new.apk previous.apk
+            node qa/device/widgets.mjs new.apk widget-test.apk
 
       - name: Host memory diagnostics
         if: always()

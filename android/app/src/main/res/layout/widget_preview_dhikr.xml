@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/WidgetPreviewCard">
-    <LinearLayout style="@style/WidgetPreviewLine">
-        <include layout="@layout/widget_brand_wordmark"/>
-        <TextView style="@style/WidgetPreviewCell" android:text="@string/wp_sample_dhikr" android:textSize="16sp" android:textStyle="bold"/>
-        <TextView style="@style/WidgetPreviewText" android:text="@string/wp_sample_more"/>
-    </LinearLayout>
-</LinearLayout>
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:scaleType="fitCenter" android:src="@drawable/w_preview_dhikr"
+    android:contentDescription="@string/app_name"/>
