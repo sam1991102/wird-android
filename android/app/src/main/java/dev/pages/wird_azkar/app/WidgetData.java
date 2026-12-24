@@ -44,20 +44,30 @@ final class WidgetData {
     static final int T_EMERALD = 0, T_WHITE = 1, T_PRAYER = 2, T_AUTO = 3;
     static final String[] THEME_N = {"زمردي", "أبيض", "حسب الصلاة", "تلقائي"};
 
+    /** الخلفية: شفافة (الأساسية)، زجاج أوضح، أو لون كامل من THEME_N. */
+    static final int B_CLEAR = 0, B_GLASS = 1, B_SOLID = 2;
+    static final String[] BACK_N = {"شفافة", "زجاج", "لون كامل"};
+    /** حروف الشفاف والزجاج: مع وضع الجهاز، أو ثابتة. */
+    static final int M_AUTO = 0, M_DAY = 1, M_NIGHT = 2;
+    static final String[] MODE_N = {"تلقائي", "نهاري", "ليلي"};
+    /** لون الزخارف والشريط؛ صفر = لون الشكل نفسه. */
+    static final int[] ACCENT = {0, 0xFFE8BD62, 0xFF3FB27F, 0xFF4AA3DF, 0xFFF08A3C, 0xFFE06C9F, 0xFFFFFFFF};
+    static final String[] ACCENT_N = {"أساسي", "ذهبي", "أخضر", "أزرق", "برتقالي", "وردي", "أبيض"};
+
     static final class Cfg {
-        int theme = T_EMERALD;
+        int back = B_CLEAR, mode = M_AUTO, theme = T_AUTO, accent = 0;
         boolean hijri = true, timer = true, arDigits = true, h12 = true, ampm = true, sunrise = false, extra = true;
 
         JSONObject json() {
             JSONObject o = new JSONObject();
             try {
-                o.put("v", 3).put("theme", theme).put("hijri", hijri).put("timer", timer).put("ar", arDigits)
+                o.put("v", 3).put("back", back).put("mode", mode).put("accent", accent).put("theme", theme).put("hijri", hijri).put("timer", timer).put("ar", arDigits)
                  .put("h12", h12).put("ampm", ampm).put("sunrise", sunrise).put("extra", extra);
             } catch (Exception ignored) {}
             return o;
         }
 
-        /** الإعدادات القديمة (قبل v3): بنحتفظ باختيارات المحتوى، والأنماط القديمة بتبقى زمردي. */
+        /** الإعدادات القديمة (قبل v3): بنحتفظ باختيارات المحتوى، والشكل بيبقى الأساسي الجديد. */
         static Cfg from(JSONObject o) {
             Cfg c = new Cfg();
             if (o == null) return c;
@@ -66,8 +76,16 @@ final class WidgetData {
             c.ampm = o.optBoolean("ampm", c.ampm); c.extra = o.optBoolean("extra", c.extra);
             if (o.optInt("v", 1) < 3) return c;
             c.sunrise = o.optBoolean("sunrise", c.sunrise);
-            c.theme = Math.max(0, Math.min(THEME_N.length - 1, o.optInt("theme", c.theme)));
+            c.back = pick(o, "back", c.back, BACK_N.length);
+            c.mode = pick(o, "mode", c.mode, MODE_N.length);
+            c.theme = pick(o, "theme", c.theme, THEME_N.length);
+            c.accent = pick(o, "accent", c.accent, ACCENT.length);
             return c;
+        }
+
+        private static int pick(JSONObject o, String k, int fallback, int count) {
+            int v = o.optInt(k, fallback);
+            return v >= 0 && v < count ? v : fallback;
         }
     }
 

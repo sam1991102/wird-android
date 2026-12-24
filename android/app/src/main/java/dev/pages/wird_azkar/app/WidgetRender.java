@@ -9,6 +9,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.graphics.drawable.Icon;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -73,20 +74,36 @@ final class WidgetRender {
     }
 
     static RemoteViews render(Context c, WidgetData.Cfg g, int type, int id, int wDp, int hDp) {
-        float density = c.getResources().getDisplayMetrics().density;
-        // سقف للصورة علشان ما نعدّيش ذاكرة الويدجت المسموح بيها على أي جهاز.
-        float k = Math.min(Math.min(density, 3f), (float) Math.sqrt(1_200_000.0 / (wDp * (double) hDp)));
-        Bitmap b = Bitmap.createBitmap(Math.max(1, Math.round(wDp * k)), Math.max(1, Math.round(hDp * k)), Bitmap.Config.ARGB_8888);
+        android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
+        float density = dm.density;
         JSONObject P = WidgetData.prayer(c);
         Nx n = nextOf(P);
         WidgetArt.Model m = model(c, g, type, id, P, n);
-        WidgetArt.Theme th = theme(c, g, n);
-        WidgetArt.Slot s = WidgetArt.draw(new AppRes(c), b, k, type, th, m, wDp, hDp, radius(c, density));
+        WidgetArt.Theme day = theme(g, n, false), night = theme(g, n, true);
+        // أندرويد ١٢+: بنبعت الشكلين والشاشة الرئيسية بتبدّل بينهم لحظة ما وضع الجهاز يتغيّر، حتى لو التطبيق مقفول.
+        boolean both = follows(g) && Build.VERSION.SDK_INT >= 31;
+        if (!both && !isNight(c)) night = day;
+
+        // النظام بيرفض ويدجت صورها أكبر من مرة ونص الشاشة؛ بنقسم المساحة على (بالطول/بالعرض) × (نهاري/ليلي).
+        double limit = Math.min(1_200_000, 1.2 * dm.widthPixels * dm.heightPixels / (both ? 4 : 2));
+        float k = Math.min(Math.min(density, 3f), (float) Math.sqrt(limit / (wDp * (double) hDp)));
+        float r = radius(c, density);
+        AppRes res = new AppRes(c);
+        Bitmap nb = canvas(wDp, hDp, k);
+        WidgetArt.Slot s = WidgetArt.draw(res, nb, k, type, night, m, wDp, hDp, r);
 
         RemoteViews v = new RemoteViews(c.getPackageName(), s.center ? R.layout.w_card_center : R.layout.w_card);
-        v.setImageViewBitmap(R.id.w_bg, b);
-        v.setContentDescription(R.id.w_bg, describe(m, type));
         int on = g.arDigits ? R.id.w_timer_ar : R.id.w_timer_en, off = g.arDigits ? R.id.w_timer_en : R.id.w_timer_ar;
+        if (both) {
+            Bitmap db = canvas(wDp, hDp, k);
+            WidgetArt.draw(res, db, k, type, day, m, wDp, hDp, r);
+            v.setIcon(R.id.w_bg, "setImageIcon", Icon.createWithBitmap(db), Icon.createWithBitmap(nb));
+            v.setColorInt(on, "setTextColor", day.ink, night.ink);
+        } else {
+            v.setImageViewBitmap(R.id.w_bg, nb);
+            v.setTextColor(on, night.ink);
+        }
+        v.setContentDescription(R.id.w_bg, describe(m, type));
         v.setViewVisibility(off, View.GONE);
         v.setViewVisibility(on, s.size > 0 ? View.VISIBLE : View.GONE);
         if (s.size > 0) {
@@ -94,7 +111,6 @@ final class WidgetRender {
                 Math.round((wDp - s.r) * density), Math.round((hDp - s.b) * density));
             v.setChronometer(on, SystemClock.elapsedRealtime() + (n.t - System.currentTimeMillis()), null, true);
             if (Build.VERSION.SDK_INT >= 24) v.setChronometerCountDown(on, true);
-            v.setTextColor(on, th.ink);
             v.setTextViewTextSize(on, TypedValue.COMPLEX_UNIT_DIP, s.size);
         }
         String path = type == DHIKR ? "/#library" : type == MUSHAF ? "/#mushaf" : "/#prayer";
@@ -192,15 +208,31 @@ final class WidgetRender {
 
     /* ---------- الألوان والموارد ---------- */
 
-    private static WidgetArt.Theme theme(Context c, WidgetData.Cfg g, Nx n) {
-        switch (g.theme) {
-            case WidgetData.T_WHITE: return WidgetArt.WHITE;
-            case WidgetData.T_PRAYER: return WidgetArt.PRAYER[n.k];
-            case WidgetData.T_AUTO:
-                int night = c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-                return night == Configuration.UI_MODE_NIGHT_YES ? WidgetArt.EMERALD : WidgetArt.WHITE;
-            default: return WidgetArt.EMERALD;
+    private static Bitmap canvas(int wDp, int hDp, float k) {
+        return Bitmap.createBitmap(Math.max(1, Math.round(wDp * k)), Math.max(1, Math.round(hDp * k)), Bitmap.Config.ARGB_8888);
+    }
+
+    private static boolean isNight(Context c) {
+        return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** ألوان الويدجت للنهار أو الليل؛ لو الاختيار ثابت بترجع نفس الشكل في الحالتين. */
+    static WidgetArt.Theme theme(WidgetData.Cfg g, Nx n, boolean night) {
+        WidgetArt.Theme t;
+        if (g.back == WidgetData.B_SOLID) {
+            t = g.theme == WidgetData.T_WHITE ? WidgetArt.WHITE
+                : g.theme == WidgetData.T_PRAYER ? WidgetArt.PRAYER[n.k]
+                : g.theme == WidgetData.T_AUTO && !night ? WidgetArt.WHITE : WidgetArt.EMERALD;
+        } else {
+            WidgetArt.Theme[] pair = g.back == WidgetData.B_GLASS ? WidgetArt.GLASS : WidgetArt.CLEAR;
+            t = pair[g.mode == WidgetData.M_NIGHT || g.mode == WidgetData.M_AUTO && night ? 1 : 0];
         }
+        int a = WidgetData.ACCENT[g.accent];
+        return a == 0 ? t : t.accent(a);
+    }
+
+    private static boolean follows(WidgetData.Cfg g) {
+        return g.back == WidgetData.B_SOLID ? g.theme == WidgetData.T_AUTO : g.mode == WidgetData.M_AUTO;
     }
 
     /** استدارة النظام على أندرويد ١٢+ علشان الحافة ما تتقصّش. */

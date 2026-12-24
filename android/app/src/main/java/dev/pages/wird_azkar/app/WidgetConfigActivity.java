@@ -16,6 +16,8 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import java.util.Arrays;
+
 /** شاشة إعدادات الويدجت مع معاينة حيّة. تظهر عند الإضافة (اختياري) وعند «إعادة الضبط» بالضغط المطوّل. */
 public class WidgetConfigActivity extends Activity {
     private static final int BG = 0xFF0B1F19, CARD = 0xFF143329, FG = 0xFFFFFFFF, MUTED = 0xB3FFFFFF, IVORY = 0xFFF4EBD9;
@@ -66,7 +68,7 @@ public class WidgetConfigActivity extends Activity {
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(type == WidgetRender.NEXT || type == WidgetRender.MUSHAF ? dp(WidgetRender.SIZE[type][0] + 20) : ViewGroup.LayoutParams.MATCH_PARENT, dp(h));
         pl.gravity = Gravity.CENTER_HORIZONTAL;
         pl.setMargins(dp(12), dp(4), dp(12), dp(12));
-        GradientDrawable chk = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF5B6E8C, 0xFF8C5B7A});
+        GradientDrawable chk = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF1E2C36, 0xFF5E7F86, 0xFFF0DFC4});
         chk.setCornerRadius(dp(26));
         FrameLayout wall = new FrameLayout(this);
         wall.setBackground(chk);
@@ -81,8 +83,15 @@ public class WidgetConfigActivity extends Activity {
         sv.addView(box);
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        LinearLayout c1 = card(box, "اللون");
-        c1.addView(chips(WidgetData.THEME_N, cfg.theme, v -> { cfg.theme = v; draw(); }));
+        LinearLayout c1 = card(box, "الخلفية");
+        LinearLayout solid = card(box, "لون الخلفية"), letters = card(box, "الحروف");
+        c1.addView(chips(WidgetData.BACK_N, cfg.back, v -> { cfg.back = v; show(solid, letters); draw(); }));
+        solid.addView(chips(WidgetData.THEME_N, cfg.theme, v -> { cfg.theme = v; draw(); }));
+        letters.addView(chips(WidgetData.MODE_N, cfg.mode, v -> { cfg.mode = v; draw(); }));
+        show(solid, letters);
+        LinearLayout c2 = card(box, "الزخارف والشريط");
+        c2.addView(chips(Arrays.copyOf(WidgetData.ACCENT_N, 4), cfg.accent, v -> accent(c2, v)));
+        c2.addView(chips(Arrays.copyOfRange(WidgetData.ACCENT_N, 4, WidgetData.ACCENT_N.length), cfg.accent - 4, v -> accent(c2, v + 4)));
 
         LinearLayout c3 = card(box, "المحتوى");
         boolean prayers = type != WidgetRender.DHIKR && type != WidgetRender.MUSHAF;
@@ -109,6 +118,31 @@ public class WidgetConfigActivity extends Activity {
         save.setOnClickListener(v -> done());
         root.addView(save, spl);
         return root;
+    }
+
+    /** لون الخلفية يظهر مع «لون كامل» بس، ووضع الحروف مع الشفاف والزجاج بس. */
+    private void show(LinearLayout solid, LinearLayout letters) {
+        boolean full = cfg.back == WidgetData.B_SOLID;
+        visible(solid, full);
+        visible(letters, !full);
+    }
+
+    private static void visible(LinearLayout card, boolean on) {
+        ViewGroup p = (ViewGroup) card.getParent();
+        int v = on ? View.VISIBLE : View.GONE;
+        card.setVisibility(v);
+        p.getChildAt(p.indexOfChild(card) - 1).setVisibility(v); // عنوان القسم فوقه مباشرة
+    }
+
+    /** الألوان في صفّين، فبنعيد رسم الاتنين علشان الاختيار القديم ما يفضلش منوّر. */
+    private void accent(LinearLayout card, int v) {
+        cfg.accent = v;
+        card.post(() -> {
+            card.removeAllViews();
+            card.addView(chips(Arrays.copyOf(WidgetData.ACCENT_N, 4), cfg.accent, x -> accent(card, x)));
+            card.addView(chips(Arrays.copyOfRange(WidgetData.ACCENT_N, 4, WidgetData.ACCENT_N.length), cfg.accent - 4, x -> accent(card, x + 4)));
+        });
+        draw();
     }
 
     private void done() {

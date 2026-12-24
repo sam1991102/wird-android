@@ -27,7 +27,7 @@ const shots = adb("shell", "run-as", PKG, "ls", "files/widgets")
  .split(/\s+/)
  .filter(f => f.endsWith(".png"));
 for (const f of shots) fs.writeFileSync(`${OUT}/${f}`, adb("exec-out", "run-as", PKG, "cat", `files/widgets/${f}`));
-if (!/OK \(2 tests\)/.test(log) || shots.length < 26) {
+if (!/OK \(3 tests\)/.test(log) || shots.length < 62) {
  console.error(`✗ الويدجت: ${shots.length} صورة`);
  process.exit(1);
 }
