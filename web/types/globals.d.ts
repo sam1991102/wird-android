@@ -76,6 +76,7 @@ declare var __setView: any;
 declare var __shareImg: any;
 declare var __shareWird: any;
 declare var __openRadioTimes: any;
+declare var __wSystemBars: any;
 declare var __showAlarm: any;
 declare var __skyScene: any;
 declare var __suBack: any;

@@ -492,3 +492,5 @@ html.bd-off :is(
 #skyCard .sk-occ{margin:var(--s4) 0 0;font-size:var(--t-xs);line-height:1.5;color:var(--on-dark);opacity:.92;text-shadow:0 1px 3px color-mix(in srgb,var(--ink) 40%,transparent)}
 #skyCard .sk-occ b{color:var(--gold-3);font-weight:700}
 @media (max-width:420px){#prayer .pc2 .prayer-list li{grid-template-columns:auto minmax(0,1fr) max-content max(var(--s48),3em) var(--w-control-size)}#prayer .pc2 .prayer-list li>span:not(.pl-ic){overflow-wrap:anywhere}}
+/* شاشات اللمس من غير ضبابية (00-core)، فالشفافية بتخلي كلام الصفحة يبان ورا أسماء الشريط السفلي */
+@media (hover:none) and (pointer:coarse){html body .bottom-nav.nav5:not(#_){background:var(--paper)!important}html.tb-light body .bottom-nav.nav5:not(#_){background:var(--lk-bar)!important}}

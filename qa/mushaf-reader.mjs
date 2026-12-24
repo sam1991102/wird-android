@@ -273,6 +273,19 @@ async function run(native){
  await open(1);await verify(1);
  const resident=await page.evaluate(()=>[...document.fonts].filter(f=>f.family.startsWith('qcf')).length);
  check(resident<=12,'font retention',{resident});
+ // موبايل بالعرض: نفس الـ١٥ سطر بعرض الشاشة وتمرير رأسي، والرجوع للطول زي ما كان
+ if(native){
+  const size={width:390,height:844};await page.setViewportSize(size);await open(50);const upright=await state();
+  await page.setViewportSize({width:720,height:330});await page.waitForFunction(()=>document.querySelector('.mp.mp-land .mp-tall'));
+  s=await state();
+  check(s.rows===15&&s.wrap===0&&s.out===0&&s.scroll===0&&s.fs>30&&s.room>500,'landscape fits the width',s);
+  check(await page.evaluate(()=>{const stage=document.querySelector('.mp-stage'),end=document.querySelector('.mp-num');stage.scrollTop=1e5;return end.getBoundingClientRect().bottom<=stage.getBoundingClientRect().bottom+1}),'landscape reaches the last line',s);
+  await click('next');await page.waitForFunction(()=>document.querySelector('.mp-page:not(.mp-out)')?.dataset.p==='51');
+  s=await state();check(s.top===0&&s.n===51&&s.fs>30,'landscape next page starts at the top',s);
+  await click('prev');await page.waitForFunction(()=>document.querySelector('.mp-page:not(.mp-out)')?.dataset.p==='50');
+  await page.setViewportSize(size);await page.waitForFunction(()=>!document.querySelector('.mp-land'));
+  s=await state();check(Math.abs(s.fs/upright.fs-1)<.02&&s.room===0,'portrait restored after rotation',{...s,before:upright.fs});
+ }
  console.log(mode,issues.filter(x=>x.startsWith(mode)));
  await page.close();
 }

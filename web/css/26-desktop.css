@@ -494,3 +494,12 @@
   }
  }
 }
+
+/* موبايل بالعرض: الشريط الجانبي بارتفاع الشاشة عشان الستة أقسام يبانوا، وسطر الفترة تحت العدّاد مش فوقه */
+@media (min-width:761px) and (max-height:560px){
+ html body .bottom-nav.nav5{inset-block:var(--s8)!important;height:auto;justify-content:space-between;gap:0;padding-block:var(--s4)!important}
+ .bottom-nav.nav5>:is(a,.nv-x){flex:1 1 0;min-height:0!important}
+ .bottom-nav.nav5 .ni{height:28px}
+ html[data-view]:not([data-view="home"]) main{padding-top:var(--s8)}
+ html #skyCard:not(#_) .sk-meta{top:auto;bottom:var(--s8)}
+}

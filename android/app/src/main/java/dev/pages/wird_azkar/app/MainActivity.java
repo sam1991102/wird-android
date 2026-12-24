@@ -19,6 +19,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WirdMediaPlugin.class);
         registerPlugin(WirdGeoPlugin.class);
         registerPlugin(WirdBackupPlugin.class);
+        registerPlugin(WirdBarsPlugin.class);
         super.onCreate(savedInstanceState);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             private boolean pending;

@@ -552,6 +552,13 @@ try {
     await js('document.querySelector(".rd-bar:not([hidden]) .rd-bp")?.click();true');
     await sleep(2000);
     res("end shared playback after handoffs",players()===0&&!(await mediaState()).playing);
+    // أيقونات النظام: غامقة على الصفحة الفاتحة وفاتحة على الغامقة
+    for (const [theme, lightBars] of [["light", true], ["dark", false]]) {
+      await js(`window.__setTheme("${theme}");window.__wSystemBars();true`);
+      await sleep(1500);
+      const attrs = adb("shell dumpsys window windows", true).split(/\n\s*Window #/).find(part => part.includes(PKG + "/") && part.includes("mAttrs")) || "";
+      res("system bar icons readable on " + theme, attrs.length > 0 && /LIGHT_STATUS_BARS/.test(attrs) === lightBars, (attrs.match(/apr=[^\n]*/) || [""])[0].slice(0, 120));
+    }
     await js(`window.__setTheme(${JSON.stringify(restore)});true`);
   }
   const msvc = () => /MediaService/.test(adb(`shell dumpsys activity services ${PKG}`, true));
