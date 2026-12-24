@@ -58,8 +58,31 @@ try {
   }
   const direct = await load('/learn');
   await filled(direct);
+  await direct.close();
+
+  // موبايل بالعرض: الأقسام كلها في الشاشة والعدّاد مش راكب على سطر الفترة. وعلى اللمس الشريط مش شفاف
+  const phone = await browser.newContext({ viewport: { width: 780, height: 360 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  await phone.addInitScript(() => { for (const key of ['setup-done', 'onboarded']) localStorage.setItem('wird-' + key, '1'); localStorage.setItem('wird-welcome', String(Date.now())); });
+  const side = await phone.newPage();
+  await side.clock.setFixedTime(new Date('2026-12-22T07:00:00Z'));
+  await side.route(url => url.origin !== new URL(origin).origin, route => route.abort());
+  await side.goto(origin);
+  await side.waitForSelector('#skyCard .sk-cd');
+  await side.waitForTimeout(800);
+  const layout = await side.evaluate(() => {
+    const box = selector => document.querySelector(selector).getBoundingClientRect();
+    return {
+      tabs: [...document.querySelectorAll('.bottom-nav [data-tab]')].map(tab => tab.getBoundingClientRect()).filter(r => r.top >= 0 && r.bottom <= innerHeight).length,
+      overlap: box('#skyCard .sk-cd').bottom > box('#skyCard .sk-period').top,
+    };
+  });
+  assert.deepEqual(layout, { tabs: 6, overlap: false });
+  await side.setViewportSize({ width: 360, height: 780 });
+  const alpha = await side.evaluate(() => getComputedStyle(document.querySelector('.bottom-nav')).backgroundColor);
+  assert.match(alpha, /^rgb\(/, `see-through bottom bar without blur: ${alpha}`);
+  await phone.close();
   assert.deepEqual(errors, []);
-  console.log(`library cards: ${titles.length - 1} open with content on the first tap, /learn too — ok`);
+  console.log(`library cards: ${titles.length - 1} open with content on the first tap, /learn too, landscape bar and card — ok`);
 } finally {
   await browser.close();
   server.close();
