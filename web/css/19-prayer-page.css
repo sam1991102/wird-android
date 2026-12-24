@@ -116,9 +116,9 @@ html #prayer .pc2 .prayer-head.pc-v2::after,
 #prayer .pc-v2 .countdown{
   grid-column:2;grid-row:2/span 2;align-self:end;display:grid;justify-items:center;
   gap:0;margin:0;padding:var(--s6) var(--s12);border-radius:var(--rd-s);
-  background:color-mix(in srgb,var(--deep) 80%,transparent);
+  background:color-mix(in srgb,var(--deep) 80%,transparent);font-size:var(--t-xl)!important;line-height:1.35;
 }
-#prayer .pc-v2 .countdown::before{font-size:var(--t-xs);opacity:1}
+#prayer .pc-v2 .countdown::before{font-family:var(--font-ui);font-size:var(--t-xs);opacity:1}
 #prayer .pc-v2 #prayerSettingsBtn,
 #prayer .pc2 .prayer-head.pc-v2.w-sky>.pc-city{
   top:var(--s12);min-height:var(--pt-control-size);border-radius:var(--pt-control-radius);
@@ -145,7 +145,7 @@ html #prayer .pc2 .prayer-head.pc-v2::after,
   min-height:48px;gap:var(--s6);padding:var(--s2) var(--s4);
 }
 #prayer :is(.ph-at,.countdown,#prayerList strong,.pc-more-g b){
-  font-family:var(--font-ui);font-variant-numeric:tabular-nums;letter-spacing:0;
+  font-family:var(--font-num);font-variant-numeric:tabular-nums;letter-spacing:0;
 }
 #prayer .pc2 .prayer-list li>strong{white-space:nowrap;text-align:end}
 #prayer .pc2 .prayer-list li>.pl-st{min-width:0;white-space:nowrap;font:700 var(--t-2xs)/1.5 var(--font-ui)}

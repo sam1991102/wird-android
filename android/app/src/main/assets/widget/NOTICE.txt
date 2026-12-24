@@ -1,4 +1,6 @@
-خط الأرقام والنصوص في الويدجت (res/font/wird_rounded_*, wird_timer_*): مشتق من Baloo Bhaijaan 2
+خط النصوص في الويدجت (res/font/wird_rounded_*, wird_timer_en): مشتق من Baloo Bhaijaan 2
+الأرقام العربية (٠–٩ في wird_rounded_* و wird_timer_ar، وملف الموقع fonts/wird-num.woff2): مشتقة من Amiri Bold
+Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri)، بنفس رخصة SIL OFL 1.1
 
 Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
 

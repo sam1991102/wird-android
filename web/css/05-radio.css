@@ -49,7 +49,7 @@ html[data-view]:not([data-view="radio"]) main>section[data-v="radio"]{display:no
 .rp-wave i.rp-elapsed{background:var(--on-dark)}
 .rd-player .rp-wave input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
 .rp-wave:focus-within{outline:2px solid currentColor;outline-offset:2px}
-.rd-player .rd-time{display:flex;justify-content:space-between;font-size:var(--t-sm)}
+.rd-player .rd-time{display:flex;justify-content:space-between;font:var(--t-base)/1.4 var(--font-num)}
 .rd-time span{unicode-bidi:isolate-override}
 .rd-player .rp-controls{justify-content:space-evenly;margin-block:var(--s8)}
 .rd-player button:disabled{opacity:.25;cursor:default}

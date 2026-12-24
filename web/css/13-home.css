@@ -57,7 +57,7 @@ html.ios #homeAlerts{--da-bg1:#0E1A3D;--da-bg2:#1E3A8A;--da-gold:var(--ivory)}
 #skyCard .sk-x-n b{font-size:var(--t-lg);font-weight:700;color:inherit}
 #skyCard .sk-x-n small{font-size:var(--t-sm);color:inherit;opacity:.78}
 #skyCard .sk-x-t{display:flex;align-items:baseline;gap:var(--s4);color:inherit;white-space:nowrap}
-#skyCard .sk-x-t span{font-size:var(--t-3xl);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+#skyCard .sk-x-t span{font-family:var(--font-num);font-size:var(--t-3xl);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
 #skyCard .sk-x-t i{font-style:normal;font-size:var(--t-md);font-weight:600}
 /* سطر الذكر: في المنتصف، أكبر، وبين خطين رفيعين؛ ووقت اليوم تحته صغير */
 #skyCard .sk-has-dhikr{display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;gap:var(--s4)!important;text-align:center}

@@ -25,6 +25,7 @@ const OPTIONAL=[
  "/fonts/tajawal-latin-700-normal.woff2",
  "/fonts/amiri-arabic-400-normal.woff2",
  "/fonts/amiri-arabic-700-normal.woff2",
+ "/fonts/wird-num.woff2",
  "/quran.js",
  "/mushaf/meta.json",
  "/icon-maskable-512.png",
