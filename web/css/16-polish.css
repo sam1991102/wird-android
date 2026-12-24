@@ -100,11 +100,11 @@ html.rt-on .sk-dhikr{display:none}
 #st-about .ab-hd p{margin:0;font:700 1.25rem/1.7 Amiri,var(--font-quran,serif);color:var(--ink)}
 #st-about .ab-hd cite{font-style:normal;font-size:var(--t-xs);color:var(--ink-2,var(--muted))}
 #st-about .ab-h{margin:var(--s20) 0 var(--s8);font-size:var(--t-base);color:var(--ink)}
-#st-about .ab-pr,#st-about .ab-src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s2)}
-#st-about .ab-pr li,#st-about .ab-src li{display:flex;flex-direction:column;gap:1px;padding:var(--s10) 0;border-bottom:1px solid var(--line)}
-#st-about .ab-pr li:last-child,#st-about .ab-src li:last-child{border-bottom:0}
-#st-about .ab-pr b,#st-about .ab-src b{font-size:var(--t-base);color:var(--ink)}
-#st-about .ab-pr span,#st-about .ab-src span{font-size:var(--t-md);line-height:1.7;color:var(--ink-2,var(--muted))}
+#st-about .ab-pr,:is(#st-about,.rd-times) .ab-src{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s2)}
+#st-about .ab-pr li,:is(#st-about,.rd-times) .ab-src li{display:flex;flex-direction:column;gap:1px;padding:var(--s10) 0;border-bottom:1px solid var(--line)}
+#st-about .ab-pr li:last-child,:is(#st-about,.rd-times) .ab-src li:last-child{border-bottom:0}
+#st-about .ab-pr b,:is(#st-about,.rd-times) .ab-src b{font-size:var(--t-base);color:var(--ink)}
+#st-about .ab-pr span,:is(#st-about,.rd-times) .ab-src span{font-size:var(--t-md);line-height:1.7;color:var(--ink-2,var(--muted))}
 #st-about .ab-act{display:flex;flex-direction:column;align-items:center;gap:var(--s10);margin-top:var(--s20)}
 #st-about .ab-share{min-width:200px;min-height:48px}
 #st-about .ab-dua{margin:var(--s16) 0 var(--s4);text-align:center;font:400 1rem/1.7 Amiri,var(--font-quran,serif);color:var(--ink-2,var(--muted))}

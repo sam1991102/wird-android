@@ -1,0 +1,127 @@
+{
+ "version": 2026122401,
+ "stations": {
+  "makkah": [
+   "/api/radio/makkah",
+   "https://edge.mixlr.com/channel/rwumx"
+  ],
+  "cairo": [
+   "/api/radio/cairo",
+   "https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eDj2EPG1TJSZ96I3501GHL8PEQn19iEPIDOufl8yq2RY/a_8zddwpw4qxwk.m3u8"
+  ],
+  "saudi": [
+   "https://stream.radiojar.com/0tpy1h0kxtzuv"
+  ],
+  "jordan": [
+   "https://jrtv-live.ercdn.net/jrradio/quranradiovideo.m3u8"
+  ],
+  "sharjah": [
+   "https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8"
+  ],
+  "bahrain": [
+   "https://5c7b683162943.streamlock.net/live/ngrp:radio-106-1_all/playlist.m3u8"
+  ],
+  "algeria": [
+   "https://webradio1.tda.dz:8001/Coran_64K.mp3"
+  ],
+  "minsh": [
+   "https://backup.qurango.net/radio/mohammed_siddiq_alminshawi",
+   "https://qurango.net/radio/mohammed_siddiq_alminshawi"
+  ],
+  "minshm": [
+   "https://backup.qurango.net/radio/mohammed_siddiq_alminshawi_mojawwad",
+   "https://qurango.net/radio/mohammed_siddiq_alminshawi_mojawwad"
+  ],
+  "husr": [
+   "https://backup.qurango.net/radio/mahmoud_khalil_alhussary",
+   "https://qurango.net/radio/mahmoud_khalil_alhussary"
+  ],
+  "husrm": [
+   "https://backup.qurango.net/radio/mahmoud_khalil_alhussary_mojawwad",
+   "https://qurango.net/radio/mahmoud_khalil_alhussary_mojawwad"
+  ],
+  "basit": [
+   "https://backup.qurango.net/radio/abdulbasit_abdulsamad",
+   "https://qurango.net/radio/abdulbasit_abdulsamad"
+  ],
+  "basitm": [
+   "https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad",
+   "https://qurango.net/radio/abdulbasit_abdulsamad_mojawwad"
+  ],
+  "afasy": [
+   "https://backup.qurango.net/radio/mishary_alafasi",
+   "https://qurango.net/radio/mishary_alafasi"
+  ],
+  "sudais": [
+   "https://backup.qurango.net/radio/abdulrahman_alsudaes",
+   "https://qurango.net/radio/abdulrahman_alsudaes"
+  ],
+  "shuraim": [
+   "https://backup.qurango.net/radio/saud_alshuraim",
+   "https://qurango.net/radio/saud_alshuraim"
+  ],
+  "maher": [
+   "https://backup.qurango.net/radio/maher",
+   "https://qurango.net/radio/maher"
+  ],
+  "huthq": [
+   "https://backup.qurango.net/radio/ali_alhuthaifi_qalon",
+   "https://qurango.net/radio/ali_alhuthaifi_qalon"
+  ],
+  "binhameed": [
+   "https://backup.qurango.net/radio/a_binhameed",
+   "https://qurango.net/radio/a_binhameed"
+  ],
+  "qatami": [
+   "https://backup.qurango.net/radio/nasser_alqatami",
+   "https://qurango.net/radio/nasser_alqatami"
+  ],
+  "dosari": [
+   "https://backup.qurango.net/radio/yasser_aldosari",
+   "https://qurango.net/radio/yasser_aldosari"
+  ],
+  "ajmy": [
+   "https://backup.qurango.net/radio/ahmad_alajmy",
+   "https://qurango.net/radio/ahmad_alajmy"
+  ],
+  "ghamdi": [
+   "https://backup.qurango.net/radio/saad_alghamdi"
+  ],
+  "joh": [
+   "https://backup.qurango.net/radio/abdullah_aljohany",
+   "https://qurango.net/radio/abdullah_aljohany"
+  ],
+  "tarateel": [
+   "https://backup.qurango.net/radio/tarateel",
+   "https://qurango.net/radio/tarateel"
+  ],
+  "mukh": [
+   "https://backup.qurango.net/radio/almukhtasar_fi_alsiyra",
+   "https://qurango.net/radio/almukhtasar_fi_alsiyra"
+  ],
+  "zilal": [
+   "https://backup.qurango.net/radio/fi_zilal_alsiyra",
+   "https://qurango.net/radio/fi_zilal_alsiyra"
+  ],
+  "sahaba": [
+   "https://backup.qurango.net/radio/sahabah",
+   "https://qurango.net/radio/sahabah"
+  ],
+  "tafsir": [
+   "https://backup.qurango.net/radio/mukhtasartafsir",
+   "https://qurango.net/radio/mukhtasartafsir"
+  ],
+  "ruqya": [
+   "https://backup.qurango.net/radio/roqiah",
+   "https://qurango.net/radio/roqiah"
+  ],
+  "sabah": [
+   "https://backup.qurango.net/radio/athkar_sabah",
+   "https://qurango.net/radio/athkar_sabah"
+  ],
+  "masa": [
+   "https://backup.qurango.net/radio/athkar_masa",
+   "https://qurango.net/radio/athkar_masa"
+  ]
+ }
+}

@@ -6,217 +6,210 @@
    name: "إذاعة القرآن الكريم — مكة المكرمة",
    sub: "بث مباشر من مكة المكرمة",
    flag: "🕋",
-   g: 0,
-   u: ["/api/radio/makkah", "https://edge.mixlr.com/channel/rwumx"]
+   g: 0
   },
   {
    id: "cairo",
    native: "https://stream.radiojar.com/8s5u5tpdtwzuv",
-   nativeFallback: [
-    "https://stream.radiojar.com/8s5u5tpdtwzuv",
-    "https://service.webvideocore.net/CL1olYogIrDWvwqiIKK7eCxOS4PStqG9DuEjAr2ZjZQtvS3d4y9r0cvRhvS17SGN/a_7a4vuubc6mo8.m3u8",
-    "/api/radio/cairo",
-    "https://stream.zeno.fm/tv0x28xvyc9uv"
-   ],
    name: "إذاعة القرآن الكريم من القاهرة",
    sub: "مصر — بث مباشر",
    flag: "🇪🇬",
-   g: 0,
-   u: ["/api/radio/cairo"]
+   g: 0
   },
   {
    id: "saudi",
    name: "إذاعة القرآن الكريم السعودية",
    sub: "هيئة الإذاعة والتلفزيون · الرياض",
    flag: "🇸🇦",
-   g: 0,
-   u: ["https://stream.radiojar.com/0tpy1h0kxtzuv"]
+   g: 0
   },
-  /* إذاعات رسمية تابعة لهيئات الدول. كل عنوان متاخد من مشغّل الهيئة نفسها (24 ديسمبر 2026):
+  /* إذاعات رسمية تابعة لهيئات الدول. عناوينها في radio-sources.json، من مشغّلات الهيئات (24 ديسمبر 2026):
      jrtv.gov.jo — maraya.sba.net.ae/live/8 — bna.bh/LiveTVRadio — my.radioalgerie.dz/coran */
   {
    id: "jordan",
    name: "إذاعة القرآن الكريم الأردنية",
    sub: "مؤسسة الإذاعة والتلفزيون · عمّان",
-   g: 0,
-   // مش quranradio.m3u8: بيعلن مسار فيديو فاضي، فمشغّل آيفون بيستناه ومابيبدأش
-   u: ["https://jrtv-live.ercdn.net/jrradio/quranradiovideo.m3u8"]
+   g: 0
   },
   {
    id: "sharjah",
    name: "إذاعة القرآن الكريم من الشارقة",
    sub: "هيئة الشارقة للإذاعة والتلفزيون · الإمارات",
-   g: 0,
-   u: ["https://live.kwikmotion.com/smcquranlive/quranradiolive/playlist.m3u8"]
+   g: 0
   },
   {
    id: "bahrain",
    name: "إذاعة القرآن الكريم من البحرين",
    sub: "البث الرسمي · المنامة",
-   g: 0,
-   u: ["https://5c7b683162943.streamlock.net/live/ngrp:radio-106-1_all/playlist.m3u8"]
+   g: 0
   },
   {
    id: "algeria",
    name: "إذاعة القرآن الكريم الجزائرية",
    sub: "الإذاعة الجزائرية · الجزائر",
-   g: 0,
-   u: ["https://webradio1.tda.dz:8001/Coran_64K.mp3"]
+   g: 0
   },
   {
    id: "minsh",
    name: "محمد صديق المنشاوي",
    sub: "مرتّل",
    flag: "🎙️",
-   g: 1,
-   u: ["https://backup.qurango.net/radio/mohammed_siddiq_alminshawi"]
+   g: 1
   },
   {
    id: "minshm",
    name: "محمد صديق المنشاوي",
    sub: "مجوّد",
    flag: "🎙️",
-   g: 1,
-   u: ["https://backup.qurango.net/radio/mohammed_siddiq_alminshawi_mojawwad"]
+   g: 1
   },
   {
    id: "husr",
    name: "محمود خليل الحصري",
    sub: "مرتّل",
    flag: "🎙️",
-   g: 1,
-   u: ["https://backup.qurango.net/radio/mahmoud_khalil_alhussary"]
+   g: 1
   },
   {
    id: "husrm",
    name: "محمود خليل الحصري",
    sub: "مجوّد",
    flag: "🎙️",
-   g: 1,
-   u: ["https://backup.qurango.net/radio/mahmoud_khalil_alhussary_mojawwad"]
+   g: 1
   },
   {
    id: "basit",
    name: "عبد الباسط عبد الصمد",
    sub: "مرتّل",
    flag: "🎙️",
-   g: 1,
-   u: ["https://backup.qurango.net/radio/abdulbasit_abdulsamad"]
+   g: 1
   },
   {
    id: "basitm",
    name: "عبد الباسط عبد الصمد",
    sub: "مجوّد",
    flag: "🎙️",
-   g: 1,
-   u: ["https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad"]
+   g: 1
   },
   {
    id: "afasy",
    name: "مشاري العفاسي",
    sub: "مرتّل",
    flag: "🎙️",
-   g: 1,
-   u: ["https://backup.qurango.net/radio/mishary_alafasi"]
+   g: 1
   },
   {
    id: "sudais",
    name: "عبد الرحمن السديس",
    sub: "إمام الحرم المكي",
    flag: "🎙️",
-   g: 1,
-   u: ["https://backup.qurango.net/radio/abdulrahman_alsudaes"]
+   g: 1
   },
   {
    id: "shuraim",
    name: "سعود الشريم",
    sub: "إمام الحرم المكي",
    flag: "🎙️",
-   g: 1,
-   u: ["https://backup.qurango.net/radio/saud_alshuraim"]
+   g: 1
   },
   {
    id: "maher",
    name: "ماهر المعيقلي",
    sub: "إمام الحرم المكي",
    flag: "🎙️",
-   g: 1,
-   u: ["https://backup.qurango.net/radio/maher"]
+   g: 1
   },
   {
    id: "huthq",
    name: "علي الحذيفي",
    sub: "رواية قالون عن نافع",
    flag: "🎙️",
-   g: 1,
-   u: ["https://backup.qurango.net/radio/ali_alhuthaifi_qalon"]
+   g: 1
   },
   {
    id: "binhameed",
    name: "أحمد بن طالب بن حميد",
    sub: "إمام المسجد النبوي",
-   g: 1,
-   u: ["https://backup.qurango.net/radio/a_binhameed"]
+   g: 1
   },
-  { id: "qatami", name: "ناصر القطامي", sub: "مرتّل", g: 1, u: ["https://backup.qurango.net/radio/nasser_alqatami"] },
-  { id: "dosari", name: "ياسر الدوسري", sub: "مرتّل", g: 1, u: ["https://backup.qurango.net/radio/yasser_aldosari"] },
-  { id: "ajmy", name: "أحمد العجمي", sub: "مرتّل", g: 1, u: ["https://backup.qurango.net/radio/ahmad_alajmy"] },
-  { id: "ghamdi", name: "سعد الغامدي", sub: "مرتّل", g: 1, u: ["https://backup.qurango.net/radio/saad_alghamdi"] },
+  { id: "qatami", name: "ناصر القطامي", sub: "مرتّل", g: 1 },
+  { id: "dosari", name: "ياسر الدوسري", sub: "مرتّل", g: 1 },
+  { id: "ajmy", name: "أحمد العجمي", sub: "مرتّل", g: 1 },
+  { id: "ghamdi", name: "سعد الغامدي", sub: "مرتّل", g: 1 },
   {
    id: "joh",
    name: "عبد الله عواد الجهني",
    sub: "مرتّل",
-   g: 1,
-   u: ["https://backup.qurango.net/radio/abdullah_aljohany"]
+   g: 1
   },
   {
    id: "tarateel",
    name: "تراتيل قصيرة متميزة",
    sub: "تلاوات متنوعة هادئة",
    flag: "🌙",
-   g: 1,
-   u: ["https://backup.qurango.net/radio/tarateel"]
+   g: 1
   },
   {
    id: "mukh",
    name: "المختصر في السيرة النبوية",
    sub: "سيرة",
    flag: "📜",
-   g: 2,
-   u: ["https://backup.qurango.net/radio/almukhtasar_fi_alsiyra"]
+   g: 2
   },
   {
    id: "zilal",
    name: "في ظلال السيرة النبوية",
    sub: "٤٠٠ حلقة",
    flag: "📜",
-   g: 2,
-   u: ["https://backup.qurango.net/radio/fi_zilal_alsiyra"]
+   g: 2
   },
   {
    id: "sahaba",
    name: "صور من حياة الصحابة والتابعين",
    sub: "قصص",
    flag: "📜",
-   g: 2,
-   u: ["https://backup.qurango.net/radio/sahabah"]
+   g: 2
   },
   {
    id: "tafsir",
    name: "المختصر في تفسير القرآن الكريم",
    sub: "MP3Quran",
-   g: 3,
-   u: ["https://backup.qurango.net/radio/mukhtasartafsir"]
+   g: 3
   },
-  { id: "ruqya", name: "الرقية الشرعية", sub: "MP3Quran", g: 3, u: ["https://backup.qurango.net/radio/roqiah"] },
-  { id: "sabah", name: "أذكار الصباح", sub: "MP3Quran", g: 3, u: ["https://backup.qurango.net/radio/athkar_sabah"] },
-  { id: "masa", name: "أذكار المساء", sub: "MP3Quran", g: 3, u: ["https://backup.qurango.net/radio/athkar_masa"] }
+  { id: "ruqya", name: "الرقية الشرعية", sub: "MP3Quran", g: 3 },
+  { id: "sabah", name: "أذكار الصباح", sub: "MP3Quran", g: 3 },
+  { id: "masa", name: "أذكار المساء", sub: "MP3Quran", g: 3 }
  ];
- // Media3 can follow RadioJar directly; keep the site endpoint as an Android fallback.
- if (window.__BgAudio)
-  ST.forEach(function (station) {
-   if (station.native) station.u.unshift(station.native);
-  });
+ /* عناوين البث كلها في web/site/radio-sources.json: نسخة بتتبني جوه الكود، ونفس الملف على /api/radio/sources.
+    الأحدث فيهم هو اللي بيتشغّل، فعنوان اتغيّر بيوصل للمستخدم من غير تحديث التطبيق. أول عنوان هو الأساسي والباقي احتياطي */
+ const SAVED = "wird-radio-src";
+ let SOURCES = JSON.parse("@RADIO_SOURCES@");
+ function useSources(next) {
+  if (!next || !(next.version > SOURCES.version) || typeof next.stations !== "object") return false;
+  const stations = { ...SOURCES.stations };
+  for (const { id } of ST) {
+   const list = next.stations[id];
+   if (!Array.isArray(list)) continue;
+   const safe = list.filter(u => typeof u === "string" && /^(https:\/\/|\/api\/radio\/)/.test(u));
+   if (safe.length) stations[id] = safe;
+  }
+  SOURCES = { version: next.version, stations };
+  return true;
+ }
+ try {
+  useSources(JSON.parse(localStorage.getItem(SAVED)));
+ } catch {}
+ let checked = 0;
+ function refreshSources() {
+  if (Date.now() - checked < 60000) return;
+  checked = Date.now();
+  fetch("/api/radio/sources", { cache: "no-store" })
+   .then(response => (response.ok ? response.json() : null))
+   .then(next => {
+    if (useSources(next)) localStorage.setItem(SAVED, JSON.stringify(SOURCES));
+   })
+   .catch(() => {});
+ }
  // Cairo: Hesham Ebaid, CC0 https://commons.wikimedia.org/wiki/File:Muhamed_Ali_Mosque.jpg
  const covers = {
   makkah: "/landing/pilgrimage.webp",
@@ -321,7 +314,9 @@
   sleepMinutes = 0,
   state = "idle";
  function sources(s) {
-  return window.__BgAudio && s.nativeFallback ? s.nativeFallback : s.u;
+  const list = SOURCES.stations[s.id] || [];
+  // Media3 can follow RadioJar directly; the site endpoint stays as a fallback.
+  return window.__BgAudio && s.native ? [s.native, ...list] : list;
  }
  function st(id) {
   return ST.filter(function (s) {
@@ -332,6 +327,82 @@
   try {
    toast(m);
   } catch (e) {}
+ }
+ const good = {};
+ let asked = 0,
+  lostAt = 0;
+ /* وقت بدء كل إذاعة (من الضغط لأول صوت): آخر ٥ مرات على الجهاز بس، وبتظهر في «عن وِرد» */
+ const TIMES = "wird-radio-times";
+ function startTimes() {
+  try {
+   return JSON.parse(localStorage.getItem(TIMES)) || {};
+  } catch {
+   return {};
+  }
+ }
+ function recordStart() {
+  if (!asked) return;
+  const all = startTimes();
+  all[cur] = [...(all[cur] || []), [Date.now() - asked, ui]].slice(-5);
+  asked = 0;
+  try {
+   localStorage.setItem(TIMES, JSON.stringify(all));
+  } catch {}
+ }
+ /* صفحة «سرعة تشغيل الإذاعات»: من الضغط لأول صوت. الأرقام على الجهاز بس، والنسخ بإيد المستخدم */
+ window.__openRadioTimes = () => {
+  const all = startTimes();
+  const rows = ST.filter(s => all[s.id]).map(s => {
+   const last = all[s.id],
+    seconds = last.map(([ms]) => ms / 1000);
+   return {
+    name: s.name + (s.g === 1 ? " · " + s.sub : ""),
+    latest: seconds.at(-1).toFixed(1),
+    average: (seconds.reduce((a, b) => a + b, 0) / seconds.length).toFixed(1),
+    count: seconds.length,
+    backup: last.at(-1)[1] > 0
+   };
+  });
+  const line = row =>
+   AR("آخر مرة " + row.latest + " ث · المتوسط " + row.average + " ث (" + row.count + ")") +
+   (row.backup ? " · من الرابط الاحتياطي" : "");
+  const { el } = __wPage({
+   cls: "rd-times",
+   title: "سرعة تشغيل الإذاعات",
+   sub: "من الضغط على تشغيل لأول صوت، على هذا الجهاز",
+   html: rows.length
+    ? '<div class="wp-card"><ul class="ab-src">' +
+      rows.map(row => "<li><b>" + row.name + "</b><span>" + line(row) + "</span></li>").join("") +
+      '</ul></div><button type="button" class="btn btn-primary" data-copy>نسخ الأرقام</button>'
+    : '<p class="wp-note">شغّل أي إذاعة وارجع هنا لترى سرعتها.</p>'
+  });
+  el.querySelector("[data-copy]")?.addEventListener("click", () => {
+   navigator.clipboard
+    .writeText(rows.map(row => row.name + ": " + line(row)).join("\n"))
+    .then(() => toastx("تم النسخ"))
+    .catch(() => toastx("تعذّر النسخ"));
+  });
+ };
+ /* فتح الاتصال بسيرفرات البث أول ما صفحة الإذاعة تظهر، قبل الضغط على تشغيل */
+ let warmed = false;
+ function warm() {
+  refreshSources();
+  if (warmed || navigator.connection?.saveData) return;
+  warmed = true;
+  const first = [featured().id, ...favs(), ...ST.filter(s => s.g === 0).map(s => s.id)];
+  const hosts = new Set();
+  for (const id of first) {
+   const s = st(id);
+   if (!s) continue;
+   const url = sources(s)[0] || "";
+   hosts.add(url.startsWith("/") ? "https://stream.radiojar.com" : new URL(url).origin);
+  }
+  for (const href of [...hosts].slice(0, 5)) {
+   const link = document.createElement("link");
+   link.rel = "preconnect";
+   link.href = href;
+   document.head.append(link);
+  }
  }
  const lastKey = "wird-radio-last";
  let last = null,
@@ -351,7 +422,9 @@
   } catch {}
   state = "live";
   tries = 0;
+  good[cur] = ui;
   clearTimeout(A._w);
+  recordStart();
   render();
  }
  function pauseClock() {
@@ -527,8 +600,11 @@
   stopAudio();
   elapsed = started = 0;
   cur = id;
-  ui = 0;
+  // العنوان اللي نجح آخر مرة في الجلسة دي بيتجرّب الأول
+  ui = good[id] || 0;
   tries = 0;
+  asked = Date.now();
+  refreshSources();
   start();
  }
  function start() {
@@ -542,9 +618,12 @@
     state = "buf";
     render();
     clearTimeout(A._w);
-    A._w = setTimeout(function () {
-     if (state === "buf") retry();
-    }, 20000);
+    A._w = setTimeout(
+     function () {
+      if (state === "buf") retry();
+     },
+     sources(st(cur)).length > 1 ? 10000 : 20000
+    );
    });
    A.addEventListener("error", retry);
    A.addEventListener("superseded", stop);
@@ -553,8 +632,18 @@
   window.__wAudioFocus.claim(A, stop);
   state = "load";
   render();
-  var source = sources(s)[ui],
+  var list = sources(s);
+  ui %= list.length;
+  var source = list[ui],
    url = new URL(source, location.origin);
+  // عنوان مابيردّش: بدل الانتظار للآخر ننقل على اللي بعده
+  clearTimeout(A._w);
+  A._w = setTimeout(
+   function () {
+    if (state === "load") retry();
+   },
+   list.length > 1 && tries < list.length ? 8000 : 20000
+  );
   if (source.indexOf("/api/") === 0) url.searchParams.set("t", String(Date.now()));
   attach(url.href);
   if ("mediaSession" in navigator)
@@ -624,29 +713,52 @@
    }
   );
  }
+ const WAITS = [1000, 2000, 4000, 6000, 8000, 10000];
  function retry() {
-  if (state === "idle" || state === "err" || !cur || retryT) return;
+  if (state === "idle" || state === "err" || state === "off" || !cur || retryT) return;
   pauseClock();
+  if (navigator.onLine === false) {
+   // مفيش إنترنت: مانعدّش محاولات، ونكمّل لوحدنا أول ما يرجع
+   state = "off";
+   stopAudio();
+   render();
+   return;
+  }
   state = "buf";
   render();
   var id = cur,
-   s = st(id),
-   list = sources(s),
-   max = window.__BgAudio && s.nativeFallback ? list.length : 7;
+   count = sources(st(id)).length;
   tries++;
-  if (tries >= max) {
+  refreshSources();
+  if (tries >= WAITS.length + count) {
    state = "err";
+   lostAt = Date.now();
    stopAudio();
    render();
    toastx("تعذّر الاتصال بالبث، حاول لاحقًا");
    return;
   }
-  ui = (ui + 1) % list.length;
-  retryT = setTimeout(function () {
-   retryT = 0;
-   if (state !== "idle" && cur === id) start();
-  }, 1500);
+  // العناوين الاحتياطية بتتجرّب على طول، وبعد لفّة كاملة بنستنى أكتر كل مرة
+  ui = (ui + 1) % count;
+  retryT = setTimeout(
+   function () {
+    retryT = 0;
+    if (state !== "idle" && cur === id) start();
+   },
+   tries < count ? 200 : WAITS[tries - count]
+  );
  }
+ /* رجوع الإنترنت أو الرجوع للتطبيق: نكمّل المحطة اللي وقفت غصب عننا، مش اللي المستخدم وقّفها */
+ function resume() {
+  if (!cur || navigator.onLine === false) return;
+  if (state !== "off" && !(state === "err" && Date.now() - lostAt < 600000)) return;
+  tries = 0;
+  start();
+ }
+ window.addEventListener("online", resume);
+ document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) resume();
+ });
  function stopAudio() {
   clearTimeout(retryT);
   retryT = 0;
@@ -689,11 +801,13 @@
   var lbl = function () {
    return state === "live"
     ? "مباشر"
-    : state === "buf"
-      ? "جارٍ التحميل…"
-      : state === "err"
-        ? "تعذّر الاتصال"
-        : "جارٍ الاتصال…";
+    : state === "off"
+      ? "في انتظار الإنترنت…"
+      : state === "buf"
+        ? "جارٍ التحميل…"
+        : state === "err"
+          ? "تعذّر الاتصال"
+          : "جارٍ الاتصال…";
   };
   if (cur) {
    var s = st(cur);
@@ -869,6 +983,9 @@
  });
  entries();
  mount();
+ __wOnView(function () {
+  if (document.documentElement.dataset.view === "radio") warm();
+ });
  setTimeout(entries, 1500);
  __wEvery(30, function () {
   if (sleepAt) render();
