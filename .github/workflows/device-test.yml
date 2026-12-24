@@ -113,8 +113,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu guest -no-boot-anim -camera-back none -camera-front none -no-snapshot-save
           script: |
-            node qa/device/run.mjs old.apk new.apk previous.apk
-            node qa/device/widgets.mjs new.apk widget-test.apk
+            node qa/device/run.mjs old.apk new.apk previous.apk; app=$?; node qa/device/widgets.mjs new.apk widget-test.apk && exit $app
 
       - name: Host memory diagnostics
         if: always()
