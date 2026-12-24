@@ -201,6 +201,10 @@ jobs:
         run: node tools/names-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Check share cards keep the full text
+        run: node tools/share-card-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
       - name: Check the day card moon from Maghrib to Fajr
         run: node tools/day-moon-check.mjs
         env:

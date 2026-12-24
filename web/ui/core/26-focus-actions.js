@@ -94,7 +94,10 @@
    if (!(await toggleWirdFavorite(t.id))) return;
    window.toast && toast(favorites.has(t.id) ? "اتضاف لوِردي ✓" : "أُزيل من وِردي");
   } else if (k === "img") {
-   window.__shareImg && __shareImg(t.text, [t.fadl, t.source].filter(Boolean).join(" — "));
+   __shareDhikr(
+    t,
+    categories.find(c => c.id === (F.cat === "mine" ? t.cat : F.cat))
+   );
   } else if (k === "copy") {
    try {
     copyText(t.text);

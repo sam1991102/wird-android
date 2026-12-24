@@ -556,11 +556,13 @@
      navigator.clipboard && navigator.clipboard.writeText(msg);
      T("تم النسخ");
     }
-   } else if (window.__shareImg)
-    __shareImg(
-     h.text.length > 420 ? h.text.slice(0, 420).replace(/\s\S*$/, "") + "…" : h.text,
-     CN[COL] + " — " + ar(h.n)
-    );
+   } else
+    __shareCard({
+     kind: "hadith",
+     title: CN[COL],
+     text: h.text,
+     source: "الحديث " + ar(h.n) + (h.src ? " — " + h.src : "")
+    });
   });
  }
  window.__openHadith = page;

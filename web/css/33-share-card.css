@@ -1,0 +1,16 @@
+/* ===== معاينة كارت المشاركة (ui/core/16b-share-card.js) ===== */
+html dialog.sc-sheet.sc-sheet{width:100%;max-width:none;height:auto;max-height:none;margin:0;border:0;color:var(--ink)}
+.sc-card{display:flex;flex-direction:column;gap:var(--s12);max-height:100%;overflow:hidden}
+.sc-card h2{margin:0;text-align:center;font:700 var(--t-lg)/1.6 var(--font-ui)}
+.sc-view{flex:1 1 auto;min-height:0;height:min(58vh,560px,calc((100vw - 64px)*1.25));display:flex;gap:var(--s12);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;align-items:center;justify-content:safe center}
+.sc-view img{flex:none;max-width:100%;height:auto;max-height:100%;border-radius:var(--rd-m);scroll-snap-align:center;aspect-ratio:4/5;object-fit:contain}
+.sc-view[data-size=story]{height:min(58vh,560px)}
+.sc-view[data-size=story] img{aspect-ratio:9/16}
+.sc-wait{margin:auto;color:var(--muted);font-size:var(--t-md)}
+.sc-size{display:flex;gap:var(--s4);padding:var(--s4);align-self:center;border-radius:var(--rd-pill);background:var(--chip-bg)}
+.sc-size button{min-width:96px;min-height:44px;border:0;border-radius:var(--rd-pill);background:none;color:var(--chip-ink);font:700 var(--t-md)/1 var(--font-ui);cursor:pointer}
+.sc-size button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
+.sc-act{display:flex;gap:var(--s10)}
+.sc-act .btn{flex:1;min-height:48px;justify-content:center}
+.sc-act .btn[hidden]{display:none}
+@media (max-height:520px){.sc-card{flex-direction:row;flex-wrap:wrap;align-content:start}.sc-card h2{flex:1 0 100%}.sc-view.sc-view[data-size]{height:calc(100dvh - 190px);flex:1 0 100%}.sc-act{flex:1}}
