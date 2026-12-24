@@ -492,6 +492,10 @@ try {
   await js('document.querySelector(".rd-player[open] [data-stop]")?.click();true');
   await sleep(2500);
   res('stopping from player ends recitation',players()===0 && !await js('document.querySelector(".rd-player")?.open'));
+  // الجولة بتمشي على الساعة الحقيقية: لو وقت صلاة دخل هنا، الأذان بيوقف الصوت عن حق وبيلخبط عدّ المشغّلات.
+  // الأذان نفسه متفحوص فوق، فبنقفله قبل فحوصات الاستماع بس.
+  await js(`(async()=>{await __wirdPush.disable();__wirdPush.state().inapp=0;return true})()`, 0);
+  res('adhan is off before the listening checks', await js('__wirdPush.state().on===false'));
   // Switch using the packaged UI. Count actual Android audio players while the
   // WebView is in the background; the native owner must change on each handoff.
   {
