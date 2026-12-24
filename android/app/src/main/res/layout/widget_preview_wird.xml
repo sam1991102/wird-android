@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/WidgetPreviewCard">
-    <include layout="@layout/widget_brand_wordmark"/>
-    <ImageView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter" android:src="@drawable/widget_calligraphy_asr" android:contentDescription="@string/wp_sample_asr"/>
-    <TextView style="@style/WidgetPreviewText" android:text="@string/wp_sample_time"/>
-    <TextView style="@style/WidgetPreviewAccent" android:text="@string/wp_sample_clock"/>
-</LinearLayout>
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:scaleType="fitCenter" android:src="@drawable/w_preview_wird"
+    android:contentDescription="@string/app_name"/>

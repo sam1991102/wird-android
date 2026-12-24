@@ -1,25 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/WidgetPreviewCard">
-    <LinearLayout style="@style/WidgetPreviewLine">
-        <TextView style="@style/WidgetPreviewCell" android:text="@string/wp_sample_place" android:gravity="start"/>
-        <include layout="@layout/widget_brand_wordmark"/>
-    </LinearLayout>
-    <TextView style="@style/WidgetPreviewText" android:text="@string/wp_sample_date"/>
-    <LinearLayout style="@style/WidgetPreviewLine">
-        <TextView style="@style/WidgetPreviewCell" android:text="@string/wp_sample_n0"/>
-        <TextView style="@style/WidgetPreviewCell" android:text="@string/wp_sample_n1"/>
-        <TextView style="@style/WidgetPreviewCell" android:text="@string/wp_sample_n2"/>
-        <TextView style="@style/WidgetPreviewCell" android:text="@string/wp_sample_n3" android:textColor="#126147" android:textStyle="bold"/>
-        <TextView style="@style/WidgetPreviewCell" android:text="@string/wp_sample_n4"/>
-        <TextView style="@style/WidgetPreviewCell" android:text="@string/wp_sample_n5"/>
-    </LinearLayout>
-    <LinearLayout style="@style/WidgetPreviewLine">
-        <TextView style="@style/WidgetPreviewCell" android:text="@string/wp_sample_t0"/>
-        <TextView style="@style/WidgetPreviewCell" android:text="@string/wp_sample_t1"/>
-        <TextView style="@style/WidgetPreviewCell" android:text="@string/wp_sample_t2"/>
-        <TextView style="@style/WidgetPreviewCell" android:text="@string/wp_sample_t3" android:textColor="#126147" android:textStyle="bold"/>
-        <TextView style="@style/WidgetPreviewCell" android:text="@string/wp_sample_t4"/>
-        <TextView style="@style/WidgetPreviewCell" android:text="@string/wp_sample_t5"/>
-    </LinearLayout>
-    <TextView style="@style/WidgetPreviewAccent" android:text="@string/wp_sample_clock"/>
-</LinearLayout>
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:scaleType="fitCenter" android:src="@drawable/w_preview_times"
+    android:contentDescription="@string/app_name"/>

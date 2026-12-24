@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:layoutDirection="ltr">
+    <ImageView android:id="@+id/w_bg" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:scaleType="fitXY"
+        android:contentDescription="@string/app_name"/>
+    <!-- مكان العدّاد بيتحدّد من WidgetArt.Slot. خطّين علشان الأرقام تمشي مع اختيار المستخدم مش مع لغة الجهاز. -->
+    <FrameLayout android:id="@+id/w_slot" android:layout_width="match_parent" android:layout_height="match_parent">
+        <Chronometer android:id="@+id/w_timer_ar" style="@style/WidgetTimer"
+            android:layout_gravity="center" android:fontFamily="@font/wird_timer_ar"/>
+        <Chronometer android:id="@+id/w_timer_en" style="@style/WidgetTimer"
+            android:layout_gravity="center" android:fontFamily="@font/wird_timer_en" android:visibility="gone"/>
+    </FrameLayout>
+    <FrameLayout android:id="@+id/w_next_box" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:visibility="gone">
+        <TextView android:id="@+id/w_next" android:layout_width="80dp" android:layout_height="44dp"
+            android:layout_gravity="top|left" android:contentDescription="@string/w_next_dhikr"/>
+    </FrameLayout>
+</FrameLayout>
