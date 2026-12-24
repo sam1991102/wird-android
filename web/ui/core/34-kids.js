@@ -1,6 +1,6 @@
 (function () {
  /* ركن الأطفال: مكتبة قصص واحدة (فيديو + نص + أسئلة). البيانات من /kids/lib/ (tools/kids-lib.mjs) والعدّاد مشتق من الفهرس.
-   الصفحة الرئيسية للركن هي المكتبة نفسها: تقدّم القراءة، بحث، أقسام، وكل قصة ليها رابط مستقل /kids/story/<قصة>. الفيديو (يوتيوب) مش بيتحمّل إلا بعد ما الطفل يدوس تشغيل. */
+   الصفحة الرئيسية: سماء النجوم (نجمة لكل قصة خلّصها)، القصة الجاية، بطاقات الأقسام /kids/library/<قسم>، وكل قصة ليها رابط مستقل /kids/story/<قصة>. الفيديو (يوتيوب) مش بيتحمّل إلا بعد ما الطفل يدوس تشغيل. */
  var AR = __ar,
   LIB = "/kids/lib/",
   IX = null,
@@ -38,9 +38,6 @@
   try {
    toast(m);
   } catch (e) {}
- }
- function cnt(n) {
-  return "عدد القصص: " + AR(n);
  }
  /* تقدّم الطفل: القصص اللي خلّصها + آخر قصة فتحها (محلي على الجهاز بس) */
  function readMap() {
@@ -125,11 +122,18 @@
    setTimeout(tick, 50);
   })();
  }
+ /* ليل سماء النجوم بياخد ألوان سما العشا من 38-sky-live */
+ function night(el) {
+  (window.__skyIsha || []).slice(0, 3).forEach(function (c, i) {
+   el.style.setProperty(["--sk-top", "--sk-mid", "--sk-low"][i], c);
+  });
+ }
  function shell(title, sb) {
   if (root) close(true);
   root = document.createElement("div");
   root.className = "wp-page tl-page kd-page";
   root.id = "kidsCorner";
+  night(root);
   root.innerHTML =
    '<header class="wp-h"><button type="button" class="wp-back" aria-label="رجوع">→</button><div><h1>' +
    title +
@@ -156,6 +160,7 @@
  function sub(title, sb, cls, url) {
   var el = document.createElement("div");
   el.className = "wp-page tl-page kd-page kd-sub";
+  night(el);
   el.innerHTML =
    '<header class="wp-h"><button type="button" class="wp-back" aria-label="رجوع">→</button><div><h1></h1><p></p></div></header><div class="wp-body kd-body ' +
    cls +
@@ -193,170 +198,379 @@
   };
  }
 
- /* ---------- الصفحة الرئيسية للركن = المكتبة ---------- */
- function list(sec) {
-  load(function () {
-   list0(sec);
+ /* ---------- أدوات مشتركة ---------- */
+ /* العدد والمعدود: ١ و٢ لهم صيغتهم، ومن ٣ لـ١٠ جمع، وبعد كده مفرد */
+ function many(n, one, two, few, lots) {
+  return n === 1 ? one : n === 2 ? two : AR(n) + " " + (n > 2 && n < 11 ? few : lots);
+ }
+ function stories(n) {
+  return n ? many(n, "قصة واحدة", "قصتان", "قصص", "قصة") : "مفيش قصص";
+ }
+ function mapOf(k) {
+  try {
+   return JSON.parse(G(k, "{}")) || {};
+  } catch (e) {
+   return {};
+  }
+ }
+ /* مكان الطفل جوّه كل قصة (رقم المشهد)، عشان «كمّل» ترجّعه لنفس المشهد */
+ function posOf(slug) {
+  return +mapOf("wird-kids-pos")[slug] || 0;
+ }
+ function setPos(slug, k) {
+  var m = mapOf("wird-kids-pos");
+  if ((+m[slug] || 0) === k) return;
+  if (k) m[slug] = k;
+  else delete m[slug];
+  S("wird-kids-pos", JSON.stringify(m));
+ }
+ function inSec(id) {
+  return IX.stories.filter(function (s) {
+   return s.section === id;
   });
  }
- function list0(sec) {
+ function shot(slug, k) {
+  return LIB + slug + (k ? "-" + (k < 10 ? "0" : "") + k : "") + ".webp";
+ }
+ /* «مشهد ٣: غسل الكفّين» ← الرقم لوحده والعنوان لوحده (النص نفسه زي ما هو) */
+ function sceneName(t) {
+  var m = /^(مشهد [^:]+): (.+)$/.exec(t);
+  return m ? { n: m[1], t: m[2] } : { n: "", t: t };
+ }
+ var STAR = "M0-6C.7-1.6 1.6-.7 6 0 1.6.7.7 1.6 0 6-.7 1.6-1.6.7-6 0-1.6-.7-.7-1.6 0-6Z";
+ function star(cls) {
+  return '<svg class="' + cls + '" viewBox="-6 -6 12 12" aria-hidden="true"><path d="' + STAR + '"/></svg>';
+ }
+
+ /* ---------- سماء النجوم: نجمة لكل قصة، وكل قسم مجموعة نجمية بتترسم خطوطها مع القراءة ----------
+    [بداية x، خطوة x، وسط y، ارتفاع الموجة، سرعتها] على لوحة ٣٦٠×١٥٠ */
+ var SKY = {
+  anbiya: [338, -12.6, 64, 17, 0.62],
+  quran: [150, -13.5, 122, 10, 0.95],
+  habits: [334, -14.2, 124, 10, 0.85],
+  sahaba: [138, -17, 24, 7, 1.4],
+  ibadah: [318, -22, 24, 6, 2],
+  seerah: [222, 0, 24, 0, 0]
+ };
+ function sky(rd) {
+  var dots = "",
+   lines = "";
+  IX.sections.forEach(function (x) {
+   var c = SKY[x.id],
+    prev = null;
+   if (!c) return;
+   inSec(x.id).forEach(function (s, i) {
+    var px = Math.round((c[0] + i * c[1]) * 10) / 10,
+     py = Math.round((c[2] + c[3] * Math.sin(i * c[4]) + ((i * 7) % 5) - 2) * 10) / 10,
+     on = !!rd[s.slug];
+    if (on && prev) lines += "M" + prev + "L" + px + " " + py;
+    prev = on ? px + " " + py : null;
+    dots += on
+     ? '<path class="on" transform="translate(' + px + " " + py + ')" d="' + STAR + '"/>'
+     : '<circle cx="' + px + '" cy="' + py + '" r="' + (i % 3 ? 1.1 : 1.5) + '"/>';
+   });
+  });
+  return (
+   '<svg class="kl-stars" viewBox="0 0 360 150" aria-hidden="true"><path class="moon" d="M36 13a15 15 0 1 0 11 25A17 17 0 0 1 36 13Z"/>' +
+   (lines ? '<path class="ln" d="' + lines + '"/>' : "") +
+   dots +
+   "</svg>"
+  );
+ }
+
+ /* ---------- الصفحة الرئيسية للركن: السماء، القصة الجاية، الأقسام، البحث ---------- */
+ var painters = [];
+ function repaint() {
+  painters = painters.filter(function (f) {
+   return f.el.isConnected;
+  });
+  painters.forEach(function (f) {
+   f.paint();
+  });
+ }
+ /* غلاف كل قسم وترتيب ظهوره: «تعلّم عبادتك» أول بطاقة */
+ var FACE = [
+  ["ibadah", "salat"],
+  ["anbiya", "noah"],
+  ["quran", "kahf"],
+  ["seerah", "muhammad"],
+  ["sahaba", "uthman"],
+  ["habits", "time"]
+ ];
+ function card(s, rd) {
+  return (
+   '<a class="kd-card kl-card" href="/kids/story/' +
+   s.slug +
+   '" data-slug="' +
+   s.slug +
+   '">' +
+   cover(s) +
+   (rd[s.slug] ? '<span class="kl-done" role="img" aria-label="خلّصتها">' + star("kl-dst") + "</span>" : "") +
+   '<span class="kd-ct"><b>' +
+   esc(s.title) +
+   "</b>" +
+   (s.yt ? '<small class="kd-n">فيها فيديو</small>' : "") +
+   "</span></a>"
+  );
+ }
+ function opener(e) {
+  var a = e.target.closest("[data-slug],[data-sec],[data-game]");
+  if (!a || !plain(e)) return;
+  e.preventDefault();
+  if (a.dataset.sec) category(a.dataset.sec);
+  else if (a.dataset.game) gamePage(a.dataset.game);
+  else story(a.dataset.slug, null, a.classList.contains("kl-go"));
+ }
+ /* القصة المقترحة: اللي بدأها ومخلّصهاش، وإلا قصة اليوم من اللي لسه ما قرأهاش */
+ function nextUp(rd) {
+  var last = byslug(G("wird-kids-last", ""));
+  if (last && !rd[last.slug]) return { s: last, k: Math.min(posOf(last.slug), last.scenes - 1), go: 1 };
+  var all = IX.stories,
+   d = new Date(),
+   at = (Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) * 7) % all.length;
+  for (var i = 0; i < all.length; i++) {
+   var s = all[(at + i) % all.length];
+   if (!rd[s.slug]) return { s: s, k: 0 };
+  }
+  return { s: all[at], k: 0 };
+ }
+ function list(sec) {
+  load(function () {
+   list0();
+   if (sec && secOf(sec)) category(sec);
+  });
+ }
+ function list0() {
   document.querySelectorAll(".kd-sub").forEach(function (x) {
    x.remove();
   });
   var b = shell("رُكن الأطفال", "قصص الأنبياء والقرآن والسيرة"),
-   cur = sec && secOf(sec) ? sec : "",
    q = "";
   b.classList.add("kd-home", "kl-lib");
   b.innerHTML =
-   '<div class="kl-prog"></div><div class="kl-tools"><input type="search" class="kl-search" placeholder="ابحث عن قصة" aria-label="ابحث عن قصة" enterkeyhint="search" autocomplete="off"><div class="kl-chips" role="group" aria-label="الأقسام"></div><p class="kl-count" aria-live="polite"></p></div><div class="kl-list"></div>';
+   '<div class="kl-top"></div><input type="search" class="kl-search" placeholder="ابحث عن قصة" aria-label="ابحث عن قصة" enterkeyhint="search" autocomplete="off"><p class="kl-count" role="status" aria-live="polite" hidden></p><div class="kl-list"></div>';
   var inp = b.querySelector(".kl-search"),
-   chips = b.querySelector(".kl-chips"),
    ct = b.querySelector(".kl-count"),
    box = b.querySelector(".kl-list"),
-   pr = b.querySelector(".kl-prog");
-  function card(s, rd) {
-   return (
-    '<a class="kd-card kl-card" href="/kids/story/' +
-    s.slug +
-    '" data-slug="' +
-    s.slug +
-    '">' +
-    cover(s) +
-    (rd[s.slug] ? '<span class="kl-done" aria-hidden="true">✓</span>' : "") +
-    '<span class="kd-ct"><b>' +
-    esc(s.title) +
-    '</b><small class="kd-n">' +
-    (s.yt ? "فيديو · " : "") +
-    AR(s.scenes) +
-    " مشهدًا" +
-    (rd[s.slug] ? " · تمت قراءتها" : "") +
-    "</small></span></a>"
-   );
-  }
+   top = b.querySelector(".kl-top");
   function paint() {
    var all = IX.stories,
     rd = readMap(),
     n = all.filter(function (s) {
      return rd[s.slug];
     }).length,
-    last = G("wird-kids-last", ""),
-    ls = last && !rd[last] ? byslug(last) : null;
-   pr.innerHTML =
-    '<div class="kl-pt"><b>قرأت ' +
-    AR(n) +
-    " من " +
-    AR(all.length) +
-    "</b>" +
-    (ls
-     ? '<button type="button" class="btn btn-primary kl-go" data-slug="' +
-       ls.slug +
-       '">كمّل: ' +
-       esc(ls.title) +
-       "</button>"
-     : "") +
-    '</div><div class="kl-bar" role="progressbar" aria-label="تقدّم القراءة" aria-valuemin="0" aria-valuemax="' +
-    all.length +
-    '" aria-valuenow="' +
-    n +
-    '"><i style="width:' +
-    (all.length ? Math.round((n * 100) / all.length) : 0) +
-    '%"></i></div>';
-   chips.innerHTML = [["", "الكل", all.length]]
-    .concat(
-     IX.sections.map(function (x) {
-      return [
-       x.id,
-       x.title,
-       all.filter(function (s) {
-        return s.section === x.id;
-       }).length
-      ];
-     })
-    )
-    .map(function (c) {
-     return (
-      '<button type="button" class="kl-chip" data-s="' +
-      c[0] +
-      '" aria-pressed="' +
-      (cur === c[0]) +
-      '">' +
-      esc(c[1]) +
-      " <small>" +
-      AR(c[2]) +
-      "</small></button>"
-     );
-    })
-    .join("");
-   var res = all.filter(function (s) {
-    return (!cur || s.section === cur) && (!q || norm(s.title).indexOf(q) > -1);
-   });
-   ct.textContent = cnt(res.length);
-   if (!res.length) {
-    box.innerHTML = '<p class="kd-note kl-empty">مفيش قصص مطابقة للبحث</p>';
+    up = nextUp(rd);
+   top.hidden = !!q;
+   ct.hidden = !q;
+   if (q) {
+    var res = all.filter(function (s) {
+     return norm(s.title).indexOf(q) > -1;
+    });
+    ct.textContent = stories(res.length);
+    box.innerHTML = res.length
+     ? '<div class="kl-grid">' +
+       res
+        .map(function (s) {
+         return card(s, rd);
+        })
+        .join("") +
+       "</div>"
+     : '<p class="kd-note kl-empty">مفيش قصة بالاسم ده. جرّب كلمة أقصر.</p>';
     return;
    }
-   /* من غير بحث ولا تصفية: القصص متجمّعة تحت عنوان كل قسم؛ غير كده: شبكة واحدة بالنتايج */
-   if (!cur && !q)
-    box.innerHTML = IX.sections
-     .map(function (x) {
-      var l = res.filter(function (s) {
-       return s.section === x.id;
-      });
-      return l.length
-       ? '<section class="kl-sec" aria-labelledby="ks-' +
-          x.id +
-          '"><div class="kl-sh"><h2 id="ks-' +
-          x.id +
-          '">' +
-          esc(x.title) +
-          "</h2><small>" +
-          cnt(l.length) +
-          (x.sub ? " · " + esc(x.sub) : "") +
-          '</small></div><div class="kl-grid">' +
-          l
-           .map(function (s) {
-            return card(s, rd);
-           })
-           .join("") +
-          "</div></section>"
-       : "";
-     })
-     .join("");
-   else
-    box.innerHTML =
-     '<div class="kl-grid">' +
-     res
-      .map(function (s) {
-       return card(s, rd);
-      })
-      .join("") +
-     "</div>";
+   top.innerHTML =
+    '<div class="kl-sky">' +
+    sky(rd) +
+    '<p class="kl-pt" data-n="' +
+    n +
+    '">' +
+    (!n
+     ? "كل قصة تخلّصها بتنوّر نجمة في سماك"
+     : n === all.length
+       ? "ما شاء الله، نوّرت السما كلها"
+       : "نوّرت " + many(n, "نجمة واحدة", "نجمتين", "نجوم", "نجمة") + " من " + AR(all.length)) +
+    '</p></div><a class="kl-go" href="/kids/story/' +
+    up.s.slug +
+    '" data-slug="' +
+    up.s.slug +
+    '"><img class="kl-cv" src="' +
+    shot(up.s.slug, up.k) +
+    '" width="800" height="450" alt="" decoding="async"><span class="kl-gt"><small>' +
+    (up.go ? "كمّل القصة" : "قصة اليوم") +
+    "</small><b>" +
+    esc(up.s.title) +
+    "</b></span>" +
+    (up.go
+     ? '<i class="kl-gb" aria-hidden="true"><i style="width:' +
+       Math.round((up.k * 100) / (up.s.scenes - 1)) +
+       '%"></i></i>'
+     : "") +
+    "</a>";
+   box.innerHTML =
+    '<div class="kl-cats">' +
+    FACE.map(function (f) {
+     var x = secOf(f[0]);
+     if (!x) return "";
+     var l = inSec(x.id),
+      d = l.filter(function (s) {
+       return rd[s.slug];
+      }).length;
+     return (
+      '<a class="kl-cat" href="/kids/library/' +
+      x.id +
+      '" data-sec="' +
+      x.id +
+      '"><img class="kl-cv" src="' +
+      shot(f[1], 0) +
+      '" width="960" height="540" alt="" decoding="async"><span class="kl-ci"><b>' +
+      esc(x.title) +
+      "</b><small>" +
+      stories(l.length) +
+      (d ? '<span class="kl-cn">' + star("kl-dst") + AR(d) + "</span>" : "") +
+      "</small></span></a>"
+     );
+    }).join("") +
+    "</div>";
   }
-  homeApi = { paint: paint };
+  homeApi = { paint: repaint };
+  painters = [{ el: b, paint: paint }];
   paint();
   inp.addEventListener("input", function () {
    q = norm(inp.value);
    paint();
   });
-  chips.addEventListener("click", function (e) {
-   var c = e.target.closest("[data-s]");
-   if (!c) return;
-   cur = c.dataset.s;
-   paint();
-   setUrl(cur ? "/kids/library/" + cur : "/kids");
-  });
-  b.addEventListener("click", function (e) {
-   var a = e.target.closest(".kl-card,.kl-go");
-   if (!a || !plain(e)) return;
-   e.preventDefault();
-   story(a.dataset.slug);
-  });
+  b.addEventListener("click", opener);
   try {
    root.scrollTo(0, 0);
   } catch (e) {}
  }
 
+ /* ---------- صفحة القسم ---------- */
+ function category(id) {
+  var x = secOf(id);
+  if (!x) return;
+  var pg = sub(x.title, x.sub || "", "kd-home kl-lib kl-catp", "/kids/library/" + id),
+   b = pg.b;
+  function paint() {
+   var rd = readMap(),
+    l = inSec(id);
+   b.innerHTML =
+    '<div class="kl-grid">' +
+    l
+     .map(function (s) {
+      return card(s, rd);
+     })
+     .join("") +
+    "</div>" +
+    l
+     .filter(function (s) {
+      return GAMES[s.slug];
+     })
+     .map(function (s, i) {
+      return (
+       (i ? "" : '<h2 class="kl-h">العب واتعلّم</h2>') +
+       '<button type="button" class="kl-gm" data-game="' +
+       s.slug +
+       '"><span class="kl-g3" aria-hidden="true">' +
+       GAMES[s.slug].pick
+        .map(function (k) {
+         return '<img src="' + shot(s.slug, k) + '" width="800" height="450" alt="" loading="lazy" decoding="async">';
+        })
+        .join("") +
+       "</span><b>" +
+       GAMES[s.slug].title +
+       "</b></button>"
+      );
+     })
+     .join("");
+  }
+  painters.push({ el: b, paint: paint });
+  paint();
+  b.addEventListener("click", opener);
+  return pg;
+ }
+
+ /* ---------- لعبة الترتيب: مشاهد القصة نفسها بصورها وعناوينها، والطفل يضغطها بالترتيب ---------- */
+ var GAMES = {
+  wudu: { title: "رتّب خطوات الوضوء", from: 3, to: 11, pick: [3, 6, 9] },
+  salat: { title: "رتّب خطوات الصلاة", from: 4, to: 12, pick: [4, 6, 8] }
+ };
+ function game(box, slug, scenes) {
+  var g = GAMES[slug],
+   steps = [],
+   at = 0;
+  for (var k = g.from; k <= g.to; k++) steps.push({ k: k, t: sceneName(scenes[k].title).t });
+  function start() {
+   at = 0;
+   var o = steps.slice();
+   for (var i = o.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1)),
+     t = o[i];
+    o[i] = o[j];
+    o[j] = t;
+   }
+   if (o[0] === steps[0]) o.push(o.shift());
+   box.innerHTML =
+    '<p class="kl-gs" role="status" aria-live="polite">ابدأ بأول خطوة</p><div class="kl-tiles">' +
+    o
+     .map(function (s) {
+      return (
+       '<button type="button" class="kl-tl" data-i="' +
+       steps.indexOf(s) +
+       '"><img src="' +
+       shot(slug, s.k) +
+       '" width="800" height="450" alt="" decoding="async"><span>' +
+       esc(s.t) +
+       "</span></button>"
+      );
+     })
+     .join("") +
+    "</div>";
+  }
+  box.addEventListener("click", function (e) {
+   if (e.target.closest(".kl-again")) return start();
+   var t = e.target.closest(".kl-tl");
+   if (!t || t.dataset.ok) return;
+   var msg = box.querySelector(".kl-gs");
+   if (+t.dataset.i !== at) {
+    t.classList.remove("no");
+    void t.offsetWidth;
+    t.classList.add("no");
+    msg.textContent = "لسه دورها ما جاش. جرّب صورة تانية";
+    return;
+   }
+   at++;
+   t.dataset.ok = "1";
+   t.setAttribute("aria-label", AR(at) + ": " + steps[at - 1].t);
+   t.insertAdjacentHTML("beforeend", '<i class="kl-no" aria-hidden="true">' + AR(at) + "</i>");
+   if (at < steps.length) msg.textContent = "صح! إيه اللي بعد «" + steps[at - 1].t + "»؟";
+   else {
+    msg.textContent = "ما شاء الله، رتّبتها كلها صح";
+    box.insertAdjacentHTML("beforeend", '<button type="button" class="btn kl-again">العب تاني</button>');
+   }
+  });
+  start();
+ }
+ function gamePage(slug) {
+  var s = byslug(slug),
+   pg = sub(GAMES[slug].title, "اضغط الصور بالترتيب", "kl-gamep", "/kids/library/" + s.section);
+  pg.b.innerHTML = '<p class="kd-note" role="status">بنحضّر اللعبة…</p>';
+  fetchStory(slug)
+   .then(function (j) {
+    game(pg.b, slug, j.scenes);
+   })
+   .catch(function () {
+    pg.b.innerHTML = '<p class="kd-note">محتاجين إنترنت أول مرة. اتأكد من الاتصال وافتحها تاني.</p>';
+   });
+ }
+
  /* ---------- صفحة القصة ---------- */
+ function fetchStory(slug) {
+  return fetch(LIB + slug + ".json").then(function (r) {
+   if (!r.ok) throw 0;
+   return r.json();
+  });
+ }
  function player(s) {
   if (!s.yt) return '<figure class="kl-fig">' + cover(s, 1) + "</figure>";
   return (
@@ -385,7 +599,85 @@
    f.focus();
   });
  }
- function story(slug, reuse) {
+ /* المشهد الأول صورته هي الغلاف المعروض فوق، فما بتتكررش */
+ function scene(s, x, k) {
+  var h = sceneName(x.title);
+  return (
+   '<article class="kd-sc kl-sc" data-k="' +
+   k +
+   '"><h2 class="kl-st">' +
+   (h.n ? "<small>" + esc(h.n) + '<span class="kl-sr">: </span></small>' : "") +
+   esc(h.t) +
+   "</h2>" +
+   (k
+    ? '<figure class="kl-sf"><img class="kl-cv" src="' +
+      shot(s.slug, k) +
+      '" width="800" height="450" alt="' +
+      esc(h.t) +
+      '" loading="lazy" decoding="async"></figure>'
+    : "") +
+   x.text
+    .map(function (t) {
+     return '<p class="kd-text">' + esc(t) + "</p>";
+    })
+    .join("") +
+   "</article>"
+  );
+ }
+ /* أسئلة القصة: سؤال واحد في المرة. اللي لسه مش عارفه بيرجع له تاني في الآخر */
+ function quiz(box, qs) {
+  var left, known;
+  function start() {
+   known = 0;
+   left = qs.slice();
+   show();
+  }
+  function show() {
+   var q = left[0];
+   box.innerHTML =
+    '<div class="kl-pips" role="img" aria-label="عرفت ' +
+    AR(known) +
+    " من " +
+    AR(qs.length) +
+    '">' +
+    qs
+     .map(function (x, i) {
+      return "<i" + (i < known ? ' class="on"' : "") + "></i>";
+     })
+     .join("") +
+    "</div>" +
+    (q
+     ? '<p class="kl-qq">' +
+       esc(q.q) +
+       '</p><div class="kl-qa" aria-live="polite"></div><div class="kl-qb"><button type="button" class="btn" data-q="show">اكشف الإجابة</button></div>'
+     : '<p class="kl-qq">عرفت إجابات القصة كلها</p><div class="kl-qb"><button type="button" class="kl-lnk" data-q="again">جاوب من الأول</button></div>');
+  }
+  box.addEventListener("click", function (e) {
+   var k = e.target.closest("[data-q]");
+   if (!k) return;
+   var v = k.dataset.q;
+   if (v === "show") {
+    box.querySelector(".kl-qa").innerHTML = "<p>" + esc(left[0].a) + "</p>";
+    box.querySelector(".kl-qb").innerHTML =
+     '<button type="button" class="btn" data-q="yes">عرفتها</button><button type="button" class="kl-lnk" data-q="later">اسألني تاني بعدين</button>';
+    box.querySelector('[data-q="yes"]').focus({ preventScroll: true });
+    return;
+   }
+   if (v === "yes") {
+    known++;
+    left.shift();
+   } else if (v === "later") left.push(left.shift());
+   else return start();
+   show();
+   var n = box.querySelector("[data-q]");
+   n && n.focus({ preventScroll: true });
+  });
+  start();
+ }
+ function finText(on) {
+  return on ? "نوّرت نجمة القصة" : "خلّصت القصة؟ نوّر نجمتها";
+ }
+ function story(slug, reuse, resume) {
   var s = byslug(slug);
   if (!s) {
    say("القصة مش موجودة");
@@ -401,55 +693,40 @@
    var nb = b.cloneNode(false);
    b.replaceWith(nb);
    pg.b = b = nb;
+   pg.el.onscroll = null;
    try {
     reuse.el.scrollTo(0, 0);
    } catch (e) {}
-  }
+  } else pg.el.querySelector(".wp-h").insertAdjacentHTML("beforeend", '<i class="kl-rp" aria-hidden="true"></i>');
+  var bar = pg.el.querySelector(".kl-rp");
+  bar.style.width = "0";
   S("wird-kids-last", s.slug);
   b.innerHTML = player(s) + '<p class="kd-note kl-load" role="status">بنحمّل القصة…</p>';
   arm(b, s);
-  fetch(LIB + s.slug + ".json")
-   .then(function (r) {
-    if (!r.ok) throw 0;
-    return r.json();
-   })
+  fetchStory(s.slug)
    .then(function (j) {
-    var sib = IX.stories.filter(function (x) {
-      return x.section === s.section;
-     }),
+    if (pg.b !== b) return;
+    var sib = inSec(s.section),
      i = sib.indexOf(s),
      nx = sib[i + 1],
      pv = sib[i - 1],
-     rd = !!readMap()[s.slug];
+     rd = !!readMap()[s.slug],
+     from = rd ? 0 : posOf(s.slug),
+     /* ملاحظة الرسم («لا وجوه…») للمراجعة مش مصدر، فما بتتعرضش للقارئ */
+     src = j.source_note && !/^لا وجوه/.test(j.source_note) ? j.source_note : "";
     b.querySelector(".kl-load").remove();
     b.insertAdjacentHTML(
      "beforeend",
-     '<h2 class="kl-h">نص القصة</h2>' +
+     (from > 0 && !resume
+      ? '<button type="button" class="kl-lnk kl-res" data-k="res">كمّل من ' +
+        esc(sceneName(j.scenes[from] ? j.scenes[from].title : "").n || "مكانك") +
+        "</button>"
+      : "") +
       j.scenes
        .map(function (x, k) {
-        return (
-         '<article class="kd-sc kl-sc"><h3 class="kl-st">' +
-         esc(x.title) +
-         '</h3><figure class="kl-sf"><img class="kl-cv" src="' +
-         LIB +
-         s.slug +
-         (k ? "-" + (k < 10 ? "0" : "") + k : "") +
-         '.webp" width="' +
-         (k ? 800 : 960) +
-         '" height="' +
-         (k ? 450 : 540) +
-         '" alt="' +
-         esc(x.alt) +
-         '" loading="lazy" decoding="async"></figure>' +
-         x.text
-          .map(function (t) {
-           return '<p class="kd-text">' + esc(t) + "</p>";
-          })
-          .join("") +
-         "</article>"
-        );
+        return scene(s, x, k);
        })
-       .join('<div class="kd-sep" aria-hidden="true">✦</div>') +
+       .join("") +
       (j.lessons && j.lessons.length
        ? '<section class="kd-learn"><h2>ماذا تعلّمنا؟</h2><ul>' +
          j.lessons
@@ -459,41 +736,88 @@
           .join("") +
          "</ul></section>"
        : "") +
-      (j.questions && j.questions.length
-       ? '<section class="kl-qs"><h2 class="kl-h">أسئلة للتفكير</h2>' +
-         j.questions
-          .map(function (x) {
-           return '<details class="kl-q"><summary>' + esc(x.q) + "</summary><p>" + esc(x.a) + "</p></details>";
-          })
-          .join("") +
-         "</section>"
+      (GAMES[s.slug]
+       ? '<section class="kl-gsec"><h2 class="kl-h">' +
+         GAMES[s.slug].title +
+         '</h2><div class="kl-game"></div></section>'
        : "") +
-      (j.source_note ? '<p class="kd-src">' + esc(j.source_note) + "</p>" : "") +
-      '<button type="button" class="btn kl-fin" data-k="fin" aria-pressed="' +
+      (j.questions && j.questions.length
+       ? '<section class="kl-qs"><h2 class="kl-h">فاكر القصة؟</h2><div class="kl-quiz"></div></section>'
+       : "") +
+      '<section class="kl-end"><button type="button" class="kl-fin" data-k="fin" aria-pressed="' +
       rd +
       '">' +
-      (rd ? "✓ خلّصت القصة" : "خلّصت القصة") +
-      "</button>" +
-      '<div class="kd-nav">' +
-      (pv ? '<button type="button" class="btn btn-ghost" data-k="prev">السابقة: ' + esc(pv.title) + "</button>" : "") +
-      '<button type="button" class="btn btn-ghost" data-k="lib">كل القصص</button>' +
+      star("kl-fs") +
+      "<span>" +
+      finText(rd) +
+      "</span></button></section>" +
       (nx
-       ? '<button type="button" class="btn btn-primary" data-k="next">التالية: ' + esc(nx.title) + "</button>"
+       ? '<button type="button" class="kl-next" data-k="next"><img class="kl-cv" src="' +
+         shot(nx.slug, 0) +
+         '" width="960" height="540" alt="" loading="lazy" decoding="async"><span class="kl-gt"><small>القصة التالية</small><b>' +
+         esc(nx.title) +
+         "</b></span></button>"
        : "") +
-      "</div>"
+      '<div class="kl-more">' +
+      (pv ? '<button type="button" class="kl-lnk" data-k="prev">السابقة: ' + esc(pv.title) + "</button>" : "") +
+      '<button type="button" class="kl-lnk" data-k="lib">كل القصص</button></div>' +
+      (src ? '<p class="kd-src"><b>مصدر القصة</b> ' + esc(src) + "</p>" : "")
     );
+    if (GAMES[s.slug]) game(b.querySelector(".kl-game"), s.slug, j.scenes);
+    if (j.questions && j.questions.length) quiz(b.querySelector(".kl-quiz"), j.questions);
+    var scs = [].slice.call(b.querySelectorAll(".kl-sc")),
+     tk = 0;
+    function goTo(k) {
+     var t = scs[k];
+     if (t)
+      pg.el.scrollTop +=
+       t.getBoundingClientRect().top - pg.el.querySelector(".wp-h").getBoundingClientRect().bottom - 12;
+    }
+    function track() {
+     tk = 0;
+     if (!b.isConnected) return;
+     var line = innerHeight * 0.55,
+      k = 0;
+     scs.forEach(function (x, n) {
+      if (x.getBoundingClientRect().top < line) k = n;
+     });
+     var last = scs[scs.length - 1].getBoundingClientRect().bottom < line;
+     bar.style.width = (last ? 100 : Math.round((k * 100) / scs.length)) + "%";
+     if (!readMap()[s.slug]) setPos(s.slug, k);
+    }
+    function follow() {
+     pg.el.onscroll = function () {
+      if (!tk) tk = requestAnimationFrame(track);
+     };
+    }
+    /* خط القصة بيتحمّل بعد أول رسم وبيغيّر طول السطور، فمكان المشهد بيتحسب تاني بعده وقبل ما نبدأ نسجّل المكان */
+    if (resume && from) {
+     goTo(from);
+     var tx = b.querySelector(".kd-text"),
+      go = function () {
+       if (!b.isConnected) return;
+       goTo(from);
+       follow();
+       track();
+      };
+     document.fonts.load("22px " + getComputedStyle(tx).fontFamily, tx.textContent).then(go, go);
+    } else follow();
     b.addEventListener("click", function (e) {
      var k = e.target.closest("[data-k]");
-     if (!k) return;
+     if (!k || k.classList.contains("kl-sc")) return;
      var v = k.dataset.k;
      if (v === "fin") {
       var m = readMap();
       if (m[s.slug]) delete m[s.slug];
       else m[s.slug] = 1;
       S("wird-kids-read", JSON.stringify(m));
+      setPos(s.slug, 0);
       var on = !!m[s.slug];
       k.setAttribute("aria-pressed", on);
-      k.textContent = on ? "✓ خلّصت القصة" : "خلّصت القصة";
+      k.querySelector("span").textContent = finText(on);
+     } else if (v === "res") {
+      k.remove();
+      goTo(from);
      } else if (v === "lib") pg.el.querySelector(".wp-back").click();
      else if (v === "next") story(nx.slug, pg);
      else if (v === "prev") story(pv.slug, pg);
@@ -566,7 +890,7 @@
     key: "kids",
     order: 40,
     title: "رُكن الأطفال",
-    sub: "قصص بالفيديو والنص",
+    sub: "قصص مصوّرة ونجوم وألعاب",
     icon: '<circle cx="12" cy="8" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>',
     open: list
    });
@@ -587,15 +911,15 @@
    }
    if (kind === "library" && arg && !secOf(arg)) arg = "";
    setUrl("/kids");
-   list0(kind === "library" ? arg : "");
-   if (kind === "library" && arg) setUrl("/kids/library/" + arg);
-   if (kind === "story")
+   list0();
+   if (arg)
     __wWait(
      function () {
-      return document.querySelector("#kidsCorner .kl-list .kl-grid");
+      return document.querySelector("#kidsCorner .kl-cats");
      },
      function () {
-      story(arg);
+      if (kind === "story") story(arg);
+      else category(arg);
      },
      6000
     );

@@ -90,7 +90,7 @@
  // Only portable settings and user records belong in a backup. Never transfer
  // download flags, device identity, permission state, update gates or caches.
  const records = new Set(
-  "after alarm badges ch day dr hijri history iqama khatma kids-read kplan look prayer push qada ratb rem2 remind resume salah tasbih zakat".split(
+  "after alarm badges ch day dr hijri history iqama khatma kids-pos kids-read kplan look prayer push qada ratb rem2 remind resume salah tasbih zakat".split(
    " "
   )
  );

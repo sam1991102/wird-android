@@ -11,6 +11,5 @@ html.mv-offline .qk-dl{display:none}
 .kd-read{display:block!important}
 .kd-read .kd-sc{margin:0 0 var(--s6)}
 .kd-read .kd-text{font-size:var(--t-lg);line-height:2.1;margin:0 var(--s2) var(--s8)}
-.kd-sep{text-align:center;color:var(--gold-ink);font-size:var(--t-lg);margin:var(--s20) 0;letter-spacing:.6em}
 .kd-read .kd-learn{margin-top:var(--s28)}
 .kd-read .kd-nav{display:flex;gap:var(--s10);flex-wrap:wrap;margin:var(--s24) 0 var(--s10)}.kd-read .kd-nav .btn{flex:1 1 auto}

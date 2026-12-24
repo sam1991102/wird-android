@@ -21,6 +21,8 @@
   dusk: ["#141d44", "#3d3566", "#a45a5c", "rgba(220,120,110,.25)", "#2c2238", "#1b1626"],
   isha: ["#0a1030", "#141f45", "#2a325e", "rgba(190,200,255,.10)", "#141a33", "#0b0f22"]
  };
+ /* سما العشا الثابتة لركن الأطفال (سماء النجوم): نفس ألوان كارت اليوم */
+ window.__skyIsha = K.isha;
  function hex(c) {
   var m = c.match(/[\d.]+/g);
   if (c[0] === "#") return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16), 1];
