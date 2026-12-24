@@ -912,7 +912,7 @@ function tickPrayer() {
   o = Math.floor((s % 3600) / 60),
   c = s % 60;
  (($("#nextName").textContent = pnFri(n, prayerCache.isFri)),
-  ($("#countdown").textContent = `${pad(i)}:${pad(o)}:${pad(c)}`.replace(/\d/g, __ar)),
+  ($("#countdown").textContent = `${i ? i + ":" : ""}${pad(o)}:${pad(c)}`.replace(/\d/g, __ar)),
   ($("#nextPill").hidden = !1),
   ($("#nextPillText").textContent = (m =>
    `${pnFri(n, prayerCache.isFri)} ${m >= 60 ? Math.floor(m / 60) + "س" : ""}${m % 60 ? (m >= 60 ? " " : "") + (m % 60) + "د" : ""}`)(
