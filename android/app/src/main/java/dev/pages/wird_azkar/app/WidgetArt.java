@@ -27,38 +27,38 @@ final class WidgetArt {
         Typeface naskh();
     }
 
-    /** ألوان الويدجت: الخلفية بتدرّج هادي، والعلامات والشريط بلون التمييز. */
+    /** ألوان الويدجت: الخلفية بتدرّج هادي، والحروف وتشكيلها لون واحد، والشريط ووقت الصلاة بلون التمييز. */
     static final class Theme {
-        final int top, bottom, edge, ink, mark, muted, track, accent, on;
+        final int top, bottom, edge, ink, muted, track, accent, on;
         /** هالة خفيفة ورا الكلام فوق صورة الشاشة؛ صفر = من غير. */
         final int halo;
-        Theme(int top, int bottom, int edge, int ink, int mark, int muted, int track, int accent, int on) {
-            this(top, bottom, edge, ink, mark, muted, track, accent, on, 0);
+        Theme(int top, int bottom, int edge, int ink, int muted, int track, int accent, int on) {
+            this(top, bottom, edge, ink, muted, track, accent, on, 0);
         }
-        Theme(int top, int bottom, int edge, int ink, int mark, int muted, int track, int accent, int on, int halo) {
-            this.top = top; this.bottom = bottom; this.edge = edge; this.ink = ink; this.mark = mark;
+        Theme(int top, int bottom, int edge, int ink, int muted, int track, int accent, int on, int halo) {
+            this.top = top; this.bottom = bottom; this.edge = edge; this.ink = ink;
             this.muted = muted; this.track = track; this.accent = accent; this.on = on; this.halo = halo;
         }
-        /** نفس الألوان بلون زخارف مختلف؛ المستطيل اللي ورا الوقت بياخد لون كلام مناسب ليه. */
+        /** نفس الألوان بلون تمييز مختلف للشريط ووقت الصلاة؛ المستطيل اللي ورا الوقت بياخد لون كلام مناسب ليه. */
         Theme accent(int color) {
             double l = (.299 * ((color >> 16) & 255) + .587 * ((color >> 8) & 255) + .114 * (color & 255)) / 255;
-            return new Theme(top, bottom, edge, ink, color, muted, track, color, l > .55 ? 0xFF17271F : 0xFFFFFFFF, halo);
+            return new Theme(top, bottom, edge, ink, muted, track, color, l > .55 ? 0xFF17271F : 0xFFFFFFFF, halo);
         }
         private static Theme prayer(int top, int bottom, int accent, int track) {
-            return new Theme(top, bottom, 0x26FFFFFF, 0xFFFFFFFF, accent, 0xFFEFEAF0, track, accent, 0xFF17271F);
+            return new Theme(top, bottom, 0x26FFFFFF, 0xFFFFFFFF, 0xFFEFEAF0, track, accent, 0xFF17271F);
         }
     }
 
-    static final Theme EMERALD = new Theme(0xFF12614A, 0xFF083427, 0x26FFFFFF, 0xFFFFFFFF, 0xFFE8BD62, 0xFFCFE3DA, 0xFF2F6F5B, 0xFFE8BD62, 0xFF17271F);
-    static final Theme WHITE = new Theme(0xFFFFFFFF, 0xFFFFFFFF, 0x1F0A4937, 0xFF0A4937, 0xFFC4871A, 0xFF3F5A50, 0xFFD3E2DB, 0xFF0C6249, 0xFFFFFFFF);
+    static final Theme EMERALD = new Theme(0xFF12614A, 0xFF083427, 0x26FFFFFF, 0xFFFFFFFF, 0xFFCFE3DA, 0xFF2F6F5B, 0xFFE8BD62, 0xFF17271F);
+    static final Theme WHITE = new Theme(0xFFFFFFFF, 0xFFFFFFFF, 0x1F0A4937, 0xFF0A4937, 0xFF3F5A50, 0xFFD3E2DB, 0xFF0C6249, 0xFFFFFFFF);
     /** شفاف: طبقة خفيفة بس، وصورة الشاشة باينة. [نهاري، ليلي] */
     static final Theme[] CLEAR = {
-        new Theme(0x8CFFFFFF, 0x80FFFFFF, 0xB3FFFFFF, 0xFF08291F, 0xFF8A5200, 0xFF173D31, 0x4008291F, 0xFF0C6249, 0xFFFFFFFF, 0x59FFFFFF),
-        new Theme(0x40000000, 0x59000000, 0x40FFFFFF, 0xFFFFFFFF, 0xFFFFD67E, 0xFFF3F5F3, 0x59FFFFFF, 0xFFFFD67E, 0xFF17271F, 0x40000000)};
+        new Theme(0x8CFFFFFF, 0x80FFFFFF, 0xB3FFFFFF, 0xFF08291F, 0xFF173D31, 0x4008291F, 0xFF0C6249, 0xFFFFFFFF, 0x59FFFFFF),
+        new Theme(0x40000000, 0x59000000, 0x40FFFFFF, 0xFFFFFFFF, 0xFFF3F5F3, 0x59FFFFFF, 0xFFFFD67E, 0xFF17271F, 0x40000000)};
     /** زجاج أوضح للصور المزدحمة. [نهاري، ليلي] */
     static final Theme[] GLASS = {
-        new Theme(0xD9FFFFFF, 0xCCF1F5F3, 0xE6FFFFFF, 0xFF08291F, 0xFF9A5F00, 0xFF2B4B40, 0x3308291F, 0xFF0C6249, 0xFFFFFFFF),
-        new Theme(0xB31A2622, 0xC70B1310, 0x40FFFFFF, 0xFFFFFFFF, 0xFFFFD67E, 0xFFE3E9E5, 0x40FFFFFF, 0xFFFFD67E, 0xFF17271F)};
+        new Theme(0xD9FFFFFF, 0xCCF1F5F3, 0xE6FFFFFF, 0xFF08291F, 0xFF2B4B40, 0x3308291F, 0xFF0C6249, 0xFFFFFFFF),
+        new Theme(0xB31A2622, 0xC70B1310, 0x40FFFFFF, 0xFFFFFFFF, 0xFFE3E9E5, 0x40FFFFFF, 0xFFFFD67E, 0xFF17271F)};
     /** لون لكل صلاة بترتيب PrayerCalc: الفجر، الشروق، الظهر، العصر، المغرب، العشاء. */
     static final Theme[] PRAYER = {
         Theme.prayer(0xFF24408F, 0xFF101F52, 0xFFFFD27A, 0xFF3F57A3),
@@ -180,7 +180,7 @@ final class WidgetArt {
         if (a != null) art(a, w * .42f, top, w - pad, bottom, RIGHT);
         else {
             float size = Math.min((bottom - top) * .62f, w * .17f);
-            twoTone(m.dayMarks, m.day, w - pad, mid + size * .02f, size);
+            naskh(m.dayMarks, w - pad, mid + size * .02f, size, RIGHT);
         }
         float left = pad + Math.min(56, w * .16f), big = Math.min(54, (bottom - top) * .56f);
         text(m.dayNumber, left, mid - big * .34f, big, th.ink, true, CENTER);
@@ -312,7 +312,7 @@ final class WidgetArt {
         slot.l = l; slot.t = t; slot.r = r; slot.b = b; slot.size = size; slot.center = center;
     }
 
-    /** لوحة خطاط بلونين جوه المستطيل من غير ما نسبتها تتغيّر. */
+    /** لوحة خطاط جوه المستطيل من غير ما نسبتها تتغيّر. */
     private void art(Bitmap a, float l, float t, float r, float b, int align) {
         float k = Math.min((r - l) / a.getWidth(), (b - t) / a.getHeight());
         if (k <= 0) return;
@@ -321,19 +321,17 @@ final class WidgetArt {
         RectF R = new RectF(x, y, x + aw, y + ah);
         if (th.halo != 0) for (float[] d : AROUND) {
             RectF H = new RectF(x + d[0], y + d[1], x + aw + d[0], y + ah + d[1]);
-            layer(a, H, th.halo, 1);
-            layer(a, H, th.halo, 0);
+            tint(a, H, th.halo);
         }
-        layer(a, R, th.mark, 1);
-        layer(a, R, th.ink, 0);
+        tint(a, R, th.ink);
     }
 
-    private void layer(Bitmap a, RectF R, int color, int channel) {
+    private void tint(Bitmap a, RectF R, int color) {
         float alpha = (color >>> 24) / 255f;
         p.setColor(0xFF000000);
         p.setColorFilter(new ColorMatrixColorFilter(new float[]{
             0, 0, 0, 0, (color >> 16) & 255, 0, 0, 0, 0, (color >> 8) & 255, 0, 0, 0, 0, color & 255,
-            channel == 0 ? alpha : 0, channel == 1 ? alpha : 0, 0, 0, 0}));
+            alpha, alpha, 0, 0, 0}));
         c.drawBitmap(a, null, R, p);
         p.setColorFilter(null);
     }
@@ -351,13 +349,6 @@ final class WidgetArt {
     private void naskh(String s, float x, float mid, float size, int align) {
         p.setTypeface(res.naskh());
         put(s, x, mid + size * .22f, size, th.ink, align);
-    }
-
-    /** التشكيل بلون التمييز وفوقه الحروف نفسها من غير تشكيل. */
-    private void twoTone(String marks, String plain, float x, float mid, float size) {
-        p.setTypeface(res.naskh());
-        put(marks, x, mid + size * .22f, size, th.mark, RIGHT);
-        put(plain, x, mid + size * .22f, size, th.ink, RIGHT);
     }
 
     private void put(String s, float x, float base, float size, int color, int align) {

@@ -89,7 +89,7 @@ public class WidgetConfigActivity extends Activity {
         solid.addView(chips(WidgetData.THEME_N, cfg.theme, v -> { cfg.theme = v; draw(); }));
         letters.addView(chips(WidgetData.MODE_N, cfg.mode, v -> { cfg.mode = v; draw(); }));
         show(solid, letters);
-        LinearLayout c2 = card(box, "الزخارف والشريط");
+        LinearLayout c2 = card(box, "الشريط ووقت الصلاة");
         c2.addView(chips(Arrays.copyOf(WidgetData.ACCENT_N, 4), cfg.accent, v -> accent(c2, v)));
         c2.addView(chips(Arrays.copyOfRange(WidgetData.ACCENT_N, 4, WidgetData.ACCENT_N.length), cfg.accent - 4, v -> accent(c2, v + 4)));
 

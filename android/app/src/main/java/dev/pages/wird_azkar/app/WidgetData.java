@@ -50,7 +50,7 @@ final class WidgetData {
     /** حروف الشفاف والزجاج: مع وضع الجهاز، أو ثابتة. */
     static final int M_AUTO = 0, M_DAY = 1, M_NIGHT = 2;
     static final String[] MODE_N = {"تلقائي", "نهاري", "ليلي"};
-    /** لون الزخارف والشريط؛ صفر = لون الشكل نفسه. */
+    /** لون الشريط ووقت الصلاة؛ صفر = لون الشكل نفسه. */
     static final int[] ACCENT = {0, 0xFFE8BD62, 0xFF3FB27F, 0xFF4AA3DF, 0xFFF08A3C, 0xFFE06C9F, 0xFFFFFFFF};
     static final String[] ACCENT_N = {"أساسي", "ذهبي", "أخضر", "أزرق", "برتقالي", "وردي", "أبيض"};
 
