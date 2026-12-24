@@ -66,6 +66,7 @@ const OPTIONAL=[
  "/art/wird-tasbih.webp",
  "/art/adhan-arch.svg",
  "/art/sura-band.svg",
+ "/art/wc-lantern.webp",
  "/art/names/fajr.webp",
  "/art/names/dhuhr.webp",
  "/art/names/asr.webp",

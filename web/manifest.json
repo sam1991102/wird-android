@@ -5451,6 +5451,7 @@
   "core/14-updates.js",
   "core/15-sheets.js",
   "core/16-qari.js",
+  "core/16b-share-card.js",
   "core/17-perms-install.js",
   "core/18-hijri.js",
   "core/18b-search.js",
@@ -5551,6 +5552,7 @@
   "30-storage.css",
   "31-buttons.css",
   "32-names.css",
+  "33-share-card.css",
   "design-system.css"
  ],
  "uiSplit": [

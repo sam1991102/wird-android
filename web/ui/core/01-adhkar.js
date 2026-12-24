@@ -231,147 +231,18 @@
   addBtns(el);
   new MutationObserver(() => addBtns(el)).observe(el, { childList: true, subtree: true });
  });
- function lines(x, text, max) {
-  const w = text.split(/\s+/),
-   out = [];
-  let cur = "";
-  for (const word of w) {
-   const t = cur ? cur + " " + word : word;
-   if (x.measureText(t).width > max && cur) {
-    out.push(cur);
-    cur = word;
-   } else cur = t;
-  }
-  if (cur) out.push(cur);
-  return out;
- }
- async function render(a) {
-  await Promise.all([
-   document.fonts.load("700 60px Amiri"),
-   document.fonts.load("400 60px Amiri"),
-   document.fonts.load("700 30px Tajawal"),
-   document.fonts.load("400 30px Tajawal")
-  ]);
-  const W = 1080,
-   H = 1350,
-   c = document.createElement("canvas");
-  c.width = W;
-  c.height = H;
-  const x = c.getContext("2d");
-  const theme = {
-   morning: ["#1e4466", "#9a6232", "#ffd38a"],
-   wake: ["#1e4466", "#9a6232", "#ffd38a"],
-   evening: ["#2b2347", "#5a2a2a", "#ffc2a3"],
-   sleep: ["#0a1028", "#151e3f", "#c9d3ff"]
-  }[a.cat] || ["#145039", "#071f17", "#f4ebd9"];
-  const g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, theme[0]);
-  g.addColorStop(1, theme[1]);
-  x.fillStyle = g;
-  x.fillRect(0, 0, W, H);
-  x.save();
-  x.strokeStyle = "rgba(255,255,255,.06)";
-  x.lineWidth = 1.5;
-  for (let py = 0; py < H + 120; py += 120)
-   for (let px = 0; px < W + 120; px += 120) {
-    x.save();
-    x.translate(px, py);
-    x.strokeRect(-26, -26, 52, 52);
-    x.rotate(Math.PI / 4);
-    x.strokeRect(-26, -26, 52, 52);
-    x.restore();
-   }
-  x.restore();
-  x.strokeStyle = theme[2] + "88";
-  x.lineWidth = 2;
-  x.strokeRect(40, 40, W - 80, H - 80);
-  x.direction = "rtl";
-  x.textAlign = "center";
-  x.fillStyle = theme[2];
-  x.font = "700 34px Tajawal";
-  x.fillText(a.catName, W / 2, 130);
-  let size = 92,
-   ls;
-  const maxW = W - 200,
-   top = 200,
-   bottom = H - 330;
-  do {
-   x.font = "400 " + size + "px Amiri";
-   ls = lines(x, a.text, maxW);
-   if (ls.length * size * 1.9 <= bottom - top) break;
-   size -= 3;
-  } while (size > 26);
-  const lh = size * 1.9,
-   blockH = ls.length * lh;
-  let y = top + (bottom - top - blockH) / 2 + size;
-  x.fillStyle = "#ffffff";
-  ls.forEach(l => {
-   x.fillText(l, W / 2, y);
-   y += lh;
-  });
-  x.font = "700 30px Tajawal";
-  x.fillStyle = theme[2];
-  const fl = a.fadl ? lines(x, a.fadl, maxW).slice(0, 2) : [];
-  let fy = H - 280;
-  fl.forEach(l => {
-   x.fillText(l, W / 2, fy);
-   fy += 44;
-  });
-  if (a.source) {
-   x.font = "400 26px Tajawal";
-   x.fillStyle = "rgba(255,255,255,.7)";
-   x.fillText(a.source, W / 2, fy + 8);
-  }
-  x.font = "700 40px Amiri";
-  x.fillStyle = "#ffffff";
-  x.fillText("وِرد", W / 2, H - 96);
-  x.font = "400 22px Tajawal";
-  x.fillStyle = "rgba(255,255,255,.6)";
-  x.direction = "ltr";
-  x.fillText(location.host, W / 2, H - 62);
-  return new Promise(r => c.toBlob(r, "image/png"));
- }
  document.addEventListener(
   "click",
-  async e => {
+  e => {
    const b = e.target.closest("[data-img]");
    if (!b) return;
    e.stopPropagation();
-   const id = +b.dataset.img;
-   let a;
-   try {
-    a = adhkar.find(z => z.id === id);
-   } catch (_) {}
-   if (!a) return;
-   const cn = (categories.find(c => c.id === a.cat) || {}).name || "";
-   const t = document.getElementById("toast");
-   t.textContent = "جارٍ تجهيز الصورة…";
-   t.classList.add("show");
-   try {
-    const blob = await render({ ...a, catName: cn });
-    const file = new File([blob], "wird-" + id + ".png", { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-     await navigator.share({ files: [file], title: "وِرد" });
-     t.classList.remove("show");
-    } else {
-     const u = URL.createObjectURL(blob),
-      l = document.createElement("a");
-     l.href = u;
-     l.download = file.name;
-     document.body.appendChild(l);
-     l.click();
-     l.remove();
-     setTimeout(() => URL.revokeObjectURL(u), 4000);
-     t.textContent = "تم حفظ الصورة";
-     setTimeout(() => t.classList.remove("show"), 1800);
-    }
-   } catch (err) {
-    if (err && err.name === "AbortError") t.classList.remove("show");
-    else {
-     t.textContent = "تعذّر تجهيز الصورة";
-     setTimeout(() => t.classList.remove("show"), 1800);
-    }
-   }
+   const t = adhkar.find(z => z.id === +b.dataset.img);
+   if (t)
+    __shareDhikr(
+     t,
+     categories.find(c => c.id === t.cat)
+    );
   },
   true
  );

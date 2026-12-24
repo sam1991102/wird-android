@@ -53,6 +53,7 @@
     .trim();
    const el = h.querySelector("#hdText"),
     mb = h.querySelector('[data-hd="more"]');
+   el.dataset.full = full;
    if (full.length > 320) {
     el.textContent = full.slice(0, 300).replace(/\s\S*$/, "") + "…";
     mb.hidden = false;

@@ -35,162 +35,7 @@
   const k = qk();
   return "https://cdn.islamic.network/quran/audio/" + QARI[k][1] + "/" + k + "/" + id + ".mp3";
  };
- /* ===== مشاركة كصورة ===== */
- /* مشاركة كصورة: ورقة كريمي بإطار دهبي، ورسمة مائية بتتغيّر مع الوقت (شروق/غروب/ليل/سجادة)، والنص بخط المصحف */
- const ART = () => {
-  let k = "prayer";
-  try {
-   k = timeCategory();
-  } catch (e) {}
-  return "/art/" + ({ morning: "wc-sunrise", evening: "wc-sunset", sleep: "wc-night" }[k] || "wc-rug") + ".webp";
- };
- const img = u =>
-  new Promise(r => {
-   const i = new Image();
-   i.onload = () => r(i);
-   i.onerror = () => r(null);
-   i.src = u;
-  });
- window.__shareImg = async (text, ref) => {
-  try {
-   if (document.fonts && document.fonts.load)
-    await Promise.all([document.fonts.load("40px Amiri"), document.fonts.load("40px WirdNast")]).catch(() => {});
-   const W = 1080,
-    H = 1350,
-    cv = document.createElement("canvas");
-   cv.width = W;
-   cv.height = H;
-   const x = cv.getContext("2d");
-   const INK = "#123f30",
-    GOLD = "#b08a3e",
-    PAPER = "#f6f1e6";
-   x.fillStyle = PAPER;
-   x.fillRect(0, 0, W, H);
-   const vg = x.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, H * 0.75);
-   vg.addColorStop(0, "rgba(255,255,255,0)");
-   vg.addColorStop(1, "rgba(176,138,62,.10)");
-   x.fillStyle = vg;
-   x.fillRect(0, 0, W, H);
-   x.strokeStyle = "rgba(176,138,62,.75)";
-   x.lineWidth = 3;
-   x.strokeRect(50, 50, W - 100, H - 100);
-   x.strokeStyle = "rgba(176,138,62,.35)";
-   x.lineWidth = 1.5;
-   x.strokeRect(66, 66, W - 132, H - 132);
-   const art = await img(ART());
-   let top = 150;
-   if (art) {
-    const aw = 360,
-     ah = Math.round((aw * art.height) / art.width);
-    x.drawImage(art, (W - aw) / 2, 96, aw, ah);
-    top = 96 + ah + 20;
-   } else {
-    x.direction = "rtl";
-    x.textAlign = "center";
-    x.fillStyle = GOLD;
-    x.font = "56px WirdNast, Amiri, serif";
-    x.fillText("وِرد", W / 2, 170);
-    top = 210;
-   }
-   x.direction = "rtl";
-   x.textAlign = "center";
-   let fs = text.length > 420 ? 38 : text.length > 250 ? 44 : text.length > 120 ? 52 : 60;
-   const wrap = (t, f) => {
-    x.font = f;
-    const words = t.split(/\s+/),
-     lines = [];
-    let l = "";
-    for (const w of words) {
-     const tt = l ? l + " " + w : w;
-     if (x.measureText(tt).width > W - 220 && l) {
-      lines.push(l);
-      l = w;
-     } else l = tt;
-    }
-    l && lines.push(l);
-    return lines;
-   };
-   const bottom = H - 250;
-   let lines, lh;
-   for (;;) {
-    const f = "500 " + fs + "px Amiri, 'Noto Naskh Arabic', serif";
-    lines = [];
-    text.split("\n").forEach(p => lines.push(...wrap(p, f)));
-    lh = fs * 1.75;
-    if (lines.length * lh < bottom - top || fs <= 26) break;
-    fs -= 3;
-   }
-   x.font = "500 " + fs + "px Amiri, 'Noto Naskh Arabic', serif";
-   x.fillStyle = INK;
-   let y = top + (bottom - top - lines.length * lh) / 2 + fs * 0.8;
-   lines.forEach(l => {
-    x.fillText(l, W / 2, y);
-    y += lh;
-   });
-   /* آية: اسم السورة لوحة بين خطين، ورقم الآية تحتها. أي مرجع تاني بيتكتب زي ما هو */
-   const verse = /^سورة (.+?) — (الآية [٠-٩\d]+)$/.exec((ref || "").trim()),
-    no = verse ? __wName.surahNo(verse[1]) : 0,
-    plate = no ? await __wName.image(no).catch(() => null) : null;
-   if (plate) {
-    const ph = 88,
-     pw = Math.round((ph * plate.naturalWidth) / plate.naturalHeight),
-     cy = H - 296,
-     ink = document.createElement("canvas");
-    ink.width = pw * 2;
-    ink.height = ph * 2;
-    const k = ink.getContext("2d");
-    k.drawImage(plate, 0, 0, pw * 2, ph * 2);
-    k.globalCompositeOperation = "source-in";
-    k.fillStyle = INK;
-    k.fillRect(0, 0, pw * 2, ph * 2);
-    x.drawImage(ink, (W - pw) / 2, cy - ph / 2, pw, ph);
-    for (const side of [-1, 1]) {
-     const from = W / 2 + side * (pw / 2 + 34),
-      to = from + side * 176,
-      g = x.createLinearGradient(from, 0, to, 0);
-     g.addColorStop(0, "rgba(176,138,62,.9)");
-     g.addColorStop(1, "rgba(176,138,62,0)");
-     x.fillStyle = g;
-     x.fillRect(Math.min(from, to), cy - 1, 176, 2);
-     x.save();
-     x.translate(from, cy);
-     x.rotate(Math.PI / 4);
-     x.fillStyle = GOLD;
-     x.fillRect(-5, -5, 10, 10);
-     x.restore();
-    }
-    x.font = "700 36px Amiri, serif";
-    x.fillStyle = GOLD;
-    x.fillText(verse[2], W / 2, H - 212);
-   } else if (ref) {
-    x.font = "500 34px Amiri, serif";
-    x.fillStyle = GOLD;
-    x.fillText(ref, W / 2, H - 200);
-   }
-   x.fillStyle = INK;
-   x.font = "44px WirdNast, Amiri, serif";
-   x.fillText("وِرد", W / 2, H - 128);
-   x.font = "500 24px system-ui, sans-serif";
-   x.fillStyle = "rgba(18,63,48,.6)";
-   x.direction = "ltr";
-   x.fillText("wird-azkar.pages.dev", W / 2, H - 90);
-   const blob = await new Promise(r => cv.toBlob(r, "image/png"));
-   const file = new File([blob], "wird.png", { type: "image/png" });
-   if (navigator.canShare && navigator.canShare({ files: [file] }))
-    await navigator
-     .share({ files: [file], text: "من تطبيق وِرد — ثبّته من هنا: https://wird-azkar.pages.dev/?i=1" })
-     .catch(() => {});
-   else {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "wird.png";
-    a.click();
-    T("تم حفظ الصورة");
-   }
-  } catch (e) {
-   T("تعذّر إنشاء الصورة");
-  }
- };
+ /* كروت المشاركة: ui/core/16b-share-card.js */
  const addImgBtn = () => {
   [
    ["#ayText", ".ayah-day:not(.hadith-day)"],
@@ -205,9 +50,13 @@
    b.className = "btn btn-ghost btn-sm img-sh";
    b.textContent = "شارك كصورة";
    b.onclick = () => {
-    const t = (s.querySelector(tx) || {}).textContent || "";
+    const el = s.querySelector(tx),
+     /* الحديث المعروض مختصر؛ المشاركة بالنص الكامل */
+     t = (el?.dataset.full || el?.textContent || "").trim();
     const ref = (s.querySelector(".dy-ref") || {}).textContent || "";
-    if (t.length > 3) __shareImg(t.trim(), ref);
+    if (t.length <= 3) return;
+    if (tx === "#hdText") __shareCard({ kind: "hadith", title: "حديث اليوم", text: t, source: ref });
+    else __shareImg(t, ref);
    };
    act.appendChild(b);
   });

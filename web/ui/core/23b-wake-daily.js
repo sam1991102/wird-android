@@ -62,7 +62,7 @@
   img.onclick = function () {
    var t = document.getElementById("dailyText").textContent,
     s = document.getElementById("dailySource").textContent;
-   if (window.__shareImg) __shareImg(t, s);
+   __shareCard({ kind: "dhikr", title: "ذكر اليوم", text: t, source: s });
   };
   var nx = document.createElement("button");
   nx.id = "nextDaily";
