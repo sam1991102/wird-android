@@ -275,7 +275,7 @@ async function run(native){
  check(resident<=12,'font retention',{resident});
  // موبايل بالعرض: نفس الـ١٥ سطر بعرض الشاشة وتمرير رأسي، والرجوع للطول زي ما كان
  if(native){
-  await open(50);const upright=await state(),size=page.viewportSize();
+  const size={width:390,height:844};await page.setViewportSize(size);await open(50);const upright=await state();
   await page.setViewportSize({width:720,height:330});await page.waitForFunction(()=>document.querySelector('.mp.mp-land .mp-tall'));
   s=await state();
   check(s.rows===15&&s.wrap===0&&s.out===0&&s.scroll===0&&s.fs>30&&s.room>500,'landscape fits the width',s);
