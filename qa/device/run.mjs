@@ -47,7 +47,11 @@ async function connect() {
     }
     await sleep(1500);
   }
-  throw new Error('WebView DevTools not reachable');
+  // الدليل: التطبيق شغّال؟ وقع؟ وإيه اللي ظاهر على الشاشة؟
+  const pid = adb(`shell pidof ${PKG}`, true).trim();
+  const crash = adb('logcat -b crash -d -t 40', true).trim().slice(-1500);
+  const focus = (adb('shell dumpsys window', true).match(/mCurrentFocus=[^\n]*/) || ['?'])[0];
+  throw new Error(`WebView DevTools not reachable | pid ${pid || 'none'} | ${focus} | crash: ${crash || 'none'}`);
 }
 function cdp(method, params = {}) { return new Promise((ok, no) => { const id = ++mid; pend.set(id, ok); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => { if (pend.has(id)) { pend.delete(id); no(new Error('cdp timeout ' + method)) } }, 30000) }) }
 async function js(expr, retry = 1, userGesture = false) {
@@ -135,9 +139,16 @@ try {
     // كل خطوة: نضغط زرارها، نصوّر صفحة الإعدادات اللي اتفتحت، نعمل اللي المستخدم هيعمله، ونرجع
     for (const [id, grant] of [['exact', `shell appops set ${PKG} SCHEDULE_EXACT_ALARM allow`], ['battery', `shell dumpsys deviceidle whitelist +${PKG}`]]) {
       if (!(await su(id))) { res(`fresh: step «${id}»`, true, 'not needed on this phone'); continue }
-      await sleep(3000); await snap('fresh-5-settings-' + id);
-      const top = adb('shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"', true);
-      res(`fresh: «${id}» opens the right Android settings page`, /settings/i.test(top) && !/wird_azkar/.test(top), top.trim().slice(0, 140));
+      // بين شاشتين أندرويد ما بيبلّغش عن أي شاشة نشطة؛ بننتظر صفحة الإعدادات نفسها (حتى ١٥ ثانية) بدل نظرة واحدة، ولو ما فتحتش بنسجّل اللي كان ظاهر
+      let top = '', opened = false;
+      for (let i = 0; i < 30 && !opened; i++) {
+        await sleep(500);
+        top = adb('shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"', true).trim();
+        opened = /settings/i.test(top) && !/wird_azkar/.test(top);
+      }
+      await snap('fresh-5-settings-' + id);
+      const focus = opened ? '' : ' | focus: ' + (adb('shell dumpsys window', true).match(/mCurrentFocus=[^\n]*/) || ['?'])[0];
+      res(`fresh: «${id}» opens the right Android settings page`, opened, (top || 'no resumed activity').slice(0, 140) + focus);
       adb(grant, true); adb('shell input keyevent KEYCODE_BACK', true);
       // التطبيق يحدّث حالة الخطوة وحده عند العودة؛ ننتظر الحالة نفسها (حتى ١٥ ثانية) بدل مهلة ثابتة، دون استدعاء refresh يدويًا.
       let ok = false;
