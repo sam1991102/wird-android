@@ -8,7 +8,7 @@ const srv = spawn(process.execPath, ['web/serve.mjs'], { env: { ...process.env, 
 process.on('exit', () => srv.kill());
 for (let i = 0; i < 80; i++) { try { if ((await fetch(URL_)).ok) break; } catch {} await new Promise(r => setTimeout(r, 250)); }
 
-const browser = await chromium.launch({ executablePath: process.env.PW_CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const browser = await chromium.launch({ executablePath: process.env.PW_CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
 async function open(images, size = { width: 393, height: 851 }) {
   const ctx = await browser.newContext({ viewport: size, serviceWorkers: 'block', timezoneId: 'Asia/Riyadh' });
   await ctx.clock.install({ time: new Date('2026-12-25T10:20:00+03:00') }); // جمعة
@@ -43,6 +43,22 @@ const plate = (page, sel) => page.evaluate(s => { const e = document.querySelect
     assert.equal(r.text, name); assert.ok(r.w > 100 && r.h > 60, p);
     assert.match(await page.textContent('.adhan-at b'), /[٠-٩]+:[٠-٩]{2}/);
   }
+  // الأذان جوه الصفحة: بيشتغل لوحده، والزرار يوقفه، و«إغلاق» يسكته ويشيل الشاشة
+  await page.evaluate(() => {
+    const n = 8000 * 20, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
+    w(0, 'RIFF'); w(8, 'WAVEfmt '); w(36, 'data');
+    v.setUint32(4, 36 + n, true); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); v.setUint32(40, n, true);
+    const src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })), Native = window.Audio, before = window.__adhanFor;
+    window.Audio = function () { return (window.__testAudio = new Native()); };
+    window.__adhanFor = () => src;
+    try { __wirdAdhan('maghrib', true); } finally { window.__adhanFor = before; }
+  });
+  await page.waitForFunction(() => window.__testAudio && !__testAudio.paused && __testAudio.currentTime > 0);
+  await page.click('[data-ad="stop"]');
+  assert.equal(await page.evaluate(() => __testAudio.paused), true);
+  await page.click('.adhan-card [data-ad="x"]');
+  assert.equal(await page.locator('.adhan-ov').count(), 0);
   assert.deepEqual(errors, []);
   await ctx.close();
 }
