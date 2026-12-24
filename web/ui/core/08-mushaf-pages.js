@@ -374,7 +374,7 @@
     setupDesktop();
     syncSpread();
     desktopPanels?.select();
-    if (getZ() > 1) edgeBox();
+    if (ov.classList.contains("qw-zoom")) edgeBox();
    }
   });
  }
@@ -615,9 +615,16 @@
   const right = Number(book.dataset.right);
   if (right) window.__webMushafPreview(book, right, right + 1);
  });
+ /* موبايل بالعرض: الارتفاع مايكفيش ١٥ سطر، فالصفحة بتاخد عرض الشاشة وتتمرّر لتحت بنفس سطورها */
+ const landscape = matchMedia("(orientation:landscape) and (max-height:500px) and (min-width:560px)");
  function layout(p, preview = false) {
   if (!p) return;
-  const z = preview ? 1 : getZ();
+  const stage = ov?.querySelector(".mp-stage"),
+   scrolled = stage?.scrollTop || 0;
+  const z = preview ? 1 : getZ(),
+   tall = !preview && landscape.matches;
+  p.classList.remove("mp-tall");
+  if (!preview) ov.classList.toggle("mp-land", tall);
   /* القياس دايمًا على الصفحة بحجمها الأصلي؛ التكبير بيتطبّق بعد القياس */
   p.classList.remove("mp-zoom");
   p.style.removeProperty("--mp-fit");
@@ -643,7 +650,11 @@
    opening = p.classList.contains("mp-open"),
    rows = opening ? lines.length : 15;
   const gaps = opening ? (rows - 1) * 0.15 : 0;
-  const fs = Math.min((test * W * 0.985) / maxw, (box.clientHeight - 2) / (rows * LH + gaps));
+  const byWidth = (test * W * 0.985) / maxw;
+  // صفحتا الفاتحة والبقرة سطورهم قصيرة: مايكبروش عن باقي الصفحات
+  const fs = tall
+   ? Math.min(byWidth, W / (opening ? 17 : 1))
+   : Math.min(byWidth, (box.clientHeight - 2) / (rows * LH + gaps));
   box.style.fontSize = fs + "px";
   box.style.lineHeight = LH;
   for (const line of wordLines) {
@@ -654,10 +665,12 @@
     ? Math.min(fs * 0.25, (W * 0.98 - natural) / Math.max(1, line.childElementCount - 1)) + "px"
     : "0";
   }
-  if (z > 1) {
+  if (z > 1 || tall) {
    ov.classList.add("qw-zoom");
-   magnify(p, fs, z);
+   if (z > 1) magnify(p, fs, z);
+   else p.classList.add("mp-tall");
    edgeBox();
+   if (tall) stage.scrollTop = scrolled;
   }
  }
  /* أزرار تقليب الصفحة من الجنب: مع التكبير الصفحة بتتمرّر، فالأزرار بتتثبّت على حدود المسرح بدل ما تتحرك معاها */
@@ -788,7 +801,7 @@
   }
   if (!active(revision)) return false;
   const old = primaryPage();
-  const animate = old && dir && !spreadOn() && getZ() === 1 && __wMotionEnabled();
+  const animate = old && dir && !spreadOn() && getZ() === 1 && !landscape.matches && __wMotionEnabled();
   if (animate) {
    old.classList.add("mp-out", dir > 0 ? "mp-turn-next" : "mp-turn-prev");
    old.style.zIndex = 2;

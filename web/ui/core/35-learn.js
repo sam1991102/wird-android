@@ -270,12 +270,13 @@
     title: "تعليم العبادات",
     sub: "الوضوء والصلاة",
     icon: '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 8h7M8 12h5"/>',
-    open: list
+    // الدروس بتتحمّل عند أول فتح، فالصفحة مابتترسمش قبلها
+    open: () => window.__openLearn()
    });
  }
  function boot() {
   tile();
-  if (location.pathname.replace(/\/$/, "") === "/learn") setTimeout(list, 300);
+  if (location.pathname.replace(/\/$/, "") === "/learn") setTimeout(() => window.__openLearn(), 300);
  }
  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
  else boot();
