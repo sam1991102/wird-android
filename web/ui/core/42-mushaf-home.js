@@ -604,7 +604,7 @@
    '</button><h2>المصحف الشريف</h2><button type="button" class="mh-ic" data-a="bm" aria-label="آياتي المحفوظة">' +
    svg(I.bm) +
    "</button></div>" +
-   '<button type="button" class="mh-book" data-a="go" aria-label="ابدأ من الفاتحة"><span class="mh-leaf r"><span class="mh-fr"></span><span class="mh-sh" data-k="rsh"></span><span class="mh-tx" data-k="rtx"></span><span class="mh-pn" data-k="rpn"></span></span><span class="mh-leaf l"><span class="mh-fr"></span><span class="mh-mark"></span><span class="mh-sh" data-k="lsh"></span><span class="mh-tx" data-k="ltx"></span><span class="mh-pn" data-k="lpn"></span></span></button>' +
+   '<button type="button" class="mh-book" data-a="go" aria-label="ابدأ من الفاتحة"><span class="mh-leaf r"><span class="mh-fr"></span><span class="mh-sh"><span data-k="rsh"></span></span><span class="mh-tx" data-k="rtx"></span><span class="mh-pn" data-k="rpn"></span></span><span class="mh-leaf l"><span class="mh-fr"></span><span class="mh-mark"></span><span class="mh-sh"><span data-k="lsh"></span></span><span class="mh-tx" data-k="ltx"></span><span class="mh-pn" data-k="lpn"></span></span></button>' +
    '<div class="mh-under wds-row"><div class="mh-t wds-grow"><b data-k="ut"></b><small data-k="us"></small></div><button type="button" class="mh-go wds-action" data-kind="reading" data-a="go"><span data-k="gl">أكمل</span>' +
    svg(I.go, "wds-symbol") +
    "</button></div>" +
@@ -730,6 +730,7 @@
   leafText(R).then(function (x) {
    if (version !== drawVersion) return;
    put("rsh", x.s ? "سورة " + nm(x.s - 1) : "");
+   __wName.surah(v.querySelector('[data-k="rsh"]'), x.s);
    put("rtx", x.t);
   });
   leafText(Lp).then(function (x) {

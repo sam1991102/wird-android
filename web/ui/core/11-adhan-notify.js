@@ -402,7 +402,12 @@
   adhanBox.className = "adhan-ov";
   adhanBox.setAttribute("role", "dialog");
   adhanBox.setAttribute("aria-label", "الأذان");
-  adhanBox.innerHTML = `<div class="adhan-card"><p class="adhan-k">حان الآن وقت</p><h2>صلاة ${PN(p, fri)}</h2><p class="adhan-sub">${p === "fajr" ? "الصلاة خير من النوم" : "حيّ على الصلاة، حيّ على الفلاح"}</p><div class="adhan-act"><button type="button" class="btn btn-primary" data-ad="play">تشغيل الأذان</button><button type="button" class="btn btn-ghost" data-ad="x" aria-label="إغلاق">إغلاق</button></div><p class="adhan-dua">بعد الأذان: اللهم ربّ هذه الدعوة التامة، والصلاة القائمة، آتِ محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته</p></div>`;
+  adhanBox.innerHTML = `<div class="adhan-card"><div class="adhan-arch"><p class="adhan-k">حان الآن وقت صلاة</p><h2>${PN(p, fri)}</h2><p class="adhan-at"><b></b><span></span></p></div><p class="adhan-sub">${p === "fajr" ? "الصلاة خير من النوم" : "حيّ على الصلاة، حيّ على الفلاح"}</p><div class="adhan-act"><button type="button" class="btn btn-primary" data-ad="play">تشغيل الأذان</button><button type="button" class="btn btn-ghost" data-ad="x" aria-label="إغلاق">إغلاق</button></div><p class="adhan-dua">بعد الأذان: اللهم ربّ هذه الدعوة التامة، والصلاة القائمة، آتِ محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته</p></div>`;
+  __wName.prayer(adhanBox.querySelector("h2"), PN(p, fri));
+  try {
+   adhanBox.querySelector(".adhan-at b").textContent = ar(fmt(prayerDay(0).t[p]));
+   adhanBox.querySelector(".adhan-at span").textContent = P.name || "";
+  } catch (e) {}
   document.body.appendChild(adhanBox);
   adhanBox.addEventListener(
    "touchmove",

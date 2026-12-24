@@ -127,7 +127,42 @@
     x.fillText(l, W / 2, y);
     y += lh;
    });
-   if (ref) {
+   /* آية: اسم السورة لوحة بين خطين، ورقم الآية تحتها. أي مرجع تاني بيتكتب زي ما هو */
+   const verse = /^سورة (.+?) — (الآية [٠-٩\d]+)$/.exec((ref || "").trim()),
+    no = verse ? __wName.surahNo(verse[1]) : 0,
+    plate = no ? await __wName.image(no).catch(() => null) : null;
+   if (plate) {
+    const ph = 88,
+     pw = Math.round((ph * plate.naturalWidth) / plate.naturalHeight),
+     cy = H - 296,
+     ink = document.createElement("canvas");
+    ink.width = pw * 2;
+    ink.height = ph * 2;
+    const k = ink.getContext("2d");
+    k.drawImage(plate, 0, 0, pw * 2, ph * 2);
+    k.globalCompositeOperation = "source-in";
+    k.fillStyle = INK;
+    k.fillRect(0, 0, pw * 2, ph * 2);
+    x.drawImage(ink, (W - pw) / 2, cy - ph / 2, pw, ph);
+    for (const side of [-1, 1]) {
+     const from = W / 2 + side * (pw / 2 + 34),
+      to = from + side * 176,
+      g = x.createLinearGradient(from, 0, to, 0);
+     g.addColorStop(0, "rgba(176,138,62,.9)");
+     g.addColorStop(1, "rgba(176,138,62,0)");
+     x.fillStyle = g;
+     x.fillRect(Math.min(from, to), cy - 1, 176, 2);
+     x.save();
+     x.translate(from, cy);
+     x.rotate(Math.PI / 4);
+     x.fillStyle = GOLD;
+     x.fillRect(-5, -5, 10, 10);
+     x.restore();
+    }
+    x.font = "700 36px Amiri, serif";
+    x.fillStyle = GOLD;
+    x.fillText(verse[2], W / 2, H - 212);
+   } else if (ref) {
     x.font = "500 34px Amiri, serif";
     x.fillStyle = GOLD;
     x.fillText(ref, W / 2, H - 200);

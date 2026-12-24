@@ -63,7 +63,15 @@ const OPTIONAL=[
  "/art/wird-maghrib.webp",
  "/art/wird-mushaf.webp",
  "/art/riyadh-night.webp",
- "/art/wird-tasbih.webp"
+ "/art/wird-tasbih.webp",
+ "/art/adhan-arch.svg",
+ "/art/sura-band.svg",
+ "/art/names/fajr.webp",
+ "/art/names/dhuhr.webp",
+ "/art/names/asr.webp",
+ "/art/names/maghrib.webp",
+ "/art/names/isha.webp",
+ "/art/names/jumuah.webp"
 ];
 const STATIC=/\.(?:js|css|woff2|png|svg|jpg|jpeg|webp|json|webmanifest|ico)$/;
 // Install the complete shell atomically. A missing illustration must not block an update.

@@ -185,7 +185,7 @@
    }
    &:is([data-ph="night"],[data-ph="dusk"]){--panel:92%}
    &:is([data-ph="dawn"],[data-ph="sunset"]) .sk-bg::after{filter:sepia(.28) saturate(1.35) brightness(.8)}
-   & .sk-meta{bottom:auto;top:calc(50% + clamp(var(--s48),7vw,calc(var(--s48)*2)))}
+   & .sk-meta{bottom:auto;top:calc(50% + clamp(calc(var(--s40)*2),7vw,calc(var(--s48)*2)))}
    & .sk-scene :is(.sk-sun,.sk-moon){left:calc(29% + var(--hx,41%)*.17)!important}
   }
  }

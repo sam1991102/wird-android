@@ -87,6 +87,7 @@ declare function __wAdhanPlugin(): any;
 declare var __wEvery: any;
 declare var __wEverySec: any;
 declare var __wOnDom: any;
+declare const __wName: any;
 declare var __wOnView: any;
 declare function __wOverlayOpen(): boolean;
 declare var __wPage: any;

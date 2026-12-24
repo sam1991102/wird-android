@@ -1,0 +1,51 @@
+/* ===== لوحات الأسماء (ui/00i-names.js) =====
+   العنصر كله بيبقى لوحة: خلفيته لون الكلام والصورة قناع، والنص جواه شفاف لقارئ الشاشة.
+   --nh ارتفاع اللوحة، و--nr نسبة العرض للارتفاع من الصورة. */
+html body .w-nm.w-nm.w-nm{
+  display:block;box-sizing:content-box;width:calc(var(--nh,64px) * var(--nr,1.5));max-width:100%;height:var(--nh,64px);
+  padding:0!important;overflow:hidden;white-space:nowrap;font-size:var(--t-base);line-height:1;
+  -webkit-text-fill-color:transparent;text-shadow:none;background:currentColor;
+  -webkit-mask:var(--nm) right center/contain no-repeat;mask:var(--nm) right center/contain no-repeat;
+}
+@media (forced-colors:active){html body .w-nm.w-nm.w-nm{-webkit-text-fill-color:currentColor;background:none;-webkit-mask:none;mask:none;width:auto}}
+
+/* كارت الصلاة القادمة */
+#prayer #nextName.w-nm.w-nm{--nh:70px;margin:var(--s6) 0}
+/* كارت اليوم: الجمعة بس */
+#skyCard .sk-wd.w-nm{--nh:56px;margin:var(--s16) 0 var(--s4)}
+@media (min-width:761px){
+  #skyCard .sk-wd.w-nm{--nh:48px;margin:0}
+  /* نفس أرقام الموبايل */
+  #skyCard .sk-cd{font-family:var(--font-num)}
+}
+/* مشغّل التلاوة: الاسم، خط قصير، ثم القارئ */
+.rd-player .rp-info h2.w-nm{--nh:44px;margin:0 0 var(--s20)}
+.rd-player .rp-info h2.w-nm + p{position:relative}
+.rd-player .rp-info h2.w-nm + p::before{content:"";position:absolute;inset-inline-start:0;top:calc(-1 * var(--s10));width:44px;height:1.5px;background:linear-gradient(to left,var(--on-hero-acc),transparent)}
+
+/* شاشة الأذان: محراب جواه «حان الآن وقت صلاة»، والاسم، والوقت والمدينة */
+.adhan-card{padding:0 0 var(--s20)}
+.adhan-arch{box-sizing:border-box;height:344px;padding-bottom:var(--s28);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:url(/art/adhan-arch.svg) center bottom/auto 326px no-repeat}
+.adhan-arch .adhan-k{font-weight:500}
+.adhan-arch h2{margin:var(--s12) 0;line-height:1.5}
+.adhan-arch h2.w-nm{--nh:98px}
+.adhan-at{margin:var(--s4) 0 0;display:flex;align-items:baseline;gap:var(--s8);color:var(--on-dark)}
+.adhan-at b{font:var(--t-2xl)/1 var(--font-num)}
+.adhan-at span:not(:empty)::before{content:"•";margin-inline-end:var(--s8);color:var(--on-hero-acc)}
+.adhan-card>:not(.adhan-arch){margin-inline:var(--s24)}
+.adhan-arch + .adhan-sub{margin-top:var(--s14)}
+@media (max-height:640px){
+  .adhan-arch{height:auto;padding:var(--s20) 0 0;background:none}
+  .adhan-arch h2.w-nm{--nh:72px}
+}
+
+/* المصحف المفتوح: اسم السورة والجزء جوه إطار زي المصحف المطبوع */
+.mh-leaf{height:232px}
+.mh-sh{position:relative;height:34px;margin:var(--s4) var(--s2) var(--s2);border-radius:0;background:none}
+.mh-sh::before{content:"";position:absolute;inset:0;background:currentColor;-webkit-mask:url(/art/sura-band.svg) center/100% 100% no-repeat;mask:url(/art/sura-band.svg) center/100% 100% no-repeat}
+.mh-sh>span{position:relative}
+.mh-sh>.w-nm{--nh:25px;color:var(--mh-name)}
+.mh-leaf{--mh-name:#3b311f}
+html.dark .mh-leaf{--mh-name:#d9cfb6}
+/* علامة القراءة تقف فوق الإطار، ما تركبش عليه */
+.mh-mark,.mh-leaf.r.cur:before{height:22px}

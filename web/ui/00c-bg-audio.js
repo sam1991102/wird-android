@@ -227,7 +227,9 @@
    };
   }
   const { metadata, options } = focus;
-  panel.querySelector("h2").textContent = metadata.title;
+  const heading = panel.querySelector("h2");
+  heading.textContent = metadata.title;
+  __wName.surah(heading, options?.voices ? options.number : 0);
   panel.querySelector("p").textContent = metadata.artist;
   panel.querySelector("strong").textContent = options?.voices ? "القرآن الكريم" : options ? "الأذكار" : "الإذاعة";
   panel.querySelector(".rp-tabs").hidden = !options?.voices;
