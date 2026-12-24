@@ -125,6 +125,8 @@ jobs:
         run: node tools/kids-lib.mjs check
       - name: Check kids story library UI
         run: node tools/kids-lib-ui-check.mjs
+      - name: Check the day card picture for every city case
+        run: node tools/city-art-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
       - name: Check prayer now/next state
