@@ -59,4 +59,21 @@ jobs:
             exit 0
           fi
           grep -E "Passed|Failed|Inconclusive|Crash" robo.txt | tee -a "$GITHUB_STEP_SUMMARY" || true
-          ! grep -qE "Failed|Crash|ERROR:" robo.txt
+          grep -qE "Failed|Crash|ERROR:" robo.txt || exit 0
+          # سبب الانهيار من سجل الجهاز، بدل ما يفضل في صفحة Firebase بس
+          BUCKET=$(grep -oE "storage/browser/[^] ]+" robo.txt | head -1 | sed 's|storage/browser/|gs://|')
+          mkdir -p crash
+          gcloud storage cp "${BUCKET%/}/**/logcat" crash/logcat || echo "::warning::تعذّر تنزيل سجل الجهاز"
+          if [ -f crash/logcat ]; then
+            grep -nE -A 40 "FATAL EXCEPTION|Fatal signal|ANR in|Force finishing|Renderer process.*(crash|killed|gone)" crash/logcat | head -200 || echo "لا يوجد انهيار ظاهر في السجل"
+          fi
+          exit 1
+
+      - name: Keep the device log
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: testlab-logcat
+          path: crash/
+          if-no-files-found: ignore
+          retention-days: 7
