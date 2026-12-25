@@ -94,7 +94,7 @@ public class MainActivity extends BridgeActivity {
 
     private boolean closeVideo() { return video != null && video.close(); }
 
-    /** أثناء ملء الشاشة عارض الفيديو بياخد زرار الرجوع لنفسه، فبنمسكه هنا الأول. */
+    /** أثناء ملء الشاشة زرار الرجوع بيقفل الفيديو قبل ما يوصل للصفحة أو لعارض الفيديو. */
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && video != null && video.isOpen()) {
