@@ -310,11 +310,11 @@
    s.slug +
    '">' +
    cover(s) +
-   (s.v ? '<span class="kl-vt">' + PLAY + '<span class="kl-sr">فيديو </span>' + mins(s) + "</span>" : "") +
    (rd[s.slug] ? '<span class="kl-done" role="img" aria-label="خلّصتها">' + star("kl-dst") + "</span>" : "") +
    '<span class="kd-ct"><b>' +
    esc(s.title) +
    "</b>" +
+   (s.v ? '<small class="kd-n kl-vl">' + PLAY + "فيديو " + mins(s) + "</small>" : "") +
    "</span></a>"
   );
  }
