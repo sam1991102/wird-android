@@ -380,6 +380,21 @@ html:not(.art-wc) .tq-art{display:none}
 .sh-page .st-seg button[aria-checked="true"]{
   background:var(--tint);color:var(--primary-ink);
 }
+/* بطاقات الأقسام: صورة القسم الملوّنة على الشمال زي «اكتشف وِرد» في الويب، والكلام على اليمين */
+#lib2 .l2-shb{
+  position:relative;overflow:hidden;isolation:isolate;
+  grid-template:auto auto/1fr;align-content:center;row-gap:var(--s4);
+  min-height:104px;padding:var(--s12) var(--s12) var(--s12) 42%;
+}
+#lib2 .l2-shb b{line-height:1.45}
+#lib2 .l2-shb small{font-size:var(--t-sm);line-height:1.5}
+#lib2 .l2-art{position:absolute;z-index:-1;inset:0 auto 0 var(--s6);width:38%;height:100%;object-fit:contain}
+#lib2 [data-sp="kids"] .l2-art{left:0;width:40%;object-fit:cover;mask-image:linear-gradient(90deg,black 60%,transparent)}
+/* العدد الفردي: آخر بطاقة بعرض الصف بدل فراغ جنبها */
+@media(max-width:1099px){
+  #lib2 .l2-shb:last-child:nth-child(odd){grid-column:1/-1;padding-left:32%}
+  #lib2 .l2-shb:last-child:nth-child(odd) .l2-art{width:28%}
+}
 #lib2 :is(.l2-row,.l2-shb):hover,.sh-hub .sh-row:hover{background:var(--paper-2)}
 
 /* اختيارات الزوايا تشمل أزرار الواجهة الجديدة. */

@@ -6,7 +6,6 @@ svg.ph{fill:currentColor!important;stroke:none!important}
 
 /* نمط وِرد: لون واضح للرمز، وطبقة ظل داخلية بدل مربعات ملونة في كل صف. */
 
-.l2-si svg.w-duotone{width:22px;height:22px;color:var(--icon-ink)}
 
 /* Shared controls keep their labels and follow the active Appearance icon style. */
 svg.w-action-icon{display:inline-block;vertical-align:middle;flex:none;width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -77,7 +76,7 @@ svg.w-gold-nav,html.ic-wird svg.w-settings-art.w-gold-nav{
 }
 .topbar #installBtn{--section-icon-gold:var(--top-icon-gold)}
 #installBtn svg.w-gold-nav{width:1em;height:1em}
-.l2-row .w-gold-nav,.l2-shb .w-gold-nav,.pt-tool .w-gold-nav,.tl-t .w-gold-nav{
+.l2-row .w-gold-nav,.pt-tool .w-gold-nav,.tl-t .w-gold-nav{
  width:22px;height:22px;
 }
 
