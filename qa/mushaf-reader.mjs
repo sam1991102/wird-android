@@ -89,6 +89,15 @@ async function run(native){
  });
  const check=(ok,desc,s)=>{if(!ok)issues.push(mode+' '+desc+' '+JSON.stringify(s))};
  const click=m=>page.evaluate(m=>document.querySelector('.mp [data-m="'+m+'"]').click(),m);
+ // الوضع الكامل: مكان الشريطين بيروح للصفحة بنفس أسطرها، والرجوع بيرجّع كل حاجة
+ await open(293);await page.waitForFunction(()=>document.querySelectorAll('.mp-page:not(.mp-out) .mp-line').length===15);await page.waitForTimeout(700);
+ const area=()=>page.evaluate(()=>{const p=document.querySelector('.mp-page:not(.mp-out):not(.mp-companion)'),l=[...p.querySelectorAll('.mp-line')].map(x=>x.getBoundingClientRect());return {top:l[0].top,bottom:innerHeight-l.at(-1).bottom,overlap:l.some((x,i)=>i&&x.top<l[i-1].bottom-1),text:p.querySelector('.mp-lines').textContent}});
+ const tap=async()=>{await page.evaluate(()=>(document.querySelector('.mp.mp-imm .mp-page:not(.mp-out) .mp-w[data-s]')||document.querySelector('.mp .mp-full')).click());await page.waitForTimeout(400)};
+ const normal=await area();await tap();const full=await area(),fullState=await state();await tap();const back=await area();
+ check(await page.evaluate(()=>!document.querySelector('.mp.mp-imm')&&!document.querySelector('.wd-sheet:not([hidden])')),'a tap on a word in full screen only brings the bars back',back.top);
+ check(full.top<normal.top-30&&full.bottom<normal.bottom-30&&(!native||full.top<50&&full.bottom<50),'full screen must use the bars space',{normal:[normal.top,normal.bottom],full:[full.top,full.bottom]});
+ check(!full.overlap&&fullState.wrap===0&&fullState.out===0&&fullState.rows===15&&full.text===normal.text,'full screen keeps the same lines',fullState);
+ check(Math.abs(back.top-normal.top)<1&&Math.abs(back.bottom-normal.bottom)<1,'leaving full screen restores the page',[back.top,normal.top]);
  await open(3);
  await click('play');
  await page.evaluate(()=>{window.track=tracks.find(t=>!t.paused&&t.onended);track.currentTime=8});

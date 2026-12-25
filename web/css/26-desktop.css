@@ -457,6 +457,7 @@
    & .mp-foot [data-m=prev]::before{content:"السابقة"}
    & .mp-foot [data-m=next]::after{content:"التالية"}
    & .mp-foot .mp-nt{position:absolute;right:var(--s24)}
+   & .mp-foot .mp-full{position:absolute;right:calc(var(--s40)*2)}
    & .mp-foot [data-m=zout]{position:absolute;left:var(--s24)}
    & .mp-foot [data-m=zin]{position:absolute;left:calc(var(--s40)*2)}
    & .mp-jump{gap:var(--s12);font-size:var(--t-base)}

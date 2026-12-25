@@ -369,6 +369,8 @@
    }
   });
   window.__mpFlip = step;
+  /* مساحة الصفحة اتغيّرت (الشريطين ظهروا أو اختفوا). المكبّرة عرضها ثابت، فيكفي تحريك أزرار الجنب من غير ما مكان القراءة يتغيّر */
+  window.__mpRefit = () => (getZ() > 1 ? edgeBox() : syncSpread());
   addEventListener("resize", () => {
    if (!ov.hidden) {
     setupDesktop();

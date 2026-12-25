@@ -4,7 +4,7 @@
 .mp.mp-imm .mp-bar{transform:translateY(-110%);opacity:0;pointer-events:none}
 .mp.mp-imm .mp-foot{transform:translateY(110%);opacity:0;pointer-events:none}
 .mp .mp-nt[aria-pressed="true"]{background:var(--primary);color:var(--on-dark)}
-.mp .mp-nt svg{width:20px;height:20px}
+.mp :is(.mp-nt,.mp-full) svg{width:20px;height:20px}
 .mp.mp-night{--mp-paper:#0F0E0B;background:#0F0E0B!important;color:#D9CFB4}
 .mp.mp-night .mp-stage,.mp.mp-night .mp-book,.mp.mp-night .mp-page{background:#0F0E0B!important}
 .mp.mp-night .mp-lines,.mp.mp-night .mp-lines *{color:#D9CFB4!important}
@@ -16,21 +16,24 @@
 .mp.mp-night .mp-lines [class*="sura"],.mp.mp-night .mp-lines [class*="sura"] *{color:#2B1F08!important}
 .bm-go{display:block;width:100%;background:none;border:0;color:inherit;font-family:inherit;text-align:start;padding:0;cursor:pointer}
 
-@media (max-width:420px){
- .mp .mp-bar{gap:var(--s4)}
- .mp .mp-bar .r-qari{inline-size:44px;min-inline-size:44px;padding-inline:0;justify-content:center}
- .mp .mp-bar .r-qari span{display:none}
+@media (max-width:559px){
  .mp .mp-foot{
-  display:grid;grid-template-columns:1fr auto 1fr;
-  grid-template-areas:"prev jump next" "smaller night larger";
-  place-items:center;gap:var(--s2) var(--s8);
+  display:grid;grid-template-columns:1fr auto auto 1fr;
+  grid-template-areas:"prev jump jump next" "smaller night full larger";
+  place-items:center;gap:var(--s2) var(--s16);
  }
  .mp-foot [data-m="prev"]{grid-area:prev}
  .mp-foot .mp-jump{grid-area:jump;white-space:nowrap}
  .mp-foot [data-m="next"]{grid-area:next}
  .mp-foot [data-m="zout"]{grid-area:smaller}
  .mp-foot .mp-nt{grid-area:night}
+ .mp-foot .mp-full{grid-area:full}
  .mp-foot [data-m="zin"]{grid-area:larger}
+}
+@media (max-width:420px){
+ .mp .mp-bar{gap:var(--s4)}
+ .mp .mp-bar .r-qari{inline-size:44px;min-inline-size:44px;padding-inline:0;justify-content:center}
+ .mp .mp-bar .r-qari span{display:none}
  .mp-foot .r-btn{width:44px;height:44px}
 }
 
@@ -112,9 +115,12 @@ html .mp.mp-land .mp-title :is(strong,small){flex:none;width:auto;max-width:60%}
 html .mp.mp-land .mp-jump input{padding-block:var(--s4)}
 html .mp.mp-land .mp-resume{position:absolute;z-index:5;inset-block-end:var(--s6);inset-inline-start:var(--s4);margin:0}
 html .mp.mp-land .mp-page{background:transparent!important;border:0;box-shadow:none}
-/* لمسة على مكان فاضي بتخفي الشريطين: مكانهم يروح للقراءة */
-html .mp.mp-land.mp-imm .mp-bar{position:absolute;inset:0 0 auto}
-html .mp.mp-land.mp-imm .mp-foot{position:absolute;inset:auto 0 0}
-html .mp.mp-land.mp-imm .mp-resume{display:none}
+/* لمسة على مكان فاضي بتخفي الشريطين: مكانهم يروح للصفحة، والأسطر بتتوزّع على الشاشة كلها (__mpRefit) */
+html .mp.mp-imm{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}
+html .mp.mp-imm .mp-bar{position:absolute;inset:0 0 auto}
+html .mp.mp-imm .mp-foot{position:absolute;inset:auto 0 0}
+html .mp.mp-imm .mp-resume{display:none}
+/* على اللمس: التقليب بالسحب، واللمسة في أي مكان بترجّع الشريطين */
+@media (pointer:coarse){html .mp.mp-imm .mp-edge{pointer-events:none}}
 /* التشكيل فوق اسم السورة كان بيتقص */
 .mp .mp-title strong{padding-block-start:.3em;margin-block-start:-.3em}
