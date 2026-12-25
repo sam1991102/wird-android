@@ -643,6 +643,25 @@ try {
   res('no blocking confirm/alert dialogs', dialogs.length === 0, [...new Set(dialogs)].join(' | '));
   const crash = adb('logcat -b crash -d', true).trim();
   res('no native crashes (logcat crash buffer)', !/FATAL EXCEPTION|AndroidRuntime/.test(crash), crash.split('\n').slice(0, 6).join(' / '));
+
+  // ٨) حالات كانت بتقفل التطبيق كله. بعد فحص سجل الانهيارات العام عشان النتيجة هنا تبقى لوحدها
+  {
+    const pidOf = () => adb(`shell pidof ${PKG}`, true).trim();
+    const crashLog = () => adb('logcat -b crash -d', true).trim().split('\n').slice(0, 6).join(' / ');
+    stopApp(); await launch(); adb('logcat -b crash -c', true);
+    let before = pidOf();
+    adb('shell input keyevent KEYCODE_HOME', true); await sleep(3000); adb(`shell am make-uid-idle ${PKG}`, true); await sleep(1000);
+    await js(`(()=>{Capacitor.Plugins.WirdAdhan.stop().catch(()=>{});return 1})()`, 0).catch(() => {}); await sleep(4000);
+    res('stopping the adhan in the background does not close the app', !!before && pidOf() === before, crashLog());
+
+    // صفحة العرض (WebView renderer) وقعت: التطبيق يفضل شغّال ويفتح الصفحة من جديد
+    stopApp(); await launch(); adb('logcat -b crash -c', true); before = pidOf();
+    cdp('Page.crash').catch(() => {}); await sleep(9000);
+    const alive = !!before && pidOf() === before;
+    let back = false; if (alive) { await connect(); await sleep(2500); back = await js(`document.readyState==='complete'&&typeof window.__openPage==='function'`); }
+    await snap('after-renderer-crash');
+    res('a WebView renderer crash reopens the page without closing the app', alive && back, 'alive ' + alive + ', page ' + back + ' ' + crashLog());
+  }
 } catch (e) {
   res('test run', false, e.stack || e.message);
   await snap('failure');

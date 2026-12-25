@@ -205,7 +205,8 @@ public class WirdAdhanPlugin extends Plugin {
         if (Build.VERSION.SDK_INT >= 31) {
             Intent i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getContext().getPackageName()));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(i);
+            try { getContext().startActivity(i); }
+            catch (RuntimeException error) { call.reject("no settings"); return; } // أجهزة من غير الصفحة دي
         }
         call.resolve();
     }
@@ -339,7 +340,9 @@ public class WirdAdhanPlugin extends Plugin {
     @PluginMethod
     public void stop(PluginCall call) {
         Intent svc = new Intent(getContext(), AdhanService.class).setAction(AdhanService.ACT_STOP);
-        getContext().startService(svc);
+        // التطبيق في الخلفية ومفيش أذان شغّال: أندرويد بيرفض الأمر، ومفيش حاجة تتوقف أصلًا
+        try { getContext().startService(svc); }
+        catch (IllegalStateException ignored) {}
         call.resolve();
     }
 

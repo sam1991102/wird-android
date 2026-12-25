@@ -65,6 +65,13 @@ public class MainActivity extends BridgeActivity {
                 android.webkit.WebResourceResponse x = SiteProxy.intercept(app, r);
                 return x != null ? x : super.shouldInterceptRequest(v, r);
             }
+
+            @Override
+            public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail detail) {
+                super.onRenderProcessGone(v, detail);
+                rendererGone();
+                return true; // من غيرها أندرويد بيقفل التطبيق كله
+            }
         });
         if (android.os.Build.VERSION.SDK_INT >= 24) {
             android.webkit.ServiceWorkerController.getInstance().setServiceWorkerClient(new android.webkit.ServiceWorkerClient() {
@@ -76,6 +83,20 @@ public class MainActivity extends BridgeActivity {
             });
         }
         b.reload();
+    }
+
+    private static long lastRendererGone;
+
+    /** عملية عرض الصفحة وقعت (ذاكرة قليلة مثلًا): نبني الشاشة من جديد. لو اتكررت بسرعة نقفل الشاشة بهدوء بدل ما نلفّ. */
+    private void rendererGone() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        boolean again = lastRendererGone != 0 && now - lastRendererGone < 10_000;
+        lastRendererGone = now;
+        android.util.Log.w("Wird", "WebView renderer gone, again=" + again);
+        if (isFinishing() || isDestroyed()) return;
+        if (again) { finish(); return; }
+        setIntent(new Intent(this, MainActivity.class)); // ما نعيدش فتح رابط الإشعار القديم
+        recreate();
     }
 
     /** الظهور فوق شاشة القفل لمنبّه الفجر فقط، لا لباقي التطبيق. */
