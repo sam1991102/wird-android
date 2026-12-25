@@ -38,6 +38,7 @@
    var line = t.closest(".mp-lines");
    if (line && t !== line && t.textContent.trim()) return;
    mp.classList.toggle("mp-imm");
+   window.__mpRefit?.();
   });
  }
  function scan() {

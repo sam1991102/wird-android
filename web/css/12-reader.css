@@ -112,9 +112,10 @@ html .mp.mp-land .mp-title :is(strong,small){flex:none;width:auto;max-width:60%}
 html .mp.mp-land .mp-jump input{padding-block:var(--s4)}
 html .mp.mp-land .mp-resume{position:absolute;z-index:5;inset-block-end:var(--s6);inset-inline-start:var(--s4);margin:0}
 html .mp.mp-land .mp-page{background:transparent!important;border:0;box-shadow:none}
-/* لمسة على مكان فاضي بتخفي الشريطين: مكانهم يروح للقراءة */
-html .mp.mp-land.mp-imm .mp-bar{position:absolute;inset:0 0 auto}
-html .mp.mp-land.mp-imm .mp-foot{position:absolute;inset:auto 0 0}
-html .mp.mp-land.mp-imm .mp-resume{display:none}
+/* لمسة على مكان فاضي بتخفي الشريطين: مكانهم يروح للصفحة، والأسطر بتتوزّع على الشاشة كلها (__mpRefit) */
+html .mp.mp-imm{padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px)}
+html .mp.mp-imm .mp-bar{position:absolute;inset:0 0 auto}
+html .mp.mp-imm .mp-foot{position:absolute;inset:auto 0 0}
+html .mp.mp-imm .mp-resume{display:none}
 /* التشكيل فوق اسم السورة كان بيتقص */
 .mp .mp-title strong{padding-block-start:.3em;margin-block-start:-.3em}
