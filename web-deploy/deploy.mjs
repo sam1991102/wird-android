@@ -77,9 +77,17 @@ async function pagesAsset(path, jwt, body) {
   if (!j.success) throw new Error('pages/assets/' + path + ' → ' + r.status + ' ' + JSON.stringify(j.errors || j).slice(0, 200));
   return j.result;
 }
-const jwt = (await cf(PJ + '/upload-token')).jwt;
+const upToken = async () => (await cf(PJ + '/upload-token')).jwt;
+const jwt = await upToken();
 const missingBins = await pagesAsset('check-missing', jwt, { hashes: Object.values(BH) });
 console.log('static files: ' + BINS.length + ', new or changed: ' + missingBins.length);
+// فيديوهات ركن الأطفال (web-deploy/videos.json): الملفات نفسها في فرع kids-media (ما يتمسحش)، وبتترفع مرة واحدة بس.
+// الرابط مثبّت على commit بعينه، والبصمة بتتراجع قبل الرفع
+const VIDEOS = JSON.parse(fs.readFileSync(here + 'videos.json', 'utf8'));
+const VIDEO_SRC = 'https://raw.githubusercontent.com/sam1991102/wird-android/301071a7823322dd4bd418c7895e63f088ecac10/';
+const lostVideos = await pagesAsset('check-missing', jwt, { hashes: Object.values(VIDEOS).map(v => v.hash) });
+const newVideos = Object.keys(VIDEOS).filter(k => lostVideos.includes(VIDEOS[k].hash));
+console.log('kids videos: ' + Object.keys(VIDEOS).length + ', to upload: ' + newVideos.length);
 const W = Object.fromEntries(Object.entries(F).filter(([k]) => !(k in BH)));
 
 // 3) المقارنة مع المنشور: أي ملف اتغيّر؟ (sw.js بنقارنه من غير رقم الإصدار)
@@ -124,7 +132,7 @@ console.log('built', out.length, 'bytes');
   console.log('snapshot: site-source written', skipped.length ? '(skipped for safety: ' + skipped.join(', ') + ')' : '');
 }
 if (DRY) { console.log('dry run: nothing deployed'); process.exit(0); }
-if (!changed.length && !routesChanged) { console.log('nothing changed: skipping upload'); process.exit(0); }
+if (!changed.length && !routesChanged && !newVideos.length) { console.log('nothing changed: skipping upload'); process.exit(0); }
 
 // 5b) رفع الصور الجديدة أو المتغيّرة على Pages (الباقي موجود هناك من قبل)
 if (missingBins.length) {
@@ -135,7 +143,18 @@ if (missingBins.length) {
   }
   console.log('static files uploaded: ' + todo.length);
 }
-await pagesAsset('upsert-hashes', jwt, { hashes: Object.values(BH) });
+// الفيديوهات قبل نشر الكود: لو واحد ناقص أو بصمته غلط النشر يقف والموقع يفضل زي ما هو
+for (const k of newVideos) {
+  await retry('video ' + k, async () => {
+    const r = await fetch(VIDEO_SRC + k + '.mp4');
+    if (!r.ok) throw new Error('video ' + k + ' → ' + r.status);
+    const value = Buffer.from(await r.arrayBuffer()).toString('base64');
+    if (blake3(value + 'mp4').toString('hex').slice(0, 32) !== VIDEOS[k].hash) throw new Error('video ' + k + ' does not match videos.json');
+    await pagesAsset('upload', await upToken(), [{ key: VIDEOS[k].hash, value, metadata: { contentType: 'video/mp4' }, base64: true }]);
+  });
+  console.log('video uploaded: ' + k);
+}
+await pagesAsset('upsert-hashes', await upToken(), { hashes: [...Object.values(BH), ...Object.values(VIDEOS).map(v => v.hash)] });
 
 // 6) Worker azkar
 await retry('worker upload', async () => {
@@ -155,6 +174,7 @@ const r = await retry('pages upload', () => {
   const fd = new FormData();
   const manifest = JSON.parse(fs.readFileSync(here + 'assets.json', 'utf8'));
   for (const k of BINS) manifest['/' + k] = BH[k];
+  for (const k in VIDEOS) manifest['/kids/video/' + k + '.mp4'] = VIDEOS[k].hash;
   fd.append('manifest', JSON.stringify(manifest));
   fd.append('branch', 'main');
   fd.append('_worker.js', new Blob([out], { type: 'application/javascript+module' }), '_worker.js');

@@ -1,5 +1,6 @@
 // مكتبة القصص المصوّرة (ركن الأطفال): بيانات القصص المنشورة تحت web/site/kids/lib/
 //   node tools/kids-lib.mjs build <مجلد المصدر>   يبني الفهرس + ملف لكل قصة + غلاف WebP + يسجّلهم في web/manifest.json
+//   node tools/kids-lib.mjs videos <مجلد>          يسجّل فيديوهات القصص (<قصة>.mp4): البصمة والحجم في web-deploy/videos.json، والمدة والحجم في الفهرس
 //   node tools/kids-lib.mjs check                 يتحقق من الاتساق (بيشتغل في الـCI من غير ملفات المصدر)
 // المصدر = مجلد فيه manifest.json (التصدير) وكل قصة مفكوكة في story-NN-slug/NN-slug/ (story.json + images/s00.jpg).
 // نص القصة بيتنسخ زي ما هو من story.json بدون أي تعديل.
@@ -12,6 +13,9 @@ const W = root + 'web/';
 const LIB = W + 'site/kids/lib/';
 const cfg = JSON.parse(fs.readFileSync(root + 'tools/kids-lib.config.json', 'utf8'));
 const die = m => { console.error('✗ ' + m); process.exit(1); };
+const VID = root + 'web-deploy/videos.json';
+const clips = fs.existsSync(VID) ? JSON.parse(fs.readFileSync(VID, 'utf8')) : {};
+const clip = slug => clips[slug] ? { v: clips[slug].seconds, vb: clips[slug].bytes } : {};
 const [cmd, srcArg] = process.argv.slice(2);
 
 function sectionOf(id) { const s = cfg.sections.find(x => x.ids.includes(id)); if (!s) die('قصة ' + id + ' مش في أي قسم'); return s.id; }
@@ -19,7 +23,6 @@ function checkConfig(all) {
   const seen = new Map();
   for (const s of cfg.sections) for (const i of s.ids) { if (seen.has(i)) die('القصة ' + i + ' في قسمين: ' + seen.get(i) + ' و' + s.id); seen.set(i, s.id); }
   for (const s of all) if (!seen.has(s.story_id)) die('القصة ' + s.story_id + ' (' + s.slug + ') مش في أي قسم');
-  for (const slug of Object.keys(cfg.videos)) if (!/^[\w-]{11}$/.test(cfg.videos[slug])) die('معرّف يوتيوب غير صالح للقصة ' + slug);
 }
 function updateManifest(files) {
   const p = W + 'manifest.json', m = JSON.parse(fs.readFileSync(p, 'utf8'));
@@ -59,7 +62,7 @@ if (cmd === 'build') {
       fs.writeFileSync(LIB + nm, fs.readFileSync(tmp).toString('base64')); fs.unlinkSync(tmp);
       files.push('kids/lib/' + nm);
     });
-    stories.push({ id: e.story_id, slug, title: j.title, section: sectionOf(e.story_id), scenes: j.scenes.length, yt: cfg.videos[slug] || null });
+    stories.push({ id: e.story_id, slug, title: j.title, section: sectionOf(e.story_id), scenes: j.scenes.length, ...clip(slug) });
   }
   stories.sort((a, b) => a.id - b.id);
   const used = new Set(stories.map(s => s.section));
@@ -67,6 +70,22 @@ if (cmd === 'build') {
   fs.writeFileSync(LIB + 'index.json', JSON.stringify(index));
   files.unshift('kids/lib/index.json'); updateManifest(files);
   console.log('✓ اتبنت ' + stories.length + ' قصة (' + files.length + ' ملف)');
+} else if (cmd === 'videos') {
+  if (!srcArg) die('مسار مجلد الفيديوهات مطلوب');
+  const { hash } = await import(root + 'web-deploy/node_modules/blake3-wasm/dist/node/index.js').catch(() => die('شغّل الأول: npm i --no-save --prefix web-deploy blake3-wasm@2.1.5'));
+  const ix = JSON.parse(fs.readFileSync(LIB + 'index.json', 'utf8')), out = {};
+  for (const s of ix.stories) {
+    delete s.yt; delete s.v; delete s.vb;
+    const f = path.resolve(srcArg, s.slug + '.mp4');
+    if (!fs.existsSync(f)) { console.log('مفيش فيديو لـ ' + s.slug); continue; }
+    const raw = fs.readFileSync(f), seconds = Math.round(+execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], { encoding: 'utf8' }));
+    /* نفس بصمة wrangler: blake3(base64 + الامتداد) */
+    out[s.slug] = { hash: hash(raw.toString('base64') + 'mp4').toString('hex').slice(0, 32), bytes: raw.length, seconds };
+    s.v = seconds; s.vb = raw.length;
+  }
+  fs.writeFileSync(VID, JSON.stringify(out, null, 1) + '\n');
+  fs.writeFileSync(LIB + 'index.json', JSON.stringify(ix));
+  console.log('✓ اتسجّل ' + Object.keys(out).length + ' فيديو');
 } else if (cmd === 'check') {
   const ix = JSON.parse(fs.readFileSync(LIB + 'index.json', 'utf8'));
   const slugs = ix.stories.map(s => s.slug), ids = ix.stories.map(s => s.id);
@@ -83,7 +102,8 @@ if (cmd === 'build') {
     }
     const j = JSON.parse(fs.readFileSync(LIB + s.slug + '.json', 'utf8'));
     if (j.scenes.length !== s.scenes) die(s.slug + ': عدد المشاهد مش مطابق');
-    if (s.yt && !/^[\w-]{11}$/.test(s.yt)) die(s.slug + ': معرّف يوتيوب غير صالح');
+    const c = clip(s.slug); if (s.v !== c.v || s.vb !== c.vb) die(s.slug + ': بيانات الفيديو في الفهرس مش مطابقة لـ web-deploy/videos.json');
+    if (s.vb > 25 * 1024 * 1024) die(s.slug + ': الفيديو أكبر من حد Cloudflare Pages (٢٥ ميجا)');
   }
   const onDisk = fs.readdirSync(LIB).filter(f => f !== 'index.json'), expect = new Set(ix.stories.flatMap(s => [s.slug + '.json', s.slug + '.webp', ...Array.from({ length: s.scenes - 1 }, (_, k) => s.slug + '-' + String(k + 1).padStart(2, '0') + '.webp')]));
   for (const f of onDisk) if (!expect.has(f)) die('ملف زيادة مش في الفهرس: ' + f);

@@ -57,6 +57,12 @@ final class SiteProxy {
         return b.contains(path) || b.contains(path + ".html") || ("/".equals(path) && b.contains("/index.html"));
     }
 
+    /** فيديوهات ركن الأطفال: من الإنترنت على طول من غير ما تعدّي على كود التطبيق (طلبات Range بتتلخبط لو عدّت). */
+    static boolean isVideo(WebResourceRequest req) {
+        Uri u = req.getUrl();
+        return u != null && HOST.equalsIgnoreCase(u.getHost()) && u.getPath() != null && u.getPath().startsWith("/kids/video/");
+    }
+
     /** يرجّع null لو Capacitor يخدم الطلب من الملفات اللي جوه التطبيق. */
     static WebResourceResponse intercept(Context c, WebResourceRequest req) {
         Uri u = req.getUrl();

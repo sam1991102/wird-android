@@ -18,12 +18,16 @@ const mime = {
   '.json': 'application/json; charset=utf-8',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2', '.mp3': 'audio/mpeg'
+  '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4'
 };
 
 const env = { ASSETS: { async fetch(request) {
   try {
     const relative = decodeURIComponent(new URL(request.url).pathname).replace(/^\/+/, '');
+    // KIDS_VIDEOS: مجلد فيديوهات ركن الأطفال للتجربة المحلية (مش محفوظة في المستودع)
+    if (relative.startsWith('kids/video/') && process.env.KIDS_VIDEOS) {
+      return new Response(await readFile(path.join(process.env.KIDS_VIDEOS, path.basename(relative))), { headers: { 'content-type': 'video/mp4' } });
+    }
     const file = await realpath(path.resolve(www, relative));
     const fromRoot = path.relative(www, file);
     if (path.isAbsolute(fromRoot) || fromRoot === '..' || fromRoot.startsWith('..' + path.sep)) {
