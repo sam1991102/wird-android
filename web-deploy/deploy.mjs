@@ -81,9 +81,10 @@ const upToken = async () => (await cf(PJ + '/upload-token')).jwt;
 const jwt = await upToken();
 const missingBins = await pagesAsset('check-missing', jwt, { hashes: Object.values(BH) });
 console.log('static files: ' + BINS.length + ', new or changed: ' + missingBins.length);
-// فيديوهات ركن الأطفال (web-deploy/videos.json): الملفات نفسها في إصدار GitHub «kids-videos-1»، وبتترفع مرة واحدة بس
+// فيديوهات ركن الأطفال (web-deploy/videos.json): الملفات نفسها في فرع kids-media (ما يتمسحش)، وبتترفع مرة واحدة بس.
+// الرابط مثبّت على commit بعينه، والبصمة بتتراجع قبل الرفع
 const VIDEOS = JSON.parse(fs.readFileSync(here + 'videos.json', 'utf8'));
-const VIDEO_SRC = 'https://github.com/sam1991102/wird-android/releases/download/kids-videos-1/';
+const VIDEO_SRC = 'https://raw.githubusercontent.com/sam1991102/wird-android/301071a7823322dd4bd418c7895e63f088ecac10/';
 const lostVideos = await pagesAsset('check-missing', jwt, { hashes: Object.values(VIDEOS).map(v => v.hash) });
 const newVideos = Object.keys(VIDEOS).filter(k => lostVideos.includes(VIDEOS[k].hash));
 console.log('kids videos: ' + Object.keys(VIDEOS).length + ', to upload: ' + newVideos.length);
