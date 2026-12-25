@@ -445,9 +445,16 @@ try {
     await sleep(2500);
     res('kids video fills the screen in landscape', await until(async () => await full() && wide(), true), `full ${await full()} wide ${wide()}`); await snap('kids-video-full');
     // أول مرة ملء شاشة على الجهاز أندرويد بيعرض رسالته هو («Got it»)، وبتبلع أي زر لحد ما تتقفل
-    if (/ImmersiveModeConfirmation/.test(focus())) { await tapText(/^(got it|حسنًا|موافق)$/i); await sleep(1500); }
+    // وممكن تظهر متأخرة، فبنستنى التركيز يثبت على التطبيق ٣ مرات ورا بعض قبل ضغطة رجوع واحدة
+    const seen = [];
+    for (let i = 0, calm = 0; i < 20 && calm < 3; i++) {
+      const f = focus(); seen.push(/ImmersiveModeConfirmation/.test(f) ? 'system' : /MainActivity/.test(f) ? 'app' : 'other');
+      if (/ImmersiveModeConfirmation/.test(f)) { calm = 0; seen.push('tap:' + await tapText(/^(got it|حسنًا|موافق)$/i, 2)); }
+      else calm = /MainActivity/.test(f) ? calm + 1 : 0;
+      await sleep(1000);
+    }
     adb('shell input keyevent KEYCODE_BACK', true); await sleep(2000);
-    res('back leaves full screen and keeps the app open', await until(async () => !(await full()) && !wide() && !!(await js('!!document.getElementById("qaVid")')), true), `full ${await full()} wide ${wide()} ${focus()}`); await snap('kids-video-closed');
+    res('back leaves full screen and keeps the app open', await until(async () => !(await full()) && !wide() && !!(await js('!!document.getElementById("qaVid")')), true), `full ${await full()} wide ${wide()} ${focus()} before: ${seen.join(',')}`); await snap('kids-video-closed');
     await js('{const v=document.getElementById("qaVid");v.pause();v.remove()};true');
   }
 
