@@ -1,0 +1,22 @@
+{
+ "kahf": {
+  "hash": "2f6daa3ffe1c2256fc9556a6f1664df7",
+  "bytes": 19047683,
+  "seconds": 748
+ },
+ "fil": {
+  "hash": "df124c7d35c1a9965273a26129a68acc",
+  "bytes": 17835293,
+  "seconds": 582
+ },
+ "ghulam": {
+  "hash": "0cce173e7d5172ff54b1360fbfa2443c",
+  "bytes": 17656470,
+  "seconds": 597
+ },
+ "yunus": {
+  "hash": "f5bb209a745c3dabd9c3206d92772f12",
+  "bytes": 16595865,
+  "seconds": 381
+ }
+}

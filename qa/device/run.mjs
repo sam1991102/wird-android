@@ -433,6 +433,22 @@ try {
     res('online: ' + n + ' opens', true, vis); await snap('online-' + n);
   }
 
+  // ٣ج) فيديو ركن الأطفال: بيشتغل، وملء الشاشة بيقلب بالعرض، والرجوع بيقفله من غير ما يخرج من التطبيق
+  {
+    const clip = fs.readFileSync(new URL('../../tools/fixtures/kids-clip.mp4', import.meta.url)).toString('base64');
+    const wide = () => { const m = adb('shell dumpsys display', true).match(/mOverrideDisplayInfo=[^\n]*?real (\d+) x (\d+)/); return !!m && +m[1] > +m[2] };
+    const full = () => js('!!document.fullscreenElement');
+    const until = async (f, want) => { for (let i = 0; i < 20; i++) { if (await f() === want) return true; await sleep(500) } return false };
+    await js(`(async()=>{const b=await(await fetch('data:video/mp4;base64,${clip}')).blob();const v=document.createElement('video');v.id='qaVid';v.muted=true;v.playsInline=true;v.style.cssText='position:fixed;inset:0;z-index:99999;width:100%';v.src=URL.createObjectURL(b);document.body.append(v);await v.play();return 1})()`, 1, true);
+    res('kids video plays', await until(() => js('document.getElementById("qaVid").currentTime>.5'), true), String(await js('document.getElementById("qaVid").currentTime')));
+    await js('document.getElementById("qaVid").requestFullscreen().then(()=>1)', 1, true).catch(e => res('kids video full screen request', false, e.message));
+    await sleep(2500);
+    res('kids video fills the screen in landscape', await until(async () => await full() && wide(), true), `full ${await full()} wide ${wide()}`); await snap('kids-video-full');
+    adb('shell input keyevent KEYCODE_BACK', true); await sleep(2000);
+    res('back leaves full screen and keeps the app open', await until(async () => !(await full()) && !wide() && !!(await js('!!document.getElementById("qaVid")')), true), `full ${await full()} wide ${wide()}`); await snap('kids-video-closed');
+    await js('{const v=document.getElementById("qaVid");v.pause();v.remove()};true');
+  }
+
   // ٤) من غير إنترنت: نقفل التطبيق ونفتحه من الأول
   await js(`try{__closeOverlays()}catch(e){};__wirdGo&&__wirdGo("home");true`).catch(() => { });
   stopApp(); net(false); await sleep(4000);

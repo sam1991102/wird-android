@@ -511,6 +511,45 @@ async function adminRoutes(req,env){if(new URL(req.url).pathname==="/api/feedbac
  return J({e:"nf"},404)}
 
 const BIN={};
+/* فيديوهات ركن الأطفال: ملفات Pages عادية، بس Pages مش بيرد على طلبات Range، وآيفون مش بيشغّل فيديو من غيرها،
+   والتقديم والترجيع محتاجينها في كل المتصفحات. فالسيرفر بيقصّ الجزء المطلوب من الملف وهو ماشي (من غير ما يحمّله كله في الذاكرة). */
+const VIDEO_BYTES=Object.fromEntries((FILES["kids/lib/index.json"]?JSON.parse(FILES["kids/lib/index.json"][1]).stories:[]).filter(s=>s.vb).map(s=>["kids/video/"+s.slug+".mp4",s.vb]));
+function byteRange(h,size){
+ const m=/^bytes=(\d*)-(\d*)$/.exec(h||"");
+ if(!m||(!m[1]&&!m[2]))return null;
+ const a=m[1]?+m[1]:Math.max(0,size-m[2]),b=m[1]&&m[2]?Math.min(+m[2],size-1):size-1;
+ return a>b||a>=size?false:[a,b];
+}
+async function sendPart(body,out,a,b){
+ const w=out.getWriter(),rd=body.getReader();
+ let pos=0;
+ try{
+  for(;;){
+   const {done,value}=await rd.read();
+   if(done)break;
+   const from=Math.max(0,a-pos),to=Math.min(value.length,b+1-pos);
+   pos+=value.length;
+   if(to>from)await w.write(value.subarray(from,to));
+   if(pos>b){await rd.cancel();break}
+  }
+  await w.close();
+ }catch(e){/* المستخدم قفل الفيديو في النص */rd.cancel(e).catch(()=>{});w.abort(e).catch(()=>{})}
+}
+async function kidsVideo(req,p,env,base){
+ const size=VIDEO_BYTES[p],nf=()=>new Response("not found",{status:404,headers:{...base,"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
+ if(!size||!env||!env.ASSETS)return nf();
+ const h={...base,"content-type":"video/mp4","accept-ranges":"bytes","cache-control":"public, max-age=604800"},r=byteRange(req.headers.get("range"),size);
+ if(r===false)return new Response(null,{status:416,headers:{...h,"content-range":"bytes */"+size}});
+ const file=await env.ASSETS.fetch(new Request(new URL("/"+p,req.url),{method:"GET"}));
+ if(!file.ok)return nf();
+ if(!r)return new Response(file.body,{status:200,headers:{...h,"content-length":String(size)}});
+ const [a,b]=r,len=b-a+1;
+ h["content-range"]="bytes "+a+"-"+b+"/"+size;h["content-length"]=String(len);
+ if(len===size)return new Response(file.body,{status:206,headers:h});
+ const pipe=typeof FixedLengthStream==="undefined"?new TransformStream():new FixedLengthStream(len);
+ sendPart(file.body,pipe.writable,a,b);
+ return new Response(pipe.readable,{status:206,headers:h});
+}
 export default{
   async scheduled(ev,env,ctx){ctx.waitUntil((async()=>{let n=0;try{n=((await env.DB.prepare("SELECT count(*) n FROM ev WHERE t<=?").bind(Date.now()+25000).first())||{}).n||0}catch(e){}const N=Math.min(6,Math.max(1,Math.ceil(n/38)));if(N===1||!env.SELF)return runCron(env,0,1);const tok=await cronTok(env);await Promise.all(Array.from({length:N},(_,k)=>env.SELF.fetch("https://self/__cron?k="+k+"&n="+N,{headers:{"x-cron":tok}}).catch(()=>{})))})())},
   async fetch(req,env,ctx){{const __u=new URL(req.url);const __m={"/tools":"/","/test":"/","/hadith":"/","/kids":"/","/learn":"/","/ruqya":"/","/names":"/","/privacy":"/privacy.html","/about":"/about.html","/contact":"/contact.html","/og.png":"/og/site.jpg"};const __t=__m[__u.pathname.replace(/\/$/,"")||"/"]||(/^\/kids\/(library|story)(\/[^\/.]+)?\/?$/.test(__u.pathname)?"/":0);if(__t&&__u.pathname!=="/"){if(__u.pathname==="/og.png")return Response.redirect(new URL(__t,req.url),301);__u.pathname=__t;req=new Request(__u.toString(),req)}}{const __ar=await adminRoutes(req,env);if(__ar)return __ar}{const __c=new URL(req.url);if(__c.pathname==="/__cron"){if(env&&env.VAPID_PRIVATE_JWK&&req.headers.get("x-cron")===await cronTok(env)){const k=+__c.searchParams.get("k")||0,n=+__c.searchParams.get("n")||1;await runCron(env,k,n);return new Response("ok")}return new Response("no",{status:404})}}{const __p=new URL(req.url);/* IndexNow: ملف المفتاح اللي Bing وYandex بيتأكدوا منه إن الموقع بتاعنا (المفتاح عام بطبيعته). الإبلاغ نفسه من web-deploy/deploy.mjs */
@@ -545,6 +584,7 @@ export default{
     if(p==="download")return new Response(downloadPage(url.origin),{headers:{...headers,...SITE_H(3600)}});
     if(!p)p="index.html";
     let status=200;
+    if(p.startsWith("kids/video/"))return kidsVideo(req,p,env,headers);
     if(!FILES[p]){/* الصور والخطوط مش جوه الكود: على Pages من env.ASSETS، وعلى worker azkar (مفيهوش ASSETS) من نسخة Pages */const AS=env&&env.ASSETS?env.ASSETS:(/\.(png|jpe?g|webp|gif|svg|ico|woff2?|mp3|ttf)$/i.test(p)?{fetch:r=>fetch(new URL(new URL(r.url).pathname,"https://wird-azkar.pages.dev"))}:null);if(AS){const ar=await AS.fetch(new Request(new URL("/"+p,url.origin),{method:"GET"}));if(ar.ok){const h=new Headers(ar.headers);for(const [k,v] of Object.entries(headers))h.set(k,v);h.set("cache-control",/\.(png|jpg|jpeg|webp|woff2|svg|ico)$/.test(p)?"public, max-age=2592000, immutable":"public, max-age=86400");if(p.endsWith(".woff2"))h.set("access-control-allow-origin","*");return new Response(ar.body,{status:200,headers:h})}}p="404.html";status=404}
     const [type,body,isBin]=FILES[p];
     const out=isBin?(BIN[p]||(BIN[p]=Uint8Array.from(atob(body),c=>c.charCodeAt(0)))):body.split(OLD_ORIGIN).join(url.origin);

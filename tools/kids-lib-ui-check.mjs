@@ -2,7 +2,9 @@
 // التشغيل: node tools/kids-lib-ui-check.mjs   (SHOTS=/tmp/x يحفظ لقطات)
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 // ساعة ثابتة بعيد عن مواعيد الصلاة، عشان نافذة الأذان ماتظهرش في نص الفحص
 const CLOCK = new Date('2026-12-22T07:00:00Z');
 const require = createRequire(import.meta.url);
@@ -10,13 +12,26 @@ let chromium;
 try { ({ chromium } = require('playwright-core')); } catch { ({ chromium } = require('/tmp/node_modules/playwright-core')); }
 const PORT = 8794, CHROME = process.env.PW_CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium'].find(existsSync);
 const SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const srv = spawn(process.execPath, ['web/serve.mjs'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
-process.on('exit', () => { try { srv.kill(); } catch {} });
+/* فيديو تجربة صغير مكان فيديو «أصحاب الفيل»، متكمّل بصندوق free لنفس الحجم المسجّل، عشان نجرّب السيرفر الحقيقي (Range) من غير ما نحفظ الفيديوهات في المستودع */
+const SIZE = JSON.parse(readFileSync('web/site/kids/lib/index.json', 'utf8')).stories.find(s => s.slug === 'fil').vb;
+const CLIPS = mkdtempSync(path.join(tmpdir(), 'kids-'));
+{ const c = readFileSync('tools/fixtures/kids-clip.mp4'), pad = Buffer.alloc(SIZE - c.length); pad.writeUInt32BE(pad.length, 0); pad.write('free', 4); writeFileSync(path.join(CLIPS, 'fil.mp4'), Buffer.concat([c, pad])); }
+const srv = spawn(process.execPath, ['web/serve.mjs'], { env: { ...process.env, PORT: String(PORT), KIDS_VIDEOS: CLIPS }, stdio: 'ignore' });
+process.on('exit', () => { try { srv.kill(); } catch {} rmSync(CLIPS, { recursive: true, force: true }); });
 for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) break; } catch {} await new Promise(r => setTimeout(r, 250)); }
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
 const fails = []; const ok = (c, m) => { if (!c) fails.push(m); };
 const W = ms => new Promise(r => setTimeout(r, ms));
-const YT = 'aqz-KE-bpKQ';
+{ /* أجزاء الفيديو: آيفون بيطلب بايتين الأول، والتقديم بيطلب من نص الملف */
+  const raw = readFileSync(path.join(CLIPS, 'fil.mp4')), get = range => fetch(`http://localhost:${PORT}/kids/video/fil.mp4`, { headers: range ? { range } : {} });
+  for (const [range, a, b] of [['bytes=0-1', 0, 1], ['bytes=0-', 0, SIZE - 1], ['bytes=70000-150000', 70000, 150000], [`bytes=${SIZE - 5000}-`, SIZE - 5000, SIZE - 1], ['bytes=-700', SIZE - 700, SIZE - 1]]) {
+    const r = await get(range), body = Buffer.from(await r.arrayBuffer());
+    ok(r.status === 206 && r.headers.get('content-range') === `bytes ${a}-${b}/${SIZE}` && r.headers.get('content-type') === 'video/mp4' && body.equals(raw.subarray(a, b + 1)), 'جزء الفيديو ' + range + ' غلط: ' + r.status + ' ' + r.headers.get('content-range') + ' ' + body.length);
+  }
+  const full = await get(); ok(full.status === 200 && (await full.arrayBuffer()).byteLength === SIZE, 'الفيديو كامل');
+  ok((await get(`bytes=${SIZE}-`)).status === 416, 'طلب بعد آخر الملف لازم يرجع 416');
+  ok((await fetch(`http://localhost:${PORT}/kids/video/nope.mp4`)).status === 404, 'فيديو مش موجود لازم يرجع 404');
+}
 
 async function run(name, vp, dark) {
   const ctx = await browser.newContext({ viewport: vp, isMobile: vp.width < 600, hasTouch: vp.width < 600 });
@@ -24,8 +39,9 @@ async function run(name, vp, dark) {
   const page = await ctx.newPage(); await page.clock.setFixedTime(CLOCK); const errs = [], ext = [];
   page.on('pageerror', e => errs.push(e.message));
   await page.route(u => !/^https?:\/\/localhost/.test(u.href), r => { ext.push(r.request().url()); r.abort(); });
-  /* الفهرس بمعرّف يوتيوب لأول قصة، عشان نجرّب الواجهة بالفيديو */
-  await page.route('**/kids/lib/index.json', async r => { const j = await (await r.fetch()).json(); j.stories.find(s => s.slug === 'fil').yt = YT; r.fulfill({ json: j }); });
+  const vids = []; page.on('request', r => { if (/\/kids\/video\//.test(r.url())) vids.push(r.url()); });
+  /* قصة من غير فيديو لازم تفضل شغالة */
+  await page.route('**/kids/lib/index.json', async r => { const j = await (await r.fetch()).json(), g = j.stories.find(s => s.slug === 'ghasl'); delete g.v; delete g.vb; r.fulfill({ json: j }); });
   const T = async (n) => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-${n}.png` }); };
   const st = () => page.evaluate(() => ({ url: location.pathname, subs: document.querySelectorAll('.kd-sub').length, root: !!document.getElementById('kidsCorner'), count: (document.querySelector('.kl-count:not([hidden])') || {}).textContent, cats: document.querySelectorAll('#kidsCorner .kl-cat').length, cards: ([...document.querySelectorAll('.kd-page')].pop() || document).querySelectorAll('.kl-card').length, h1: [...document.querySelectorAll('.kd-sub h1')].pop()?.textContent }));
   const p = `[${name}] `;
@@ -40,7 +56,6 @@ async function run(name, vp, dark) {
   ok(await page.evaluate(() => { const v = document.querySelector('.kl-stars').getBoundingClientRect(); return [...document.querySelectorAll('.kl-stars circle')].every(c => { const r = c.getBoundingClientRect(); return r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom; }); }), p + 'فيه نجمة برّه السما');
   ok(await page.evaluate(() => /قصة اليوم/.test(document.querySelector('.kl-go').textContent)), p + 'قصة اليوم غايبة');
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), p + 'فيه تمرير أفقي');
-  ok(!ext.some(u => /youtube/.test(u)), p + 'اتطلب يوتيوب قبل الضغط');
   await T('home');
   /* بحث (همزة وتشكيل) */
   await page.fill('.kl-search', 'اغسل'); await W(200); s = await st(); ok(s.cards === 1 && s.count === 'قصة واحدة', p + 'البحث «اغسل» لازم يلاقي أغسل يديّ: ' + JSON.stringify(s));
@@ -66,14 +81,38 @@ async function run(name, vp, dark) {
   ok(s.url === '/kids/story/fil' && s.subs === 1, p + 'فتح القصة: ' + JSON.stringify(s));
   const hasText = await page.evaluate(() => document.querySelectorAll('.kl-sc .kd-text').length > 10 && !!document.querySelector('.kd-learn li') && !!document.querySelector('.kl-quiz [data-q="show"]'));
   ok(hasText, p + 'نص القصة أو الدروس أو الأسئلة ناقصة');
-  ok(await page.evaluate(() => !document.querySelector('.kl-story iframe') && !!document.querySelector('.kl-play') && document.querySelector('.kl-play').getAttribute('aria-label').includes('أصحاب الفيل')), p + 'لازم يبقى فيه زر تشغيل بدون iframe قبل الضغط');
-  ok(!ext.some(u => /youtube/.test(u)), p + 'اتطلب يوتيوب قبل الضغط على التشغيل');
+  ok(await page.evaluate(() => !document.querySelector('.kl-story video') && !!document.querySelector('.kl-play') && document.querySelector('.kl-play').getAttribute('aria-label').includes('أصحاب الفيل')), p + 'لازم يبقى فيه زر تشغيل بدون فيديو قبل الضغط');
+  ok(!vids.length, p + 'الفيديو اتحمّل قبل الضغط على التشغيل');
   ok(await page.evaluate(() => !document.querySelector('[data-k="legacy"]')), p + 'زر القارئ القديم لسه موجود');
   await T('story');
   /* تشغيل بلوحة المفاتيح */
-  await page.focus('.kl-play'); await page.keyboard.press('Enter'); await W(500);
-  const fr = await page.evaluate(() => { const f = document.querySelector('.kl-story iframe'); return f && { src: f.src, title: f.title }; });
-  ok(fr && fr.src.startsWith('https://www.youtube-nocookie.com/embed/' + YT) && /autoplay=1/.test(fr.src) && fr.title.includes('أصحاب الفيل'), p + 'مشغّل يوتيوب مش اتبنى صح بعد Enter: ' + JSON.stringify(fr));
+  const vid = () => page.evaluate(() => { const v = document.querySelector('.kl-story video'); return v && { t: v.currentTime, paused: v.paused, w: v.videoWidth, d: v.duration, err: v.error && v.error.code, label: v.getAttribute('aria-label') }; });
+  const until = async f => { for (let i = 0; i < 40; i++) { const v = await vid(); if (v && f(v)) return v; await W(150); } return vid(); };
+  await page.evaluate(() => { window.__radio0 = 0; window.__wAudioFocus.claim(new Audio(), () => { window.__radio0 = 1; }); });
+  await page.focus('.kl-play'); await page.keyboard.press('Enter');
+  let v = await until(v => v.t > 0.3);
+  ok(v && v.t > 0.3 && !v.paused && v.w === 320 && v.label.includes('أصحاب الفيل'), p + 'الفيديو ما اشتغلش بعد Enter: ' + JSON.stringify(v));
+  ok(await page.evaluate(() => window.__radio0 === 1), p + 'الفيديو لازم يوقّف أي صوت تاني شغال');
+  await T('video');
+  await page.evaluate(() => { document.querySelector('.kl-story video').currentTime = 30; }); v = await until(v => v.t > 30.3);
+  ok(v.t > 30.3 && !v.err, p + 'التقديم في الفيديو: ' + JSON.stringify(v));
+  ok(await page.evaluate(() => JSON.parse(localStorage.getItem('wird-kids-vid')).fil >= 30), p + 'مكان الفيديو ما اتسجّلش');
+  /* الرجوع بيوقّف الفيديو، والفتح تاني بيكمّل من مكانه */
+  const h = await page.evaluateHandle(() => document.querySelector('.kl-story video'));
+  await page.goBack(); await W(900); ok(await h.evaluate(v => v.paused), p + 'الفيديو فضل شغال بعد الرجوع');
+  await page.click('#kidsCorner .kl-card'); await W(1200);
+  ok(await page.evaluate(() => /كمّل الفيديو/.test(document.querySelector('.kl-play .kl-vt').textContent)), p + 'زر «كمّل الفيديو» غايب');
+  await page.click('.kl-play'); v = await until(v => v.t > 29); ok(v && v.t > 29, p + 'الفيديو ما كمّلش من مكانه: ' + JSON.stringify(v));
+  /* آخر الفيديو بينوّر نجمة القصة */
+  await page.evaluate(() => { document.querySelector('.kl-story video').currentTime = 59; });
+  for (let i = 0; i < 40 && await page.evaluate(() => document.querySelector('.kl-fin').getAttribute('aria-pressed') !== 'true'); i++) await W(150);
+  ok(await page.evaluate(() => document.querySelector('.kl-fin').getAttribute('aria-pressed') === 'true' && !JSON.parse(localStorage.getItem('wird-kids-vid')).fil), p + 'آخر الفيديو لازم ينوّر نجمة القصة');
+  await page.click('.kl-fin'); await W(100);
+  /* من غير إنترنت: رسالة واضحة والزر يرجع */
+  await page.goBack(); await W(900); await page.click('#kidsCorner .kl-card'); await W(1200);
+  await page.route('**/kids/video/**', r => r.abort()); await page.click('.kl-play'); await W(900);
+  ok(await page.evaluate(() => /إنترنت/.test((document.querySelector('.kl-ve') || {}).textContent) && !!document.querySelector('.kl-play')), p + 'رسالة انقطاع الإنترنت غايبة');
+  await page.unroute('**/kids/video/**'); await page.click('.kl-play'); v = await until(v => v.t > 0.2); ok(v && v.t > 0.2, p + 'إعادة المحاولة بعد رجوع الإنترنت');
   /* الأسئلة: الإجابة مستخبّية لحد ما يطلبها، و«تاني بعدين» بترجّع السؤال في الآخر */
   ok(await page.evaluate(() => { const q = s => document.querySelector('.kl-quiz ' + s), n = document.querySelectorAll('.kl-pips i').length, first = q('.kl-qq').textContent; if (q('.kl-qa').textContent) return false; q('[data-q="show"]').click(); if (!q('.kl-qa').textContent) return false; q('[data-q="later"]').click(); if (q('.kl-qq').textContent === first) return false; let last; for (let i = 0; i < n; i++) { last = q('.kl-qq').textContent; q('[data-q="show"]').click(); q('[data-q="yes"]').click(); } return last === first && document.querySelectorAll('.kl-pips .on').length === n && !!q('[data-q="again"]'); }), p + 'أسئلة القصة');
   /* «خلّصت القصة» */

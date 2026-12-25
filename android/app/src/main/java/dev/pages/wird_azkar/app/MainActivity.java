@@ -12,6 +12,7 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     private boolean siteReady;
+    private VideoScreen video;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -26,7 +27,7 @@ public class MainActivity extends BridgeActivity {
 
             @Override
             public void handleOnBackPressed() {
-                if (pending) return;
+                if (pending || (video != null && video.close())) return;
                 WebView view = getBridge() == null ? null : getBridge().getWebView();
                 if (view == null) {
                     fallback();
@@ -45,6 +46,10 @@ public class MainActivity extends BridgeActivity {
                 finally { setEnabled(true); }
             }
         });
+        if (getBridge() != null) {
+            video = new VideoScreen(getBridge(), this);
+            getBridge().getWebView().setWebChromeClient(video);
+        }
         siteFromAppOrNetwork();
         siteReady = true;
         lockScreen(getIntent());
@@ -62,6 +67,7 @@ public class MainActivity extends BridgeActivity {
         b.setWebViewClient(new com.getcapacitor.BridgeWebViewClient(b) {
             @Override
             public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, android.webkit.WebResourceRequest r) {
+                if (SiteProxy.isVideo(r)) return null; // المتصفح بيطلب الفيديو حتة حتة بنفسه
                 android.webkit.WebResourceResponse x = SiteProxy.intercept(app, r);
                 return x != null ? x : super.shouldInterceptRequest(v, r);
             }

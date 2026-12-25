@@ -168,6 +168,7 @@
   el.querySelector("h1").textContent = title;
   el.querySelector("p").textContent = sb;
   el.querySelector(".wp-back").onclick = function () {
+   hush(el);
    el.classList.remove("in");
    setTimeout(function () {
     el.remove();
@@ -288,6 +289,10 @@
    f.paint();
   });
  }
+ var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+ function mins(s) {
+  return many(Math.max(1, Math.round(s.v / 60)), "دقيقة", "دقيقتين", "دقايق", "دقيقة");
+ }
  /* غلاف كل قسم وترتيب ظهوره: «تعلّم عبادتك» أول بطاقة */
  var FACE = [
   ["ibadah", "salat"],
@@ -305,11 +310,11 @@
    s.slug +
    '">' +
    cover(s) +
+   (s.v ? '<span class="kl-vt">' + PLAY + '<span class="kl-sr">فيديو </span>' + mins(s) + "</span>" : "") +
    (rd[s.slug] ? '<span class="kl-done" role="img" aria-label="خلّصتها">' + star("kl-dst") + "</span>" : "") +
    '<span class="kd-ct"><b>' +
    esc(s.title) +
    "</b>" +
-   (s.yt ? '<small class="kd-n">فيها فيديو</small>' : "") +
    "</span></a>"
   );
  }
@@ -571,32 +576,101 @@
    return r.json();
   });
  }
+ /* فيديو القصة من موقع وِرد نفسه. ما بيتحملش غير لما الطفل يدوس، وبيكمّل من آخر مكان وقف عنده */
+ function vidMap() {
+  try {
+   return JSON.parse(G("wird-kids-vid", "{}")) || {};
+  } catch (e) {
+   return {};
+  }
+ }
+ function vidAt(slug, sec) {
+  var m = vidMap();
+  if (sec > 0) m[slug] = sec;
+  else delete m[slug];
+  S("wird-kids-vid", JSON.stringify(m));
+ }
  function player(s) {
-  if (!s.yt) return '<figure class="kl-fig">' + cover(s, 1) + "</figure>";
+  if (!s.v) return '<figure class="kl-fig">' + cover(s, 1) + "</figure>";
   return (
    '<div class="kl-vid"><button type="button" class="kl-play" aria-label="تشغيل فيديو القصة: ' +
    esc(s.title) +
    '">' +
    cover(s, 1) +
-   '<span class="kl-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></button></div>'
+   '<span class="kl-pi" aria-hidden="true">' +
+   PLAY +
+   '</span><span class="kl-vt">' +
+   (vidMap()[s.slug] ? "كمّل الفيديو" : "شاهد القصة · " + mins(s)) +
+   "</span></button></div>"
   );
  }
- function arm(b, s) {
-  var p = b.querySelector(".kl-play");
-  if (!p) return;
-  p.addEventListener("click", function () {
-   var w = p.parentNode,
-    f = document.createElement("iframe");
-   f.src =
-    "https://www.youtube-nocookie.com/embed/" +
-    s.yt +
-    "?autoplay=1&rel=0&playsinline=1&hl=ar&cc_lang_pref=ar&cc_load_policy=1";
-   f.title = "فيديو القصة: " + s.title;
-   f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-   f.allowFullscreen = true;
-   f.referrerPolicy = "strict-origin-when-cross-origin";
-   w.replaceChildren(f);
-   f.focus();
+ function arm(b, s, finished) {
+  var box = b.querySelector(".kl-vid");
+  if (!box) return;
+  var html = box.innerHTML;
+  function begin() {
+   var hub = window.__wAudioFocus,
+    v = document.createElement("video"),
+    saved = 0;
+   v.controls = true;
+   v.playsInline = true;
+   v.preload = "auto";
+   v.poster = shot(s.slug, 0);
+   v.setAttribute("controlslist", "nodownload");
+   v.setAttribute("aria-label", "فيديو القصة: " + s.title);
+   v.src = "/kids/video/" + s.slug + ".mp4";
+   function leave() {
+    hub.release(v);
+    v.pause();
+    document.removeEventListener("visibilitychange", hide);
+   }
+   function hide() {
+    if (document.hidden && document.pictureInPictureElement !== v) v.pause();
+   }
+   v.addEventListener("loadedmetadata", function () {
+    var at = vidMap()[s.slug] || 0;
+    if (at > 5 && at < v.duration - 15) v.currentTime = at;
+   });
+   v.addEventListener("play", function () {
+    hub.claim(v, function () {
+     v.pause();
+    });
+   });
+   v.addEventListener("timeupdate", function () {
+    /* الصفحة اتقفلت أو اتنقل لقصة تانية */
+    if (!v.isConnected) return leave();
+    if (Math.abs(v.currentTime - saved) < 5) return;
+    saved = v.currentTime;
+    vidAt(s.slug, Math.floor(saved));
+   });
+   v.addEventListener("ended", function () {
+    vidAt(s.slug, 0);
+    finished();
+   });
+   v.addEventListener("error", function () {
+    leave();
+    if (!box.isConnected) return;
+    box.innerHTML = html;
+    box.insertAdjacentHTML(
+     "beforeend",
+     '<p class="kl-ve" role="alert">الفيديو محتاج إنترنت. اتأكد من الاتصال ودوس تاني.</p>'
+    );
+    ready();
+   });
+   document.addEventListener("visibilitychange", hide);
+   box.__stop = leave;
+   box.replaceChildren(v);
+   v.focus({ preventScroll: true });
+   v.play().catch(function () {});
+  }
+  function ready() {
+   box.querySelector(".kl-play").addEventListener("click", begin);
+  }
+  ready();
+ }
+ function hush(el) {
+  [].forEach.call(el.querySelectorAll(".kl-vid"), function (x) {
+   x.__stop && x.__stop();
   });
  }
  /* المشهد الأول صورته هي الغلاف المعروض فوق، فما بتتكررش */
@@ -690,6 +764,7 @@
    reuse.el.querySelector("h1").textContent = s.title;
    reuse.el.querySelector("p").textContent = sc ? sc.title : "";
    setUrl("/kids/story/" + s.slug);
+   hush(b);
    var nb = b.cloneNode(false);
    b.replaceWith(nb);
    pg.b = b = nb;
@@ -702,7 +777,10 @@
   bar.style.width = "0";
   S("wird-kids-last", s.slug);
   b.innerHTML = player(s) + '<p class="kd-note kl-load" role="status">بنحمّل القصة…</p>';
-  arm(b, s);
+  arm(b, s, function () {
+   var f = b.querySelector('.kl-fin[aria-pressed="false"]');
+   if (f) f.click();
+  });
   fetchStory(s.slug)
    .then(function (j) {
     if (pg.b !== b) return;

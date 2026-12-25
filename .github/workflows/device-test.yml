@@ -10,6 +10,7 @@ on:
       - 'android/app/src/main/java/**/MediaService.java'
       - 'android/app/src/main/java/**/ReaderState.java'
       - 'android/app/src/main/java/**/MainActivity.java'
+      - 'android/app/src/main/java/**/VideoScreen.java'
       - 'android/app/src/main/java/**/*Adhan*.java'
       - 'android/app/src/main/java/**/AlarmPlan.java'
       - 'android/app/src/main/java/**/ReminderSchedule.java'
