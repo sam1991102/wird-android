@@ -445,7 +445,7 @@ try {
     await sleep(2500);
     res('kids video fills the screen in landscape', await until(async () => await full() && wide(), true), `full ${await full()} wide ${wide()}`); await snap('kids-video-full');
     adb('shell input keyevent KEYCODE_BACK', true); await sleep(2000);
-    res('back leaves full screen and keeps the app open', await until(async () => !(await full()) && !wide() && !!(await js('!!document.getElementById("qaVid")')), true), `full ${await full()} wide ${wide()}`); await snap('kids-video-closed');
+    res('back leaves full screen and keeps the app open', await until(async () => !(await full()) && !wide() && !!(await js('!!document.getElementById("qaVid")')), true), `full ${await full()} wide ${wide()} focus ${(adb('shell dumpsys window', true).match(/mCurrentFocus=[^\n]*/) || ['?'])[0]}`); await snap('kids-video-closed');
     await js('{const v=document.getElementById("qaVid");v.pause();v.remove()};true');
   }
 

@@ -48,6 +48,8 @@ final class VideoScreen extends BridgeWebChromeClient {
     @Override
     public void onHideCustomView() { close(); }
 
+    boolean isOpen() { return holder != null; }
+
     /** يقفل العرض الكامل. يرجّع false لو مش مفتوح. */
     boolean close() {
         if (holder == null) return false;

@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.webkit.WebView;
 
 import androidx.activity.OnBackPressedCallback;
@@ -27,7 +28,7 @@ public class MainActivity extends BridgeActivity {
 
             @Override
             public void handleOnBackPressed() {
-                if (pending || (video != null && video.close())) return;
+                if (pending || closeVideo()) return;
                 WebView view = getBridge() == null ? null : getBridge().getWebView();
                 if (view == null) {
                     fallback();
@@ -89,6 +90,18 @@ public class MainActivity extends BridgeActivity {
             });
         }
         b.reload();
+    }
+
+    private boolean closeVideo() { return video != null && video.close(); }
+
+    /** أثناء ملء الشاشة عارض الفيديو بياخد زرار الرجوع لنفسه، فبنمسكه هنا الأول. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && video != null && video.isOpen()) {
+            if (e.getAction() == KeyEvent.ACTION_UP) closeVideo();
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
     }
 
     private static long lastRendererGone;

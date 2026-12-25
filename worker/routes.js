@@ -513,7 +513,8 @@ async function adminRoutes(req,env){if(new URL(req.url).pathname==="/api/feedbac
 const BIN={};
 /* فيديوهات ركن الأطفال: ملفات Pages عادية، بس Pages مش بيرد على طلبات Range، وآيفون مش بيشغّل فيديو من غيرها،
    والتقديم والترجيع محتاجينها في كل المتصفحات. فالسيرفر بيقصّ الجزء المطلوب من الملف وهو ماشي (من غير ما يحمّله كله في الذاكرة). */
-const VIDEO_BYTES=Object.fromEntries((FILES["kids/lib/index.json"]?JSON.parse(FILES["kids/lib/index.json"][1]).stories:[]).filter(s=>s.vb).map(s=>["kids/video/"+s.slug+".mp4",s.vb]));
+let VIDEO_BYTES;
+const videoBytes=p=>(VIDEO_BYTES||(VIDEO_BYTES=new Map(JSON.parse(FILES["kids/lib/index.json"][1]).stories.filter(s=>s.vb).map(s=>["kids/video/"+s.slug+".mp4",s.vb])))).get(p);
 function byteRange(h,size){
  const m=/^bytes=(\d*)-(\d*)$/.exec(h||"");
  if(!m||(!m[1]&&!m[2]))return null;
@@ -536,7 +537,7 @@ async function sendPart(body,out,a,b){
  }catch(e){/* المستخدم قفل الفيديو في النص */rd.cancel(e).catch(()=>{});w.abort(e).catch(()=>{})}
 }
 async function kidsVideo(req,p,env,base){
- const size=VIDEO_BYTES[p],nf=()=>new Response("not found",{status:404,headers:{...base,"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
+ const size=videoBytes(p),nf=()=>new Response("not found",{status:404,headers:{...base,"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
  if(!size||!env||!env.ASSETS)return nf();
  const h={...base,"content-type":"video/mp4","accept-ranges":"bytes","cache-control":"public, max-age=604800"},r=byteRange(req.headers.get("range"),size);
  if(r===false)return new Response(null,{status:416,headers:{...h,"content-range":"bytes */"+size}});
