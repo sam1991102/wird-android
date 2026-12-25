@@ -121,9 +121,12 @@
   ["makkah", 21.4225, 39.8262, 0.22],
   ["madinah", 24.4672, 39.6111, 0.25],
   ["cairo", 30.032, 31.256, 0.25],
+  ["jerusalem", 31.7781, 35.2354, 0.12],
   ["riyadh", 24.7136, 46.6753, 0.3]
  ];
- function cityLandmark() {
+ /* المدينة اللي ملهاش صورة خاصة بتاخد صورة عاصمة دولتها. مكة والمدينة والقدس صورهم ليهم هم بس، فمش هنا */
+ var capitals = { SA: "riyadh", EG: "cairo" };
+ function ownLandmark() {
   if (typeof P === "undefined" || !P) return "";
   var lat = Number(P.lat),
    lng = Number(P.lng);
@@ -155,19 +158,30 @@
   seasia: "BN ID KH LA MY MM PH SG TH TL VN"
  };
  var regionByCountry = Object.create(null),
-  regionByZone = Object.create(null);
+  regionByZone = Object.create(null),
+  countryByZone = Object.create(null);
+ function only(map, key, value) {
+  map[key] = key in map && map[key] !== value ? "" : value;
+ }
  Object.keys(regionCountries).forEach(function (region) {
   regionCountries[region].split(" ").forEach(function (code) {
    regionByCountry[code] = region;
   });
  });
+ /* المنطقة الزمنية بتحدد الدولة لما تكون لدولة واحدة بس في قايمة المدن */
  Object.entries(WIRD_CITY_GROUPS).forEach(function (entry) {
-  var region = regionByCountry[entry[0]] || "";
   entry[1].forEach(function (city) {
-   var zone = city[4];
-   regionByZone[zone] = zone in regionByZone && regionByZone[zone] !== region ? "" : region;
+   only(countryByZone, city[4], entry[0]);
+   only(regionByZone, city[4], regionByCountry[entry[0]] || "");
   });
  });
+ function cityCountry() {
+  if (typeof P === "undefined" || !P) return "";
+  return P.countryCode || countryByZone[P.tz] || "";
+ }
+ function cityLandmark() {
+  return ownLandmark() || capitals[cityCountry()] || "";
+ }
  function cityRegion() {
   if (typeof P === "undefined" || !P) return "";
   if (P.countryCode) return regionByCountry[P.countryCode] || "";

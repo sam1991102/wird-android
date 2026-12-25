@@ -5319,6 +5319,18 @@
    "type": "image/webp"
   },
   {
+   "name": "art/jerusalem-dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/jerusalem-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/jerusalem-night.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/cairo-night.webp",
    "type": "image/webp"
   },

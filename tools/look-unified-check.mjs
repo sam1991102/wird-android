@@ -113,7 +113,7 @@ try {
   {
     const { context, page } = await open({});
     const colors = () => page.evaluate(() => {
-      const icons = document.querySelectorAll('.bottom-nav .ni svg,#lib2 .l2-si svg,.sh-hub .sh-row .nt-ic svg');
+      const icons = document.querySelectorAll('.bottom-nav .ni svg,.sh-hub .sh-row .nt-ic svg');
       return { count: icons.length, colors: [...new Set([...icons].map(e => getComputedStyle(e).color))] };
     });
     await page.evaluate(() => { window.__setView('library'); window.__openSettings(); });

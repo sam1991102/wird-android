@@ -524,7 +524,8 @@
    );
   }
   /* التواريخ بتتغيّر مرة في اليوم: بنحسبها مرة في الدقيقة بس، والمنسّقات بتتعمل مرة لكل منطقة زمنية */
-  var mk = Math.floor(Date.now() / 6e4) + "|" + tz();
+  var place = typeof P !== "undefined" && P.name ? P.name : "",
+   mk = Math.floor(Date.now() / 6e4) + "|" + tz() + "|" + place;
   if (mk !== dKey) {
    dKey = mk;
    try {
@@ -543,7 +544,7 @@
     put(el, ".sk-wd", F.wd.format(now));
     __wName.prayer(el.querySelector(".sk-wd"), F.wd.format(now)); /* «الجمعة» بس ليها لوحة */
     fitWd(el);
-    put(el, ".sk-city", typeof P !== "undefined" && P.name ? P.name : "");
+    put(el, ".sk-city", place);
     var hp = F.hj.formatToParts(now);
     put(el, ".sk-hj", gv(hp, "day") + " " + gv(hp, "month"));
     put(el, ".sk-hy", gv(hp, "year") + " هـ");
