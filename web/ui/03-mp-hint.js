@@ -22,7 +22,8 @@
   }, 5000);
  };
  function h() {
-  if (document.querySelector(".mp-book .mp-w")) __mpTip("wird-mp-hint", "اضغط على أي كلمة لعرض الآية وتفسيرها الميسّر");
+  if (document.querySelector(".mp-book .mp-w"))
+   window.__mpTip("wird-mp-hint", "اضغط على أي كلمة لعرض الآية وتفسيرها الميسّر");
  }
  __wOnDom(h);
 })();
