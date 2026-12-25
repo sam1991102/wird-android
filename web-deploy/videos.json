@@ -14,9 +14,254 @@
   "bytes": 17656470,
   "seconds": 597
  },
+ "dhuqarnayn": {
+  "hash": "d42a0c8cf423e7d83255703b5a0ff773",
+  "bytes": 17661672,
+  "seconds": 562
+ },
+ "luqman": {
+  "hash": "980edd979001ceacc115d52030680d3d",
+  "bytes": 21314739,
+  "seconds": 535
+ },
+ "jannatayn": {
+  "hash": "17803cb9a0b267f3cd55e58d50fa2765",
+  "bytes": 23525888,
+  "seconds": 550
+ },
+ "qarun": {
+  "hash": "fbdfa6da4b1e291ee23db66ebed07da7",
+  "bytes": 17494282,
+  "seconds": 543
+ },
+ "sabt": {
+  "hash": "e61c8e7bfbca25523a0d590e6f7426c8",
+  "bytes": 22244330,
+  "seconds": 513
+ },
+ "maryam": {
+  "hash": "3da1e7597a7c743db98a6cd6186c89f2",
+  "bytes": 17981843,
+  "seconds": 588
+ },
+ "abubakr": {
+  "hash": "1ce6fc9abc91bb25882a796075cfba7b",
+  "bytes": 18372185,
+  "seconds": 611
+ },
+ "omar": {
+  "hash": "90bf6b01cb4f16b182da3d98566961d2",
+  "bytes": 17091963,
+  "seconds": 567
+ },
+ "uthman": {
+  "hash": "cbc94eb7a576689f86f46a2ff2051d6e",
+  "bytes": 20939939,
+  "seconds": 530
+ },
+ "ali": {
+  "hash": "4c2b3b809cdd82b5c2c2809a4de2756a",
+  "bytes": 18771621,
+  "seconds": 534
+ },
+ "bilal": {
+  "hash": "eae5fdc9b2209b6ebe08df4b234dfeba",
+  "bytes": 16843754,
+  "seconds": 556
+ },
+ "ghasl": {
+  "hash": "9356893194cd04a48ca53e4cc46731a9",
+  "bytes": 15356893,
+  "seconds": 400
+ },
+ "fursha": {
+  "hash": "90aa4d38e6a095795895271bfae762bd",
+  "bytes": 14422682,
+  "seconds": 431
+ },
+ "tartib": {
+  "hash": "912ba6409f33f5c5bae66095f427e32a",
+  "bytes": 15746993,
+  "seconds": 396
+ },
+ "tabaq": {
+  "hash": "ae5cbcd99c536103515596172196bba1",
+  "bytes": 19158388,
+  "seconds": 400
+ },
+ "nawm": {
+  "hash": "0c94ba1fc29778fe1eba1107543afc1b",
+  "bytes": 14563976,
+  "seconds": 408
+ },
+ "adab": {
+  "hash": "e8f1c48ee00e26e5c78cc024af15b938",
+  "bytes": 17543404,
+  "seconds": 385
+ },
+ "wudu": {
+  "hash": "9fe470a7a76a50ed276d4d981f0638c2",
+  "bytes": 12933155,
+  "seconds": 363
+ },
+ "salat": {
+  "hash": "c743a9d73953968721131c29e65aab73",
+  "bytes": 14660804,
+  "seconds": 365
+ },
+ "crossing": {
+  "hash": "8f6ad276d4fe87cdc140560550a67fd0",
+  "bytes": 15827791,
+  "seconds": 389
+ },
+ "doctor": {
+  "hash": "10634e1bf526b54b20eccde6f20a08b5",
+  "bytes": 12949168,
+  "seconds": 389
+ },
+ "time": {
+  "hash": "faa18be764357b44464a53ee22f62fc4",
+  "bytes": 15536415,
+  "seconds": 380
+ },
+ "honesty": {
+  "hash": "4dcb0d76a649e0daf91c5392f27c532f",
+  "bytes": 13268131,
+  "seconds": 364
+ },
+ "amana": {
+  "hash": "b6c4d4f60a2eaa93ae2656e841397610",
+  "bytes": 14503671,
+  "seconds": 364
+ },
+ "adam": {
+  "hash": "c94718dfc8ced198df40302bba658572",
+  "bytes": 24960372,
+  "seconds": 817
+ },
+ "idris": {
+  "hash": "d6f5a9be9ff4ba4fecc87e3c7fb02a66",
+  "bytes": 20529300,
+  "seconds": 735
+ },
+ "noah": {
+  "hash": "88a4e33e961745159f488aa8f0a99315",
+  "bytes": 13460294,
+  "seconds": 713
+ },
+ "hud": {
+  "hash": "5b1c303c80f8ae84a0e938a4f0d1de0b",
+  "bytes": 23008654,
+  "seconds": 906
+ },
+ "salih": {
+  "hash": "81128182e6d108329d41ac8752395831",
+  "bytes": 19820140,
+  "seconds": 726
+ },
+ "ibrahim": {
+  "hash": "fc7463359ad4c45e9fd9d5fb2a082c7e",
+  "bytes": 20889253,
+  "seconds": 929
+ },
+ "lut": {
+  "hash": "a5cdc8bb76eb43171a3f4692b3d39d1b",
+  "bytes": 21093374,
+  "seconds": 746
+ },
+ "ismail": {
+  "hash": "9e5c79140e627b4ff0af404d4eb60e31",
+  "bytes": 20477896,
+  "seconds": 812
+ },
+ "ishaq": {
+  "hash": "1c80feae5afe5afa41d562d8ca2c0c31",
+  "bytes": 19499786,
+  "seconds": 557
+ },
+ "yaqub": {
+  "hash": "b8db9949049a5666a18698eeba0b50bf",
+  "bytes": 21567462,
+  "seconds": 520
+ },
+ "yusuf": {
+  "hash": "2a24ff39ef19454a996f154819918ab8",
+  "bytes": 20172497,
+  "seconds": 520
+ },
+ "ayyub": {
+  "hash": "7082e957dbaadd8740cc669f97094fc3",
+  "bytes": 21528414,
+  "seconds": 406
+ },
+ "shuaib": {
+  "hash": "1438d5508f66de34187918901e13be15",
+  "bytes": 20620532,
+  "seconds": 461
+ },
+ "musa": {
+  "hash": "7f6880eabbf56d767fd0fa591f1bb376",
+  "bytes": 20806875,
+  "seconds": 525
+ },
+ "harun": {
+  "hash": "409578541f4baf718404e780973bdedc",
+  "bytes": 16942990,
+  "seconds": 443
+ },
+ "kifl": {
+  "hash": "ae6fd03e67d1cdf941571520df6274a2",
+  "bytes": 17582780,
+  "seconds": 409
+ },
+ "dawud": {
+  "hash": "215343acea6fb9b057d1234349581ef5",
+  "bytes": 18529655,
+  "seconds": 397
+ },
+ "sulayman": {
+  "hash": "1e1e345cb36f395d69a1cc054a8015cb",
+  "bytes": 18720517,
+  "seconds": 406
+ },
+ "ilyas": {
+  "hash": "e83aea2ce743bc757b6000810d8c76a8",
+  "bytes": 16515888,
+  "seconds": 365
+ },
+ "yasa": {
+  "hash": "ab3ba13d2864ee78b871a983679d4f56",
+  "bytes": 18764786,
+  "seconds": 391
+ },
  "yunus": {
   "hash": "f5bb209a745c3dabd9c3206d92772f12",
   "bytes": 16595865,
   "seconds": 381
+ },
+ "zakariyya": {
+  "hash": "b7e08546ca9563f651d5024854b43776",
+  "bytes": 17383462,
+  "seconds": 378
+ },
+ "yahya": {
+  "hash": "9ded6a0b8cdea7bcdcec2af6f304dcf5",
+  "bytes": 17586660,
+  "seconds": 339
+ },
+ "isa": {
+  "hash": "c55187816ca939b07a42cbedc2e8f923",
+  "bytes": 17906336,
+  "seconds": 409
+ },
+ "muhammad": {
+  "hash": "55401d9931755efb8f2b310f27177a49",
+  "bytes": 17970239,
+  "seconds": 389
+ },
+ "khidr": {
+  "hash": "e58c3b020cc3bcbe1c7657303ba10af7",
+  "bytes": 18594906,
+  "seconds": 402
  }
 }
