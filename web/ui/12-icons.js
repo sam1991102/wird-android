@@ -277,17 +277,6 @@ function drawFeatureIcons(){
   var host=button.querySelector(".l2-ic,.tl-e,.pt-tool-ic");
   if(host)paintFeatureIcon(host,libraryIcons[button.dataset.go]||toolIcons[button.dataset.t]||button.dataset.icon);
  });
- document.querySelectorAll(".l2-shb .l2-si").forEach(function(host){
-  var button=host.closest(".l2-shb"),key=button.dataset.sp;
-  if(key&&window.__wSidebarIcon&&button.closest("#lib2")){
-   if(host.dataset.sidebarPaint!==key||!host.querySelector(".sb-k")){
-    host.innerHTML=window.__wSidebarIcon(key);
-    host.dataset.sidebarPaint=key;
-   }
-   return;
-  }
-  paintFeatureIcon(host,key==="mine"?"bm":key);
- });
  document.querySelectorAll(".nt-ic[data-icon],.lr-num[data-icon],.pl-ic[data-icon],.rd-fl[data-icon]").forEach(function(host){
   var key=host.dataset.icon;
   paintFeatureIcon(host,notificationIcons[key]||key);
@@ -367,10 +356,8 @@ document.addEventListener("click",function(e){
  ],{duration:240,easing:"ease-out"}));
 });
 /* لما نمط التصميم يتغيّر (ui/09-skin-ios.js) نرسم الأيقونات من جديد بالوزن المناسب */
-/* لأي مكان تاني بيرسم أيقونات بنفسه (بلاطات المكتبة في ui/25-polish.js): أيقونة وِرد لو الشكل المختار «وِرد» */
-window.__wirdIcon=function(k){return M()==="w"?wirdIcon(k)||null:null};
 window.__iconsRedraw=function(){
- document.querySelectorAll(".l2-shb,.bottom-nav.nav5 .ni").forEach(function(e){delete e.dataset.ph});
+ document.querySelectorAll(".bottom-nav.nav5 .ni").forEach(function(e){delete e.dataset.ph});
  draw();
 };
 /* حالة أيقونات الشريط السفلي (صفحة مفتوحة/راديو شغّال) بتتغيّر بالـclass: مراقب على الشريط بس مش الصفحة كلها */

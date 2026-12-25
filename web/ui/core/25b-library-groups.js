@@ -42,7 +42,7 @@
  function icon(c, icons) {
   return icons[c] || '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>';
  }
- /* بطاقات «اختصارات» صفحة الأذكار: كل بطاقة تعريف واحد (مفتاح + عنوان + وصف + أيقونة + إجراء)، وبتتبني من قالب واحد. أي وحدة تانية بتسجّل بطاقتها بـ__wLibCards.add */
+ /* بطاقات «اختصارات» صفحة الأذكار: كل بطاقة تعريف واحد (مفتاح + عنوان + وصف + صورة ملوّنة + إجراء، والصورة /art/drawer-<المفتاح>.webp)، وبتتبني من قالب واحد. أي وحدة تانية بتسجّل بطاقتها بـ__wLibCards.add */
  var CARDS = [];
  function card(k) {
   return CARDS.filter(function (c) {
@@ -70,7 +70,6 @@
   order: 10,
   title: "الحج والعمرة",
   sub: "دليل خطوة بخطوة",
-  icon: '<path d="M4 20V9l8-5 8 5v11z"/><path d="M4 12h16M9 20v-5h6v5"/>',
   open: function () {
    window.__openHajj && __openHajj();
   }
@@ -80,7 +79,6 @@
   order: 20,
   title: "الرقية الشرعية",
   sub: "من القرآن والسنة",
-  icon: '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
   open: function () {
    window.__openRuqya && __openRuqya();
   }
@@ -90,13 +88,13 @@
   order: 30,
   title: "أسماء الله الحسنى",
   sub: "٩٩ اسمًا",
-  icon: '<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.6L12 15.7 7.1 18.3l.9-5.6-4-3.9 5.6-.8z"/>',
   open: function () {
    window.__openNames && __openNames();
   }
  });
  put({
   key: "mine",
+  art: "bm",
   order: 60,
   title: "وِردي الخاص",
   sub: function () {
@@ -105,7 +103,6 @@
   on: function () {
    return cnt("mine") > 0;
   },
-  icon: '<path d="M6 3h12v18l-6-4-6 4z"/>',
   open: function () {
    go("mine");
   }
@@ -117,9 +114,9 @@
    (c.wide ? " l2-wide" : "") +
    '" data-sp="' +
    c.key +
-   '"><span class="l2-si"><svg viewBox="0 0 24 24">' +
-   c.icon +
-   "</svg></span><b>" +
+   '"><img class="l2-art" src="/art/drawer-' +
+   (c.art || c.key) +
+   '.webp" width="132" height="132" alt="" decoding="async"><b>' +
    c.title +
    "</b><small>" +
    (typeof c.sub === "function" ? c.sub() : c.sub) +

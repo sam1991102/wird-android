@@ -146,9 +146,6 @@ html.ic-wird body .bottom-nav.nav5.nav5>.is-lit .ni>svg.w-tab-outline{
  }
 }
 
-#lib2 .l2-si:has(.sb-k){background:none;color:var(--icon-ink)}
-#lib2 .l2-si .sb-k{background:none;color:inherit}
-#lib2 .l2-si .sb-k svg{width:24px;height:24px}
 
 /* الشريط المكتبي فقط، مع الاحتفاظ بمساحة الشريط في الصفحات الفرعية */
 @media (min-width:900px){

@@ -810,8 +810,6 @@
    order: 70,
    title: "أدوات المسلم",
    sub: "زكاة، إمساكية، ختمة…",
-   icon:
-    '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
    open: hub
   });
  setTimeout(badgeCheck, 4000);
