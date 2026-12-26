@@ -734,31 +734,39 @@ try {
       }
       throw Error(label + ' | ' + focus() + ' | job=' + job() + ' | service=' + svc());
     };
-    const active = () => focus().includes(PKG + '/');
+    const active = () => { const f = focus(); return f.includes(PKG + '/') && f.includes('MainActivity'); };
+    const openUpdateApp = async () => {
+      adb('shell input keyevent KEYCODE_WAKEUP');
+      adb('shell wm dismiss-keyguard');
+      const start = adb(`shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n ${PKG}/.LaunchActivity`);
+      await waitFor(active, 'Launcher did not bring MainActivity forward: ' + start);
+      await connect();
+      await waitFor(active, 'Lost foreground after WebView connected');
+    };
     const leave = async () => {
       await waitFor(active, 'App must be visible before Home');
       adb('shell input keyevent KEYCODE_HOME');
       return waitFor(() => !active() && job(), 'No background install scheduled');
     };
     adb(`shell appops set ${PKG} REQUEST_INSTALL_PACKAGES deny`);
-    seed('0'.repeat(64)); await launch();
+    seed('0'.repeat(64)); await openUpdateApp();
     let s = await st();
     res('update: a finished download is ready and waits for permission', s.phase === 'ready' && s.allowed === false && s.target === to, JSON.stringify(s));
     let r = await js('Capacitor.Plugins.WirdUpdate.install()', 0);
     res('update: refused without the Android permission', r.refused === 'permission' && codeNow() === from, JSON.stringify(r));
     adb(`shell appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`); await sleep(1500);
-    if (!adb(`shell pidof ${PKG}`, true).trim()) await launch();
+    if (!adb(`shell pidof ${PKG}`, true).trim()) await openUpdateApp();
     r = await js('Capacitor.Plugins.WirdUpdate.install()', 0);
     res('update: a file with a wrong checksum is rejected and deleted', r.refused === 'corrupt' && codeNow() === from && !/apk/.test(adb(`shell ls ${dir}`, true)), JSON.stringify(r));
     const bad = await js(`Capacitor.Plugins.WirdUpdate.download({tag:'v3-b1/../../evil',code:999999,size:5000000,sha256:'${'a'.repeat(64)}'}).then(()=>'accepted',e=>e.message)`, 0);
     res('update: only release tags can be downloaded', bad === 'invalid', bad);
 
-    seed(sha); await launch();
+    seed(sha); await openUpdateApp();
     await js(`localStorage.setItem('wird-update-marker','kept');__wirdPush&&__wirdPush.state();true`);
     adb('logcat -b crash -c', true);
     // التطبيق ظاهر: ممنوع يتقفل على المستخدم
     res('update: leaving the app schedules the background install', await leave());
-    await launch();
+    await openUpdateApp();
     await waitFor(() => active() && !job(), 'Foreground did not cancel install');
     res('update: opening the app again cancels it', codeNow() === from);
     // Android requires a visible activity to start a manual alarm preview.
@@ -768,7 +776,7 @@ try {
     const rang = svc(), waiting = job(), ran = adb(`shell cmd jobscheduler run -f ${PKG} 7301`, true).trim(); await sleep(10000);
     res('update: never interrupts a playing adhan or alarm', rang && waiting && /^Running job/m.test(ran) && svc() && codeNow() === from, `rang ${rang}, job ${waiting}, still ${svc()}, code ${codeNow()} | ${ran}`);
     res('update: tries again later after the alarm', job());
-    await launch(); await js(`Capacitor.Plugins.WirdAdhan.stop().then(()=>1)`); await sleep(2500);
+    await openUpdateApp(); await js(`Capacitor.Plugins.WirdAdhan.stop().then(()=>1)`); await sleep(2500);
     // أذان الاختبار نفسه ما بيتسجّلش في الجدول، بس لو صلاة حقيقية قريبة التطبيق بيأجّل عن حق
     const near = await js(`(()=>{try{return __wirdPush.state().on}catch(e){return false}})()`);
     await waitFor(() => !svc(), 'Alarm did not stop');
