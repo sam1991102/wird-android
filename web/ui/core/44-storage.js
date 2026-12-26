@@ -9,8 +9,8 @@ var TYPES=[
 function mb(b){var m=b/1048576;return m>=1024?AR((m/1024).toFixed(1))+" ج.ب":AR(m.toFixed(m<10?1:0))+" م.ب"}
 async function count(name){
  try{if(!(await caches.has(name)))return{n:0,pages:0,fonts:0};
-  var keys=await (await caches.open(name)).keys();
-  return{n:keys.length,pages:keys.filter(function(r){return /by_page\//.test(r.url)}).length,fonts:keys.filter(function(r){return /\.woff2/.test(r.url)}).length};
+  var cache=await caches.open(name),keys=await cache.keys();
+  return{n:keys.length,complete:name===TYPES[0].cache&&await window.__wMushafFiles.complete(cache),pages:keys.filter(function(r){return /by_page\//.test(r.url)}).length,fonts:keys.filter(function(r){return /\.woff2/.test(r.url)}).length};
  }catch(_){return{n:0,pages:0,fonts:0}}
 }
 function row(t,info){
@@ -18,7 +18,7 @@ function row(t,info){
  if(native)line="مضمّن داخل التطبيق ✓";
  else if(t.id==="mushaf"){
   line=AR(info.pages)+" / ٦٠٤ صفحة · "+AR(info.fonts)+" / ٦٠٤ خط";
-  var full=info.pages>=604&&info.fonts>=604;
+  var full=info.complete;
   acts+=dl?'<button type="button" class="btn btn-primary btn-sm" data-s="dl"'+(full&&!st.on?" disabled":"")+'>'+(st.on?"إيقاف التحميل ("+AR(st.n)+" / ٦٠٤)":full?"المصحف كامل ✓":"تحميل المصحف كاملًا")+'</button>':"";
  }else line=AR(info.n)+" عنصر";
  if(!native)acts+='<button type="button" class="btn btn-danger btn-sm" data-s="clear" data-c="'+t.cache+'"'+(info.n?"":" disabled")+'>مسح</button>';

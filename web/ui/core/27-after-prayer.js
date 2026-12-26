@@ -90,13 +90,13 @@
  // Only portable settings and user records belong in a backup. Never transfer
  // download flags, device identity, permission state, update gates or caches.
  const records = new Set(
-  "after alarm badges ch day dr hijri history iqama khatma kids-pos kids-read kplan look prayer push qada ratb rem2 remind resume salah tasbih zakat".split(
+  "after alarm badges ch day dr hijri history iqama khatma kids-pos kids-vid kids-read kplan look prayer push qada ratb rem2 remind resume salah tasbih zakat".split(
    " "
   )
  );
  const lists = new Set(["favorites", "bm", "mine-order", "radio-fav", "rahim"]);
  const prefs = new Set(
-  "calm ch-remind dark digits fs khatma-count kids-last large-text last-surah look-i2 look-f2 look-a2 mp-night mp-rep mp-spread mp-zoom mushaf-at mushaf-page mushaf-sura ongoing qari respect-silent sb sepia skin swipe theme theme-mode theme-v2 vib web-quran-fold wx-off".split(
+  "calm ch-remind dark digits fs khatma-count kids-last radio-last large-text last-surah look-i2 look-f2 look-a2 mp-night mp-rep mp-spread mp-zoom mushaf-at mushaf-page mushaf-sura ongoing qari respect-silent sb sepia skin swipe theme theme-mode theme-v2 vib web-quran-fold wx-off".split(
    " "
   )
  );
@@ -117,10 +117,13 @@
   if (name === "mp-night") return text === "1" || text === "0";
   if (name === "mp-zoom") return +text >= 1 && +text <= 2.4;
   if (name === "fs") return int(+text, 0, 4);
+  if (name === "radio-last") return /^[a-zA-Z0-9_-]{1,100}$/.test(text);
   if (prefs.has(name)) return text.length <= 1024;
   const x = JSON.parse(text);
   if ((records.has(name) && !record(x)) || (lists.has(name) && !Array.isArray(x))) return false;
   switch (name) {
+   case "kids-vid":
+    return Object.values(x).every(t => int(t, 0, Number.MAX_SAFE_INTEGER));
    case "mine-order":
    case "radio-fav":
    case "favorites":
@@ -257,7 +260,8 @@
     } else delete values["wird-day"];
    }
   }
-  for (const key of ["wird-kids-read", "wird-badges", "wird-salah", "wird-ch"]) {
+  if (localStorage.getItem("wird-radio-last")) delete values["wird-radio-last"];
+  for (const key of ["wird-kids-vid", "wird-kids-read", "wird-badges", "wird-salah", "wird-ch"]) {
    if (!(key in values)) continue;
    const present = JSON.parse(localStorage.getItem(key) || "{}"),
     incoming = JSON.parse(values[key]);
