@@ -2,28 +2,28 @@
  var F = window.fetch;
  if (!F || F.__qc) return;
  var RE = /^https:\/\/api\.quran\.com\/api\/v4\/(verses\/by_key|tafsirs\/\d+\/by_ayah)\//;
- function w(i, o) {
-  var u = typeof i === "string" ? i : (i && i.url) || "";
-  if (!RE.test(u) || !window.caches) return F.apply(this, arguments);
-  return caches.open("wird-tafsir-v1").then(function (c) {
-   return c.match(u).then(function (hit) {
-    var net = F(u, o).then(function (r) {
-     if (r.ok) c.put(u, r.clone());
-     return r;
-    });
-    if (!hit) return net;
-    return Promise.race([
-     net,
-     new Promise(function (res) {
-      setTimeout(function () {
-       res(hit.clone());
-      }, 2500);
-     })
-    ]).catch(function () {
-     return hit;
-    });
-   });
+ async function w(i, o) {
+  const u = typeof i === "string" ? i : i?.url || "";
+  if (!RE.test(u) || !window.caches || (o?.method || i?.method || "GET") !== "GET" ||
+      (o?.cache || i?.cache) === "no-store" || new Headers(o?.headers || i?.headers).has("authorization"))
+   return F.call(window,i,o);
+  let cache,hit,timer;
+  try {
+   cache=await caches.open("wird-tafsir-v1");
+   hit=await cache.match(u);
+  } catch (_) { return F.call(window,i,o); }
+  const net=F.call(window,i,o).then(r=>{
+   if(!r.ok)return hit || r;
+   if(r.status===200 && !/no-store|private/i.test(r.headers.get("cache-control")||"")){
+    try{cache.put(u,r.clone()).catch(()=>{});}catch(_){}
+   }
+   return r;
   });
+  if(!hit)return net;
+  try {
+   return await Promise.race([net,new Promise(resolve=>{timer=setTimeout(()=>resolve(hit),2500)})]);
+  } catch (_) {return hit;}
+  finally {clearTimeout(timer);}
  }
  w.__qc = 1;
  window.fetch = w;

@@ -535,6 +535,14 @@
    this._fire("error");
   }
  };
+ B.setSleepDeadline = function (at) {
+  this.sleepDeadline = at;
+  if (this === current && this._id && P.sleepTimer)
+   window.__wTry("radio timer", () => P.sleepTimer({owner:this._id,sleepMs:this._sleepMs()}));
+ };
+ B._sleepMs = function () {
+  return this.sleepDeadline ? Math.max(1,this.sleepDeadline-Date.now()) : 0;
+ };
  B.play = async function () {
   const src = this._src;
   if (!src) throw Error("no src");
@@ -560,7 +568,7 @@
    if (resume) await P.resume();
    else {
     this._played = src;
-    await P.play({ ...meta(), src, owner });
+    await P.play({ ...meta(), src, owner, sleepMs:this._sleepMs() });
     if (current === this && this._id === owner && this._t > 0) await P.seek({ t: this._t });
    }
   } catch (error) {
