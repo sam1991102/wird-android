@@ -39,12 +39,14 @@ const cases = [
   ['دبي', { city: 'geo', pick: 1, countryCode: 'AE', lat: 25.2048, lng: 55.2708, tz: 'Asia/Dubai' }, 'ae2', 'day'],
   ['دبي بالليل', { city: 'geo', pick: 1, countryCode: 'AE', lat: 25.2048, lng: 55.2708, tz: 'Asia/Dubai' }, 'ae2', 'night'],
   ['إربد', { city: 'geo', pick: 1, countryCode: 'JO', lat: 32.5556, lng: 35.85, tz: 'Asia/Amman' }, 'n/jo', 'night'],
-  ['بانكوك بتحديد الموقع', { city: 'geo', pick: 0, countryCode: null, lat: 13.7563, lng: 100.5018, tz: 'Asia/Bangkok' }, 'region-seasia'],
+  ['بانكوك بتحديد موقع من غير رمز بلد (التوقيت مشترك) فالكعبة', { city: 'geo', pick: 0, countryCode: null, lat: 13.7563, lng: 100.5018, tz: 'Asia/Bangkok' }, 'mk', 'day'],
   ['برلين بالليل', { city: 'geo', pick: 1, countryCode: 'DE', lat: 52.52, lng: 13.405, tz: 'Europe/Berlin' }, 'germany', 'night'],
   ['برلين الضهر', { city: 'geo', pick: 1, countryCode: 'DE', lat: 52.52, lng: 13.405, tz: 'Europe/Berlin' }, 'd/germany', 'day'],
   ['بلغراد الضهر', { city: 'geo', pick: 1, countryCode: 'RS', lat: 44.8, lng: 20.46, tz: 'Europe/Belgrade' }, 'serbia', 'day'],
-  ['أثينا ملهاش صورة', { city: 'geo', pick: 1, countryCode: 'GR', lat: 37.98, lng: 23.73, tz: 'Europe/Athens' }, 'region-turkey', 'day'],
-  ['المالديف الضهر (صورتها بالليل بس)', { city: 'geo', pick: 1, countryCode: 'MV', lat: 4.17, lng: 73.5, tz: 'Indian/Maldives' }, 'region-southasia', 'day']
+  ['أثينا', { city: 'geo', pick: 1, countryCode: 'GR', lat: 37.98, lng: 23.73, tz: 'Europe/Athens' }, 'gr', 'day'],
+  ['يريفان ملهاش مسجد سني فالكعبة', { city: 'geo', pick: 1, countryCode: 'AM', lat: 40.18, lng: 44.51, tz: 'Asia/Yerevan' }, 'mk', 'day'],
+  ['بلد مش معروف فالكعبة بالليل', { city: 'geo', pick: 1, countryCode: '', lat: -21.1, lng: -175.2, tz: 'Pacific/Tongatapu' }, 'n/mk', 'night'],
+  ['المالديف الضهر (صورتها بالليل بس)', { city: 'geo', pick: 1, countryCode: 'MV', lat: 4.17, lng: 73.5, tz: 'Indian/Maldives' }, 'mv', 'day']
 ];
 const real = await page.evaluate(() => { window.__h0 = __nowH; return typeof __nowH; }); if (real !== 'function') fails.push('__nowH مش موجودة');
 for (const [name, state, want, at] of cases) {
@@ -68,8 +70,8 @@ const hit = await page.evaluate(() => {
   return out;
 });
 fails.push(...hit);
-/* اسم المسجد جنب المدينة: بمدينته لو غير مدينة المستخدم، ومن غيرها لو نفس المدينة، ومختفي لو مفيش صورة */
-for (const [name, countryCode, lat, lng, want] of [['الرياض', 'SA', 24.71, 46.67, 'جامع مطار الملك خالد'], ['تبوك', 'SA', 28.38, 36.56, 'جامع الوالدين'], ['الدمام', 'SA', 26.42, 50.09, 'جامع مطار الملك خالد، الرياض'], ['مكة المكرمة', 'SA', 21.42, 39.82, 'المسجد الحرام'], ['أثينا', 'GR', 37.98, 23.73, '']]) {
+/* اسم المسجد جنب المدينة: بمدينته لو غير مدينة المستخدم، ومن غيرها لو نفس المدينة، والكعبة لأي بلد من غير صورة */
+for (const [name, countryCode, lat, lng, want] of [['الرياض', 'SA', 24.71, 46.67, 'جامع مطار الملك خالد'], ['تبوك', 'SA', 28.38, 36.56, 'جامع الوالدين'], ['الدمام', 'SA', 26.42, 50.09, 'جامع مطار الملك خالد، الرياض'], ['مكة المكرمة', 'SA', 21.42, 39.82, 'المسجد الحرام'], ['أثينا', 'GR', 37.98, 23.73, 'مسجد الفتحية'], ['يريفان', 'AM', 40.18, 44.51, 'المسجد الحرام، مكة المكرمة']]) {
   await page.evaluate(s => { __nowH = () => 12.6; Object.assign(P, { city: 'geo', pick: 1 }, s); savePrayer(); }, { name, countryCode, lat, lng });
   await page.waitForTimeout(600);
   const shown = await page.evaluate(() => { const b = document.querySelector('#skyCard .sk-msj'); return b.hidden ? '' : b.textContent; });
