@@ -729,7 +729,7 @@ try {
     const job = () => /JOB #\S*\/7301\b/.test(adb(`shell dumpsys jobscheduler ${PKG}`, true)); // المجدول بس، مش سجل المهام القديمة
     const waitFor = async (check, label) => {
       for (let i = 0; i < 30; i++) {
-        if (check()) return true;
+        if (await check()) return true;
         await sleep(500);
       }
       throw Error(label + ' | ' + focus() + ' | job=' + job() + ' | service=' + svc());
@@ -741,7 +741,9 @@ try {
       const start = adb(`shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n ${PKG}/.LaunchActivity`);
       await waitFor(active, 'Launcher did not bring MainActivity forward: ' + start);
       await connect();
-      await waitFor(active, 'Lost foreground after WebView connected');
+      // A DevTools socket can belong to the initial blank document before the bundle runs.
+      await waitFor(() => active() && js("document.readyState === 'complete' && typeof window.__wirdPush?.state === 'function' && !!window.Capacitor?.Plugins?.WirdUpdate", 0),
+        'Update screen did not finish initializing in the foreground');
     };
     const leave = async () => {
       await waitFor(active, 'App must be visible before Home');
@@ -762,7 +764,7 @@ try {
     res('update: only release tags can be downloaded', bad === 'invalid', bad);
 
     seed(sha); await openUpdateApp();
-    await js(`localStorage.setItem('wird-update-marker','kept');__wirdPush&&__wirdPush.state();true`);
+    await js(`localStorage.setItem('wird-update-marker','kept');true`);
     adb('logcat -b crash -c', true);
     // التطبيق ظاهر: ممنوع يتقفل على المستخدم
     res('update: leaving the app schedules the background install', await leave());
@@ -778,7 +780,7 @@ try {
     res('update: tries again later after the alarm', job());
     await openUpdateApp(); await js(`Capacitor.Plugins.WirdAdhan.stop().then(()=>1)`); await sleep(2500);
     // أذان الاختبار نفسه ما بيتسجّلش في الجدول، بس لو صلاة حقيقية قريبة التطبيق بيأجّل عن حق
-    const near = await js(`(()=>{try{return __wirdPush.state().on}catch(e){return false}})()`);
+    const near = await js(`__wirdPush.state().on`);
     await waitFor(() => !svc(), 'Alarm did not stop');
     await leave();
 
