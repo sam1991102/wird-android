@@ -83,6 +83,56 @@ for (const [name, lat, lng] of [['جدة', 21.4858, 39.1925], ['الدمام', 2
   const shown = await page.textContent('#skyCard .sk-city');
   if (shown !== name) fails.push(`اسم المدينة على الكارت «${shown}» بدل «${name}»`);
 }
+// Cold index, day/night selection, viewer cleanup and missing offline photo.
+const probe = await page.context().newPage();
+await probe.setViewportSize({width:320,height:520});
+await probe.route(u => u.hostname !== 'localhost', r => r.abort());
+let release, requests = 0;
+const gate = new Promise(resolve => { release = resolve; });
+await probe.route('**/masajid/index.json', async r => { requests++; await gate; await r.continue(); });
+await probe.goto(page.url(), {waitUntil:'domcontentloaded'});
+await probe.waitForSelector('#skyCard[data-ph]');
+const city = (name,lat,lng) => probe.evaluate(s => {
+  __nowH = () => 12.6;
+  Object.assign(P, {city:'geo',pick:1,countryCode:'SA',tz:'Asia/Riyadh'},s);
+  savePrayer();
+}, {name,lat,lng});
+await city('جدة',21.4858,39.1925);
+await probe.evaluate(() => { window.loadedBoth = Promise.all([__masajid(),__masajid()]); });
+await probe.waitForFunction(() => document.querySelector('#skyCard').style.getPropertyValue('--prayer-art').includes('/d/jd.webp'));
+release();
+await probe.evaluate(() => loadedBoth.then(() => true));
+if (requests !== 1) fails.push('duplicate index requests: ' + requests);
+await probe.waitForSelector('#skyCard .sk-msj:visible');
+await probe.evaluate(() => {
+  window.resizeHandlers = new Set();
+  for (const [method,op] of [['addEventListener','add'],['removeEventListener','delete']]) {
+    const original = window[method];
+    window[method] = function(type,fn,...rest) {
+      if (type === 'resize') resizeHandlers[op](fn);
+      return original.call(this,type,fn,...rest);
+    };
+  }
+  document.querySelector('#skyCard .sk-msj').click();
+});
+const article = probe.locator('.mj-view article[data-m="jd"]');
+await article.waitFor();
+for (const [file,by] of [['d/jd','Sammy Six'],['jd','Ilmarry']]) {
+  if (!(await article.locator('img').getAttribute('src')).endsWith('/masajid/'+file+'.webp') ||
+      !(await article.locator('.mj-cr').textContent()).includes(by)) fails.push('shot or credit: '+file);
+  await article.locator('.mj-sw').click();
+}
+for (const cls of ['.mj-view','.mj-page']) {
+  await probe.locator(cls+' .wp-back').click();
+  await probe.locator(cls).waitFor({state:'detached'});
+}
+if (await probe.evaluate(() => resizeHandlers.size)) fails.push('viewer retains resize listener');
+await probe.route('**/masajid/tb.webp',r => r.abort());
+await Promise.all([probe.waitForEvent('requestfailed',r => r.url().endsWith('/tb.webp')),city('تبوك',28.38,36.56)]);
+await probe.waitForFunction(() => document.querySelector('#skyCard').dataset.landmark === 'riyadh' && document.querySelector('#skyCard .sk-msj').hidden);
+await probe.unroute('**/masajid/tb.webp');
+await probe.evaluate(() => dispatchEvent(new Event('online')));
+await probe.waitForSelector('#skyCard .sk-msj:visible');
 await browser.close();
 if (fails.length) { console.error('✗ صورة المدينة\n' + fails.map(f => '  - ' + f).join('\n')); process.exit(1); }
 console.log(`✓ صورة المدينة: ${cases.length} حالة (العاصمة للمدن الفرعية، ومكة والمدينة والقدس لأنفسهم)`);

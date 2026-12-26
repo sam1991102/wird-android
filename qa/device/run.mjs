@@ -95,6 +95,8 @@ try {
   for (let i = 0; i < 30 && !/1/.test(adb('shell getprop sys.boot_completed', true)); i++) await sleep(2000);
   await sleep(45000);
   adb('shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS', true); adb('shell input keyevent KEYCODE_HOME', true);
+  // Provision the emulator's one-time system tutorial before testing video Back.
+  adb('shell settings put secure immersive_mode_confirmations confirmed');
   adb('shell settings put global window_animation_scale 0', true); adb('shell settings put global transition_animation_scale 0', true); adb('shell settings put global animator_duration_scale 0', true);
   res('emulator network (informational: ping is often blocked on CI emulators)', true, String(await online() || /200|301|302/.test(adb('shell curl -s -o /dev/null -w %{http_code} https://wird-azkar.pages.dev/', true))));
 
@@ -725,6 +727,19 @@ try {
     };
     const st = () => js('Capacitor.Plugins.WirdUpdate.state()', 0);
     const job = () => /JOB #\S*\/7301\b/.test(adb(`shell dumpsys jobscheduler ${PKG}`, true)); // المجدول بس، مش سجل المهام القديمة
+    const waitFor = async (check, label) => {
+      for (let i = 0; i < 30; i++) {
+        if (check()) return true;
+        await sleep(500);
+      }
+      throw Error(label + ' | ' + focus() + ' | job=' + job() + ' | service=' + svc());
+    };
+    const active = () => focus().includes(PKG + '/');
+    const leave = async () => {
+      await waitFor(active, 'App must be visible before Home');
+      adb('shell input keyevent KEYCODE_HOME');
+      return waitFor(() => !active() && job(), 'No background install scheduled');
+    };
     adb(`shell appops set ${PKG} REQUEST_INSTALL_PACKAGES deny`);
     seed('0'.repeat(64)); await launch();
     let s = await st();
@@ -742,21 +757,23 @@ try {
     await js(`localStorage.setItem('wird-update-marker','kept');__wirdPush&&__wirdPush.state();true`);
     adb('logcat -b crash -c', true);
     // التطبيق ظاهر: ممنوع يتقفل على المستخدم
-    adb('shell input keyevent KEYCODE_HOME', true); await sleep(5000);
-    res('update: leaving the app schedules the background install', job());
-    await launch(); await sleep(2000);
-    res('update: opening the app again cancels it', !job() && codeNow() === from, `job ${job()} code ${codeNow()}`);
-    // منبّه رنّ والمهمة مجدولة: لازم تشتغل، وما تقطعوش، وتأجّل نفسها. الجرس بيلف لحد ما يتوقف، فمش هيخلص لوحده وسط الفحص
-    adb('shell input keyevent KEYCODE_HOME', true);
-    for (let i = 0; i < 10 && !job(); i++) await sleep(500);
-    await js(`Capacitor.Plugins.WirdAdhan.test({kind:'alarm',sound:''}).then(()=>1)`); await sleep(3000);
+    res('update: leaving the app schedules the background install', await leave());
+    await launch();
+    await waitFor(() => active() && !job(), 'Foreground did not cancel install');
+    res('update: opening the app again cancels it', codeNow() === from);
+    // Android requires a visible activity to start a manual alarm preview.
+    await js(`Capacitor.Plugins.WirdAdhan.test({kind:'alarm',sound:''}).then(()=>1)`);
+    await waitFor(svc, 'Alarm did not start');
+    await leave();
     const rang = svc(), waiting = job(), ran = adb(`shell cmd jobscheduler run -f ${PKG} 7301`, true).trim(); await sleep(10000);
     res('update: never interrupts a playing adhan or alarm', rang && waiting && /^Running job/m.test(ran) && svc() && codeNow() === from, `rang ${rang}, job ${waiting}, still ${svc()}, code ${codeNow()} | ${ran}`);
     res('update: tries again later after the alarm', job());
     await launch(); await js(`Capacitor.Plugins.WirdAdhan.stop().then(()=>1)`); await sleep(2500);
     // أذان الاختبار نفسه ما بيتسجّلش في الجدول، بس لو صلاة حقيقية قريبة التطبيق بيأجّل عن حق
     const near = await js(`(()=>{try{return __wirdPush.state().on}catch(e){return false}})()`);
-    adb('shell input keyevent KEYCODE_HOME', true); await sleep(5000);
+    await waitFor(() => !svc(), 'Alarm did not stop');
+    await leave();
+
     adb(`shell cmd jobscheduler run -f ${PKG} 7301`, true);
     for (let i = 0; i < 60 && codeNow() === from; i++) await sleep(2000);
     res('update: installs by itself in the background', codeNow() === to, `${from} → ${codeNow()} | alerts on: ${near} | ${(adb('shell dumpsys window', true).match(/mCurrentFocus=[^\n]*/) || ['?'])[0]} | ${adb('logcat -d -s WirdUpdate:*', true).split('\n').slice(-3).join(' / ')}`);
