@@ -41,3 +41,18 @@ test('portable playback positions merge without overwriting this device',()=>{
  assert.deepEqual(JSON.parse(merged['wird-kids-vid']),{adam:75,nooh:42});
  assert.ok(!('wird-radio-last' in merged));
 });
+test('closing storage releases all subscriptions, including detached pages',()=>{
+ const {c}=storage(),before=c.secs.length;
+ for(let i=0;i<100;i++)c.__openStorage().close();
+ assert.equal(c.secs.length,before);
+ c.__openStorage().el.isConnected=false;c.document.hidden=false;c.sec();
+ assert.equal(c.secs.length,before);
+});
+test('clear reports only a verified deletion as successful',async()=>{
+ const {c,messages}=storage(),pg=c.__openStorage();
+ const clear=()=>pg.body.click({target:{closest:()=>({dataset:{s:'clear',c:'wird-tafsir-v1'}})}});
+ for(const del of [async()=>{throw Error()},async()=>false,async()=>true]){
+  c.caches.delete=del;await clear();assert.match(messages.pop(),/تعذّر/);
+ }
+ c.caches.has=async()=>false;await clear();assert.match(messages.pop(),/✓/);
+});

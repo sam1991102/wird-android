@@ -27,7 +27,7 @@ new MutationObserver(function(){var v=document.documentElement.dataset.view;if(v
 window.__wOnView=function(fn){views.push(fn)};
 
 var secs=[];
-function sec(){streak=0;if(document.hidden)return;for(var i=0;i<secs.length;i++){try{secs[i]()}catch(e){console.error(e)}}}
+function sec(){streak=0;if(document.hidden)return;for(const callback of secs.slice()){try{callback()}catch(e){console.error(e)}}}
 /* نبدأ على أول الثانية لكي كل العدّادات تتغيّر مع بعض */
 let tickTimer;
 function schedule(){
@@ -39,7 +39,11 @@ function schedule(){
 }
 schedule();
 document.addEventListener("visibilitychange",function(){if(!document.hidden)sec();schedule()});
-window.__wEverySec=function(fn){secs.push(fn)};
+window.__wEverySec=function(fn){
+ const tick=()=>fn();
+ secs.push(tick);
+ return function(){const i=secs.indexOf(tick);if(i>=0)secs.splice(i,1)};
+};
 /* __wEvery(ثواني, fn): مؤقّت أبطأ على نفس الساعة؛ بيقف في الخلفية، وأول ما الصفحة ترجع ينادي اللي فات ميعاده */
 var slow=[];secs.push(function(){var t=Date.now();for(var i=0;i<slow.length;i++){var o=slow[i];if(t>=o.due){o.due=t+o.ms;try{o.fn()}catch(e){console.error(e)}}}});
 window.__wEvery=function(s,fn){slow.push({ms:s*1000,due:Date.now()+s*1000,fn:fn})};
