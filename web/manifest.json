@@ -6463,6 +6463,10 @@
    "type": "image/webp"
   },
   {
+   "name": "masajid/n/mv.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "masajid/kz.webp",
    "type": "image/webp"
   },
@@ -6799,22 +6803,6 @@
    "type": "image/webp"
   },
   {
-   "name": "masajid/mw.webp",
-   "type": "image/webp"
-  },
-  {
-   "name": "masajid/t/mw.webp",
-   "type": "image/webp"
-  },
-  {
-   "name": "masajid/cz.webp",
-   "type": "image/webp"
-  },
-  {
-   "name": "masajid/t/cz.webp",
-   "type": "image/webp"
-  },
-  {
    "name": "masajid/mz.webp",
    "type": "image/webp"
   },
@@ -6868,6 +6856,10 @@
   },
   {
    "name": "masajid/t/re.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/n/re.webp",
    "type": "image/webp"
   },
   {
@@ -6944,6 +6936,146 @@
   },
   {
    "name": "masajid/t/cw.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/kw2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/kw2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/qa4.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/qa4.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/n/qa4.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/bd2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/bd2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/ca2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/ca2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/es2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/es2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/et2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/et2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/pl2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/pl2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/tw2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/tw2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/uz2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/uz2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/uz3.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/uz3.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/sd2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/sd2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/th2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/th2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/tj2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/tj2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/tg.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/tg.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/zm.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/zm.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/pe.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/pe.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/yt.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/yt.webp",
    "type": "image/webp"
   }
  ],
