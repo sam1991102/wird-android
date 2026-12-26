@@ -724,11 +724,13 @@ try {
     res('update: leaving the app schedules the background install', job());
     await launch(); await sleep(2000);
     res('update: opening the app again cancels it', !job() && codeNow() === from, `job ${job()} code ${codeNow()}`);
-    // أذان شغال: ممنوع التحديث يقطعه
+    // منبّه رنّ والمهمة مجدولة: لازم تشتغل، وما تقطعوش، وتأجّل نفسها. الجرس بيلف لحد ما يتوقف، فمش هيخلص لوحده وسط الفحص
+    adb('shell input keyevent KEYCODE_HOME', true);
+    for (let i = 0; i < 10 && !job(); i++) await sleep(500);
     await js(`Capacitor.Plugins.WirdAdhan.test({kind:'alarm',sound:''}).then(()=>1)`); await sleep(3000);
-    adb('shell input keyevent KEYCODE_HOME', true); await sleep(4000);
-    const rang = svc(), ran = adb(`shell cmd jobscheduler run -f ${PKG} 7301`, true); await sleep(8000);
-    res('update: never interrupts a playing adhan or alarm', rang && svc() && codeNow() === from, `before ${rang} after ${svc()} code ${codeNow()} | ${ran}`);
+    const rang = svc(), waiting = job(), ran = adb(`shell cmd jobscheduler run -f ${PKG} 7301`, true).trim(); await sleep(10000);
+    res('update: never interrupts a playing adhan or alarm', rang && waiting && /^Running job/m.test(ran) && svc() && codeNow() === from, `rang ${rang}, job ${waiting}, still ${svc()}, code ${codeNow()} | ${ran}`);
+    res('update: tries again later after the alarm', job());
     await launch(); await js(`Capacitor.Plugins.WirdAdhan.stop().then(()=>1)`); await sleep(2500);
     // أذان الاختبار نفسه ما بيتسجّلش في الجدول، بس لو صلاة حقيقية قريبة التطبيق بيأجّل عن حق
     const near = await js(`(()=>{try{return __wirdPush.state().on}catch(e){return false}})()`);
