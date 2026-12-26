@@ -122,12 +122,24 @@
   ["madinah", 24.4672, 39.6111, 0.25],
   ["cairo", 30.032, 31.256, 0.25],
   ["jerusalem", 31.7781, 35.2354, 0.12],
-  ["riyadh", 24.7136, 46.6753, 0.3]
+  ["riyadh", 24.7136, 46.6753, 0.45],
+  ["jeddah", 21.5433, 39.1728, 0.35],
+  ["tabuk", 28.3838, 36.555, 0.35],
+  ["hail", 27.5114, 41.7208, 0.35],
+  ["sharjah", 25.3463, 55.4209, 0.1],
+  ["dubai", 25.2048, 55.2708, 0.25],
+  ["marrakech", 31.6295, -7.9811, 0.3],
+  ["casablanca", 33.5731, -7.5898, 0.3],
+  ["islamabad", 33.6844, 73.0479, 0.25],
+  ["tunis", 36.8065, 10.1815, 0.3],
+  ["accra", 5.6037, -0.187, 0.25],
+  ["pristina", 42.6629, 21.1655, 0.2],
+  ["prizren", 42.2139, 20.7397, 0.2]
  ];
  /* المدينة اللي ملهاش صورة خاصة بتاخد صورة عاصمة دولتها. مكة والمدينة والقدس صورهم ليهم هم بس، فمش هنا */
  var capitals = { SA: "riyadh" };
  /* صورة حقيقية لمسجد من المكان نفسه: "صورة النهار|صورة الليل" من /masajid/ (بيانات المصورين في index.json، وبتظهر في «مساجد العالم»).
-    مكة والمدينة والقدس لمدنهم هم بس. اللي ملوش صورة ليل بياخد صورة النهار مظلّلة (17-sky-live.css)،
+    المدينة اللي ليها مسجد عندنا بتاخد مسجدها، والباقي بياخد مسجد دولته. مكة والمدينة والقدس لمدنهم هم بس. اللي ملوش صورة ليل بياخد صورة النهار مظلّلة (17-sky-live.css)،
     واللي لقطة نهاره ضعيفة بياخد صورة المعرض طول اليوم، واللي ملوش صورة نهار خالص بياخد رسمة المنطقة */
  var photo = {
   AE: "ae2|n/ae",
@@ -208,7 +220,7 @@
   RO: "d/romania|romania",
   RS: "serbia|serbia",
   RU: "d/russia|russia",
-  SA: "tb|rj",
+  SA: "rk|",
   SD: "sd|",
   SE: "sweden|sweden",
   SG: "d/singapore|singapore",
@@ -233,10 +245,26 @@
   ZA: "za|",
   jerusalem: "js2|n/js2",
   madinah: "md|n/md",
-  makkah: "mk|n/mk"
+  makkah: "mk|n/mk",
+  accra: "|gh2",
+  casablanca: "|ma2",
+  dubai: "ae2|",
+  hail: "|rj",
+  islamabad: "pk2|",
+  jeddah: "d/jd|jd",
+  marrakech: "ma|",
+  pristina: "xk|",
+  prizren: "|xk2",
+  sharjah: "ae|n/ae",
+  tabuk: "tb|n/tb",
+  tunis: "tn|"
  };
  function realPhoto(ph) {
-  var two = (photo[ownLandmark()] || photo[cityCountry()] || "|").split("|"),
+  return shotOf(photo[ownLandmark()], ph) || shotOf(photo[cityCountry()], ph);
+ }
+ function shotOf(pair, ph) {
+  if (!pair) return null;
+  var two = pair.split("|"),
    golden = /^(d\/|$)/.test(two[0]) || two[0] === two[1], // صورة المساء بتاعته بإضاءة غروب، فتنفع للفجر والمغرب كمان
    night = !!two[1] && ph !== "day" && (golden || /night|dusk/.test(ph)),
    name = night ? two[1] : two[0];
