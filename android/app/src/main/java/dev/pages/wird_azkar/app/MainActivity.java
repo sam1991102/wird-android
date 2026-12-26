@@ -22,6 +22,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WirdGeoPlugin.class);
         registerPlugin(WirdBackupPlugin.class);
         registerPlugin(WirdBarsPlugin.class);
+        registerSelfUpdate();
         super.onCreate(savedInstanceState);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             private boolean pending;
@@ -90,6 +91,13 @@ public class MainActivity extends BridgeActivity {
             });
         }
         b.reload();
+    }
+
+    /** التحديث من جوه التطبيق موجود في نسخة التحميل المباشر بس (src/direct)، ونسخة جوجل بلاي من غيره. */
+    private void registerSelfUpdate() {
+        try {
+            registerPlugin(Class.forName("dev.pages.wird_azkar.app.WirdUpdatePlugin").asSubclass(com.getcapacitor.Plugin.class));
+        } catch (ClassNotFoundException playBuild) { /* المتجر بيحدّثها */ }
     }
 
     private boolean closeVideo() { return video != null && video.close(); }

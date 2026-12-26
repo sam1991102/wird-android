@@ -1,14 +1,18 @@
 (function () {
- /* تحديث تطبيق الأندرويد: التطبيق شايل ملفات الموقع جواه، فالتحديث مش بييجي من الموقع زي الآيفون،
-  بييجي مع APK جديد. هنا بنقارن رقم النسخة المتسجل جوه التطبيق (app-version.json من app-bundle.mjs)
-  برقم البناء في آخر إصدار رسمي على GitHub (tag v<الإصدار>-b<البناء>)، ولو فيه أحدث بنعرض تنزيله.
-  النسخ التجريبية (Pre-release اسمه test) مبتظهرش هنا. بيشتغل جوه التطبيق بس. */
+ /* تحديث تطبيق الأندرويد: التطبيق شايل ملفات الموقع جواه، فالتحديث بييجي مع APK جديد مش من الموقع.
+  نسخة التحميل المباشر بتحدّث نفسها: كل ما التطبيق يتفتح نقارن رقم النسخة المتثبتة بآخر إصدار رسمي، ولو فيه أحدث
+  بينزل في الخلفية (واي فاي، أو بيانات الجوال لو المستخدم وافق) ويتثبّت بعد الخروج من التطبيق. الشغل الفعلي في
+  android/app/src/direct (WirdUpdate). نسخة جوجل بلاي مفيهاش الإضافة دي، والمتجر هو اللي بيحدّثها. */
  var C = window.Capacitor;
  if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
- var REPO = "sam1991102/wird-android",
+ var U = C.isPluginAvailable && C.isPluginAvailable("WirdUpdate") ? C.Plugins.WirdUpdate : null,
+  REPO = "sam1991102/wird-android",
   APK = "https://github.com/" + REPO + "/releases/latest/download/wird.apk",
-  KEY = "wird-apk-seen",
-  REQUIRED_KEY = "wird-apk-min-required";
+  STORE = "https://play.google.com/store/apps/details?id=dev.pages.wird_azkar.app",
+  KEY = "wird-upd",
+  REQUIRED_KEY = "wird-apk-min-required",
+  FRESH = 3 * 36e5,
+  AWAY = 30 * 6e4;
  var T = function (m) {
    typeof toast === "function" && toast(m);
   },
@@ -36,7 +40,20 @@
  var nm = function (v) {
   return v.rel ? "إصدار " + ar(v.rel) : "نسخة تجريبية " + ar(v.code);
  };
- var latest = function () {
+ /* بيانات آخر إصدار: {code, rel, tag, size, sha256, minCode}. من ملف صغير جنب الـAPK، ولو مش موجود من GitHub API */
+ var clean = function (j) {
+  var v = {
+   code: +j.code || 0,
+   rel: j.rel || 0,
+   tag: String(j.tag || ""),
+   size: +j.size || 0,
+   sha256: String(j.sha256 || ""),
+   minCode: +j.minCode || 0
+  };
+  if (!v.code || !v.size || !/^[0-9a-f]{64}$/.test(v.sha256) || !/^v\d+-b\d+$/.test(v.tag)) throw 0;
+  return v;
+ };
+ var fromApi = function () {
   return fetch("https://api.github.com/repos/" + REPO + "/releases/latest", {
    cache: "no-store",
    headers: { Accept: "application/vnd.github+json" }
@@ -46,22 +63,48 @@
     return r.json();
    })
    .then(function (j) {
-    var t = String(j.tag_name),
-     m = t.match(/^v(\d+)-b(\d+)$/),
-     v = m ? { rel: +m[1], code: +m[2] } : { rel: 0, code: +((t.match(/(\d+)$/) || [])[1] || 0) },
-     required = String(j.body || "").match(/^\s*wird-min-app-code\s*:\s*(\d+)\s*$/im);
-    const name = String(j.name || "").match(/إصدار\s+(\d+\.\d+)$/);
-    if (m && name && name[1].split(".")[0] === m[1]) v.rel = name[1];
-    v.minCode = required ? +required[1] : 0;
+    var m = String(j.tag_name).match(/^v(\d+)-b(\d+)$/),
+     required = String(j.body || "").match(/^\s*wird-min-app-code\s*:\s*(\d+)\s*$/im),
+     name = String(j.name || "").match(/إصدار\s+(\d+\.\d+)$/),
+     file = (j.assets || []).find(function (x) {
+      return x.name === "wird.apk";
+     });
+    if (!m || !file) throw 0;
+    return clean({
+     code: m[2],
+     rel: name && name[1].split(".")[0] === m[1] ? name[1] : +m[1],
+     tag: j.tag_name,
+     size: file.size,
+     sha256: String(file.digest || "").replace("sha256:", ""),
+     minCode: required ? required[1] : 0
+    });
+   });
+ };
+ var saved = function () {
+  try {
+   var j = JSON.parse(localStorage.getItem(KEY) || "null");
+   return j ? { v: clean(j), at: +j.at || 0 } : null;
+  } catch (e) {
+   return null;
+  }
+ };
+ /* بنسأل كل كام ساعة، والتذكير نفسه بيظهر كل فتحة من المتسجّل */
+ var latest = function (force) {
+  var s = saved(),
+   age = s ? Date.now() - s.at : Infinity;
+  if (!force && s && age >= 0 && age < FRESH) return Promise.resolve(s.v);
+  return U.latest()
+   .then(clean)
+   .catch(fromApi)
+   .then(function (v) {
+    try {
+     localStorage.setItem(KEY, JSON.stringify(Object.assign({ at: Date.now() }, v)));
+    } catch (e) {}
     return v;
    })
    .catch(function () {
-    return { code: 0, rel: 0, minCode: 0 };
+    return s ? s.v : null;
    });
- };
- /* Capacitor بيفتح أي رابط برّه التطبيق في المتصفح، والمتصفح بينزّل الـAPK */
- var get = function () {
-  location.href = APK;
  };
  function requiredUpdate(n) {
   if (document.querySelector(".app-required-update")) return;
@@ -72,67 +115,187 @@
   s.setAttribute("aria-labelledby", "appUpdateTitle");
   s.innerHTML =
    '<div class="wd-card"><div class="wd-word" id="appUpdateTitle">التحديث مطلوب لبعض الخدمات</div><p class="wd-meta">إصدار وِرد الحالي يحتاج تحديثًا للتوافق مع الخدمات المتصلة. يظل المصحف والأذكار المحفوظة متاحين دون إنترنت، وقد تتأثر الخدمات المتصلة حتى التحديث.</p><div class="wd-act"><button type="button" class="btn app-update-now">حدّث التطبيق</button><button type="button" class="btn btn-ghost app-update-offline">متابعة بالمحتوى المتاح</button></div></div>';
-  s.querySelector(".app-update-now").onclick = get;
+  s.querySelector(".app-update-now").onclick = function () {
+   if (!U) return void (location.href = STORE);
+   s.remove();
+   hidden = false;
+   pull(n, true);
+  };
   s.querySelector(".app-update-offline").onclick = function () {
    s.remove();
   };
   document.body.appendChild(s);
  }
- function bar(n) {
-  if (document.querySelector(".upd-bar.apk-bar")) return;
-  var b = document.createElement("div");
-  b.className = "upd-bar apk-bar";
-  b.setAttribute("role", "status");
-  b.innerHTML =
-   "<span>نسخة جديدة من التطبيق (" +
-   nm(n) +
-   ')</span><button type="button" class="btn btn-sm">نزّلها</button><button type="button" class="upd-x" aria-label="لاحقًا">×</button>';
-  b.querySelector(".btn").onclick = function () {
-   get();
-   b.remove();
-  };
-  b.querySelector(".upd-x").onclick = function () {
-   try {
-    localStorage.setItem(KEY, String(n.code));
-   } catch (e) {}
-   b.remove();
-  };
-  document.body.appendChild(b);
+ /* ── بطاقة التحديث ── */
+ var hidden = false, // «لاحقًا» لحد الفتحة الجاية بس
+  wants = false, // ضغط «ثبّت» ولسه ناقص إذن أندرويد
+  putting = false,
+  timer = 0,
+  now = null;
+ var mb = function (n) {
+  return ar(Math.max(1, Math.round(n / 1048576))) + " ميجابايت";
+ };
+ function drop() {
+  clearTimeout(timer);
+  var b = document.querySelector(".app-upd");
+  if (b) b.remove();
+ }
+ /* [النص، الزرار، شغله] لكل حالة */
+ function face(n, s) {
+  if (putting || s.phase === "installing") return ["جارٍ التثبيت. سيُغلق وِرد لحظات، ثم افتحه من جديد"];
+  if (s.phase === "ready") {
+   if (!s.allowed) return ["التحديث جاهز. اسمح لوِرد بتثبيت تحديثاته، مرة واحدة فقط", "السماح والتثبيت", put];
+   return [
+    s.silent ? "جاهز، ويُثبَّت وحده بعد خروجك من التطبيق" : "جاهز للتثبيت، وبياناتك محفوظة كما هي",
+    "ثبّت الآن",
+    put
+   ];
+  }
+  if (s.phase === "downloading") {
+   if (!s.allowed) return ["ينزل في الخلفية. اسمح بالتثبيت ليكتمل التحديث وحده", "السماح", allow];
+   return ["ينزل في الخلفية · " + ar(s.pct) + "٪"];
+  }
+  if (s.phase === "waiting")
+   return s.metered
+    ? ["ينزل وحده عند الاتصال بالواي فاي (" + mb(n.size) + ")", "نزّله الآن", again]
+    : ["في انتظار الاتصال بالإنترنت"];
+  if (s.phase === "failed")
+   return s.error === "space"
+    ? ["المساحة لا تكفي. وفّر نحو " + mb(n.size * 2.5) + " ثم أعد المحاولة", "إعادة المحاولة", again]
+    : ["تعذّر إكمال التحديث", "إعادة المحاولة", again];
+  return ["حجمه " + mb(n.size), "حدّث الآن", again];
+ }
+ function draw(n, s) {
+  clearTimeout(timer);
+  if (hidden || document.querySelector(".app-required-update")) return drop();
+  now = n;
+  var f = face(n, s),
+   b = document.querySelector(".app-upd"),
+   busy = putting || s.phase === "installing",
+   key = f[0].replace(/[٠-٩]+٪/, "") + (f[1] || "");
+  if (!b) {
+   b = document.createElement("section");
+   b.className = "app-upd";
+   b.setAttribute("aria-label", "تحديث التطبيق");
+   document.body.appendChild(b);
+  }
+  if (b.dataset.key !== key) {
+   b.dataset.key = key;
+   b.innerHTML =
+    '<img src="/icon-192.png" alt="" width="44" height="44"><div class="au-tx"><b></b><p role="status"></p></div>' +
+    (busy ? "" : '<button type="button" class="upd-x" aria-label="لاحقًا">×</button>') +
+    (f[1] ? '<button type="button" class="btn btn-sm au-go"></button>' : "") +
+    (s.phase === "downloading" ? '<progress class="au-bar" max="100" aria-label="تقدّم التنزيل"></progress>' : "");
+   b.querySelector("b").textContent = "تحديث وِرد" + (n.rel ? " " + ar(n.rel) : "");
+   var x = b.querySelector(".upd-x"),
+    go = b.querySelector(".au-go");
+   if (x)
+    x.onclick = function () {
+     hidden = true;
+     drop();
+    };
+   if (go) {
+    go.textContent = f[1];
+    go.onclick = function () {
+     go.disabled = true;
+     f[2](n);
+    };
+   }
+  }
+  b.querySelector("p").textContent = f[0];
+  var g = b.querySelector("progress");
+  if (g) g.value = s.pct;
+  if (s.phase === "downloading" || s.phase === "waiting") timer = setTimeout(look, s.phase === "waiting" ? 8000 : 1500);
+ }
+ function look() {
+  if (!now || hidden || document.hidden) return;
+  U.state().then(function (s) {
+   draw(now, s);
+  });
+ }
+ function pull(n, metered) {
+  return U.download({ tag: n.tag, code: n.code, size: n.size, sha256: n.sha256, metered: metered }).then(
+   function (s) {
+    draw(n, s);
+    return s;
+   },
+   function (e) {
+    /* مدير التنزيلات مقفول على الجهاز: آخر حل هو المتصفح، وبضغطة من المستخدم بس */
+    if (metered && e && e.message === "manager") location.href = APK;
+    else draw(n, { phase: "failed", error: "" });
+   }
+  );
+ }
+ function again(n) {
+  pull(n, true);
+ }
+ function allow() {
+  U.allow().catch(function () {
+   T("افتح إعدادات الجهاز، ثم اسمح لوِرد بتثبيت التطبيقات");
+  });
+ }
+ function put(n) {
+  U.state().then(function (s) {
+   if (!s.allowed) {
+    wants = true;
+    draw(n, s);
+    return allow();
+   }
+   wants = false;
+   putting = true;
+   draw(n, s);
+   U.install().then(
+    function (r) {
+     if (!r.refused) return; /* النتيجة بتيجي من حدث change، أو التطبيق بيتقفل ويتحدّث */
+     putting = false;
+     if (r.refused === "space") draw(n, Object.assign({}, r, { phase: "failed", error: "space" }));
+     else if (r.refused === "corrupt" || r.refused === "missing") pull(n, false);
+     else draw(n, Object.assign({}, r, { phase: "failed", error: "" }));
+    },
+    function () {
+     putting = false;
+     look();
+    }
+   );
+  });
  }
  async function check(loud) {
-  var r = await Promise.all([mine(), latest()]),
+  var r = await Promise.all([mine(), latest(loud)]),
    m = r[0],
-   l = r[1];
-  if (!l.code) {
+   n = r[1];
+  if (!n) {
    loud && T("تعذّر التحقق، تأكد من الاتصال بالإنترنت");
-   return false;
+   return;
   }
   if (m.unknown) {
    loud && T("تعذّر قراءة رقم النسخة المثبتة");
-   return false;
+   return;
   }
-  try {
-   if (l.minCode > m.code) {
-    localStorage.setItem(REQUIRED_KEY, String(l.minCode));
-    requiredUpdate(l);
-   } else localStorage.removeItem(REQUIRED_KEY);
-  } catch (e) {}
-  if (l.minCode > m.code) {
-   loud && T("التحديث مطلوب للتوافق مع الخدمات المتصلة");
-   return true;
+  if (n.code <= m.code) {
+   drop();
+   try {
+    localStorage.removeItem(REQUIRED_KEY);
+   } catch (e) {}
+   loud && T("أنت على أحدث نسخة (" + nm(m) + ")");
+   return;
   }
-  if (l.code > m.code) {
-   if (loud || String(l.code) !== localStorage.getItem(KEY)) bar(l);
-   loud && T("فيه نسخة جديدة (" + nm(l) + ")");
-   return true;
+  if (loud) hidden = false;
+  if (n.minCode > m.code) {
+   try {
+    localStorage.setItem(REQUIRED_KEY, String(n.minCode));
+   } catch (e) {}
+   requiredUpdate(n);
   }
-  loud && T("أنت على أحدث نسخة (" + nm(m) + ")");
-  return true;
+  var s = await U.state();
+  /* إصدار أحدث من اللي نازل، أو لسه ما بدأش: ننزّله على الواي فاي من غير ما نستهلك باقة حد */
+  if (s.target !== n.code || s.phase === "idle" || (s.phase === "failed" && s.error !== "space")) await pull(n, false);
+  else draw(n, s);
  }
  /* القائمة الجانبية وزرار الإعدادات بيستخدموا نفس الفحص */
  window.__wirdCheck = function () {
+  if (!U) return void (location.href = STORE);
   T("جارٍ التحقق من التحديث…");
-  check(true);
+  check(true).catch(function () {});
  };
  document.addEventListener(
   "click",
@@ -145,28 +308,30 @@
   },
   true
  );
- /* فحص هادي مرة كل يوم لما التطبيق يتفتح */
- /* اليوم بيتسجّل بعد ما الفحص ينجح بس، ولو فشل من غير نت بنعيده أول ما النت يرجع */
- function daily() {
-  var d = new Date().toDateString();
-  mine()
-   .then(function (m) {
-    var min = 0;
-    try {
-     min = +(localStorage.getItem(REQUIRED_KEY) || 0);
-     if (!m.unknown && min > m.code) requiredUpdate({ minCode: min });
-     else if (!m.unknown && min) localStorage.removeItem(REQUIRED_KEY);
-     if (localStorage.getItem("wird-apk-chk") === d) return;
-    } catch (e) {}
-    return check(false).then(function (ok) {
-     if (ok)
-      try {
-       localStorage.setItem("wird-apk-chk", d);
-      } catch (e) {}
-    });
-   })
-   .catch(function () {});
- }
- setTimeout(daily, 6000);
- window.addEventListener("online", daily);
+ if (!U) return;
+ var quiet = function () {
+  check(false).catch(function () {});
+ };
+ U.addListener("change", function () {
+  if (!now) return;
+  U.state().then(function (s) {
+   putting = false;
+   if (wants && s.allowed && s.phase === "ready") return put(now);
+   draw(now, s);
+  });
+ });
+ /* كل فتحة للتطبيق، وكل رجعة ليه بعد غياب */
+ var left = 0;
+ document.addEventListener("visibilitychange", function () {
+  if (document.hidden) {
+   left = Date.now();
+   return;
+  }
+  if (left && Date.now() - left > AWAY) {
+   hidden = false;
+   quiet();
+  } else look();
+ });
+ setTimeout(quiet, 4000);
+ window.addEventListener("online", quiet);
 })();

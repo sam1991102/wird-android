@@ -5,7 +5,7 @@ import { execSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 
-const [OLD, NEW, PREVIOUS] = process.argv.slice(2);
+const [OLD, NEW, PREVIOUS, NEXT, LOW] = process.argv.slice(2);
 const PKG = 'dev.pages.wird_azkar.app', OUT = 'qa/device/out';
 fs.mkdirSync(OUT, { recursive: true });
 const sh = (c, ok) => { try { return execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 }).trim() } catch (e) { if (ok) return (e.stdout || '') + (e.stderr || ''); throw e } };
@@ -686,6 +686,87 @@ try {
     let back = false; if (alive) { await connect(); await sleep(2500); back = await js(`document.readyState==='complete'&&typeof window.__openPage==='function'`); }
     await snap('after-renderer-crash');
     res('a WebView renderer crash reopens the page without closing the app', alive && back, 'alive ' + alive + ', page ' + back + ' ' + crashLog());
+  }
+
+  // ٩) التطبيق بيحدّث نفسه: نفس اللي بيحصل بعد ما مدير التنزيلات يخلّص، بملف حقيقي برقم أعلى ونفس التوقيع
+  if (NEXT) {
+    const codeNow = () => +((adb(`shell dumpsys package ${PKG}`, true).match(/versionCode=(\d+)/) || [])[1] || 0);
+    const raw = fs.readFileSync(NEXT), sha = createHash('sha256').update(raw).digest('hex'), from = codeNow(), to = from + 1;
+    const dir = `/sdcard/Android/data/${PKG}/files/update`;
+    // الحالة زي ما AppUpdate بيسجّلها بعد التنزيل (نسخة debug، فـ run-as مسموح)
+    const seed = hash => {
+      stopApp();
+      const xml = `<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><long name="code" value="${to}" /><long name="size" value="${raw.length}" /><string name="sha">${hash}</string></map>`;
+      fs.writeFileSync('/tmp/wird_update.xml', xml); adb('push /tmp/wird_update.xml /data/local/tmp/wird_update.xml');
+      adb(`shell "run-as ${PKG} sh -c 'cat /data/local/tmp/wird_update.xml > shared_prefs/wird_update.xml'"`);
+      adb(`shell mkdir -p ${dir}`, true); sh(`adb push ${NEXT} ${dir}/wird-${to}.apk`);
+    };
+    const st = () => js('Capacitor.Plugins.WirdUpdate.state()', 0);
+    const job = () => /JOB #\S*\/7301\b/.test(adb(`shell dumpsys jobscheduler ${PKG}`, true)); // المجدول بس، مش سجل المهام القديمة
+    adb(`shell appops set ${PKG} REQUEST_INSTALL_PACKAGES deny`);
+    seed('0'.repeat(64)); await launch();
+    let s = await st();
+    res('update: a finished download is ready and waits for permission', s.phase === 'ready' && s.allowed === false && s.target === to, JSON.stringify(s));
+    let r = await js('Capacitor.Plugins.WirdUpdate.install()', 0);
+    res('update: refused without the Android permission', r.refused === 'permission' && codeNow() === from, JSON.stringify(r));
+    adb(`shell appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`); await sleep(1500);
+    if (!adb(`shell pidof ${PKG}`, true).trim()) await launch();
+    r = await js('Capacitor.Plugins.WirdUpdate.install()', 0);
+    res('update: a file with a wrong checksum is rejected and deleted', r.refused === 'corrupt' && codeNow() === from && !/apk/.test(adb(`shell ls ${dir}`, true)), JSON.stringify(r));
+    const bad = await js(`Capacitor.Plugins.WirdUpdate.download({tag:'v3-b1/../../evil',code:999999,size:5000000,sha256:'${'a'.repeat(64)}'}).then(()=>'accepted',e=>e.message)`, 0);
+    res('update: only release tags can be downloaded', bad === 'invalid', bad);
+
+    seed(sha); await launch();
+    await js(`localStorage.setItem('wird-update-marker','kept');__wirdPush&&__wirdPush.state();true`);
+    adb('logcat -b crash -c', true);
+    // التطبيق ظاهر: ممنوع يتقفل على المستخدم
+    adb('shell input keyevent KEYCODE_HOME', true); await sleep(5000);
+    res('update: leaving the app schedules the background install', job());
+    await launch(); await sleep(2000);
+    res('update: opening the app again cancels it', !job() && codeNow() === from, `job ${job()} code ${codeNow()}`);
+    // منبّه رنّ والمهمة مجدولة: لازم تشتغل، وما تقطعوش، وتأجّل نفسها. الجرس بيلف لحد ما يتوقف، فمش هيخلص لوحده وسط الفحص
+    adb('shell input keyevent KEYCODE_HOME', true);
+    for (let i = 0; i < 10 && !job(); i++) await sleep(500);
+    await js(`Capacitor.Plugins.WirdAdhan.test({kind:'alarm',sound:''}).then(()=>1)`); await sleep(3000);
+    const rang = svc(), waiting = job(), ran = adb(`shell cmd jobscheduler run -f ${PKG} 7301`, true).trim(); await sleep(10000);
+    res('update: never interrupts a playing adhan or alarm', rang && waiting && /^Running job/m.test(ran) && svc() && codeNow() === from, `rang ${rang}, job ${waiting}, still ${svc()}, code ${codeNow()} | ${ran}`);
+    res('update: tries again later after the alarm', job());
+    await launch(); await js(`Capacitor.Plugins.WirdAdhan.stop().then(()=>1)`); await sleep(2500);
+    // أذان الاختبار نفسه ما بيتسجّلش في الجدول، بس لو صلاة حقيقية قريبة التطبيق بيأجّل عن حق
+    const near = await js(`(()=>{try{return __wirdPush.state().on}catch(e){return false}})()`);
+    adb('shell input keyevent KEYCODE_HOME', true); await sleep(5000);
+    adb(`shell cmd jobscheduler run -f ${PKG} 7301`, true);
+    for (let i = 0; i < 60 && codeNow() === from; i++) await sleep(2000);
+    res('update: installs by itself in the background', codeNow() === to, `${from} → ${codeNow()} | alerts on: ${near} | ${(adb('shell dumpsys window', true).match(/mCurrentFocus=[^\n]*/) || ['?'])[0]} | ${adb('logcat -d -s WirdUpdate:*', true).split('\n').slice(-3).join(' / ')}`);
+    res('update: no confirmation screen appeared', !/packageinstaller/i.test(adb('shell dumpsys activity activities | grep -E "topResumedActivity|mResumedActivity"', true)));
+    await sleep(4000);
+    res('update: the downloaded file is deleted afterwards', !/apk/.test(adb(`shell ls ${dir}`, true)));
+    await launch();
+    res('update: user data is kept', await js(`localStorage.getItem('wird-update-marker')`) === 'kept');
+    s = await st(); res('update: nothing left to install', s.phase === 'idle' && s.target === 0, JSON.stringify(s));
+    { const c = adb('logcat -b crash -d', true).trim(); res('update: no crash', !/FATAL EXCEPTION/.test(c), c.split('\n').slice(0, 6).join(' / ')); }
+    await snap('after-self-update');
+
+    // التنزيل الحقيقي: نسخة برقم أقل من ٣.٨ بتلاقي الإصدار الرسمي على GitHub وبتنزّله بمدير تنزيلات أندرويد
+    if (LOW) {
+      stopApp(); adb(`install -r -d -g ${LOW}`); adb(`shell appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`);
+      const low = codeNow(); adb(`shell "run-as ${PKG} rm -f shared_prefs/wird_update.xml"`, true);
+      await launch(); await js(`localStorage.removeItem('wird-upd');true`); await launch(); await sleep(12000);
+      s = await st(); const own = s.target > low;
+      // GitHub API ممكن يرفض خوادم الفحص (حد الطلبات)، فبنبدأ نفس التنزيل بإيدينا
+      if (!own) s = await js(`Capacitor.Plugins.WirdUpdate.download({tag:'v3-b435',code:435,size:167253875,sha256:'d0f14a6ad2e3b6a1accac2ba71ecc2ead3752b0a4d7a9146ea090ed794080936'})`, 0);
+      await sleep(3000); await snap('update-downloading');
+      const card = await js(`(document.querySelector('.app-upd')||{}).innerText||''`), seen = [];
+      for (let i = 0; i < 150; i++) { s = await st(); seen.push(s.pct); if (s.phase === 'ready' || s.phase === 'failed') break; await sleep(2000); }
+      res('update: the official release downloads inside the app', s.phase === 'ready', `${own ? 'found by the app' : 'started by the test'} | ${JSON.stringify(s)} | ${[...new Set(seen)].slice(0, 12).join(',')}`);
+      res('update: the card shows on open', !own || /تحديث وِرد/.test(card), card.replace(/\s+/g, ' '));
+      await sleep(2000); await snap('update-ready');
+      // نسخة الفحص موقّعة بمفتاح تجريبي: البصمة سليمة، بس أندرويد لازم يرفض توقيع مختلف، والتطبيق يفضل شغال
+      r = await js('Capacitor.Plugins.WirdUpdate.install()', 0); await sleep(12000);
+      s = await st();
+      res('update: Android refuses an APK with another signature', !r.refused && codeNow() === low && s.silent === false, `${JSON.stringify(r)} → ${JSON.stringify(s)}`);
+      await js(`document.querySelector('.app-upd')&&1`); await snap('update-refused');
+    }
   }
 } catch (e) {
   res('test run', false, e.stack || e.message);
