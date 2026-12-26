@@ -179,13 +179,25 @@ public class WirdMediaPlugin extends Plugin {
             if (!owner.isEmpty() && !owner.equals(who)) emit("pause");
             owner = who;
             MediaItem item = new MediaItem.Builder()
+                    .setMediaId(who)
                     .setUri(Uri.parse(src))
                     .setMediaMetadata(new MediaMetadata.Builder()
                             .setTitle(title).setArtist(artist).setDisplayTitle(title).build())
                     .build();
             ctl.setMediaItem(item);
+            MediaService.sleepAfter(who, call.getInt("sleepMs", 0));
             ctl.prepare();
             ctl.play();
+            call.resolve();
+        });
+    }
+
+    @PluginMethod
+    public void sleepTimer(PluginCall call) {
+        String who = call.getString("owner", "");
+        with(call, () -> {
+            if (who.isEmpty() || !who.equals(owner)) { call.reject("Media owner changed"); return; }
+            MediaService.sleepAfter(who, call.getInt("sleepMs", 0));
             call.resolve();
         });
     }
@@ -211,6 +223,7 @@ public class WirdMediaPlugin extends Plugin {
             // Stop also clears the intent to play. A later prepare or focus
             // change must not restart a stream the user explicitly stopped.
             ctl.pause();
+            MediaService.sleepAfter(owner, 0);
             ctl.stop();
             ctl.clearMediaItems();
             if (ctl.getPlayWhenReady() || ctl.isPlaying() || ctl.getMediaItemCount() != 0) {

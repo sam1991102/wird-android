@@ -601,6 +601,28 @@ try {
     }
     await js(`window.__setTheme(${JSON.stringify(restore)});true`);
   }
+  // Local media makes the native deadline independent of station availability.
+  {
+    const playLocal=owner=>js("Capacitor.Plugins.WirdMedia.play({src:'asset:///public/dhikr/75.mp3',owner:'"+owner+"'}).then(()=>true)",0);
+    const arm=ms=>js("Capacitor.Plugins.WirdMedia.sleepTimer({owner:'timer-test',sleepMs:"+ms+"}).then(()=>true)",0);
+    await playLocal('timer-test');
+    await arm(4000);
+    await playLocal('other-source');
+    await sleep(5000);
+    const other=await js('Capacitor.Plugins.WirdMedia.state()',0);
+    res('stale sleep timer cannot stop a different source',other.owner==='other-source'&&other.playing);
+    await playLocal('timer-test');
+    await arm(5000);
+    adb('shell input keyevent KEYCODE_HOME',true);
+    adb('shell input keyevent KEYCODE_SLEEP',true);
+    await sleep(8000);
+    const stopped=players()===0;
+    adb('shell input keyevent KEYCODE_WAKEUP',true);
+    adb('shell wm dismiss-keyguard',true);
+    await launch();
+    const after=await js('Capacitor.Plugins.WirdMedia.state()',0);
+    res('native sleep deadline clears playback with screen off',stopped&&!after.playWhenReady&&after.items===0);
+  }
   const msvc = () => /MediaService/.test(adb(`shell dumpsys activity services ${PKG}`, true));
   await js(`Capacitor.Plugins.WirdMedia.play({src:'https://backup.qurango.net/radio/mohammed_siddiq_alminshawi',title:'اختبار الإذاعة',owner:'qa'}).then(()=>1)`, 0);
   let m1 = 0;

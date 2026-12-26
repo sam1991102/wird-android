@@ -462,7 +462,7 @@
   btn.setAttribute("aria-label", (stopping ? "إيقاف " : "استمع إلى ") + station.name);
   btn.classList.toggle("stopping", !!stopping);
   page.querySelector(".rd-label").textContent =
-   "مؤقت النوم" + (sleepAt ? " · يتوقف بعد " + AR(Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000))) + " د" : "");
+   "مؤقت النوم" + (sleepAt ? " · يتوقف بعد " + AR(minutesLeft()) + " د" : "");
   hero.querySelector("[data-star-current]").setAttribute("aria-pressed", String(favs().includes(station.id)));
   hero.querySelector("[data-open-player]").disabled = !cur;
   updateElapsed();
@@ -608,9 +608,11 @@
   start();
  }
  function start() {
+  if (expireSleep()) return;
   var s = st(cur);
   if (!A) {
    A = new (window.__BgAudio || Audio)();
+   A.setSleepDeadline?.(sleepAt);
    A.addEventListener("playing", onPlaying);
    A.addEventListener("waiting", function () {
     if (state !== "live") return;
@@ -757,7 +759,7 @@
  }
  window.addEventListener("online", resume);
  document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) resume();
+  if (!document.hidden && !expireSleep()) resume();
  });
  function stopAudio() {
   clearTimeout(retryT);
@@ -781,17 +783,24 @@
   setSleep(0);
   render();
  }
+ function minutesLeft() {
+  return Math.max(1, Math.ceil((sleepAt - Date.now()) / 60000));
+ }
+ function expireSleep() {
+  if (!sleepAt || Date.now() < sleepAt) return false;
+  stop();
+  toastx("توقفت الإذاعة (مؤقت النوم)");
+  return true;
+ }
  function setSleep(m) {
   sleepMinutes = m;
   clearTimeout(sleepT);
   sleepAt = 0;
   if (m > 0) {
    sleepAt = Date.now() + m * 60000;
-   sleepT = setTimeout(function () {
-    stop();
-    toastx("توقفت الإذاعة (مؤقت النوم)");
-   }, m * 60000);
+   sleepT = setTimeout(expireSleep, m * 60000);
   }
+  A?.setSleepDeadline?.(sleepAt);
   render();
  }
  var AR = __ar;
@@ -814,7 +823,7 @@
    window.__wAudioFocus.present(
     A,
     s.name,
-    lbl() + (sleepAt ? " · يتوقف بعد " + AR(Math.max(1, Math.round((sleepAt - Date.now()) / 60000))) + " د" : ""),
+    lbl() + (sleepAt ? " · يتوقف بعد " + AR(minutesLeft()) + " د" : ""),
     openPage,
     state === "live",
     null,
@@ -988,7 +997,7 @@
  });
  setTimeout(entries, 1500);
  __wEvery(30, function () {
-  if (sleepAt) render();
+  if (sleepAt && !expireSleep()) render();
   else if (started) updateElapsed();
  });
 })();

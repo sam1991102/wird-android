@@ -14,7 +14,7 @@ function storage(){
  __wConfirm:async()=>true,toast:m=>messages.push(m),__wPage(o){
  const pg={el:{isConnected:true},close(){this.el.isConnected=false;o.onClose?.()},body:{addEventListener(_,fn){this.click=fn}}};
  pages.push(pg);return pg}});
- const dom=source('ui/00b-dom.js');
+ const dom=source('ui/00b-dom.js').replaceAll('\r','');
  vm.runInContext(dom.slice(dom.indexOf('var secs=[]'),dom.indexOf('/* __wEvery(')).replace('schedule();\ndocument.addEventListener','document.addEventListener'),Object.assign(c,{document:{hidden:true,addEventListener(){}},clearTimeout}));
  vm.runInContext(source('ui/00d-qlocal.js'),c);
  vm.runInContext(source('ui/core/44-storage.js'),c);
@@ -67,4 +67,15 @@ test('tafsir survives HTTP errors, offline, unavailable storage and quota exhaus
  net=async()=>{throw Error('offline')};assert.equal(await read(),'saved');
  net=async()=>new Response('live');assert.equal(await read(),'live');
  c.caches.open=async()=>{throw Error('denied')};assert.equal(await read(),'live');
+});
+test('both radio surfaces use the same rounding and an expired timer stops once',()=>{
+ const s=source('ui/10-radio.js');
+ assert.equal(s.match(/AR\(minutesLeft\(\)\)/g).length,2);
+ let now=0,stops=0;
+ const c=context({Date:{now:()=>now},sleepAt:0,sleepT:null,A:null,render(){},toastx(){},setTimeout:()=>1,clearTimeout(){},stop(){stops++;c.setSleep(0)}});
+ vm.runInContext(s.slice(s.indexOf(' function minutesLeft()'),s.indexOf(' var AR = __ar;',s.indexOf(' function minutesLeft()'))),c);
+ c.setSleep(2);now=59000;assert.equal(c.minutesLeft(),2);
+ now=60000;assert.equal(c.minutesLeft(),1);
+ now=130000;c.expireSleep();c.expireSleep();assert.equal(stops,1);
+ c.setSleep(1);c.setSleep(0);now+=70000;c.expireSleep();assert.equal(stops,1);
 });

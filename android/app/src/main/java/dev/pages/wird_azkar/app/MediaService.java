@@ -20,6 +20,29 @@ import androidx.media3.session.MediaSessionService;
 public class MediaService extends MediaSessionService {
     private MediaSession session;
 
+    // Service and controller share the main looper. The deadline survives a suspended WebView.
+    private static java.lang.ref.WeakReference<MediaService> running = new java.lang.ref.WeakReference<>(null);
+    private final android.os.Handler timer = new android.os.Handler(android.os.Looper.getMainLooper());
+    private Runnable expiry;
+
+    static void sleepAfter(String owner, int delayMs) {
+        MediaService service = running.get();
+        if (service == null || service.session == null) return;
+        if (service.expiry != null) service.timer.removeCallbacks(service.expiry);
+        service.expiry = null;
+        if (delayMs <= 0 || owner.isEmpty()) return;
+        service.expiry = () -> {
+            service.expiry = null;
+            Player player = service.session.getPlayer();
+            androidx.media3.common.MediaItem item = player.getCurrentMediaItem();
+            if (item == null || !owner.equals(item.mediaId)) return;
+            player.pause();
+            player.stop();
+            player.clearMediaItems();
+        };
+        service.timer.postDelayed(service.expiry, delayMs);
+    }
+
     @OptIn(markerClass = UnstableApi.class)
     @Override
     public void onCreate() {
@@ -44,6 +67,7 @@ public class MediaService extends MediaSessionService {
         PendingIntent pi = PendingIntent.getActivity(this, 7001, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         session = new MediaSession.Builder(this, player).setSessionActivity(pi).build();
+        running = new java.lang.ref.WeakReference<>(this);
     }
 
     @Nullable
@@ -66,6 +90,8 @@ public class MediaService extends MediaSessionService {
 
     @Override
     public void onDestroy() {
+        if (running.get() == this) running.clear();
+        timer.removeCallbacksAndMessages(null);
         if (session != null) {
             session.getPlayer().release();
             session.release();
