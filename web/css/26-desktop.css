@@ -131,6 +131,11 @@
   & .sk-day,& .sk-dates{grid-column:1;flex-direction:row;align-items:baseline;justify-content:start;flex-wrap:wrap;gap:var(--s12);border:none;padding:0}
   & .sk-day{flex-direction:row-reverse;justify-content:flex-end}
   & .sk-wd,& .sk-city{font:inherit;font-size:var(--t-xl);opacity:1}
+  & .sk-msj{margin-inline:0 var(--s12)}
+  & .sk-msj::before{display:none}
+  & .sk-pl:has(.sk-msj:not([hidden])){border-inline-end:1px solid color-mix(in srgb,currentColor 40%,transparent)}
+  & .sk-pl .sk-city{margin-inline-end:var(--s12)}
+  & .sk-pl:not(:has(.sk-msj:not([hidden]))) .sk-city{margin-inline-end:0}
   & .sk-city{font-weight:700;padding-inline-end:var(--s12);border-inline-end:1px solid color-mix(in srgb,currentColor 40%,transparent)}
   & .sk-dates>div{flex-direction:row;align-items:baseline;gap:var(--s4)}
   & .sk-dates :is(b,small){font-size:var(--t-md);opacity:1}

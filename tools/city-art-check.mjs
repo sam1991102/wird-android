@@ -49,6 +49,13 @@ for (const [name, state, want, at] of cases) {
   const file = /url\(["']?([^"')]+)/.exec(got.url)?.[1];
   if (!file || !(await page.evaluate(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = u; }), file))) fails.push(`${name}: الصورة ${file} مش بتتحمّل`);
 }
+/* اسم المسجد جنب المدينة: بمدينته لو غير مدينة المستخدم، ومن غيرها لو نفس المدينة، ومختفي لو مفيش صورة */
+for (const [name, countryCode, lat, lng, want] of [['الرياض', 'SA', 24.71, 46.67, 'جامع الوالدين، تبوك'], ['مكة المكرمة', 'SA', 21.42, 39.82, 'المسجد الحرام'], ['أثينا', 'GR', 37.98, 23.73, '']]) {
+  await page.evaluate(s => { __nowH = () => 12.6; Object.assign(P, { city: 'geo', pick: 1 }, s); savePrayer(); }, { name, countryCode, lat, lng });
+  await page.waitForTimeout(600);
+  const shown = await page.evaluate(() => { const b = document.querySelector('#skyCard .sk-msj'); return b.hidden ? '' : b.textContent; });
+  if (shown !== want) fails.push(`اسم المسجد في ${name}: «${shown}» بدل «${want}»`);
+}
 /* كل صورة في فهرس «مساجد العالم» موجودة ومعاها اسم مصورها ورخصتها، وكل صورة بيستخدمها الكارت ليها بيانات في الفهرس */
 const bad = await page.evaluate(async src => {
   const items = (await (await fetch('/masajid/index.json')).json()).items, known = new Set(), out = [];
