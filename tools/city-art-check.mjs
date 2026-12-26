@@ -54,9 +54,9 @@ for (const [name, state, want, at] of cases) {
   if (!file || !(await page.evaluate(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = u; }), file))) fails.push(`${name}: الصورة ${file} مش بتتحمّل`);
 }
 /* القمر فوق الصورة ما يدخلش تحت خانة الطقس ولا اسم اليوم */
-const hit = await page.evaluate(async () => {
-  __nowH = () => 22; Object.assign(P, { city: 'geo', pick: 1, name: 'الرياض', countryCode: 'SA', lat: 24.71, lng: 46.67 }); savePrayer();
-  await new Promise(r => setTimeout(r, 600));
+await page.evaluate(() => { __nowH = () => 22; Object.assign(P, { city: 'geo', pick: 1, name: 'الرياض', countryCode: 'SA', lat: 24.71, lng: 46.67 }); savePrayer(); });
+await page.waitForSelector('#skyCard .sk-moon', { state: 'attached' }); // المشهد بيترسم مع عدّاد الثانية، مش فورًا
+const hit = await page.evaluate(() => {
   const card = document.getElementById('skyCard');
   let wx = card.querySelector('.sk-wx');
   if (!wx) { wx = document.createElement('span'); wx.className = 'sk-wx'; card.append(wx); }
