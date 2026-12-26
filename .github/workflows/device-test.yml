@@ -11,6 +11,8 @@ on:
       - 'android/app/src/main/java/**/ReaderState.java'
       - 'android/app/src/main/java/**/MainActivity.java'
       - 'android/app/src/main/java/**/VideoScreen.java'
+      - 'android/app/src/direct/**'
+      - 'android/app/build.gradle'
       - 'android/app/src/main/java/**/*Adhan*.java'
       - 'android/app/src/main/java/**/AlarmPlan.java'
       - 'android/app/src/main/java/**/ReminderSchedule.java'
@@ -77,9 +79,15 @@ jobs:
           npm ci || npm install
           node web/app-bundle.mjs
           npx cap sync android
-          cd android && chmod +x gradlew && "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon -q :app:testDebugUnitTest assembleDebug :app:assembleDebugAndroidTest
+          cd android && chmod +x gradlew && "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon -q :app:testDebugUnitTest assembleDebug :app:assembleDebugAndroidTest -PselfUpdate
           cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/new.apk"
           cp app/build/outputs/apk/androidTest/debug/*.apk "$GITHUB_WORKSPACE/widget-test.apk"
+          # نفس النسخة برقم أعلى: عشان نجرّب التطبيق وهو بيحدّث نفسه
+          VERSION_CODE=$((VERSION_CODE + 1)) "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon -q assembleDebug -PselfUpdate
+          cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/next.apk"
+          # نسخة جوجل بلاي لازم تتبني من غير التحديث الذاتي
+          "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon -q :app:processDebugMainManifest :app:compileDebugJavaWithJavac
+          ! grep -rqE 'REQUEST_INSTALL_PACKAGES|UpdateJob' app/build/intermediates/merged_manifest/debug/
 
       - name: Keep the APK under test for reproduction
         if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
@@ -114,7 +122,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu guest -no-boot-anim -camera-back none -camera-front none -no-snapshot-save
           script: |
-            node qa/device/run.mjs old.apk new.apk previous.apk; app=$?; node qa/device/widgets.mjs new.apk widget-test.apk && exit $app
+            node qa/device/run.mjs old.apk new.apk previous.apk next.apk; app=$?; node qa/device/widgets.mjs new.apk widget-test.apk && exit $app
 
       - name: Host memory diagnostics
         if: always()

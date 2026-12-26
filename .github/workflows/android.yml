@@ -83,10 +83,12 @@ jobs:
             echo "::error::Official builds require a signing key"; exit 1
           fi
           if [ -n "$KEYSTORE_FILE" ]; then
-            "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon assembleRelease bundleRelease
+            "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon assembleRelease -PselfUpdate
+            # نسخة جوجل بلاي من غير التحديث الذاتي (سياسة المتجر)
+            "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon bundleRelease
           else
             echo "::warning::No signing key secrets yet - building a test (debug) APK only"
-            "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon assembleDebug
+            "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon assembleDebug -PselfUpdate
           fi
 
       - name: Collect outputs
@@ -97,6 +99,8 @@ jobs:
             # نسخة باسم ثابت عشان رابط «آخر نسخة» يفضل شغال دايمًا: releases/latest/download/wird.apk
             cp android/app/build/outputs/apk/release/*.apk out/wird.apk
             cp android/app/build/outputs/bundle/release/*.aab out/wird-${{ github.run_number }}.aab
+            # بيانات التحديث اللي التطبيق بيقراها من releases/latest/download/wird-update.json
+            [ "$REL" = "0" ] || node tools/update-info.mjs out/wird.apk out/wird-update.json
           else
             cp android/app/build/outputs/apk/debug/*.apk out/wird-${{ github.run_number }}-test.apk
           fi
@@ -121,6 +125,10 @@ jobs:
           version=$(unzip -p out/wird.apk assets/public/app-version.json 2>&1)
           echo "app-version.json: $version"
           echo "$version" | jq -e --argjson code "$GITHUB_RUN_NUMBER" --argjson rel "$REL" '.code == $code and .rel == $rel' >/dev/null || { echo "::error::app-version.json mismatch"; fail=1; }
+          perms=$("$tools/aapt" dump permissions out/wird.apk)
+          echo "$perms" | grep -q REQUEST_INSTALL_PACKAGES || { echo "::error::Self-update permission missing from the APK"; fail=1; }
+          unzip -p "out/wird-$GITHUB_RUN_NUMBER.aab" base/manifest/AndroidManifest.xml | grep -aqE 'REQUEST_INSTALL_PACKAGES|UPDATE_PACKAGES_WITHOUT|UpdateJob' && { echo "::error::The Google Play bundle must not self-update"; fail=1; }
+          jq -e --arg tag "v$SERIES-b$GITHUB_RUN_NUMBER" --arg sha "$(sha256sum out/wird.apk | cut -d' ' -f1)" '.tag == $tag and .sha256 == $sha' out/wird-update.json || { echo "::error::wird-update.json mismatch"; fail=1; }
           exit $fail
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

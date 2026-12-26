@@ -27,6 +27,15 @@ android {
             }
         }
     }
+    // -PselfUpdate: نسخة التحميل المباشر (APK) بتحدّث نفسها. نسخة جوجل بلاي (AAB) لازم تتبني من غيرها:
+    // بلاي بتمنع التحديث من برّه المتجر وإذن REQUEST_INSTALL_PACKAGES
+    if (providers.gradleProperty('selfUpdate').isPresent()) {
+        sourceSets {
+            main.java.srcDirs += 'src/direct/java'
+            debug.manifest.srcFile 'src/direct/AndroidManifest.xml'
+            release.manifest.srcFile 'src/direct/AndroidManifest.xml'
+        }
+    }
     buildTypes {
         debug {
             // نفس توقيع نسخة التطوير مع إمكانية فحص WebView على المحاكي.

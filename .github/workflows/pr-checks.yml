@@ -88,6 +88,10 @@ jobs:
         run: node tools/listening-check.mjs
         env:
           PW_CHROME: /usr/bin/google-chrome
+      - name: Check the Android in-app update card
+        run: node tools/app-update-check.mjs
+        env:
+          PW_CHROME: /usr/bin/google-chrome
       - name: Check dhikr reader layout
         run: node tools/focus-layout-check.mjs
         env:
