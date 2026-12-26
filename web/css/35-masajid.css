@@ -1,0 +1,50 @@
+/* ===== مساجد العالم (ui/core/50-masajid.js) =====
+   الصورة هي الصفحة: الكلام فوقها على تعتيم من تحت بس، ولون واحد للإشارة ناحية الكعبة. */
+.mj-page,.mj-view{--mj-shade:linear-gradient(to top,rgba(6,12,26,.92),rgba(6,12,26,.62) 45%,transparent);--mj-gold:#f0d9a6;--mj-night:#060c1a;--mj-top:linear-gradient(rgba(6,12,26,.6),transparent);--mj-btn:rgba(6,12,26,.55)}
+.mj-hero,.mj-t{position:relative;display:block;width:100%;padding:0;border:0;overflow:hidden;background:var(--mj-night);color:var(--on-dark-1);text-align:start;cursor:pointer}
+.mj-hero{aspect-ratio:3/4;border-radius:var(--rd-xl)}
+.mj-t{aspect-ratio:2/3;border-radius:var(--rd-m)}
+.mj-hero img,.mj-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.mj-hero img{object-position:50% 25%}
+.mj-cap{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2);padding:var(--s48) var(--s14) var(--s12);background:var(--mj-shade);color:var(--on-dark-1);font-size:var(--t-sm);line-height:1.6}
+.mj-cap b{font:400 var(--t-lg)/1.55 var(--font-text)}
+.mj-hero .mj-cap{padding:calc(var(--s48)*2) var(--s20) var(--s20)}
+.mj-hero .mj-cap b,.mj-view .mj-cap b{font-size:var(--t-3xl)}
+.mj-day{color:var(--mj-gold);font-weight:600}
+.mj-q{display:flex;align-items:center;gap:var(--s8);margin-top:var(--s8)}
+.mj-q svg{width:30px;height:30px;flex:none;fill:none;stroke:currentColor;stroke-width:1.2;opacity:.95}
+.mj-q path{fill:var(--mj-gold);stroke:none}
+.mj-f{display:flex;gap:var(--s8);margin:var(--s20) calc(-1*var(--s16)) 0;padding:var(--s2) var(--s16);overflow-x:auto;scrollbar-width:none}
+.mj-f::-webkit-scrollbar{display:none}
+.mj-f button{flex:none;min-height:44px;padding:0 var(--s16);border:1px solid var(--line);border-radius:var(--rd-pill);background:none;color:var(--ink);font:inherit;font-size:var(--t-sm);cursor:pointer}
+.mj-f button[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.mj-h{margin:var(--s20) 0 var(--s12);color:var(--ink);font:400 var(--t-xl)/1.6 var(--font-text)}
+.mj-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s10)}
+.mj-page :is(.mj-hero,.mj-t,.mj-f button):focus-visible,.mj-view :is(a,button):focus-visible{outline:3px solid var(--gold-3);outline-offset:2px}
+
+/* العرض الكامل: سحب يمين وشمال بين المساجد */
+html body .wp-page.mj-view{background:var(--mj-night)!important;overflow:hidden;padding:0}
+html body .mj-view .wp-h{position:absolute;inset:0 0 auto;border:0!important;background:var(--mj-top)!important}
+html body .mj-view .wp-h h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+html body .mj-view .wp-back{background:var(--mj-btn)!important;color:var(--on-dark-1)!important}
+.mj-view .wp-body{max-width:none;height:100%;padding:0}
+.mj-s{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:0}
+.mj-s::-webkit-scrollbar{display:none}
+.mj-s article{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always}
+.mj-s img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.mj-view .mj-cap{padding:calc(var(--s48)*3) var(--s20) calc(var(--s48) + var(--s40))}
+.mj-cap a{margin-top:var(--s6);padding:var(--s6) 0;color:inherit;opacity:.8;font-size:var(--t-xs);text-decoration:underline;text-underline-offset:3px}
+.mj-share{position:absolute;inset-inline-start:var(--s20);bottom:var(--s20);min-height:48px;padding:0 var(--s20);border:0;border-radius:var(--rd-pill);background:var(--mj-gold);color:var(--mj-night);font:inherit;font-weight:600;cursor:pointer}
+.mj-share:disabled{opacity:.6}
+@media (min-width:761px){
+  /* الصورة بطولها على جنب، والكلام جنبها على الليل */
+  .mj-hero{aspect-ratio:auto;height:480px}
+  .mj-hero img{inset:0 auto 0 0;width:min(46%,420px)}
+  .mj-hero .mj-cap{inset:0 0 0 min(46%,420px);justify-content:center;padding:var(--s40);background:none}
+  .mj-page .wp-body{max-width:1080px}
+  .mj-g{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:var(--s14)}
+  /* الصورة طولية: على الشاشة العريضة تظهر كاملة في النص، ومش بتتقص */
+  .mj-s img{object-fit:contain;object-position:center}
+  .mj-view .mj-cap{inset-inline:50% auto;width:min(100%,calc((100dvh - var(--nav-h,0px))*2/3));transform:translateX(-50%);left:50%;right:auto;box-sizing:border-box}
+  .mj-share{left:50%;right:auto;transform:translateX(-50%)}
+}

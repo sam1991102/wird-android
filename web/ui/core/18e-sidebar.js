@@ -80,7 +80,7 @@
    ["يومي", take("home prayer library tasbih alarm")],
    ["القرآن الكريم", take("mushaf khatma bm radio")],
    ["العلوم الإسلامية", take("hadith names ruqya")],
-   ["التعلّم والأسرة", take("kids learn hajj")],
+   ["التعلّم والأسرة", take("kids learn hajj masajid")],
    ["الأدوات", take("qibla hijri tools")]
   ];
   var pinned = take("adhan set");
