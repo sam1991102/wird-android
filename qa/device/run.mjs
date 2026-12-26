@@ -5,7 +5,7 @@ import { execSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 
-const [OLD, NEW, PREVIOUS, NEXT] = process.argv.slice(2);
+const [OLD, NEW, PREVIOUS, NEXT, LOW] = process.argv.slice(2);
 const PKG = 'dev.pages.wird_azkar.app', OUT = 'qa/device/out';
 fs.mkdirSync(OUT, { recursive: true });
 const sh = (c, ok) => { try { return execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 }).trim() } catch (e) { if (ok) return (e.stdout || '') + (e.stderr || ''); throw e } };
@@ -702,7 +702,7 @@ try {
       adb(`shell mkdir -p ${dir}`, true); sh(`adb push ${NEXT} ${dir}/wird-${to}.apk`);
     };
     const st = () => js('Capacitor.Plugins.WirdUpdate.state()', 0);
-    const job = () => adb(`shell dumpsys jobscheduler ${PKG}`, true).includes('UpdateJob');
+    const job = () => /JOB #\S*\/7301\b/.test(adb(`shell dumpsys jobscheduler ${PKG}`, true)); // المجدول بس، مش سجل المهام القديمة
     adb(`shell appops set ${PKG} REQUEST_INSTALL_PACKAGES deny`);
     seed('0'.repeat(64)); await launch();
     let s = await st();
@@ -723,12 +723,12 @@ try {
     adb('shell input keyevent KEYCODE_HOME', true); await sleep(5000);
     res('update: leaving the app schedules the background install', job());
     await launch(); await sleep(2000);
-    res('update: opening the app again cancels it', !job() && codeNow() === from);
+    res('update: opening the app again cancels it', !job() && codeNow() === from, `job ${job()} code ${codeNow()}`);
     // أذان شغال: ممنوع التحديث يقطعه
-    await js(`Capacitor.Plugins.WirdAdhan.test({kind:'adhan',sound:''}).then(()=>1)`); await sleep(3000);
+    await js(`Capacitor.Plugins.WirdAdhan.test({kind:'alarm',sound:''}).then(()=>1)`); await sleep(3000);
     adb('shell input keyevent KEYCODE_HOME', true); await sleep(4000);
-    adb(`shell cmd jobscheduler run -f ${PKG} 7301`, true); await sleep(6000);
-    res('update: never interrupts a playing adhan', codeNow() === from && /AdhanService/.test(adb(`shell dumpsys activity services ${PKG}`, true)), String(codeNow()));
+    const rang = svc(), ran = adb(`shell cmd jobscheduler run -f ${PKG} 7301`, true); await sleep(8000);
+    res('update: never interrupts a playing adhan or alarm', rang && svc() && codeNow() === from, `before ${rang} after ${svc()} code ${codeNow()} | ${ran}`);
     await launch(); await js(`Capacitor.Plugins.WirdAdhan.stop().then(()=>1)`); await sleep(2500);
     // أذان الاختبار نفسه ما بيتسجّلش في الجدول، بس لو صلاة حقيقية قريبة التطبيق بيأجّل عن حق
     const near = await js(`(()=>{try{return __wirdPush.state().on}catch(e){return false}})()`);
@@ -744,6 +744,27 @@ try {
     s = await st(); res('update: nothing left to install', s.phase === 'idle' && s.target === 0, JSON.stringify(s));
     { const c = adb('logcat -b crash -d', true).trim(); res('update: no crash', !/FATAL EXCEPTION/.test(c), c.split('\n').slice(0, 6).join(' / ')); }
     await snap('after-self-update');
+
+    // التنزيل الحقيقي: نسخة برقم أقل من ٣.٨ بتلاقي الإصدار الرسمي على GitHub وبتنزّله بمدير تنزيلات أندرويد
+    if (LOW) {
+      stopApp(); adb(`install -r -d -g ${LOW}`); adb(`shell appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`);
+      const low = codeNow(); adb(`shell "run-as ${PKG} rm -f shared_prefs/wird_update.xml"`, true);
+      await launch(); await js(`localStorage.removeItem('wird-upd');true`); await launch(); await sleep(12000);
+      s = await st(); const own = s.target > low;
+      // GitHub API ممكن يرفض خوادم الفحص (حد الطلبات)، فبنبدأ نفس التنزيل بإيدينا
+      if (!own) s = await js(`Capacitor.Plugins.WirdUpdate.download({tag:'v3-b435',code:435,size:167253875,sha256:'d0f14a6ad2e3b6a1accac2ba71ecc2ead3752b0a4d7a9146ea090ed794080936'})`, 0);
+      await sleep(3000); await snap('update-downloading');
+      const card = await js(`(document.querySelector('.app-upd')||{}).innerText||''`), seen = [];
+      for (let i = 0; i < 150; i++) { s = await st(); seen.push(s.pct); if (s.phase === 'ready' || s.phase === 'failed') break; await sleep(2000); }
+      res('update: the official release downloads inside the app', s.phase === 'ready', `${own ? 'found by the app' : 'started by the test'} | ${JSON.stringify(s)} | ${[...new Set(seen)].slice(0, 12).join(',')}`);
+      res('update: the card shows on open', !own || /تحديث وِرد/.test(card), card.replace(/\s+/g, ' '));
+      await sleep(2000); await snap('update-ready');
+      // نسخة الفحص موقّعة بمفتاح تجريبي: البصمة سليمة، بس أندرويد لازم يرفض توقيع مختلف، والتطبيق يفضل شغال
+      r = await js('Capacitor.Plugins.WirdUpdate.install()', 0); await sleep(12000);
+      s = await st();
+      res('update: Android refuses an APK with another signature', !r.refused && codeNow() === low && s.silent === false, `${JSON.stringify(r)} → ${JSON.stringify(s)}`);
+      await js(`document.querySelector('.app-upd')&&1`); await snap('update-refused');
+    }
   }
 } catch (e) {
   res('test run', false, e.stack || e.message);

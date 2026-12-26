@@ -85,6 +85,10 @@ jobs:
           # نفس النسخة برقم أعلى: عشان نجرّب التطبيق وهو بيحدّث نفسه
           VERSION_CODE=$((VERSION_CODE + 1)) "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon -q assembleDebug -PselfUpdate
           cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/next.apk"
+          # ورقم أقل من الإصدار الرسمي: عشان نجرّب التنزيل الحقيقي من GitHub
+          (cd .. && GITHUB_RUN_NUMBER=310 REL=3 node web/app-bundle.mjs && npx cap sync android)
+          VERSION_CODE=310 "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon -q assembleDebug -PselfUpdate
+          cp app/build/outputs/apk/debug/*.apk "$GITHUB_WORKSPACE/low.apk"
           # نسخة جوجل بلاي لازم تتبني من غير التحديث الذاتي
           "$GITHUB_WORKSPACE/.github/scripts/gradle-retry.sh" --no-daemon -q :app:processDebugMainManifest :app:compileDebugJavaWithJavac
           ! grep -rqE 'REQUEST_INSTALL_PACKAGES|UpdateJob' app/build/intermediates/merged_manifest/debug/
@@ -122,7 +126,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu guest -no-boot-anim -camera-back none -camera-front none -no-snapshot-save
           script: |
-            node qa/device/run.mjs old.apk new.apk previous.apk next.apk; app=$?; node qa/device/widgets.mjs new.apk widget-test.apk && exit $app
+            node qa/device/run.mjs old.apk new.apk previous.apk next.apk low.apk; app=$?; node qa/device/widgets.mjs new.apk widget-test.apk && exit $app
 
       - name: Host memory diagnostics
         if: always()
