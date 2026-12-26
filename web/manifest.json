@@ -6023,6 +6023,30 @@
    "type": "image/webp"
   },
   {
+   "name": "masajid/tb.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/tb.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/n/tb.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/jd.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/jd.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/d/jd.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "masajid/rj.webp",
    "type": "image/webp"
   },
@@ -6048,6 +6072,10 @@
   },
   {
    "name": "masajid/t/js2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/n/js2.webp",
    "type": "image/webp"
   },
   {
@@ -6088,6 +6116,18 @@
   },
   {
    "name": "masajid/t/ae.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/n/ae.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/ae2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/t/ae2.webp",
    "type": "image/webp"
   },
   {

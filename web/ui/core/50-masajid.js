@@ -52,10 +52,10 @@
  const img = (x, t, eager) =>
   `<img src="${DIR}${t ? "t/" : ""}${x.id}.webp" alt="${esc(x.n + "، " + x.c)}"${eager ? "" : ' loading="lazy"'} decoding="async">`;
  /* لقطات المسجد: الأساسية، ومعاها النهار أو الليل لو موجودة. كل لقطة ليها مصورها ورخصتها */
- const SHOT = { d: "بالنهار", n: "بالليل", g: "وقت الغروب" };
+ const SHOT = { d: "بالنهار", n: "بالليل", g: "وقت الغروب", e: "وقت الغروب" };
  const shots = x => {
   const a = [{ k: x.g ? "g" : x.s || "d", src: DIR + x.id + ".webp", by: x.by, li: x.li, f: x.f }];
-  if (x.x) a.push({ k: x.x.s, src: DIR + x.x.s + "/" + x.id + ".webp", by: x.x.by, li: x.x.li, f: x.x.f });
+  if (x.x) a.push({ k: x.x.k || x.x.s, src: DIR + x.x.s + "/" + x.id + ".webp", by: x.x.by, li: x.x.li, f: x.x.f });
   return a;
  };
  const credit = s =>
