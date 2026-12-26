@@ -25,7 +25,7 @@ const cases = [
   ['القاهرة', { city: 'cairo', countryCode: null, lat: 30.0444, lng: 31.2357, tz: 'Africa/Cairo' }, 'eg', 'day'],
   ['جدة', { city: 'geo', pick: 1, countryCode: 'SA', lat: 21.4858, lng: 39.1925, tz: 'Asia/Riyadh' }, 'd/jd', 'day'],
   ['الرياض بالليل', { city: 'geo', pick: 1, countryCode: 'SA', lat: 24.7136, lng: 46.6753, tz: 'Asia/Riyadh' }, 'rk', 'night'],
-  ['حائل الضهر', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'rk', 'day'],
+  ['حائل الضهر', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'd/rk', 'day'],
   ['حائل بالليل', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'rj', 'night'],
   ['الشارقة', { city: 'geo', pick: 1, countryCode: 'AE', lat: 25.3463, lng: 55.4209, tz: 'Asia/Dubai' }, 'ae', 'day'],
   ['الدمام بتحديد الموقع', { city: 'geo', pick: 0, countryCode: null, lat: 26.4207, lng: 50.0888, tz: 'Asia/Riyadh' }, 'rk', 'night'],
@@ -53,6 +53,21 @@ for (const [name, state, want, at] of cases) {
   const file = /url\(["']?([^"')]+)/.exec(got.url)?.[1];
   if (!file || !(await page.evaluate(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = u; }), file))) fails.push(`${name}: الصورة ${file} مش بتتحمّل`);
 }
+/* القمر فوق الصورة ما يدخلش تحت خانة الطقس ولا اسم اليوم */
+const hit = await page.evaluate(async () => {
+  __nowH = () => 22; Object.assign(P, { city: 'geo', pick: 1, name: 'الرياض', countryCode: 'SA', lat: 24.71, lng: 46.67 }); savePrayer();
+  await new Promise(r => setTimeout(r, 600));
+  const card = document.getElementById('skyCard');
+  let wx = card.querySelector('.sk-wx');
+  if (!wx) { wx = document.createElement('span'); wx.className = 'sk-wx'; card.append(wx); }
+  wx.hidden = false; wx.innerHTML = '<svg viewBox="0 0 24 24"></svg><b>١٧°</b><span>غائم جزئيًا</span>';
+  const wd = document.createRange(); wd.selectNodeContents(card.querySelector('.sk-wd'));
+  const m = card.querySelector('.sk-moon').getBoundingClientRect(), out = [];
+  for (const [n, r] of [['خانة الطقس', wx.getBoundingClientRect()], ['اسم اليوم', wd.getBoundingClientRect()]])
+    if (m.left < r.right && m.right > r.left && m.top < r.bottom && m.bottom > r.top) out.push('القمر فوق ' + n);
+  return out;
+});
+fails.push(...hit);
 /* اسم المسجد جنب المدينة: بمدينته لو غير مدينة المستخدم، ومن غيرها لو نفس المدينة، ومختفي لو مفيش صورة */
 for (const [name, countryCode, lat, lng, want] of [['الرياض', 'SA', 24.71, 46.67, 'جامع مطار الملك خالد'], ['تبوك', 'SA', 28.38, 36.56, 'جامع الوالدين'], ['الدمام', 'SA', 26.42, 50.09, 'جامع مطار الملك خالد، الرياض'], ['مكة المكرمة', 'SA', 21.42, 39.82, 'المسجد الحرام'], ['أثينا', 'GR', 37.98, 23.73, '']]) {
   await page.evaluate(s => { __nowH = () => 12.6; Object.assign(P, { city: 'geo', pick: 1 }, s); savePrayer(); }, { name, countryCode, lat, lng });

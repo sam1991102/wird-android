@@ -115,11 +115,15 @@
 .w-sky:is([data-landmark],[data-region]):is([data-ph="night"],[data-ph="dusk"]){--prayer-art:var(--landmark-night)}
 html.art-wc :is(#skyCard,#prayer .prayer-head).w-sky:is([data-landmark],[data-region]) .sk-bg{background:var(--prayer-art) center/cover no-repeat,var(--deep)}
 /* صورة المسجد (38-sky-live.js): حقيقية وطولية، فالمبنى تحت والسما ورا الكلام. صورة النهار بالليل بتتلوّن بلون الليل */
-.w-sky[data-landmark="photo"]{--night-in:#3f55a0;--night-low:#7078a8}
+.w-sky[data-landmark="photo"]{--night-in:#3a4fa0;--night-low:#646aa6;--night-hor:#c08f9c;--night-lamp:#ffb45e}
 html.art-wc :is(#skyCard,#prayer .prayer-head).w-sky[data-landmark="photo"] .sk-bg{background-position:50% 62%}
 html.art-wc :is(#skyCard,#prayer .prayer-head).w-sky[data-shot="day"]:is([data-ph="night"],[data-ph="dusk"]) .sk-bg{
-  background:linear-gradient(var(--night-in),var(--night-low)),var(--prayer-art) 50% 62%/cover no-repeat;background-blend-mode:multiply,normal;
+  background:radial-gradient(ellipse 75% 26% at 50% 70%,color-mix(in srgb,var(--night-lamp) 44%,transparent),transparent),
+    linear-gradient(var(--night-in),var(--night-low) 38%,var(--night-hor) 62%,var(--night-low) 84%),var(--prayer-art) 50% 62%/cover no-repeat;
+  background-blend-mode:color-dodge,multiply,normal;
 }
+/* الجو الحقيقي مكتوب في خانته، فالصورة ما تبهتش عشانه */
+html.art-wc :is(#skyCard,#prayer .prayer-head).w-sky[data-landmark="photo"][data-wx]:not([data-shot="day"]:is([data-ph="dawn"],[data-ph="sunset"])) .sk-bg{filter:none}
 html.art-wc .w-sky[data-shot="day"]:is([data-ph="dawn"],[data-ph="sunset"]) .sk-bg{filter:brightness(.86) sepia(.2) saturate(1.2)}
 #prayer .prayer-head.w-sky .sk-bg::after{background:linear-gradient(90deg,color-mix(in srgb,var(--deep) 34%,transparent),color-mix(in srgb,var(--deep) 78%,transparent))}
 
@@ -144,11 +148,11 @@ html.art-wc .w-sky[data-shot="day"]:is([data-ph="dawn"],[data-ph="sunset"]) .sk-
 #skyCard .da-track{stroke:#fff9}
 #skyCard .da-card{--da-mute:color-mix(in srgb,var(--on-dark) 86%,transparent)}
 
-/* الصورة الحقيقية شمسها وسحابها فيها، فالمرسوم فوقها بيختفي. القمر بيفضل (شكله حسب الشهر) في الركن الفاضي بعيد عن المآذن */
+/* الصورة الحقيقية شمسها وسحابها فيها، فالمرسوم فوقها بيختفي. القمر بيفضل (شكله حسب الشهر) في الفراغ بين اسم اليوم وخانة الطقس */
 #skyCard.w-sky[data-landmark="photo"]{
   --veil:#0a1226;
-  & :is(.sk-sun,.sk-stars,.sk-clouds){display:none}
-  &:has(#homeAlerts) .sk-scene .sk-moon{left:var(--s48);top:var(--s48);scale:.7}
+  & :is(.sk-sun,.sk-stars,.sk-clouds),& .sky-night::after{display:none}
+  &:has(#homeAlerts) .sk-scene .sk-moon{left:53%;top:var(--s48);scale:.7}
   & :is(.sk-meta,.da-card){text-shadow:0 0 var(--s8) var(--veil),0 0 var(--s4) var(--veil),0 1px var(--s2) var(--veil)}
   & .sk-meta .sk-period{opacity:1}
   & .sk-bg::after{
