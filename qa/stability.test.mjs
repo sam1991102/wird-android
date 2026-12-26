@@ -56,3 +56,15 @@ test('clear reports only a verified deletion as successful',async()=>{
  }
  c.caches.has=async()=>false;await clear();assert.match(messages.pop(),/✓/);
 });
+test('tafsir survives HTTP errors, offline, unavailable storage and quota exhaustion',async()=>{
+ const url='https://api.quran.com/api/v4/tafsirs/16/by_ayah/1:1';
+ const cache={match:async()=>new Response('saved'),put:async()=>{throw Error('quota')}};
+ let net=async()=>new Response('',{status:503});
+ const c=context({Headers,setTimeout,clearTimeout,caches:{open:async()=>cache},fetch:()=>net()});
+ vm.runInContext(source('ui/core/00-boot.js').split('})();')[0]+'})();',c);
+ const read=async()=>await (await c.fetch(url)).text();
+ assert.equal(await read(),'saved');
+ net=async()=>{throw Error('offline')};assert.equal(await read(),'saved');
+ net=async()=>new Response('live');assert.equal(await read(),'live');
+ c.caches.open=async()=>{throw Error('denied')};assert.equal(await read(),'live');
+});

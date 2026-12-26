@@ -46,7 +46,7 @@ function service({fetch,store}){
 }
 test('intercepts public assets only and handles cache storage failure',async()=>{
  const run=service({store:async()=>{throw Error('blocked')},fetch:async()=>new Response('online')});
- for(const path of ['/api/me.json','/__wird_reader_state','/admin.json','/asset.json?token=secret','/account'])assert.equal(run(path),undefined);
+ for(const path of ['https://api.quran.com/api/v4/verses/by_key/2:2','https://api.quran.com/api/v4/tafsirs/16/by_ayah/2:2','/api/me.json','/__wird_reader_state','/admin.json','/asset.json?token=secret','/account'])assert.equal(run(path),undefined);
  for(const headers of [{authorization:'Bearer example'},{range:'bytes=0-9'}])assert.equal(run('/test.js',{headers:new Headers(headers)}),undefined);
  assert.equal(await (await run('/app.js?v=1')).text(),'online');
 });

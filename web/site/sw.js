@@ -155,6 +155,8 @@ self.addEventListener("fetch",e=>{
  if(r.method!=="GET"||r.headers.has("authorization")||r.headers.has("range")||r.cache==="no-store")return;
  if(u.origin!==location.origin){
   if(u.protocol!=="https:")return;
+  // The page owns these lookups in wird-tafsir-v1, including offline fallback.
+  if(u.hostname==="api.quran.com"&&/^\/api\/v4\/(verses\/by_key|tafsirs\/\d+\/by_ayah)\//.test(u.pathname))return;
   // The reader validates page JSON before persisting it.
   if(u.hostname==="api.quran.com"&&u.pathname.includes("/verses/by_page/"))return;
   if(u.hostname==="static.qurancdn.com"){
