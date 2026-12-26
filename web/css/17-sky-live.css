@@ -114,6 +114,13 @@
 .w-sky:is([data-landmark],[data-region])[data-ph="dawn"]{--prayer-art:var(--landmark-dawn)}
 .w-sky:is([data-landmark],[data-region]):is([data-ph="night"],[data-ph="dusk"]){--prayer-art:var(--landmark-night)}
 html.art-wc :is(#skyCard,#prayer .prayer-head).w-sky:is([data-landmark],[data-region]) .sk-bg{background:var(--prayer-art) center/cover no-repeat,var(--deep)}
+/* صورة المسجد (38-sky-live.js): حقيقية وطولية، فالمبنى تحت والسما ورا الكلام. صورة النهار بالليل بتتلوّن بلون الليل */
+.w-sky[data-landmark="photo"]{--night-in:#3f55a0;--night-low:#7078a8}
+html.art-wc :is(#skyCard,#prayer .prayer-head).w-sky[data-landmark="photo"] .sk-bg{background-position:50% 62%}
+html.art-wc :is(#skyCard,#prayer .prayer-head).w-sky[data-shot="day"]:is([data-ph="night"],[data-ph="dusk"]) .sk-bg{
+  background:linear-gradient(var(--night-in),var(--night-low)),var(--prayer-art) 50% 62%/cover no-repeat;background-blend-mode:multiply,normal;
+}
+html.art-wc .w-sky[data-shot="day"]:is([data-ph="dawn"],[data-ph="sunset"]) .sk-bg{filter:brightness(.86) sepia(.2) saturate(1.2)}
 #prayer .prayer-head.w-sky .sk-bg::after{background:linear-gradient(90deg,color-mix(in srgb,var(--deep) 34%,transparent),color-mix(in srgb,var(--deep) 78%,transparent))}
 
 /* الكارت الطويل في الرئيسية: تبقى تفاصيل الطقس خفيفة وراء النص ومسار الأذكار. */
@@ -137,5 +144,19 @@ html.art-wc :is(#skyCard,#prayer .prayer-head).w-sky:is([data-landmark],[data-re
 #skyCard .da-track{stroke:#fff9}
 #skyCard .da-card{--da-mute:color-mix(in srgb,var(--on-dark) 86%,transparent)}
 
+/* الصورة الحقيقية شمسها وسحابها فيها، فالمرسوم فوقها بيختفي. القمر بيفضل (شكله حسب الشهر) في الركن الفاضي بعيد عن المآذن */
+#skyCard.w-sky[data-landmark="photo"]{
+  --veil:#0a1226;
+  & :is(.sk-sun,.sk-stars,.sk-clouds){display:none}
+  &:has(#homeAlerts) .sk-scene .sk-moon{left:var(--s48);top:var(--s48);scale:.7}
+  & :is(.sk-meta,.da-card){text-shadow:0 0 var(--s8) var(--veil),0 0 var(--s4) var(--veil),0 1px var(--s2) var(--veil)}
+  & .sk-meta .sk-period{opacity:1}
+  & .sk-bg::after{
+    background:radial-gradient(ellipse 70% 30% at 100% 6%,color-mix(in srgb,var(--veil) 62%,transparent),transparent),
+      linear-gradient(180deg,color-mix(in srgb,var(--veil) 34%,transparent),color-mix(in srgb,var(--veil) 30%,transparent) 24%,transparent 38%,transparent 52%,color-mix(in srgb,var(--veil) 58%,transparent) 76%,color-mix(in srgb,var(--veil) 46%,transparent));
+  }
+}
+
 /* لما الكارت عليه صورة مدينة أو منطقة، المسجد الصغير العام اللي تحت بيختفي (كان بيتكرر فوق الصورة) */
-html.art-wc #skyCard.w-sky:is([data-landmark],[data-region]) #homeAlerts::before{display:none}
+html.art-wc #skyCard.w-sky:is([data-landmark],[data-region]) #homeAlerts::before,
+html.art-wc #skyCard.w-sky[data-landmark="photo"] #homeAlerts::after{display:none}

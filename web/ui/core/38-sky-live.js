@@ -125,7 +125,123 @@
   ["riyadh", 24.7136, 46.6753, 0.3]
  ];
  /* المدينة اللي ملهاش صورة خاصة بتاخد صورة عاصمة دولتها. مكة والمدينة والقدس صورهم ليهم هم بس، فمش هنا */
- var capitals = { SA: "riyadh", EG: "cairo" };
+ var capitals = { SA: "riyadh" };
+ /* صورة حقيقية لمسجد من المكان نفسه: "صورة النهار|صورة الليل" من /masajid/ (بيانات المصورين في index.json، وبتظهر في «مساجد العالم»).
+    مكة والمدينة والقدس لمدنهم هم بس. اللي ملوش صورة ليل بياخد صورة النهار مظلّلة (17-sky-live.css)،
+    واللي ملوش صورة نهار بياخد رسمة المنطقة عشان ما يبقاش غروب في عز الضهر */
+ var photo = {
+  AE: "ae|",
+  AF: "af|",
+  AL: "al|",
+  AR: "d/argentina|argentina",
+  AT: "d/austria|austria",
+  AU: "d/australia|australia",
+  BA: "ba|n/ba",
+  BD: "bd|",
+  BE: "d/belgium|belgium",
+  BF: "bf|",
+  BG: "d/bulgaria|bulgaria",
+  BH: "bh|n/bh",
+  BN: "bn|n/bn",
+  BR: "d/brazil|brazil",
+  BY: "d/belarus|belarus",
+  CA: "d/canada|canada",
+  CH: "d/switzerland|switzerland",
+  CI: "ci|",
+  CL: "d/chile|chile",
+  CN: "cn|",
+  CO: "|colombia",
+  CY: "d/cyprus|cyprus",
+  DE: "d/germany|germany",
+  DJ: "dj|",
+  DK: "|denmark",
+  DZ: "dz2|dz",
+  EG: "eg|eg3",
+  ES: "d/spain|spain",
+  ET: "et|",
+  FI: "d/finland|finland",
+  FR: "d/france|france",
+  GB: "gb|",
+  GE: "d/georgia|georgia",
+  GH: "gh|gh2",
+  GM: "gm|",
+  GN: "gn|",
+  HR: "d/croatia|croatia",
+  HU: "d/hungary|hungary",
+  ID: "id|",
+  IN: "in|n/in",
+  IQ: "iq|",
+  IT: "d/italy|italy",
+  JO: "jo|n/jo",
+  JP: "d/japan|japan",
+  KE: "ke|",
+  KG: "kg|",
+  KH: "d/cambodia|cambodia",
+  KM: "km|n/km",
+  KW: "kw|n/kw",
+  KZ: "kz|",
+  LB: "lb|n/lb",
+  LK: "d/sri-lanka|sri-lanka",
+  LT: "d/lithuania|lithuania",
+  LY: "ly|",
+  MA: "ma|ma2",
+  ME: "d/montenegro|montenegro",
+  MK: "d/north-macedonia|north-macedonia",
+  ML: "ml|",
+  MM: "d/myanmar|myanmar",
+  MR: "mr2|",
+  MT: "d/malta|malta",
+  MV: "|mv",
+  MY: "my|n/my",
+  NE: "ne|",
+  NG: "ng|",
+  NL: "d/netherlands|netherlands",
+  NO: "d/norway|norway",
+  NZ: "d/new-zealand|new-zealand",
+  OM: "om|n/om",
+  PA: "d/panama|panama",
+  PK: "pk|n/pk",
+  PL: "d/poland|poland",
+  PS: "ps|",
+  PY: "d/paraguay|paraguay",
+  QA: "qa|qa2",
+  RO: "d/romania|romania",
+  RS: "d/serbia|serbia",
+  RU: "d/russia|russia",
+  SA: "hl|rj",
+  SD: "sd|",
+  SE: "d/sweden|sweden",
+  SG: "d/singapore|singapore",
+  SI: "|slovenia",
+  SN: "sn|",
+  SO: "so|",
+  SY: "sy|n/sy",
+  TH: "th|",
+  TJ: "tj|",
+  TM: "tm|",
+  TN: "d/tunisia|tunisia",
+  TR: "tr|n/tr",
+  TT: "|trinidad-and-tobago",
+  TZ: "tz|",
+  UA: "d/ukraine|ukraine",
+  UG: "ug|",
+  US: "d/united-states|united-states",
+  UZ: "d/uzbekistan|uzbekistan",
+  WS: "|samoa",
+  XK: "xk|xk2",
+  YE: "ye|",
+  ZA: "za|",
+  jerusalem: "js|n/js",
+  madinah: "md|n/md",
+  makkah: "mk|n/mk"
+ };
+ function realPhoto(ph) {
+  var two = (photo[ownLandmark()] || photo[cityCountry()] || "|").split("|"),
+   golden = /^(d\/|$)/.test(two[0]), // صورة المساء بتاعته بإضاءة غروب، فتنفع للفجر والمغرب كمان
+   night = !!two[1] && ph !== "day" && (golden || /night|dusk/.test(ph)),
+   name = night ? two[1] : two[0];
+  return name ? { url: "/masajid/" + name + ".webp", shot: night ? "night" : "day" } : null;
+ }
  function ownLandmark() {
   if (typeof P === "undefined" || !P) return "";
   var lat = Number(P.lat),
@@ -208,7 +324,8 @@
   }
   var g = glowAt(h),
    ph = phase(h),
-   landmark = cityLandmark(),
+   own = realPhoto(ph),
+   landmark = own ? "photo" : cityLandmark(),
    region = landmark ? "" : cityRegion();
   cards().forEach(function (el) {
    var st = el.style;
@@ -223,6 +340,13 @@
    if (el.dataset.ph !== ph) el.dataset.ph = ph;
    if (landmark) el.dataset.landmark = landmark;
    else delete el.dataset.landmark;
+   if (own) {
+    st.setProperty("--prayer-art", 'url("' + own.url + '")');
+    el.dataset.shot = own.shot;
+   } else {
+    st.removeProperty("--prayer-art");
+    delete el.dataset.shot;
+   }
    if (region) el.dataset.region = region;
    else delete el.dataset.region;
    /* كارت اليوم بيرسم مشهده بنفسه (31-sky.js)؛ كارت المواقيت بياخد القمر والنجوم بالليل بس — الشمس عنده على القوس (39-prayer-card.js) */

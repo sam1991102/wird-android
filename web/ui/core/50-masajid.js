@@ -7,7 +7,8 @@
  const REG = [
   ["", "الكل"],
   ["eu", "أوروبا"],
-  ["as af", "آسيا وأفريقيا"],
+  ["as", "آسيا"],
+  ["af", "أفريقيا"],
   ["am", "الأمريكتان"],
   ["oc", "أستراليا وجزرها"]
  ];
@@ -50,6 +51,15 @@
  const km = n => ar(String(n).replace(/\B(?=(\d{3})+$)/g, "٬"));
  const img = (x, t, eager) =>
   `<img src="${DIR}${t ? "t/" : ""}${x.id}.webp" alt="${esc(x.n + "، " + x.c)}"${eager ? "" : ' loading="lazy"'} decoding="async">`;
+ /* لقطات المسجد: الأساسية، ومعاها النهار أو الليل لو موجودة. كل لقطة ليها مصورها ورخصتها */
+ const SHOT = { d: "بالنهار", n: "بالليل", g: "وقت الغروب" };
+ const shots = x => {
+  const a = [{ k: x.g ? "g" : x.s || "d", src: DIR + x.id + ".webp", by: x.by, li: x.li, f: x.f }];
+  if (x.x) a.push({ k: x.x.s, src: DIR + x.x.s + "/" + x.id + ".webp", by: x.x.by, li: x.x.li, f: x.x.f });
+  return a;
+ };
+ const credit = s =>
+  `<a href="${COMMONS}${encodeURIComponent(s.f.replace(/ /g, "_"))}" target="_blank" rel="noopener">تصوير <bdi>${esc(s.by)}</bdi>، <bdi data-latn>${esc(s.li)}</bdi>، ${s.k === "g" ? "وإضاءة الغروب مضافة" : "مقصوصة"}</a>`;
  const needle = x =>
   `<span class="mj-q"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5"/><g transform="rotate(${x.q.toFixed(1)} 16 16)"><path d="M16 5l5.5 19-5.5-4-5.5 4z"/></g></svg><span>الكعبة ناحية ${x.dir}، على بُعد ${km(x.km)} كم</span></span>`;
  const tile = x =>
@@ -66,7 +76,7 @@
   const d = today(L);
   const pg = __wPage({
    title: "مساجد العالم",
-   sub: ar(L.length) + " مسجدًا على قبلة واحدة",
+   sub: ar(L.length) + " مسجدًا في " + ar(new Set(L.map(x => x.c)).size) + " دولة، على قبلة واحدة",
    cls: "mj-page",
    html:
     `<button type="button" class="mj-hero" data-m="${d.id}">${img(d, 0, 1)}<span class="mj-cap"><span class="mj-day">مسجد اليوم</span><b>${esc(d.n)}</b><span>${esc(d.p === d.c ? d.c : d.p + "، " + d.c)}</span>${needle(d)}</span></button>` +
@@ -76,7 +86,7 @@
   const grid = pg.body.querySelector(".mj-g");
   let shown = L;
   const draw = r => {
-   shown = r ? L.filter(x => r.split(" ").includes(x.r)) : L;
+   shown = r ? L.filter(x => x.r === r) : L;
    grid.innerHTML = shown.map(tile).join("");
   };
   draw("");
@@ -100,7 +110,7 @@
     '<div class="mj-s" tabindex="0" aria-label="اسحب للمسجد التالي">' +
     L.map(
      x =>
-      `<article data-m="${x.id}"><img alt="${esc(x.n + "، " + x.c)}" decoding="async"><div class="mj-cap"><b>${esc(x.n)}</b><span>${esc(x.p === x.c ? x.c : x.p + "، " + x.c)}</span>${needle(x)}<a href="${COMMONS}${encodeURIComponent(x.f.replace(/ /g, "_"))}" target="_blank" rel="noopener">تصوير <bdi>${esc(x.by)}</bdi>، <bdi data-latn>${esc(x.li)}</bdi>، وإضاءة الغروب مضافة</a></div></article>`
+      `<article data-m="${x.id}">${x.x ? `<button type="button" class="mj-sw" data-i="0">${SHOT[shots(x)[1].k]}</button>` : ""}<img alt="${esc(x.n + "، " + x.c)}" decoding="async"><div class="mj-cap"><b>${esc(x.n)}</b><span>${esc(x.p === x.c ? x.c : x.p + "، " + x.c)}</span>${needle(x)}<span class="mj-cr">${credit(shots(x)[0])}</span></div></article>`
     ).join("") +
     '</div><button type="button" class="mj-share">مشاركة الصورة</button>'
   });
@@ -115,6 +125,17 @@
     const im = arts[i] && arts[i].querySelector("img");
     if (im && !im.src) im.src = DIR + L[i].id + ".webp";
    });
+  const shotOf = i => shots(L[i])[+(arts[i].querySelector(".mj-sw")?.dataset.i || 0)];
+  row.addEventListener("click", e => {
+   const b = e.target.closest(".mj-sw");
+   if (!b) return;
+   const i = arts.indexOf(b.closest("article")),
+    two = shots(L[i]);
+   b.textContent = SHOT[two[+b.dataset.i].k];
+   b.dataset.i = String(1 - +b.dataset.i);
+   arts[i].querySelector("img").src = shotOf(i).src;
+   arts[i].querySelector(".mj-cr").innerHTML = credit(shotOf(i));
+  });
   const go = (i, smooth) => {
    const w = row.clientWidth;
    row.scrollTo({
@@ -143,15 +164,15 @@
   });
   const fit = () => (row.isConnected ? go(cur) : removeEventListener("resize", fit));
   addEventListener("resize", fit);
-  pg.body.querySelector(".mj-share").onclick = e => share(L[cur], e.currentTarget);
+  pg.body.querySelector(".mj-share").onclick = e => share(L[cur], shotOf(cur), e.currentTarget);
  }
 
  /* صورة المشاركة: المسجد واسمه ومصدر الصورة (شرط الرخصة إن اسم المصور يفضل معاها) */
- async function share(x, btn) {
+ async function share(x, shot, btn) {
   btn.disabled = true;
   try {
    const im = new Image();
-   im.src = DIR + x.id + ".webp";
+   im.src = shot.src;
    await im.decode();
    await document.fonts.load("64px Amiri", x.n);
    const W = 1080,
@@ -184,7 +205,12 @@
    line(x.n, H - 250, "76px Amiri,serif", 1);
    line(x.p === x.c ? x.c : x.p + "، " + x.c, H - 180, "40px Tajawal,sans-serif", 0.92);
    line("وِرد — مساجد العالم", H - 104, "32px Tajawal,sans-serif", 0.92);
-   line("تصوير " + x.by + "، " + x.li + "، بتعديل الإضاءة", H - 56, "24px Tajawal,sans-serif", 0.75);
+   line(
+    "تصوير " + shot.by + "، " + shot.li + (shot.k === "g" ? "، بتعديل الإضاءة" : "، مقصوصة"),
+    H - 56,
+    "24px Tajawal,sans-serif",
+    0.75
+   );
    const b = await new Promise(r => c.toBlob(r, "image/jpeg", 0.9));
    const f = new File([b], "wird-" + x.id + ".jpg", { type: "image/jpeg" });
    if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: x.n });

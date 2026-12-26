@@ -169,6 +169,7 @@
  html.art-wc[data-view="home"] main #skyCard.w-sky:is([data-landmark],[data-region]){
   & .sk-bg{background:var(--side-tone);filter:brightness(.68)}
   & .sk-bg::before,& .sk-bg::after{content:"";position:absolute;inset:0;background:var(--prayer-art) center 36%/var(--art-size) var(--art-size) no-repeat}
+  & .sk-meta{bottom:var(--s10)}
   & .sk-bg::before{background-size:cover;filter:blur(var(--s20));opacity:.17}
   & .sk-bg::after{mask-image:linear-gradient(90deg,transparent calc(50% - var(--art-size)*.5),black calc(50% - var(--art-size)*.28),black calc(50% + var(--art-size)*.39),transparent calc(50% + var(--art-size)*.5))}
   /* Two stacked panoramas. Keep the seam outside the visible panel. */

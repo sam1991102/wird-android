@@ -36,6 +36,7 @@ html body .mj-view .wp-back{background:var(--mj-btn)!important;color:var(--on-da
 .mj-cap a{margin-top:var(--s6);padding:var(--s6) 0;color:inherit;opacity:.8;font-size:var(--t-xs);text-decoration:underline;text-underline-offset:3px}
 .mj-share{position:absolute;inset-inline-start:var(--s20);bottom:var(--s20);min-height:48px;padding:0 var(--s20);border:0;border-radius:var(--rd-pill);background:var(--mj-gold);color:var(--mj-night);font:inherit;font-weight:600;cursor:pointer}
 .mj-share:disabled{opacity:.6}
+.mj-sw{position:absolute;z-index:1;inset-inline-end:var(--s20);bottom:var(--s20);min-height:48px;padding:0 var(--s20);border:1px solid currentColor;border-radius:var(--rd-pill);background:var(--mj-btn);color:var(--on-dark-1);font:inherit;cursor:pointer}
 @media (min-width:761px){
   /* الصورة بطولها على جنب، والكلام جنبها على الليل */
   .mj-hero{aspect-ratio:auto;height:480px}
@@ -46,5 +47,6 @@ html body .mj-view .wp-back{background:var(--mj-btn)!important;color:var(--on-da
   /* الصورة طولية: على الشاشة العريضة تظهر كاملة في النص، ومش بتتقص */
   .mj-s img{object-fit:contain;object-position:center}
   .mj-view .mj-cap{inset-inline:50% auto;width:min(100%,calc((100dvh - var(--nav-h,0px))*2/3));transform:translateX(-50%);left:50%;right:auto;box-sizing:border-box}
-  .mj-share{left:50%;right:auto;transform:translateX(-50%)}
+  .mj-share{left:50%;right:auto;transform:translateX(var(--s4))}
+  .mj-sw{right:50%;left:auto;transform:translateX(calc(-1*var(--s4)))}
 }
