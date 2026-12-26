@@ -152,6 +152,7 @@
   & .sk-meta{position:absolute;left:var(--side);bottom:24%;width:22vw;justify-content:center;pointer-events:none}
   & .sk-meta .sk-period{font-size:var(--t-base);opacity:1}
   & .sk-scene :is(.sk-sun,.sk-moon){left:calc(50% + (var(--hx,41%) - 41%)*.52)!important}
+  &[data-landmark="photo"] .sk-scene .sk-moon{left:25%!important}
   & #homeAlerts{position:relative;margin:0;padding:0;width:100%;max-width:none;background:var(--paper);color:var(--ink)}
   & #homeAlerts::after{display:none}
   & .da-card{display:flex;align-items:center;justify-content:space-between;gap:var(--s16);padding:var(--s12) var(--s32);color:var(--ink);text-shadow:none;flex-wrap:wrap}

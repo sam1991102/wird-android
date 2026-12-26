@@ -220,7 +220,7 @@
   RO: "d/romania|romania",
   RS: "serbia|serbia",
   RU: "d/russia|russia",
-  SA: "rk|",
+  SA: "d/rk|rk",
   SD: "sd|",
   SE: "sweden|sweden",
   SG: "d/singapore|singapore",
