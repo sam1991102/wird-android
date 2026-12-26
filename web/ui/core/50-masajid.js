@@ -229,4 +229,5 @@
   }
  }
  window.__openMasajid = open;
+ window.__masajid = load;
 })();

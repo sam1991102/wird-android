@@ -157,6 +157,13 @@ html.art-wc .w-sky[data-shot="day"]:is([data-ph="dawn"],[data-ph="sunset"]) .sk-
   }
 }
 
+/* المدينة وجنبها اسم المسجد اللي في الصورة */
+.sk-pl{display:flex;align-items:center;max-width:100%}
+.sk-pl .sk-city{flex:none}
+.sk-msj{min-width:0;margin-block:calc(-1*var(--s10));margin-inline-start:var(--s8);padding:var(--s10) 0;border:0;background:none;color:inherit;font:inherit;font-size:var(--t-md);text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.sk-msj::before{content:"";display:inline-block;width:1px;height:1em;margin-inline-end:var(--s8);vertical-align:-.15em;background:currentColor;opacity:.5}
+.sk-msj:focus-visible{outline:2px solid currentColor;outline-offset:-2px;border-radius:var(--rd-s)}
+
 /* لما الكارت عليه صورة مدينة أو منطقة، المسجد الصغير العام اللي تحت بيختفي (كان بيتكرر فوق الصورة) */
 html.art-wc #skyCard.w-sky:is([data-landmark],[data-region]) #homeAlerts::before,
 html.art-wc #skyCard.w-sky[data-landmark="photo"] #homeAlerts::after{display:none}

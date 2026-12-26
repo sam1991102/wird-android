@@ -322,7 +322,7 @@
   if (!e) {
    e = document.createElement("p");
    e.className = "sk-occ sk-third";
-   (k.querySelector(".sk-occ:not(.sk-third)") || c).insertAdjacentElement("afterend", e);
+   (k.querySelector(".sk-occ:not(.sk-third)") || c.closest(".sk-pl") || c).insertAdjacentElement("afterend", e);
   }
   e.textContent = txt;
  }

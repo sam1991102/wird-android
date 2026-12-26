@@ -240,7 +240,38 @@
    golden = /^(d\/|$)/.test(two[0]) || two[0] === two[1], // صورة المساء بتاعته بإضاءة غروب، فتنفع للفجر والمغرب كمان
    night = !!two[1] && ph !== "day" && (golden || /night|dusk/.test(ph)),
    name = night ? two[1] : two[0];
-  return name ? { url: "/masajid/" + name + ".webp", shot: night ? "night" : "day" } : null;
+  return name
+   ? { id: name.replace(/^.*\//, ""), url: "/masajid/" + name + ".webp", shot: night ? "night" : "day" }
+   : null;
+ }
+ /* اسم المسجد اللي في الصورة جنب المدينة، ومعاه مدينته لو مش مدينة المستخدم. الضغط عليه بيفتحه في «مساجد العالم» */
+ var wanted = "";
+ function nameMosque(own) {
+  var b = document.querySelector("#skyCard .sk-msj"),
+   key = own ? own.id + "|" + P.name : "";
+  if (!b || (key === wanted && (!key || b.dataset.k === key))) return;
+  if (own && !window.__masajid) return void setTimeout(nameMosque, 0, own); // أول رسمة بتسبق تحميل 50-masajid.js في نفس الملف
+  wanted = key;
+  if (!own) return void (b.hidden = true);
+  window
+   .__masajid()
+   .then(function (list) {
+    var x = list.find(function (m) {
+     return m.id === own.id;
+    });
+    if (!x || key !== wanted) return;
+    b.textContent = x.n + ((P.name + x.n).indexOf(x.p) >= 0 ? "" : "، " + x.p);
+    b.dataset.k = key;
+    b.setAttribute("aria-label", "صورة " + b.textContent + "، افتحها في مساجد العالم");
+    b.onclick = function () {
+     __openMasajid(x.id);
+    };
+    b.hidden = false;
+   })
+   .catch(function () {
+    wanted = "";
+    b.hidden = true;
+   });
  }
  function ownLandmark() {
   if (typeof P === "undefined" || !P) return "";
@@ -327,6 +358,7 @@
    own = realPhoto(ph),
    landmark = own ? "photo" : cityLandmark(),
    region = landmark ? "" : cityRegion();
+  nameMosque(own);
   cards().forEach(function (el) {
    var st = el.style;
    st.setProperty("--sk-top", c[0]);

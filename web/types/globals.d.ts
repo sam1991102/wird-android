@@ -50,6 +50,7 @@ declare var __openKhatma: any;
 declare var __openKids: any;
 declare var __openLearn: any;
 declare var __openMasajid: any;
+declare var __masajid: any;
 declare var __openMonth: any;
 declare var __openMushaf: any;
 declare var __openNames: any;
