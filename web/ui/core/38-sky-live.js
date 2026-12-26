@@ -231,7 +231,7 @@
   XK: "xk|xk2",
   YE: "ye|",
   ZA: "za|",
-  jerusalem: "js|n/js",
+  jerusalem: "js2|n/js2",
   madinah: "md|n/md",
   makkah: "mk|n/mk"
  };
