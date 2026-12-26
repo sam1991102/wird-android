@@ -1,6 +1,6 @@
 ;(function(){
 /* ===== إصلاحات عامة (v189–v191) ===== */
-var p=location.pathname.replace(/^\/|\/$/g,'');var M={ruqya:'__openRuqya',names:'__openNames'};
+var p=location.pathname.replace(/^\/|\/$/g,'');var M={ruqya:'__openRuqya',names:'__openNames',masajid:'__openMasajid'};
 if(M[p])setTimeout(function(){if(!document.querySelector('.wp-page')&&typeof window[M[p]]==='function')window[M[p]]()},900);
 var f=document.getElementById('bkFile');if(f&&!f.getAttribute('aria-label'))f.setAttribute('aria-label','اختيار ملف النسخة الاحتياطية');
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(function(x){if(!x)navigator.storage.persist()})}catch(e){}
