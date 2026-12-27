@@ -172,3 +172,10 @@ html.art-wc .w-sky[data-shot="day"]:is([data-ph="dawn"],[data-ph="sunset"]) .sk-
 /* لما الكارت عليه صورة مدينة أو منطقة، المسجد الصغير العام اللي تحت بيختفي (كان بيتكرر فوق الصورة) */
 html.art-wc #skyCard.w-sky:is([data-landmark],[data-region]) #homeAlerts::before,
 html.art-wc #skyCard.w-sky[data-landmark="photo"] #homeAlerts::after{display:none}
+
+html.mj-no-weather :is(#skyCard,#prayer .prayer-head) .sk-fx{display:none}
+/* Local weather only changes the sky, never the selected mosque or prayer times. */
+#skyCard[data-landmark="photo"]:is([data-wx="rain"],[data-wx="storm"],[data-wx="snow"],[data-wx="fog"]) .sk-fx{
+ mask-image:linear-gradient(to bottom,black,transparent 62%);
+ opacity:.36
+}
