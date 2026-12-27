@@ -28,3 +28,19 @@ test('reject wrong branch, unknown version, stale code or duplicate release',()=
 test('preserve the existing major-release workflow',()=>{
  assert.deepEqual(select({...config,notes:['r3.md','r4.md']}),{REL:'4',VNAME:'4.0',SERIES:'4'});
 });
+
+import {updateActivity} from './device/update-activity.mjs';
+test('update uses the resumed and focused activity on the launch display',()=>{
+ const pkg='dev.pages.wird_azkar.app', main=pkg+'/.MainActivity', home='launcher/.Home';
+ const display=(id,top,focused=top)=>`Display #${id} (activities from top to bottom):
+    topResumedActivity=ActivityRecord{abc u0 ${top} t12}
+    mFocusedApp=ActivityRecord{abc u0 ${focused} t12}
+`;
+ const read=d=>updateActivity(d,pkg);
+ assert.equal(read(display(2,home)+display(0,main)),'main');
+ assert.equal(read(display(1,main)+display(0,home)),'away');
+ assert.equal(read(display(0,main,home)),'unknown');
+ assert.equal(read(display(0,pkg+'/.LaunchActivity')),'unknown');
+ assert.equal(read(display(0,main)+'mKeyguardShowing=true'),'unknown');
+ assert.equal(read(''),'unknown');
+});

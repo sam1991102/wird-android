@@ -1,3 +1,4 @@
+import { updateActivity } from './update-activity.mjs';
 // اختبار تطبيق الأندرويد الحقيقي على محاكي: ترقية من غير ضياع بيانات، من غير إنترنت، الأذان والمنبّه، روابط الإشعارات.
 // بيكلّم صفحة التطبيق من جوه عن طريق WebView DevTools (نسخة debug)، وبياخد صور شاشة بـ adb.
 // الاستخدام (جوه android-emulator-runner): node qa/device/run.mjs old.apk new.apk
@@ -732,13 +733,18 @@ try {
         if (await check()) return true;
         await sleep(500);
       }
-      throw Error(label + ' | ' + focus() + ' | job=' + job() + ' | service=' + svc());
+      const evidence = adb('shell dumpsys activity activities', true).split('\n')
+        .filter(line => /Display #|topResumedActivity|mFocusedApp|KeyguardShowing/.test(line));
+      throw Error(label + ' | ' + JSON.stringify(evidence) + ' | ' + focus() + ' | job=' + job() + ' | service=' + svc());
     };
-    const active = () => { const f = focus(); return f.includes(PKG + '/') && f.includes('MainActivity'); };
+    // Window focus can point at another display. Check the resumed Android activity
+    // on the launch display, then independently verify the live WebView below.
+    const activity = () => updateActivity(adb('shell dumpsys activity activities'), PKG);
+    const active = () => activity() === 'main';
     const openUpdateApp = async () => {
       adb('shell input keyevent KEYCODE_WAKEUP');
       adb('shell wm dismiss-keyguard');
-      const start = adb(`shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n ${PKG}/.LaunchActivity`);
+      const start = adb(`shell am start -W --display 0 -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n ${PKG}/.LaunchActivity`);
       await waitFor(active, 'Launcher did not bring MainActivity forward: ' + start);
       await connect();
       // A DevTools socket can belong to the initial blank document before the bundle runs.
@@ -748,7 +754,7 @@ try {
     const leave = async () => {
       await waitFor(active, 'App must be visible before Home');
       adb('shell input keyevent KEYCODE_HOME');
-      return waitFor(() => !active() && job(), 'No background install scheduled');
+      return waitFor(() => activity() === 'away' && job(), 'No background install scheduled');
     };
     adb(`shell appops set ${PKG} REQUEST_INSTALL_PACKAGES deny`);
     seed('0'.repeat(64)); await openUpdateApp();
