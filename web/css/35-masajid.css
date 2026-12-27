@@ -50,3 +50,15 @@ html body .mj-view .wp-back{background:var(--mj-btn)!important;color:var(--on-da
   .mj-share{left:50%;right:auto;transform:translateX(var(--s4))}
   .mj-sw{right:50%;left:auto;transform:translateX(calc(-1*var(--s4)))}
 }
+
+.mj-options{display:grid;gap:var(--s8);margin-bottom:var(--s16)}
+.mj-weather{display:flex;align-items:center;gap:var(--s8);min-height:var(--s48);font-size:var(--t-sm);cursor:pointer}
+.mj-weather input{inline-size:var(--s20);block-size:var(--s20);accent-color:var(--primary)}
+.mj-options small{color:var(--ink);font-size:var(--t-sm)}
+.mj-modes{display:grid;grid-template-columns:repeat(3,1fr);padding:var(--s4);background:var(--chip-bg);border-radius:var(--rd-l)}
+.mj-modes button,.mj-actions button{font:inherit;font-size:var(--t-sm);font-weight:600;min-height:var(--s48);border:0;border-radius:var(--rd-m);padding:var(--s6);cursor:pointer;color:inherit;background:none}
+.mj-modes button[aria-pressed=true]{background:var(--primary);color:var(--on-primary)}
+.mj-actions{position:absolute;inset-inline-end:var(--s12);top:calc(max(var(--s20),env(safe-area-inset-top)) + var(--s4));display:flex;gap:var(--s6);z-index:4;max-width:calc(100% - var(--s48)*2)}
+.mj-actions button{background:var(--mj-btn);color:var(--on-dark-1);border-radius:var(--rd-pill);padding-inline:var(--s12)}
+.mj-actions button[aria-pressed=true]{background:var(--mj-gold);color:var(--mj-night)}
+.mj-actions button[aria-pressed=true]::before{content:"✓ ";font-weight:700}

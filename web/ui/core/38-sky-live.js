@@ -328,6 +328,12 @@
    frame[at[0]] = at[1].split("-");
   });
  function realPhoto(ph) {
+  if (!window.__mosqueBanner) return null;
+  const selected = window.__mosqueBanner(ph);
+  if (selected) {
+   const name = selected.src.slice("/masajid/".length, -5);
+   return {id:name.split("/").pop(), url:selected.src, shot:selected.night ? "night" : "day", at:frame[name] || [30,85]};
+  }
   return shotOf(photo[ownLandmark()], ph) || shotOf(photo[cityCountry()], ph) || shotOf(photo.makkah, ph); // أي بلد من غير صورة مسجد: الكعبة
  }
  function shotOf(pair, ph) {
@@ -446,6 +452,7 @@
   if (!shot) {pendingPhoto = null; return null;}
   if (pendingPhoto?.url === shot.url) return pendingPhoto.ready ? shot : null;
   const image = new Image();
+  image.fetchPriority = "high";
   const request = pendingPhoto = {url:shot.url, ready:false};
   image.src = shot.url;
   image.decode().then(() => {
@@ -457,8 +464,7 @@
   });
   return null;
  }
- window.addEventListener("online", () => paintSky(true));
- window.addEventListener("wird-masajid-ready", () => paintSky(true), {once:true});
+ window.addEventListener("wird-masajid-ready", () => paintSky(true));
  var lastSky = -1;
  function paintSky(force) {
   var h;

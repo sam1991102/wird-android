@@ -6,6 +6,7 @@
   COMMONS = "https://commons.wikimedia.org/wiki/File:";
  const REG = [
   ["", "الكل"],
+  ["fav", "المفضلة"],
   ["eu", "أوروبا"],
   ["as", "آسيا"],
   ["af", "أفريقيا"],
@@ -49,10 +50,52 @@
  async function readIndex() {
   const r = await fetch(DIR + "index.json");
   if (!r.ok) throw Error("masajid " + r.status);
-  return (await r.json()).items.map(measure).sort((a, b) => a.km - b.km);
+  const items = (await r.json()).items;
+  if (!Array.isArray(items) || !items.length) throw Error("Empty mosque index");
+  catalog = items.map(measure).sort((a, b) => a.km - b.km);
+  return catalog;
  }
  /* نفس المسجد لكل الناس في نفس اليوم. الخطوة ٢٩ أولية مع أي عدد ما يقبلش القسمة عليها، فالأيام المتتالية من قارات مختلفة */
- const today = L => L[(Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) * 29) % L.length];
+ const today = L => {
+  const now = new Date();
+  let day;
+  try {
+   const parts = new Intl.DateTimeFormat("en-US", {timeZone:P.tz, year:"numeric", month:"numeric", day:"numeric"}).formatToParts(now);
+   const date = Object.fromEntries(parts.map(p => [p.type, p.value]));
+   day = Date.UTC(+date.year, +date.month - 1, +date.day);
+  } catch { day = now.getTime(); }
+  return L[Math.floor(day / 864e5) * 29 % L.length];
+ };
+ const KEY = "wird-mosque-banner", FAV = "wird-mosque-favorites";
+ const modes = {city:"مدينتي", daily:"مسجد اليوم", fixed:"صورة ثابتة"};
+ const read = key => {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+ };
+ const write = (key, value) => {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch { say("تعذّر الحفظ على الجهاز"); return false; }
+  dispatchEvent(new Event(key));
+  return true;
+ };
+ const prefs = () => read(KEY) || {};
+ const favorites = () => {
+  const saved = read(FAV);
+  return new Set(Array.isArray(saved) ? saved : []);
+ };
+ const slow = () => navigator.connection?.saveData || /^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType);
+ let catalog;
+ const refresh = () => dispatchEvent(new Event("wird-masajid-ready"));
+ function updateBanner() {
+  document.documentElement.classList.toggle("mj-no-weather", prefs().weather === false);
+  refresh();
+  if (!catalog && ["daily","fixed"].includes(prefs().mode)) load().then(refresh, () => {});
+ }
+ addEventListener(KEY, updateBanner);
+ addEventListener("storage", e => {
+  if (!e.key || e.key === KEY) updateBanner();
+  if (!e.key || e.key === FAV) dispatchEvent(new Event(FAV));
+ });
+ addEventListener("online", updateBanner);
  const km = n => ar(String(n).replace(/\B(?=(\d{3})+$)/g, "٬"));
  const img = (x, t, eager) =>
   `<img src="${DIR}${t ? "t/" : ""}${x.id}.webp" alt="${esc(x.n + "، " + x.c)}"${eager ? "" : ' loading="lazy"'} decoding="async">`;
@@ -63,12 +106,22 @@
   if (x.x) a.push({ k: x.x.k || x.x.s, src: DIR + x.x.s + "/" + x.id + ".webp", by: x.x.by, li: x.x.li, f: x.x.f });
   return a;
  };
+ // Saved paths must refer to local gallery assets. The original URL also identifies the photographer.
+ const valid = src => typeof src === "string" && /^\/masajid\/(?:[a-z]\/)?[a-z0-9_-]+\.webp$/i.test(src);
+ window.__mosqueBanner = ph => {
+  const { mode, src, night } = prefs();
+  if (mode === "fixed" && valid(src) && (!catalog || catalog.some(x => shots(x).some(s => s.src === src)))) return {src, night:/^\/masajid\/n\//.test(src) || !!night};
+  if (mode !== "daily" || !catalog?.length) return null;
+  const pics = shots(today(catalog));
+  const pick = pics.find(s => s.k === (/night|dusk/.test(ph) ? "n" : ph === "day" ? "d" : "g")) || pics[0];
+  return {src:pick.src, night:pick.k === "n"};
+ };
  const credit = s =>
   `<a href="${COMMONS}${encodeURIComponent(s.f.replace(/ /g, "_"))}" target="_blank" rel="noopener">تصوير <bdi>${esc(s.by)}</bdi>، <bdi data-latn>${esc(s.li)}</bdi>، ${s.k === "g" ? "والسما والإضاءة معدّلة" : "والمقاس والسما معدّلين"}</a>`;
  const needle = x =>
   `<span class="mj-q"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5"/><g transform="rotate(${x.q.toFixed(1)} 16 16)"><path d="M16 5l5.5 19-5.5-4-5.5 4z"/></g></svg><span>الكعبة ناحية ${x.dir}، على بُعد ${km(x.km)} كم</span></span>`;
  const tile = x =>
-  `<button type="button" class="mj-t" data-m="${x.id}">${img(x, 1)}<span class="mj-cap"><b>${esc(x.n)}</b><span>${esc(x.c)}</span></span></button>`;
+  `<button type="button" class="mj-t" data-m="${x.id}">${x.saved ? '<img loading="lazy" decoding="async" alt="" src="' + x.saved + '">' : img(x, 1)}<span class="mj-cap"><b>${esc(x.n)}</b><span>${esc(x.c)}</span></span></button>`;
 
  async function open(id, src) {
   let L;
@@ -83,56 +136,120 @@
    title: "مساجد العالم",
    sub: ar(L.length) + " مسجدًا في " + ar(new Set(L.map(x => x.c)).size) + " دولة، على قبلة واحدة",
    cls: "mj-page",
+   onClose: () => {
+    removeEventListener(KEY, sync);
+    removeEventListener(FAV, redraw);
+   },
    html:
-    `<button type="button" class="mj-hero" data-m="${d.id}">${img(d, 0, 1)}<span class="mj-cap"><span class="mj-day">مسجد اليوم</span><b>${esc(d.n)}</b><span>${esc(d.p === d.c ? d.c : d.p + "، " + d.c)}</span>${needle(d)}</span></button>` +
-    `<div class="mj-f" role="group" aria-label="القارة">${REG.map((r, i) => `<button type="button" data-r="${r[0]}" aria-pressed="${!i}">${r[1]}</button>`).join("")}</div>` +
+    `<div class="mj-options"><b>صورة كارت اليوم</b><div class="mj-modes" role="group" aria-label="صورة كارت اليوم">${Object.entries(modes).map(([k,v]) => `<button type="button" data-mode="${k}">${v}</button>`).join("")}</div><small aria-live="polite"></small><label class="mj-weather"><input type="checkbox">مؤثرات الطقس على الصورة</label></div>` +
+    `<button type="button" class="mj-hero" data-m="${d.id}">${img(d, slow(), 1)}<span class="mj-cap"><span class="mj-day">مسجد اليوم</span><b>${esc(d.n)}</b><span>${esc(d.p === d.c ? d.c : d.p + "، " + d.c)}</span>${needle(d)}</span></button>` +
+    `<div class="mj-f" role="group" aria-label="تصفية المساجد">${REG.map((r, i) => `<button type="button" data-r="${r[0]}" aria-pressed="${!i}">${r[1]}</button>`).join("")}</div>` +
     `<h2 class="mj-h">من الأقرب إلى الكعبة</h2><div class="mj-g"></div>`
   });
   const grid = pg.body.querySelector(".mj-g");
-  let shown = L;
+  let shown = L, filter = "";
+  const hint = pg.body.querySelector(".mj-options small");
+  const weather = pg.body.querySelector(".mj-weather input");
+  weather.onchange = () => {
+   if (!write(KEY, {...prefs(), weather:weather.checked})) sync();
+  };
+  function sync() {
+   const {mode, src} = prefs();
+   weather.checked = prefs().weather !== false;
+   const fixed = L.find(x => shots(x).some(s => s.src === src));
+   const current = mode === "daily" || (mode === "fixed" && fixed) ? mode : "city";
+   pg.body.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === current)));
+   hint.textContent = current === "fixed" ? fixed.n + " · المواقيت حسب مدينتك" :
+    current === "daily" ? "يتغيّر المسجد عند منتصف الليل بتوقيت مدينتك" : "حسب المدينة ووقت الصلاة والطقس المتاح";
+  }
+  function redraw() { if (filter === "fav") draw(filter); }
+  addEventListener(KEY, sync);
+  addEventListener(FAV, redraw);
+  sync();
   const draw = r => {
-   shown = r ? L.filter(x => x.r === r) : L;
+   filter = r;
+   const fav = favorites();
+   shown = r === "fav" ? L.flatMap(x => shots(x).filter(s => fav.has(s.src)).map(s => ({...x, saved:s.src}))) : r ? L.filter(x => x.r === r) : L;
+   pg.body.querySelector(".mj-h").textContent = r !== "fav" ? "من الأقرب إلى الكعبة" : shown.length ? "صوري المفضلة" : "افتح صورة واضغط «المفضلة» لحفظها هنا";
    grid.innerHTML = shown.map(tile).join("");
   };
   draw("");
   pg.body.addEventListener("click", e => {
    const f = e.target.closest("[data-r]"),
     m = e.target.closest("[data-m]");
+   const mode = e.target.closest("[data-mode]")?.dataset.mode;
+   if (mode) {
+    if (mode === "fixed" && !L.some(x => shots(x).some(s => s.src === prefs().src))) {
+     hint.textContent = "افتح أي صورة من المعرض ثم اضغط «تثبيت الصورة»";
+     return;
+    }
+    write(KEY, {...prefs(), mode});
+    return;
+   }
    if (f) {
     pg.body.querySelectorAll("[data-r]").forEach(b => b.setAttribute("aria-pressed", String(b === f)));
     draw(f.dataset.r);
    }
-   if (m) view(m.classList.contains("mj-hero") ? L : shown, m.dataset.m);
+   if (m) view(m.classList.contains("mj-hero") ? L : shown, m.dataset.m, undefined, m.classList.contains("mj-t") ? [...grid.children].indexOf(m) : -1);
   });
   if (id && L.some(x => x.id === id)) view(L, id, src);
  }
 
- function view(L, id, src) {
+ function view(L, id, src, start = -1) {
   const fit = () => go(cur, false);
   const pg = __wPage({
    title: "مساجد العالم",
    cls: "mj-view",
-   onClose: () => removeEventListener("resize", fit),
+   onClose: () => {
+    removeEventListener("resize", fit);
+    removeEventListener(KEY, syncActions);
+    removeEventListener(FAV, syncActions);
+   },
    html:
     '<div class="mj-s" tabindex="0" aria-label="اسحب للمسجد التالي">' +
     L.map(
      x =>
       `<article data-m="${x.id}">${x.x ? `<button type="button" class="mj-sw" data-i="0">${SHOT[shots(x)[1].k]}</button>` : ""}<img alt="${esc(x.n + "، " + x.c)}" decoding="async"><div class="mj-cap"><b>${esc(x.n)}</b><span>${esc(x.p === x.c ? x.c : x.p + "، " + x.c)}</span>${needle(x)}<span class="mj-cr">${credit(shots(x)[0])}</span></div></article>`
     ).join("") +
-    '</div><button type="button" class="mj-share">مشاركة الصورة</button>'
+    '</div><div class="mj-actions"><button type="button" data-fav>المفضلة</button><button type="button" data-pin>تثبيت الصورة</button></div><button type="button" class="mj-share">مشاركة الصورة</button>'
   });
   const row = pg.body.querySelector(".mj-s"),
    arts = Array.from(row.children);
   let cur = Math.max(
    0,
-   L.findIndex(x => x.id === id)
+   start >= 0 ? start : L.findIndex(x => x.id === id)
   );
-  const near = () =>
-   [cur, cur + 1, cur - 1].forEach(i => {
-    const im = arts[i] && arts[i].querySelector("img");
-    if (im && !im.src) im.src = DIR + L[i].id + ".webp";
-   });
   const shotOf = i => shots(L[i])[+(arts[i].querySelector(".mj-sw")?.dataset.i || 0)];
+  const favBtn = pg.body.querySelector("[data-fav]"), pin = pg.body.querySelector("[data-pin]");
+  const syncActions = () => {
+   const {src} = shotOf(cur), pref = prefs();
+   const pinned = pref.mode === "fixed" && pref.src === src;
+   favBtn.setAttribute("aria-pressed", String(favorites().has(src)));
+   pin.setAttribute("aria-pressed", String(pinned));
+   pin.textContent = pinned ? "مثبّتة" : "تثبيت الصورة";
+   pin.setAttribute("aria-label", pinned ? "إلغاء تثبيت الصورة والعودة إلى مدينتي" : "تثبيت الصورة على كارت اليوم");
+  };
+  addEventListener(KEY, syncActions);
+  addEventListener(FAV, syncActions);
+  favBtn.onclick = () => {
+   const set = favorites(), {src} = shotOf(cur);
+   if (set.has(src)) set.delete(src); else set.add(src);
+   write(FAV, [...set]);
+  };
+  pin.onclick = () => {
+   const {src,k} = shotOf(cur);
+   const pinned = pin.getAttribute("aria-pressed") === "true";
+   write(KEY, pinned ? {...prefs(),mode:"city"} : {...prefs(),mode:"fixed",src,night:k === "n"});
+  };
+  const near = () => {
+   syncActions();
+   for (const i of slow() ? [cur] : [cur,cur+1,cur-1]) {
+    const im = arts[i]?.querySelector("img");
+    if (!im || im.src) continue;
+    if (L[i].saved && L[i].saved === shots(L[i])[1]?.src) switchShot(arts[i].querySelector(".mj-sw"));
+    else im.src = shotOf(i).src;
+   }
+  };
   const switchShot = b => {
    const i = arts.indexOf(b.closest("article")),
     two = shots(L[i]);
@@ -140,6 +257,7 @@
    b.dataset.i = String(1 - +b.dataset.i);
    arts[i].querySelector("img").src = shotOf(i).src;
    arts[i].querySelector(".mj-cr").innerHTML = credit(shotOf(i));
+   if (i === cur) syncActions();
   };
   row.addEventListener("click", e => {
    const b = e.target.closest(".mj-sw");
@@ -239,5 +357,5 @@
  }
  window.__openMasajid = open;
  window.__masajid = load;
- window.dispatchEvent(new Event("wird-masajid-ready"));
+ updateBanner();
 })();

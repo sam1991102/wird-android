@@ -117,7 +117,7 @@ for (const [name, lat, lng] of [['جدة', 21.4858, 39.1925], ['الدمام', 2
   if (shown !== name) fails.push(`اسم المدينة على الكارت «${shown}» بدل «${name}»`);
 }
 // Cold index, day/night selection, viewer cleanup and missing offline photo.
-const probe = await page.context().newPage();
+let probe = await page.context().newPage();
 await probe.setViewportSize({width:320,height:520});
 await probe.route(u => u.hostname !== 'localhost', r => r.abort());
 let release, requests = 0;
@@ -166,6 +166,52 @@ await probe.waitForFunction(() => document.querySelector('#skyCard').dataset.lan
 await probe.unroute('**/masajid/tb.webp');
 await probe.evaluate(() => dispatchEvent(new Event('online')));
 await probe.waitForSelector('#skyCard .sk-msj:visible');
+// Metered connections: open the exact daytime shot without preloading either neighbour.
+await probe.evaluate(() => Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:true}}));
+await probe.evaluate(() => __openMasajid('jd','/masajid/d/jd.webp'));
+const pick = async sel => probe.locator(sel).click({timeout:5000});
+const closePage = async cls => {
+  await pick(cls+' .wp-back');
+  await probe.locator(cls).waitFor({state:'detached'});
+};
+const checkArt = path => probe.waitForFunction(path => document.querySelector('#skyCard').style.getPropertyValue('--prayer-art').includes(path),path);
+await probe.waitForSelector('.mj-actions');
+if (await probe.locator('.mj-view article img[src]').count() !== 1) fails.push('gallery preloaded full images on metered connection');
+await pick('.mj-actions [data-fav]');
+await pick('.mj-actions [data-pin]');
+await checkArt('/d/jd.webp');
+await closePage('.mj-view');
+await pick('.mj-weather input');
+await pick('.mj-f [data-r="fav"]');
+if (await probe.locator('.mj-g [data-m="jd"]').count() !== 1) fails.push('day shot missing from favorites');
+await closePage('.mj-page');
+await probe.close();
+probe = await page.context().newPage();
+await probe.setViewportSize({width:320,height:520});
+await probe.route(u => u.hostname !== 'localhost', r => r.abort());
+await probe.goto(page.url());
+await checkArt('/d/jd.webp');
+if (!(await probe.evaluate(() => document.documentElement.classList.contains('mj-no-weather')))) fails.push('weather preference lost');
+await probe.evaluate(() => __openMasajid());
+await pick('.mj-f [data-r="fav"]');
+await pick('.mj-g [data-m="jd"]');
+if ((await probe.locator('.mj-view article[data-m=jd] img').getAttribute('src')) !== '/masajid/d/jd.webp') fails.push('favorite reopened wrong photo');
+await pick('.mj-actions [data-fav]');
+await closePage('.mj-view');
+if (await probe.locator('.mj-g [data-m]').count()) fails.push('removed favorite still listed');
+await probe.clock.setFixedTime(new Date('2026-12-23T20:59:00Z'));
+await probe.evaluate(() => { P.tz = 'Asia/Riyadh'; });
+await pick('[data-mode="daily"]');
+const beforeMidnight = await probe.evaluate(() => __mosqueBanner('day').src);
+await probe.clock.setFixedTime(new Date('2026-12-23T21:01:00Z'));
+await probe.evaluate(() => dispatchEvent(new Event('wird-masajid-ready')));
+const afterMidnight = await probe.evaluate(() => __mosqueBanner('day').src);
+if (beforeMidnight === afterMidnight) fails.push('daily image did not change at city midnight');
+await checkArt('/'+afterMidnight.split('/').pop());
+await pick('[data-mode="city"]');
+await city('تبوك',28.38,36.56);
+await checkArt('/tb.webp');
+await closePage('.mj-page');
 await browser.close();
 if (fails.length) { console.error('✗ صورة المدينة\n' + fails.map(f => '  - ' + f).join('\n')); process.exit(1); }
 console.log(`✓ صورة المدينة: ${cases.length} حالة (العاصمة للمدن الفرعية، ومكة والمدينة والقدس لأنفسهم)`);
