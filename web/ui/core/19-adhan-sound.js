@@ -436,12 +436,7 @@ document.addEventListener("change", e => {
  const android = /Android/.test(navigator.userAgent),
   APK = "https://github.com/sam1991102/wird-android/releases/latest/download/wird.apk";
  const touch = matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints > 0;
- const ls = (k, v) => {
-  try {
-   if (v === undefined) return localStorage.getItem(k);
-   localStorage.setItem(k, v);
-  } catch (e) {}
- };
+ if (!touch) return;
  const fromShare = /[?&]i=1/.test(location.search);
  if (fromShare) {
   try {
@@ -450,21 +445,18 @@ document.addEventListener("change", e => {
    history.replaceState(history.state, "", u.pathname + u.search + u.hash);
   } catch (e) {}
  }
- const last = +(ls("wird-welcome") || 0);
- if (!touch || (!fromShare && Date.now() - last < 3 * 864e5)) return;
  const I = p =>
   '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
   p +
   "</svg>";
- const show = () => {
+ window.__wInstallChoice = () => {
   /* متطلعش فوق أي صفحة أو نافذة المستخدم فاتحها، ولا وهو في الإعداد أو القايمة أو بيسمع */
   if (
    (document.documentElement.dataset.view || "home") !== "home" ||
    window.__wOverlayOpen() ||
    document.querySelector(".su-ov,.sb-ov:not(.closing),.rd-bar:not([hidden])")
   )
-   return;
-  ls("wird-welcome", String(Date.now()));
+   return false;
   document.querySelectorAll(".inst-bar").forEach(b => b.remove());
   const s = document.createElement("dialog");
   s.className = "wd-sheet wl-sheet";
@@ -493,6 +485,6 @@ document.addEventListener("change", e => {
    }
   });
   const dismiss = window.__wShowSheet(s, ".wd-x");
+  return true;
  };
- setTimeout(show, fromShare ? 2500 : 4000);
 })();

@@ -75,6 +75,7 @@ async function checkSheets(dark){
  const capture=async name=>{if(process.env.WIRD_SHOTS)await p.screenshot({path:process.env.WIRD_SHOTS+'/'+name+(dark?'D':'L')+'.png'})};
  const check=(ok,msg)=>{if(!ok)fails.push(msg+' dark='+dark)};
  const install=p.locator('.wl-sheet');
+ await p.locator('#installBtn').tap();
  await install.waitFor();await p.waitForTimeout(450);
  await capture('install');
  check(await install.evaluate(el=>el.contains(document.elementFromPoint(160,480)) && el.contains(document.activeElement)),'التثبيت خلف الشريط');

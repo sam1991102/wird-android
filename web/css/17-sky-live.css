@@ -153,10 +153,11 @@ html.art-wc .w-sky[data-shot="day"]:is([data-ph="dawn"],[data-ph="sunset"]) .sk-
   --veil:#0a1226;
   & :is(.sk-sun,.sk-stars,.sk-clouds),& .sky-night::after{display:none}
   &:has(#homeAlerts) .sk-scene .sk-moon{left:53%;top:var(--s48);scale:.7}
-  & :is(.sk-meta,.da-card){text-shadow:0 0 var(--s8) var(--veil),0 0 var(--s4) var(--veil),0 1px var(--s2) var(--veil)}
+  & .sk-info{font-variant-numeric:tabular-nums}
+  & :is(.sk-day,.sk-dates,.sk-meta,.da-card){text-shadow:0 0 var(--s8) var(--veil),0 0 var(--s4) var(--veil),0 1px var(--s2) var(--veil)}
   & .sk-meta .sk-period{opacity:1}
   & .sk-bg::after{
-    background:radial-gradient(ellipse 70% 30% at 100% 6%,color-mix(in srgb,var(--veil) 62%,transparent),transparent),
+    background:radial-gradient(ellipse 84% 36% at 96% 12%,color-mix(in srgb,var(--veil) 72%,transparent),transparent),
       linear-gradient(180deg,color-mix(in srgb,var(--veil) 34%,transparent),color-mix(in srgb,var(--veil) 30%,transparent) 24%,transparent 38%,transparent 52%,color-mix(in srgb,var(--veil) 58%,transparent) 76%,color-mix(in srgb,var(--veil) 46%,transparent));
   }
 }
