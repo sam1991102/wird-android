@@ -295,6 +295,38 @@
   tabuk: "tb|n/tb",
   tunis: "tn|"
  };
+ /* مكان المسجد في كل صورة بالنسبة المئوية من ارتفاعها: من راس المئذنة لحد القاعدة. البنر العريض بيتظبط عليه */
+ var frame = Object.create(null);
+ (
+  "ae2:9-97 n/ae:10-54 af:4-98 al:4-88 argentina:27-56 d/austria:16-76 austria:11-72 d/australia:34-86 " +
+  "australia:14-86 az:9-85 ba:4-90 n/ba:32-73 bb:39-82 bd2:42-80 belgium:12-66 bf:31-78 d/bulgaria:38-80 " +
+  "bulgaria:18-78 bh:4-70 n/bh:47-88 bj:13-64 bn:55-84 n/bn:18-60 d/brazil:10-98 brazil:10-98 bw:42-75 " +
+  "d/belarus:7-90 belarus:28-72 ca2:16-96 d/switzerland:41-88 switzerland:22-80 ci:6-96 chile:22-84 " +
+  "cm:46-74 cn:10-86 colombia:21-98 cw:46-84 d/cyprus:12-80 cyprus:22-52 d/germany:3-97 germany:10-86 " +
+  "dj:22-97 denmark:22-70 dz2:7-96 dz:8-82 eg:31-82 eg3:42-88 er:38-84 es2:23-92 et2:26-98 finland:23-74 " +
+  "d/france:4-86 france:4-86 ga:2-80 gb:10-70 georgia:11-92 gh:53-86 gh2:24-80 gi:6-98 gm:6-56 gn:31-78 " +
+  "gr:49-82 n/gr:50-84 gw:42-84 hk:19-97 croatia:42-84 d/hungary:14-92 hungary:14-92 id:45-70 ie:45-86 " +
+  "js2:55-86 n/js2:32-74 in:11-94 n/in:53-86 iq:23-96 ir:16-88 d/italy:2-80 italy:2-80 jo:34-80 n/jo:22-78 " +
+  "japan:22-88 ke:7-80 kg:1-98 cambodia:28-77 km:33-57 n/km:26-66 kr:33-88 kw2:16-98 n/kw:53-78 kz:11-56 " +
+  "la:48-76 lb:23-96 n/lb:16-76 d/sri-lanka:6-94 sri-lanka:14-90 lithuania:30-73 ly:22-74 ma:7-86 " +
+  "ma2:33-58 d/montenegro:3-92 montenegro:9-92 d/north-macedonia:2-92 north-macedonia:3-90 ml:43-78 " +
+  "myanmar:18-84 mn:53-82 mr2:45-84 d/malta:15-92 malta:7-90 mu:43-86 mv:12-56 n/mv:20-70 my:5-53 " +
+  "n/my:17-56 mz:3-97 ne:7-62 ng:7-78 d/netherlands:12-92 netherlands:3-90 d/norway:1-92 norway:3-92 " +
+  "np:9-88 d/new-zealand:10-88 new-zealand:18-74 om:2-96 n/om:1-90 d/panama:6-86 panama:12-78 pe:16-88 " +
+  "ph:22-92 pk:47-74 n/pk:51-84 pl2:15-94 pr:6-94 ps:3-92 pt:38-80 paraguay:11-78 qa4:10-93 n/qa4:42-84 " +
+  "re:21-86 n/re:41-82 d/romania:17-98 romania:10-94 serbia:5-88 d/russia:2-92 russia:10-94 rw:28-74 " +
+  "d/rk:59-78 rk:59-78 sc:38-86 sd2:4-92 sweden:10-88 d/singapore:32-78 singapore:5-92 slovenia:35-70 " +
+  "sn:12-88 so:22-82 sy:36-80 n/sy:42-80 tg:16-92 th2:46-82 tj2:14-66 tl:39-77 tm:55-82 d/tunisia:18-54 " +
+  "tunisia:24-51 tr:8-86 n/tr:42-78 trinidad-and-tobago:26-80 tw2:50-78 n/tw:43-78 tz:6-92 d/ukraine:35-94 " +
+  "ukraine:38-74 ug:7-92 d/united-states:12-96 united-states:4-90 uz2:14-92 uz3:23-74 ve:5-90 vn:43-76 " +
+  "samoa:30-76 xk:11-92 xk2:4-76 ye:1-94 yt:8-97 za:14-58 zm:20-88 zw:40-86 md:46-88 n/md:44-84 mk:29-70 " +
+  "n/mk:20-88 rj:48-86 pk2:23-76 d/jd:46-86 jd:11-84 ae:1-70 tb:46-85 n/tb:12-68 tn:29-84"
+ )
+  .split(" ")
+  .forEach(function (x) {
+   var at = x.split(":");
+   frame[at[0]] = at[1].split("-");
+  });
  function realPhoto(ph) {
   return shotOf(photo[ownLandmark()], ph) || shotOf(photo[cityCountry()], ph) || shotOf(photo.makkah, ph); // أي بلد من غير صورة مسجد: الكعبة
  }
@@ -305,7 +337,12 @@
    night = !!two[1] && ph !== "day" && (golden || /night|dusk/.test(ph)),
    name = night ? two[1] : two[0];
   return name
-   ? { id: name.replace(/^.*\//, ""), url: "/masajid/" + name + ".webp", shot: night ? "night" : "day" }
+   ? {
+      id: name.replace(/^.*\//, ""),
+      url: "/masajid/" + name + ".webp",
+      shot: night ? "night" : "day",
+      at: frame[name] || [30, 85]
+     }
    : null;
  }
  /* اسم المسجد اللي في الصورة جنب المدينة، ومعاه مدينته لو مش مدينة المستخدم. الضغط عليه بيفتحه في «مساجد العالم» */
@@ -438,6 +475,8 @@
    else delete el.dataset.landmark;
    if (own) {
     st.setProperty("--prayer-art", 'url("' + own.url + '")');
+    st.setProperty("--top", own.at[0] / 100);
+    st.setProperty("--base", own.at[1] / 100);
     el.dataset.shot = own.shot;
    } else {
     st.removeProperty("--prayer-art");
