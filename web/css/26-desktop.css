@@ -152,6 +152,7 @@
   & .sk-meta{position:absolute;left:var(--side);bottom:24%;width:22vw;justify-content:center;pointer-events:none}
   & .sk-meta .sk-period{font-size:var(--t-base);opacity:1}
   & .sk-scene :is(.sk-sun,.sk-moon){left:calc(50% + (var(--hx,41%) - 41%)*.52)!important}
+  &[data-landmark="photo"] .sk-scene .sk-moon{left:25%!important}
   & #homeAlerts{position:relative;margin:0;padding:0;width:100%;max-width:none;background:var(--paper);color:var(--ink)}
   & #homeAlerts::after{display:none}
   & .da-card{display:flex;align-items:center;justify-content:space-between;gap:var(--s16);padding:var(--s12) var(--s32);color:var(--ink);text-shadow:none;flex-wrap:wrap}
@@ -177,6 +178,24 @@
   & .sk-meta{bottom:var(--s10)}
   & .sk-bg::before{background-size:cover;filter:blur(var(--s20));opacity:.17}
   & .sk-bg::after{mask-image:linear-gradient(90deg,transparent calc(50% - var(--art-size)*.5),black calc(50% - var(--art-size)*.28),black calc(50% + var(--art-size)*.39),transparent calc(50% + var(--art-size)*.5))}
+  /* صورة المسجد الحقيقية: المسجد نفسه (--top لـ --base) بيملا ارتفاع البنر، وسماه بتكمّل للجنبين ورا الكلام */
+  &[data-landmark="photo"]{
+   --veil:#0c2747;
+   --dim:58%;
+   --tint:linear-gradient(#fff,#fff);
+   --sides:linear-gradient(90deg,color-mix(in srgb,var(--veil) var(--dim),transparent),color-mix(in srgb,var(--veil) var(--dim),transparent) 20%,color-mix(in srgb,var(--veil) calc(var(--dim)*.4),transparent) 34%,transparent 46% 54%,color-mix(in srgb,var(--veil) calc(var(--dim)*.4),transparent) 66%,color-mix(in srgb,var(--veil) var(--dim),transparent) 80%);
+   --w:clamp(calc(var(--s48)*9),calc(var(--banner-h)*.86/(1.5*(var(--base) - var(--top)))),calc(var(--s48)*14));
+   --h:calc(var(--w)*1.5);
+   --gap:max(calc(var(--banner-h)*.07),calc((var(--banner-h) - var(--h)*(var(--base) - var(--top)))*.5));
+   --y:min(0px,max(calc(var(--gap) - var(--h)*var(--top)),calc(var(--banner-h) - var(--h))));
+   & .sk-bg{background:none;filter:none}
+   & .sk-bg::before,& .sk-bg::after{inset:0 0 auto;height:calc(var(--banner-h) + var(--s8));background:var(--sides) center/100% 100%,var(--tint) center/100% 100%,var(--prayer-art) 50% var(--y)/var(--w) var(--h) no-repeat;background-blend-mode:normal,multiply,normal}
+   & .sk-bg::before{--out:calc(var(--s48)*2);inset:calc(-1*var(--out)) 0 auto;height:calc(var(--banner-h) + var(--out)*2);background-position:center,center,50% calc(var(--y) + var(--out));background-size:100% 100%,100% 100%,120% var(--h);filter:blur(var(--s40));opacity:1;transform:scaleX(1.15)}
+   & .sk-bg::after{mask-image:linear-gradient(90deg,transparent calc(50% - var(--w)*.5),color-mix(in srgb,black 45%,transparent) calc(50% - var(--w)*.4),black calc(50% - var(--w)*.24),black calc(50% + var(--w)*.24),color-mix(in srgb,black 45%,transparent) calc(50% + var(--w)*.4),transparent calc(50% + var(--w)*.5))}
+   &:not([data-ph="day"]){--veil:#0a1226;--dim:46%}
+   &[data-shot="day"]:is([data-ph="night"],[data-ph="dusk"]){--tint:linear-gradient(var(--night-in),var(--night-low) 38%,var(--night-hor) 62%,var(--night-low) 84%)}
+   &[data-shot="day"]:is([data-ph="dawn"],[data-ph="sunset"]) .sk-bg{filter:brightness(.86) sepia(.2) saturate(1.2)}
+  }
   /* Two stacked panoramas. Keep the seam outside the visible panel. */
   &[data-landmark="riyadh"]{
    --panel:8%;

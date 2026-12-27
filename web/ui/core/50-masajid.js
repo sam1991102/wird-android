@@ -64,7 +64,7 @@
   return a;
  };
  const credit = s =>
-  `<a href="${COMMONS}${encodeURIComponent(s.f.replace(/ /g, "_"))}" target="_blank" rel="noopener">تصوير <bdi>${esc(s.by)}</bdi>، <bdi data-latn>${esc(s.li)}</bdi>، ${s.k === "g" ? "وإضاءة الغروب مضافة" : "مقصوصة"}</a>`;
+  `<a href="${COMMONS}${encodeURIComponent(s.f.replace(/ /g, "_"))}" target="_blank" rel="noopener">تصوير <bdi>${esc(s.by)}</bdi>، <bdi data-latn>${esc(s.li)}</bdi>، ${s.k === "g" ? "والسما والإضاءة معدّلة" : "والمقاس والسما معدّلين"}</a>`;
  const needle = x =>
   `<span class="mj-q"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5"/><g transform="rotate(${x.q.toFixed(1)} 16 16)"><path d="M16 5l5.5 19-5.5-4-5.5 4z"/></g></svg><span>الكعبة ناحية ${x.dir}، على بُعد ${km(x.km)} كم</span></span>`;
  const tile = x =>
@@ -215,7 +215,7 @@
    line(x.p === x.c ? x.c : x.p + "، " + x.c, H - 180, "40px Tajawal,sans-serif", 0.92);
    line("وِرد — مساجد العالم", H - 104, "32px Tajawal,sans-serif", 0.92);
    line(
-    "تصوير " + shot.by + "، " + shot.li + (shot.k === "g" ? "، بتعديل الإضاءة" : "، مقصوصة"),
+    "تصوير " + shot.by + "، " + shot.li + (shot.k === "g" ? "، بتعديل الإضاءة" : "، بتعديل المقاس"),
     H - 56,
     "24px Tajawal,sans-serif",
     0.75

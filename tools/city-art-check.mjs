@@ -25,7 +25,7 @@ const cases = [
   ['القاهرة', { city: 'cairo', countryCode: null, lat: 30.0444, lng: 31.2357, tz: 'Africa/Cairo' }, 'eg', 'day'],
   ['جدة', { city: 'geo', pick: 1, countryCode: 'SA', lat: 21.4858, lng: 39.1925, tz: 'Asia/Riyadh' }, 'd/jd', 'day'],
   ['الرياض بالليل', { city: 'geo', pick: 1, countryCode: 'SA', lat: 24.7136, lng: 46.6753, tz: 'Asia/Riyadh' }, 'rk', 'night'],
-  ['حائل الضهر', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'rk', 'day'],
+  ['حائل الضهر', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'd/rk', 'day'],
   ['حائل بالليل', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'rj', 'night'],
   ['الشارقة', { city: 'geo', pick: 1, countryCode: 'AE', lat: 25.3463, lng: 55.4209, tz: 'Asia/Dubai' }, 'ae', 'day'],
   ['الدمام بتحديد الموقع', { city: 'geo', pick: 0, countryCode: null, lat: 26.4207, lng: 50.0888, tz: 'Asia/Riyadh' }, 'rk', 'night'],
@@ -39,12 +39,14 @@ const cases = [
   ['دبي', { city: 'geo', pick: 1, countryCode: 'AE', lat: 25.2048, lng: 55.2708, tz: 'Asia/Dubai' }, 'ae2', 'day'],
   ['دبي بالليل', { city: 'geo', pick: 1, countryCode: 'AE', lat: 25.2048, lng: 55.2708, tz: 'Asia/Dubai' }, 'ae2', 'night'],
   ['إربد', { city: 'geo', pick: 1, countryCode: 'JO', lat: 32.5556, lng: 35.85, tz: 'Asia/Amman' }, 'n/jo', 'night'],
-  ['بانكوك بتحديد الموقع', { city: 'geo', pick: 0, countryCode: null, lat: 13.7563, lng: 100.5018, tz: 'Asia/Bangkok' }, 'region-seasia'],
+  ['بانكوك بتحديد موقع من غير رمز بلد (التوقيت مشترك) فالكعبة', { city: 'geo', pick: 0, countryCode: null, lat: 13.7563, lng: 100.5018, tz: 'Asia/Bangkok' }, 'mk', 'day'],
   ['برلين بالليل', { city: 'geo', pick: 1, countryCode: 'DE', lat: 52.52, lng: 13.405, tz: 'Europe/Berlin' }, 'germany', 'night'],
   ['برلين الضهر', { city: 'geo', pick: 1, countryCode: 'DE', lat: 52.52, lng: 13.405, tz: 'Europe/Berlin' }, 'd/germany', 'day'],
   ['بلغراد الضهر', { city: 'geo', pick: 1, countryCode: 'RS', lat: 44.8, lng: 20.46, tz: 'Europe/Belgrade' }, 'serbia', 'day'],
-  ['أثينا ملهاش صورة', { city: 'geo', pick: 1, countryCode: 'GR', lat: 37.98, lng: 23.73, tz: 'Europe/Athens' }, 'region-turkey', 'day'],
-  ['المالديف الضهر (صورتها بالليل بس)', { city: 'geo', pick: 1, countryCode: 'MV', lat: 4.17, lng: 73.5, tz: 'Indian/Maldives' }, 'region-southasia', 'day']
+  ['أثينا', { city: 'geo', pick: 1, countryCode: 'GR', lat: 37.98, lng: 23.73, tz: 'Europe/Athens' }, 'gr', 'day'],
+  ['يريفان ملهاش مسجد سني فالكعبة', { city: 'geo', pick: 1, countryCode: 'AM', lat: 40.18, lng: 44.51, tz: 'Asia/Yerevan' }, 'mk', 'day'],
+  ['بلد مش معروف فالكعبة بالليل', { city: 'geo', pick: 1, countryCode: '', lat: -21.1, lng: -175.2, tz: 'Pacific/Tongatapu' }, 'n/mk', 'night'],
+  ['المالديف الضهر (صورتها بالليل بس)', { city: 'geo', pick: 1, countryCode: 'MV', lat: 4.17, lng: 73.5, tz: 'Indian/Maldives' }, 'mv', 'day']
 ];
 const real = await page.evaluate(() => { window.__h0 = __nowH; return typeof __nowH; }); if (real !== 'function') fails.push('__nowH مش موجودة');
 for (const [name, state, want, at] of cases) {
@@ -53,13 +55,44 @@ for (const [name, state, want, at] of cases) {
   const file = /url\(["']?([^"')]+)/.exec(got.url)?.[1];
   if (!file || !(await page.evaluate(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = u; }), file))) fails.push(`${name}: الصورة ${file} مش بتتحمّل`);
 }
-/* اسم المسجد جنب المدينة: بمدينته لو غير مدينة المستخدم، ومن غيرها لو نفس المدينة، ومختفي لو مفيش صورة */
-for (const [name, countryCode, lat, lng, want] of [['الرياض', 'SA', 24.71, 46.67, 'جامع مطار الملك خالد'], ['تبوك', 'SA', 28.38, 36.56, 'جامع الوالدين'], ['الدمام', 'SA', 26.42, 50.09, 'جامع مطار الملك خالد، الرياض'], ['مكة المكرمة', 'SA', 21.42, 39.82, 'المسجد الحرام'], ['أثينا', 'GR', 37.98, 23.73, '']]) {
+/* القمر فوق الصورة ما يدخلش تحت خانة الطقس ولا اسم اليوم */
+await page.evaluate(() => { __nowH = () => 22; Object.assign(P, { city: 'geo', pick: 1, name: 'الرياض', countryCode: 'SA', lat: 24.71, lng: 46.67 }); savePrayer(); });
+await page.waitForSelector('#skyCard .sk-moon', { state: 'attached' }); // المشهد بيترسم مع عدّاد الثانية، مش فورًا
+const hit = await page.evaluate(() => {
+  const card = document.getElementById('skyCard');
+  let wx = card.querySelector('.sk-wx');
+  if (!wx) { wx = document.createElement('span'); wx.className = 'sk-wx'; card.append(wx); }
+  wx.hidden = false; wx.innerHTML = '<svg viewBox="0 0 24 24"></svg><b>١٧°</b><span>غائم جزئيًا</span>';
+  const wd = document.createRange(); wd.selectNodeContents(card.querySelector('.sk-wd'));
+  const m = card.querySelector('.sk-moon').getBoundingClientRect(), out = [];
+  for (const [n, r] of [['خانة الطقس', wx.getBoundingClientRect()], ['اسم اليوم', wd.getBoundingClientRect()]])
+    if (m.left < r.right && m.right > r.left && m.top < r.bottom && m.bottom > r.top) out.push('القمر فوق ' + n);
+  return out;
+});
+fails.push(...hit);
+/* اسم المسجد جنب المدينة: بمدينته لو غير مدينة المستخدم، ومن غيرها لو نفس المدينة، والكعبة لأي بلد من غير صورة */
+for (const [name, countryCode, lat, lng, want] of [['الرياض', 'SA', 24.71, 46.67, 'جامع مطار الملك خالد'], ['تبوك', 'SA', 28.38, 36.56, 'جامع الوالدين'], ['الدمام', 'SA', 26.42, 50.09, 'جامع مطار الملك خالد، الرياض'], ['مكة المكرمة', 'SA', 21.42, 39.82, 'المسجد الحرام'], ['أثينا', 'GR', 37.98, 23.73, 'مسجد الفتحية'], ['يريفان', 'AM', 40.18, 44.51, 'المسجد الحرام، مكة المكرمة']]) {
   await page.evaluate(s => { __nowH = () => 12.6; Object.assign(P, { city: 'geo', pick: 1 }, s); savePrayer(); }, { name, countryCode, lat, lng });
   await page.waitForTimeout(600);
   const shown = await page.evaluate(() => { const b = document.querySelector('#skyCard .sk-msj'); return b.hidden ? '' : b.textContent; });
   if (shown !== want) fails.push(`اسم المسجد في ${name}: «${shown}» بدل «${want}»`);
 }
+/* البنر العريض: راس المسجد جوه البنر وجزء معقول منه باين، وكل صورة بيستخدمها الكارت مكان مسجدها متسجّل */
+const src38 = readFileSync(new URL('../web/ui/core/38-sky-live.js', import.meta.url), 'utf8');
+for (const m of src38.match(/: "[\w/-]*\|[\w/-]*"/g) || []) for (const f of m.slice(3, -1).split('|')) if (f && !new RegExp('[" ]' + f + ':\\d+-\\d+').test(src38)) fails.push(`مكان المسجد في ${f} مش متسجّل`);
+await page.setViewportSize({ width: 1440, height: 900 });
+for (const [name, countryCode, lat, lng] of [['الرياض', 'SA', 24.71, 46.67], ['الدوحة', 'QA', 25.3, 51.5], ['إسطنبول', 'TR', 41, 29], ['مكة المكرمة', 'SA', 21.42, 39.82], ['المنامة', 'BH', 26.2, 50.6]]) for (const h of [12.6, 23]) {
+  await page.evaluate(([s, h]) => { __nowH = () => h; Object.assign(P, { city: 'geo', pick: 1 }, s); savePrayer(); }, [{ name, countryCode, lat, lng }, h]);
+  await page.waitForTimeout(500);
+  const [top, seen] = await page.evaluate(() => {
+    const card = document.getElementById('skyCard'), at = k => +card.style.getPropertyValue(k), st = getComputedStyle(card.querySelector('.sk-bg'), '::after');
+    const y = parseFloat(st.backgroundPosition.split(',').pop().trim().split(' ')[1]), hh = parseFloat(st.backgroundSize.split(',').pop().trim().split(' ')[1]), room = card.querySelector('.sk-info').offsetHeight;
+    const a = y + hh * at('--top'), b = y + hh * at('--base');
+    return [a / room, (Math.min(b, room) - Math.max(a, 0)) / Math.min(b - a, room)];
+  });
+  if (!(top >= 0 && top < .5 && seen > .85)) fails.push(`البنر العريض في ${name} الساعة ${h}: راس المسجد عند ${top.toFixed(2)} والباين منه ${seen.toFixed(2)}`);
+}
+await page.setViewportSize({ width: 393, height: 851 });
 /* كل صورة في فهرس «مساجد العالم» موجودة ومعاها اسم مصورها ورخصتها، وكل صورة بيستخدمها الكارت ليها بيانات في الفهرس */
 const bad = await page.evaluate(async src => {
   const items = (await (await fetch('/masajid/index.json')).json()).items, known = new Set(), out = [];
