@@ -48,7 +48,10 @@
   "click",
   e => {
    const ib = e.target.closest("#installBtn");
-   if (ib && ios && !bip) {
+   if (ib && window.__wInstallChoice?.()) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+   } else if (ib && ios && !bip) {
     e.stopImmediatePropagation();
     e.preventDefault();
     iosGuide();

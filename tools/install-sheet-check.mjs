@@ -1,4 +1,4 @@
-// نافذة «ثبّت وِرد» بتطلع تلقائيًا للزائر على الموبايل، بس عمرها ما تقاطع حاجة هو فاتحها.
+// التثبيت باختيار المستخدم فقط.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright-core';
@@ -23,19 +23,18 @@ try {
     const context = await browser.newContext({ viewport: { width: 393, height: 851 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
     const page = await context.newPage(); await page.clock.setFixedTime(CLOCK);
     await page.route(url => url.hostname !== 'localhost', route => route.abort());
-    // The prompt waits on one timer. Hold it so the screen is always open first, whatever the machine speed.
     await page.addInitScript(() => {
       localStorage.setItem('wird-setup-done', '1'); localStorage.setItem('wird-onboarded', '1');
-      const timer = window.setTimeout;
-      window.setTimeout = (fn, ms, ...args) => ms === 4000 && String(fn).includes('wl-sheet') ? (window.__prompt = fn, 0) : timer(fn, ms, ...args);
     });
     await page.goto(`http://localhost:${PORT}/`);
-    await page.waitForFunction(() => window.__prompt && window.__openQibla && window.__openTools);
+    await page.waitForFunction(() => window.__wInstallChoice && window.__openQibla && window.__openTools);
     await page.evaluate(open);
-    await page.waitForTimeout(900);
-    await page.evaluate(() => window.__prompt());
+    await page.waitForTimeout(4500);
+    assert.equal(await page.locator('.wl-sheet').count(), 0, 'unexpected automatic prompt: ' + name);
+    if (name === 'home') await page.locator('#installBtn').tap();
+    else assert.equal(await page.evaluate(() => window.__wInstallChoice()), false, name);
     assert.equal(await page.locator('.wl-sheet').count() > 0, expected, name);
     await context.close();
   }
-  console.log('Install prompt appears on a quiet home screen and never over an open screen');
+  console.log('Install prompt opens on request and never over an open screen');
 } finally { await browser.close(); server.kill() }

@@ -95,6 +95,8 @@ try {
   for (let i = 0; i < 30 && !/1/.test(adb('shell getprop sys.boot_completed', true)); i++) await sleep(2000);
   await sleep(45000);
   adb('shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS', true); adb('shell input keyevent KEYCODE_HOME', true);
+  // Provision the emulator's one-time system tutorial before testing video Back.
+  adb('shell settings put secure immersive_mode_confirmations confirmed');
   adb('shell settings put global window_animation_scale 0', true); adb('shell settings put global transition_animation_scale 0', true); adb('shell settings put global animator_duration_scale 0', true);
   res('emulator network (informational: ping is often blocked on CI emulators)', true, String(await online() || /200|301|302/.test(adb('shell curl -s -o /dev/null -w %{http_code} https://wird-azkar.pages.dev/', true))));
 
@@ -725,38 +727,63 @@ try {
     };
     const st = () => js('Capacitor.Plugins.WirdUpdate.state()', 0);
     const job = () => /JOB #\S*\/7301\b/.test(adb(`shell dumpsys jobscheduler ${PKG}`, true)); // المجدول بس، مش سجل المهام القديمة
+    const waitFor = async (check, label) => {
+      for (let i = 0; i < 30; i++) {
+        if (await check()) return true;
+        await sleep(500);
+      }
+      throw Error(label + ' | ' + focus() + ' | job=' + job() + ' | service=' + svc());
+    };
+    const active = () => { const f = focus(); return f.includes(PKG + '/') && f.includes('MainActivity'); };
+    const openUpdateApp = async () => {
+      adb('shell input keyevent KEYCODE_WAKEUP');
+      adb('shell wm dismiss-keyguard');
+      const start = adb(`shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n ${PKG}/.LaunchActivity`);
+      await waitFor(active, 'Launcher did not bring MainActivity forward: ' + start);
+      await connect();
+      // A DevTools socket can belong to the initial blank document before the bundle runs.
+      await waitFor(() => active() && js("document.readyState === 'complete' && typeof window.__wirdPush?.state === 'function' && !!window.Capacitor?.Plugins?.WirdUpdate", 0),
+        'Update screen did not finish initializing in the foreground');
+    };
+    const leave = async () => {
+      await waitFor(active, 'App must be visible before Home');
+      adb('shell input keyevent KEYCODE_HOME');
+      return waitFor(() => !active() && job(), 'No background install scheduled');
+    };
     adb(`shell appops set ${PKG} REQUEST_INSTALL_PACKAGES deny`);
-    seed('0'.repeat(64)); await launch();
+    seed('0'.repeat(64)); await openUpdateApp();
     let s = await st();
     res('update: a finished download is ready and waits for permission', s.phase === 'ready' && s.allowed === false && s.target === to, JSON.stringify(s));
     let r = await js('Capacitor.Plugins.WirdUpdate.install()', 0);
     res('update: refused without the Android permission', r.refused === 'permission' && codeNow() === from, JSON.stringify(r));
     adb(`shell appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`); await sleep(1500);
-    if (!adb(`shell pidof ${PKG}`, true).trim()) await launch();
+    if (!adb(`shell pidof ${PKG}`, true).trim()) await openUpdateApp();
     r = await js('Capacitor.Plugins.WirdUpdate.install()', 0);
     res('update: a file with a wrong checksum is rejected and deleted', r.refused === 'corrupt' && codeNow() === from && !/apk/.test(adb(`shell ls ${dir}`, true)), JSON.stringify(r));
     const bad = await js(`Capacitor.Plugins.WirdUpdate.download({tag:'v3-b1/../../evil',code:999999,size:5000000,sha256:'${'a'.repeat(64)}'}).then(()=>'accepted',e=>e.message)`, 0);
     res('update: only release tags can be downloaded', bad === 'invalid', bad);
 
-    seed(sha); await launch();
-    await js(`localStorage.setItem('wird-update-marker','kept');__wirdPush&&__wirdPush.state();true`);
+    seed(sha); await openUpdateApp();
+    await js(`localStorage.setItem('wird-update-marker','kept');true`);
     adb('logcat -b crash -c', true);
     // التطبيق ظاهر: ممنوع يتقفل على المستخدم
-    adb('shell input keyevent KEYCODE_HOME', true); await sleep(5000);
-    res('update: leaving the app schedules the background install', job());
-    await launch(); await sleep(2000);
-    res('update: opening the app again cancels it', !job() && codeNow() === from, `job ${job()} code ${codeNow()}`);
-    // منبّه رنّ والمهمة مجدولة: لازم تشتغل، وما تقطعوش، وتأجّل نفسها. الجرس بيلف لحد ما يتوقف، فمش هيخلص لوحده وسط الفحص
-    adb('shell input keyevent KEYCODE_HOME', true);
-    for (let i = 0; i < 10 && !job(); i++) await sleep(500);
-    await js(`Capacitor.Plugins.WirdAdhan.test({kind:'alarm',sound:''}).then(()=>1)`); await sleep(3000);
+    res('update: leaving the app schedules the background install', await leave());
+    await openUpdateApp();
+    await waitFor(() => active() && !job(), 'Foreground did not cancel install');
+    res('update: opening the app again cancels it', codeNow() === from);
+    // Android requires a visible activity to start a manual alarm preview.
+    await js(`Capacitor.Plugins.WirdAdhan.test({kind:'alarm',sound:''}).then(()=>1)`);
+    await waitFor(svc, 'Alarm did not start');
+    await leave();
     const rang = svc(), waiting = job(), ran = adb(`shell cmd jobscheduler run -f ${PKG} 7301`, true).trim(); await sleep(10000);
     res('update: never interrupts a playing adhan or alarm', rang && waiting && /^Running job/m.test(ran) && svc() && codeNow() === from, `rang ${rang}, job ${waiting}, still ${svc()}, code ${codeNow()} | ${ran}`);
     res('update: tries again later after the alarm', job());
-    await launch(); await js(`Capacitor.Plugins.WirdAdhan.stop().then(()=>1)`); await sleep(2500);
+    await openUpdateApp(); await js(`Capacitor.Plugins.WirdAdhan.stop().then(()=>1)`); await sleep(2500);
     // أذان الاختبار نفسه ما بيتسجّلش في الجدول، بس لو صلاة حقيقية قريبة التطبيق بيأجّل عن حق
-    const near = await js(`(()=>{try{return __wirdPush.state().on}catch(e){return false}})()`);
-    adb('shell input keyevent KEYCODE_HOME', true); await sleep(5000);
+    const near = await js(`__wirdPush.state().on`);
+    await waitFor(() => !svc(), 'Alarm did not stop');
+    await leave();
+
     adb(`shell cmd jobscheduler run -f ${PKG} 7301`, true);
     for (let i = 0; i < 60 && codeNow() === from; i++) await sleep(2000);
     res('update: installs by itself in the background', codeNow() === to, `${from} → ${codeNow()} | alerts on: ${near} | ${(adb('shell dumpsys window', true).match(/mCurrentFocus=[^\n]*/) || ['?'])[0]} | ${adb('logcat -d -s WirdUpdate:*', true).split('\n').slice(-3).join(' / ')}`);

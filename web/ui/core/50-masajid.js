@@ -24,7 +24,7 @@
  ];
  const ar = __ar,
   R = Math.PI / 180;
- let list = null;
+ let loading;
  const esc = s =>
   String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
  const say = m => window.toast && toast(m);
@@ -39,12 +39,17 @@
   x.dir = DIRS[Math.round(x.q / 45) % 8];
   return x;
  }
- async function load() {
-  if (list) return list;
+ function load() {
+  if (!loading) loading = readIndex().catch(error => {
+   loading = undefined;
+   throw error;
+  });
+  return loading;
+ }
+ async function readIndex() {
   const r = await fetch(DIR + "index.json");
   if (!r.ok) throw Error("masajid " + r.status);
-  list = (await r.json()).items.map(measure).sort((a, b) => a.km - b.km);
-  return list;
+  return (await r.json()).items.map(measure).sort((a, b) => a.km - b.km);
  }
  /* نفس المسجد لكل الناس في نفس اليوم. الخطوة ٢٩ أولية مع أي عدد ما يقبلش القسمة عليها، فالأيام المتتالية من قارات مختلفة */
  const today = L => L[(Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) * 29) % L.length];
@@ -65,7 +70,7 @@
  const tile = x =>
   `<button type="button" class="mj-t" data-m="${x.id}">${img(x, 1)}<span class="mj-cap"><b>${esc(x.n)}</b><span>${esc(x.c)}</span></span></button>`;
 
- async function open(id) {
+ async function open(id, src) {
   let L;
   try {
    L = await load();
@@ -99,13 +104,15 @@
    }
    if (m) view(m.classList.contains("mj-hero") ? L : shown, m.dataset.m);
   });
-  if (id && L.some(x => x.id === id)) view(L, id);
+  if (id && L.some(x => x.id === id)) view(L, id, src);
  }
 
- function view(L, id) {
+ function view(L, id, src) {
+  const fit = () => go(cur, false);
   const pg = __wPage({
    title: "مساجد العالم",
    cls: "mj-view",
+   onClose: () => removeEventListener("resize", fit),
    html:
     '<div class="mj-s" tabindex="0" aria-label="اسحب للمسجد التالي">' +
     L.map(
@@ -126,15 +133,17 @@
     if (im && !im.src) im.src = DIR + L[i].id + ".webp";
    });
   const shotOf = i => shots(L[i])[+(arts[i].querySelector(".mj-sw")?.dataset.i || 0)];
-  row.addEventListener("click", e => {
-   const b = e.target.closest(".mj-sw");
-   if (!b) return;
+  const switchShot = b => {
    const i = arts.indexOf(b.closest("article")),
     two = shots(L[i]);
    b.textContent = SHOT[two[+b.dataset.i].k];
    b.dataset.i = String(1 - +b.dataset.i);
    arts[i].querySelector("img").src = shotOf(i).src;
    arts[i].querySelector(".mj-cr").innerHTML = credit(shotOf(i));
+  };
+  row.addEventListener("click", e => {
+   const b = e.target.closest(".mj-sw");
+   if (b) switchShot(b);
   });
   const go = (i, smooth) => {
    const w = row.clientWidth;
@@ -143,6 +152,7 @@
     behavior: smooth && !matchMedia("(prefers-reduced-motion:reduce)").matches ? "smooth" : "instant"
    });
   };
+  if (src && shots(L[cur])[1]?.src === src) switchShot(arts[cur].querySelector(".mj-sw"));
   near();
   go(cur);
   row.addEventListener(
@@ -162,7 +172,6 @@
    e.preventDefault();
    go(Math.min(arts.length - 1, Math.max(0, cur + s)), true);
   });
-  const fit = () => (row.isConnected ? go(cur) : removeEventListener("resize", fit));
   addEventListener("resize", fit);
   pg.body.querySelector(".mj-share").onclick = e => share(L[cur], shotOf(cur), e.currentTarget);
  }
@@ -230,4 +239,5 @@
  }
  window.__openMasajid = open;
  window.__masajid = load;
+ window.dispatchEvent(new Event("wird-masajid-ready"));
 })();

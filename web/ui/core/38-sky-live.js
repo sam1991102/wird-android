@@ -349,11 +349,12 @@
  var wanted = "";
  function nameMosque(own) {
   var b = document.querySelector("#skyCard .sk-msj"),
-   key = own ? own.id + "|" + P.name : "";
+   key = own ? own.url + "|" + P.name : "";
   if (!b || (key === wanted && (!key || b.dataset.k === key))) return;
-  if (own && !window.__masajid) return void setTimeout(nameMosque, 0, own); // أول رسمة بتسبق تحميل 50-masajid.js في نفس الملف
+  if (own && !window.__masajid) return;
   wanted = key;
-  if (!own) return void (b.hidden = true);
+  b.hidden = true;
+  if (!own) return;
   window
    .__masajid()
    .then(function (list) {
@@ -365,11 +366,12 @@
     b.dataset.k = key;
     b.setAttribute("aria-label", "صورة " + b.textContent + "، افتحها في مساجد العالم");
     b.onclick = function () {
-     __openMasajid(x.id);
+     __openMasajid(x.id, own.url);
     };
     b.hidden = false;
    })
    .catch(function () {
+    if (key !== wanted) return;
     wanted = "";
     b.hidden = true;
    });
@@ -428,7 +430,8 @@
   return P.countryCode || countryByZone[P.tz] || "";
  }
  function cityLandmark() {
-  return ownLandmark() || capitals[cityCountry()] || "";
+  const city = ownLandmark();
+  return ["riyadh","makkah","madinah","jerusalem","cairo"].includes(city) ? city : capitals[cityCountry()] || "";
  }
  function cityRegion() {
   if (typeof P === "undefined" || !P) return "";
@@ -437,6 +440,25 @@
   for (var k in REGION) if (REGION[k].test(P.tz)) return k;
   return "";
  }
+ // Only display a decoded image. Ignore completions for cities the user left.
+ var pendingPhoto;
+ function readyPhoto(shot) {
+  if (!shot) {pendingPhoto = null; return null;}
+  if (pendingPhoto?.url === shot.url) return pendingPhoto.ready ? shot : null;
+  const image = new Image();
+  const request = pendingPhoto = {url:shot.url, ready:false};
+  image.src = shot.url;
+  image.decode().then(() => {
+   if (pendingPhoto !== request) return;
+   request.ready = true;
+   paintSky(true);
+  }).catch(() => {
+   if (pendingPhoto === request) pendingPhoto = null;
+  });
+  return null;
+ }
+ window.addEventListener("online", () => paintSky(true));
+ window.addEventListener("wird-masajid-ready", () => paintSky(true), {once:true});
  var lastSky = -1;
  function paintSky(force) {
   var h;
@@ -456,7 +478,7 @@
   }
   var g = glowAt(h),
    ph = phase(h),
-   own = realPhoto(ph),
+   own = readyPhoto(realPhoto(ph)),
    landmark = own ? "photo" : cityLandmark(),
    region = landmark ? "" : cityRegion();
   nameMosque(own);

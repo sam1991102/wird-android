@@ -17,7 +17,7 @@ const origin = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROME });
 
 
-// مواعيد المدينة الافتراضية (مكة) يوم ٢٣ ديسمبر ٢٠٢٦: المغرب ٥:٤٥ م، الفجر ٥:٣٣ ص
+// مواعيد مكة يوم ٢٣ ديسمبر ٢٠٢٦: المغرب ٥:٤٥ م، الفجر ٥:٣٣ ص
 const cases = [
   ['2026-12-23T14:35:00Z', 0], // قبل المغرب بعشر دقايق
   ['2026-12-23T14:46:30Z', 0.5], // بعد المغرب بدقيقة
@@ -27,14 +27,20 @@ const cases = [
   ['2026-12-24T07:00:00Z', 0]
 ];
 try {
-  for (const [at, least] of cases) {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  // Same instant, after sunset in Riyadh but before sunset in Makkah.
+  for (const [at, least, city = 'makkah'] of [...cases, ['2026-12-23T14:35:00Z', 1, 'riyadh']]) {
+    const context = await browser.newContext({ timezoneId: 'Asia/Riyadh', viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
     const page = await context.newPage();
     await page.clock.setFixedTime(new Date(at));
     await page.route(url => url.origin !== new URL(origin).origin, route => route.abort());
     await page.addInitScript(() => { for (const key of ['wird-setup-done', 'wird-onboarded']) localStorage.setItem(key, '1'); localStorage.setItem('wird-welcome', String(Date.now())); });
+    await page.addInitScript(city => {
+      const coords = city === 'riyadh' ? { name: 'الرياض', lat: 24.7136, lng: 46.6753 } : { name: 'مكة المكرمة', lat: 21.4225, lng: 39.8262 };
+      localStorage.setItem('wird-prayer', JSON.stringify({ ...coords, city, pick: 1, countryCode:'SA', tz:'Asia/Riyadh', method:'uq', asr:1 }));
+    }, city);
     await page.goto(origin);
     await page.waitForSelector('#skyCard .sk-scene > *', { state: 'attached' });
+    assert.equal(await page.evaluate(() => P.city), city);
     const moons = await page.evaluate(() => [...document.querySelectorAll('#skyCard .sk-moon')].map(moon => {
       const box = moon.getBoundingClientRect(), card = document.getElementById('skyCard').getBoundingClientRect();
       return { opacity: +getComputedStyle(moon).opacity, inside: box.width > 0 && box.top >= card.top && box.left >= card.left && box.right <= card.right };

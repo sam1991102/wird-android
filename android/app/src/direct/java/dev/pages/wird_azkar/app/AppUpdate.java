@@ -159,14 +159,17 @@ final class AppUpdate {
     static void schedule(Context c, long delay) {
         if (Build.VERSION.SDK_INT < 31 || !silentReady(c)) return;
         JobScheduler js = c.getSystemService(JobScheduler.class);
-        js.schedule(new JobInfo.Builder(JOB, new ComponentName(c, UpdateJob.class))
+        synchronized (AppUpdate.class) {
+            if (visible) return;
+            js.schedule(new JobInfo.Builder(JOB, new ComponentName(c, UpdateJob.class))
                 .setMinimumLatency(delay)
                 .setOverrideDeadline(delay + 10 * MIN)
                 .setBackoffCriteria(15 * MIN, JobInfo.BACKOFF_POLICY_LINEAR)
                 .setPersisted(true).build());
+        }
     }
 
-    static void cancel(Context c) {
+    static synchronized void cancel(Context c) {
         JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (js != null) js.cancel(JOB);
     }
