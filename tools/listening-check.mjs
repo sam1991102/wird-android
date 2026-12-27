@@ -224,6 +224,11 @@ try{
  await full.locator(".rd-hero").waitFor();
  assert.equal(await full.locator(".rd-card").count(),29);
  assert.equal(await full.locator("[data-listen]").count(),32);
+ // Visit every station before checking lazy artwork, including the last row on small screens.
+ const artwork=full.locator(".rd-card .rd-fl img");
+ assert.equal(await artwork.count(),29);
+ for(const image of await artwork.all()) await image.scrollIntoViewIfNeeded();
+ await hero.scrollIntoViewIfNeeded();
  await page.waitForFunction(()=>[...document.querySelectorAll(".rd-card .rd-fl img")].every(img=>img.naturalWidth>0&&/^\/(landing\/|art\/(qari-|radio-))/.test(new URL(img.src).pathname)));
  assert.equal(await hero.locator(":scope > img").getAttribute("src"),"/landing/pilgrimage.webp");
  await full.locator("[data-step='1']").tap();
