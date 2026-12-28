@@ -216,6 +216,16 @@
    })[0],
    fri = new Date().getDay() === 5;
   var sky = night ? "sky-night" : now >= t.asr ? "sky-sunset" : "sky-dawn";
+  const id = cat(curS.rx);
+  const items = id && !gap && cur !== "duha" ? catItems(id) : [];
+  const first = items.findIndex(item => (progress[item.id] || 0) < item.repeat);
+  const done = items.length > 0 && first < 0;
+  const index = first < 0 ? 0 : (window.__dailyResumeIndex?.(id, items, first) ?? first);
+  const pct = items.length ? Math.min(done ? 100 : 99, catPct(id)) : 0;
+  const label = cur === "duha" ? "حان وقت صلاة الضحى" : gap ? "أذكار المساء تبدأ بعد العصر" :
+   done ? "أتممت أذكارك" : index || pct ? "أكمل من الذكر " + __ar(index + 1) : "ابدأ أذكار " + curS.n;
+  const path = done ? "M4 12l5 5L20 6" : night ? "M21 12.8A9 9 0 1 1 11.2 3A7 7 0 0 0 21 12.8Z" :
+   "M3 18h18M6 21h12M7 15a5 5 0 0 1 10 0M12 3v3M3 8l2 2M21 8l-2 2M2 15h2M20 15h2";
   box.innerHTML =
    '<div class="da-card ' +
    sky +
@@ -228,9 +238,9 @@
    "</div>" +
    labels +
    '<button type="button" class="da-go" data-k="' +
-   cur +
-   '">' +
-   (cur === "duha" ? "حان وقت صلاة الضحى" : gap ? "أذكار المساء تبدأ بعد العصر" : "ابدأ أذكار " + curS.n) +
+   cur + '" data-complete="' + done + '">' +
+   '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="' + path + '"/></svg>' +
+   '<span>' + label + '</span>' + (done ? '' : '<i style="--pct:' + pct + '%">' + (pct ? __ar(pct) + '٪' : '') + '</i>') +
    "</button></div>";
   box.dataset.min = Math.floor(now * 60);
   box._st = st;
@@ -331,4 +341,33 @@
   if (!document.hidden && (document.documentElement.dataset.view || "home") === "home") paint();
  });
  paint();
+})();
+
+// Blend only the home toolbar. Measure its real height including the safe area.
+(() => {
+ const root = document.documentElement;
+ const media = matchMedia("(max-width:760px)");
+ const card = document.getElementById("skyCard");
+ let pending = false;
+ function paint() {
+  pending = false;
+  if (!media.matches || !card || (root.dataset.view && root.dataset.view !== "home")) return;
+  const bar = document.querySelector(".topbar.tb2");
+  if (!bar) return;
+  const h = bar.offsetHeight;
+  const rect = card.getBoundingClientRect();
+  const fade = Math.min(1, Math.max(0, -rect.top / Math.max(1,h)));
+  const solid = Math.max(0, Math.min(1, 1 - (rect.bottom - h) / 140));
+  root.style.setProperty("--sky-header", h + "px");
+  bar.style.setProperty("--sky-opacity", (fade * (72 + 28 * solid)).toFixed(1) + "%");
+  bar.style.setProperty("--sky-blur", (fade * 16).toFixed(1) + "px");
+ }
+ function schedule() {
+  if (!pending && media.matches) {
+   pending = true;
+   requestAnimationFrame(paint);
+  }
+ }
+ ["scroll","resize","pageshow","hashchange"].forEach(name => window.addEventListener(name,schedule,{passive:true}));
+ schedule();
 })();
