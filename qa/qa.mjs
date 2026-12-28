@@ -67,6 +67,7 @@ for (const S of SKINS) {
   if (broken.length) bad(k + '/home', 'صور مكسورة: ' + broken.join(' , '));
   const fonts = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter(f => f.status === 'error').map(f => f.family).slice(0, 5) });
   if (fonts.length) bad(k + '/home', 'خطوط فشلت في التحميل: ' + [...new Set(fonts)].join(' , '));
+  if (await page.evaluate(() => matchMedia("(max-width:760px)").matches && [...document.querySelectorAll("#skyCard .sk-sun")].some(s => getComputedStyle(s).display === "contents"))) bad(k + "/home", "Sun lost its positioning box");
   const daily = await page.$$eval('#homeAlerts .da-lb', items => items.filter(b => b.offsetWidth && b.offsetHeight).map(b => b.dataset.k));
   if (!(await vis(page, '#homeAlerts .da-go')) || (await page.evaluate(() => matchMedia('(max-width:760px)').matches) ? daily.length !== 0 : daily.join() !== 'morning,duha,evening,sleep') || await vis(page, '#homeAlerts .da-svg')) bad(k + '/home', 'اختصارات أذكار اليوم غير سليمة');
   if (!(await vis(page, '#skyCard .sk-x'))) bad(k + '/home', 'ميعاد الصلاة مش ظاهر في كارت اليوم: ' + await page.evaluate(() => { const s = document.getElementById('skyCard'); return s ? [...s.querySelectorAll('*')].filter(e => /بعد/.test(e.textContent) && e.children.length < 4).map(e => e.tagName + '.' + e.className).slice(0, 5).join(' ; ') : 'no skyCard' }));

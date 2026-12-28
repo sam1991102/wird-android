@@ -138,12 +138,13 @@ html.art-wc #dailyCardSection .daily-card::after {
   & main #skyCard.sky-card{margin-top:calc(-1 * var(--sky-inset))!important;padding-top:var(--sky-inset)}
   & #skyCard .sk-wx{top:calc(var(--sky-inset) + var(--s16))}
   & #skyCard .sk-scene{top:var(--sky-inset)}
+  & #skyCard .sk-scene .sk-sun{--hx:50%;--hy:var(--s40)}
  }
  main #skyCard.sky-card{width:100vw!important;max-width:none!important;margin:0 calc(50% - 50vw) var(--s14)!important;border-radius:0;box-shadow:none;border:0;--font-num:var(--font-ui)}
  #skyCard .sk-info{box-sizing:border-box;padding:var(--s20) var(--s18,var(--s16)) 0;gap:var(--s4);min-height:clamp(305px,calc(52svh + 36px),475px)}
- #skyCard .sk-day{display:contents}
+ #skyCard .sk-info > .sk-day{display:contents}
  #skyCard .sk-pl{order:10;margin-top:auto;align-self:center}
- #skyCard .sk-wd{font-size:var(--t-3xl);line-height:1.35}
+ #skyCard .sk-info .sk-wd{font:500 var(--t-3xl)/1.35 var(--font-ui)}
  #skyCard .sk-dates{justify-content:start;flex-wrap:wrap;gap:var(--s4) var(--s14);padding-top:var(--s4);border:0}
  #skyCard .sk-dates>div{flex-direction:row;align-items:baseline;gap:var(--s4)}
  #skyCard .sk-dates b,#skyCard .sk-dates small{font:500 var(--t-md)/1.5 var(--font-ui);opacity:1}
