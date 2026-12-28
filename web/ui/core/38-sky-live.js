@@ -335,7 +335,9 @@
    const name = selected.src.slice("/masajid/".length, -5);
    return {id:name.split("/").pop(), url:selected.src, shot:selected.night ? "night" : "day", at:frame[name] || [30,85]};
   }
-  return shotOf(photo[ownLandmark()], ph) || shotOf(photo[cityCountry()], ph) || shotOf(photo.makkah, ph); // أي بلد من غير صورة مسجد: الكعبة
+  const cityShot = shotOf(photo[ownLandmark()], ph);
+  if (cityShot?.id === "kk") return {...cityShot, timed:true};
+  return cityShot || shotOf(photo[cityCountry()], ph) || shotOf(photo.makkah, ph); // أي بلد من غير صورة مسجد: الكعبة
  }
  function shotOf(pair, ph) {
   if (!pair) return null;
@@ -502,6 +504,14 @@
    if (el.dataset.ph !== ph) el.dataset.ph = ph;
    if (landmark) el.dataset.landmark = landmark;
    else delete el.dataset.landmark;
+   if (el.id === "skyCard" && own?.timed) {
+    const light = homeLight(ph, h);
+    el.dataset.light = light;
+    st.setProperty("--home-light", 'url("/art/kk-sky-' + light + '.webp")');
+   } else {
+    delete el.dataset.light;
+    st.removeProperty("--home-light");
+   }
    if (own) {
     st.setProperty("--prayer-art", 'url("' + own.url + '")');
     st.setProperty("--top", own.at[0] / 100);
@@ -799,6 +809,12 @@
   });
  }
  /* مرحلة النور (للون السحاب): من نفس نقاط الوقت */
+ function homeLight(ph, h) {
+  if (ph === "dusk") return "sunset";
+  if (ph !== "day") return ph;
+  try { return h >= prayerDay(0).t.asr ? "asr" : "day"; }
+  catch { return "day"; }
+ }
  function phase(h) {
   try {
    var t = prayerDay(0).t;

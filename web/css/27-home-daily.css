@@ -161,6 +161,13 @@ html.art-wc #dailyCardSection .daily-card::after {
  #skyCard .sk-meta:after{order:3;transform:rotate(180deg)}
  #skyCard.w-sky[data-landmark="photo"] .sk-bg:after{background:linear-gradient(#082f41d9,#16455ca6 22%,#22597a91 43%,transparent 59%,transparent 71%,#031b1cfa 88%)}
  html.dark #skyCard.w-sky[data-landmark="photo"] .sk-bg:after{background:linear-gradient(#040f20f5,#112342df 32%,#293461b0 53%,#63537a6b 66%,#0a172757 74%,#041420f7 89%)}
+ html.art-wc #skyCard.w-sky[data-landmark="photo"][data-light][data-shot] .sk-bg{
+  background:var(--home-light) center top/cover no-repeat,var(--prayer-art) center/cover no-repeat,var(--deep);
+  background-blend-mode:normal;filter:none
+ }
+ html.art-wc #skyCard.w-sky[data-landmark="photo"][data-light] .sk-bg::after{
+  background:linear-gradient(#00132c55,#02142c77 40%,transparent 56%,transparent 74%,#071316d9 90%)
+ }
  #skyCard #homeAlerts{padding:var(--s6) var(--s16) var(--s16)}
  #skyCard #homeAlerts .da-card{padding:0}
  #skyCard #homeAlerts .da-labels,#skyCard .da-hd:not(:has(button)){display:none}

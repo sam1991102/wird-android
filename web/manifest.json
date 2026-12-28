@@ -5279,6 +5279,26 @@
    "type": "image/webp"
   },
   {
+   "name": "art/kk-sky-dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/kk-sky-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/kk-sky-asr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/kk-sky-sunset.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/kk-sky-night.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/riyadh-night.webp",
    "type": "image/webp"
   },
