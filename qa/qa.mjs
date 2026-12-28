@@ -67,7 +67,8 @@ for (const S of SKINS) {
   if (broken.length) bad(k + '/home', 'صور مكسورة: ' + broken.join(' , '));
   const fonts = await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].filter(f => f.status === 'error').map(f => f.family).slice(0, 5) });
   if (fonts.length) bad(k + '/home', 'خطوط فشلت في التحميل: ' + [...new Set(fonts)].join(' , '));
-  if (!(await vis(page, '#homeAlerts .da-svg'))) bad(k + '/home', 'مسار اليوم مش مرسوم');
+  const daily = await page.$$eval('#homeAlerts .da-lb', items => items.filter(b => b.offsetWidth && b.offsetHeight).map(b => b.dataset.k));
+  if (daily.join() !== 'morning,duha,evening,sleep' || !(await vis(page, '#homeAlerts .da-lb.is-now')) || await vis(page, '#homeAlerts .da-svg')) bad(k + '/home', 'اختصارات أذكار اليوم غير سليمة');
   if (!(await vis(page, '#skyCard .sk-x'))) bad(k + '/home', 'ميعاد الصلاة مش ظاهر في كارت اليوم: ' + await page.evaluate(() => { const s = document.getElementById('skyCard'); return s ? [...s.querySelectorAll('*')].filter(e => /بعد/.test(e.textContent) && e.children.length < 4).map(e => e.tagName + '.' + e.className).slice(0, 5).join(' ; ') : 'no skyCard' }));
   const order = await page.evaluate(() => ['#skyCard', '#homeAlerts', '#ayCard', '#quranCard'].map(s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().top + scrollY) : -1 }));
   if (order.some((v, i) => i && v >= 0 && order[i - 1] >= 0 && v < order[i - 1])) bad(k + '/home', 'ترتيب الرئيسية غلط ' + order.join(','));

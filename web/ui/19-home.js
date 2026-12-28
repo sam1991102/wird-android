@@ -140,41 +140,9 @@
  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
 })();
 
-/* ── أذكار اليوم: مسار الشمس ── */ (function () {
- /* أذكار اليوم «مسار اليوم»: قوس الشمس من الفجر للعشاء وعليه محطات الأذكار */
- var R = document.documentElement,
-  DUHA =
-   '<g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 12a5 5 0 1 1-10 0a5 5 0 0 1 10 0Z"/><path stroke-linecap="round" d="M12 2v1.5m0 17V22m7.07-2.929l-1.06-1.06M5.99 5.989L4.928 4.93M22 12h-1.5m-17 0H2m17.071-7.071l-1.06 1.06M5.99 18.011l-1.06 1.06"/></g>',
-  NS = "http://www.w3.org/2000/svg",
-  IC = {
-   sun: '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="M9.5 6.5C9.992 5.994 11.3 4 12 4m2.5 2.5C14.008 5.994 12.7 4 12 4m0 0v6"/><path d="M18.363 10.636L16.95 12.05M3 17h2m.637-6.364L7.05 12.05M21 17h-2m2 3H3m13-3a4 4 0 0 0-8 0"/></g>',
-   moon:
-    '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="M9.5 7.5c.492.506 1.8 2.5 2.5 2.5m2.5-2.5c-.492.506-1.8 2.5-2.5 2.5m0 0V4"/><path d="M18.363 10.636L16.95 12.05M3 17h2m.637-6.364L7.05 12.05M21 17h-2m2 3H3m13-3a4 4 0 0 0-8 0"/></g>',
-   zz: '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21.5 14.078A8.557 8.557 0 0 1 9.922 2.5C5.668 3.497 2.5 7.315 2.5 11.873a9.627 9.627 0 0 0 9.627 9.627c4.558 0 8.376-3.168 9.373-7.422"/>',
-   book:
-    '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m19.648 5.437l-.659-1.043c-.364-.577-.546-.866-.785-.892c-.238-.027-.505.247-1.038.795c-1.722 1.77-3.444 1.508-5.166 4.691c-1.722-3.183-3.444-2.921-5.166-4.691c-.533-.548-.8-.822-1.038-.795c-.239.026-.421.315-.785.892l-.658 1.043c-.255.402-.382.604-.347.816c.034.212.217.357.584.647l6.182 4.898c.591.468.887.702 1.228.702s.637-.234 1.228-.702L19.41 6.9c.367-.29.55-.435.584-.647c.035-.212-.092-.414-.346-.816M22 8.5l-16 12v-4.696M2 8.5l16 12v-4.696"/>'
-  };
- var ar = __ar;
- var hm = __t12;
- /* طرفي القوس جوّه بمسافة تكفي نصف قطر المحطة الحالية مع هالتها، عشان دائرة النوم/الصباح ما تطلعش بره الكارت */
- var W = 340,
-  H = 78,
-  P0 = [332, 50],
-  C = [170, 14],
-  P2 = [8, 50];
- function pt(t) {
-  var u = 1 - t;
-  return [u * u * P0[0] + 2 * u * t * C[0] + t * t * P2[0], u * u * P0[1] + 2 * u * t * C[1] + t * t * P2[1]];
- }
- function arc(a, b) {
-  var d = "",
-   n = 40;
-  for (var i = 0; i <= n; i++) {
-   var p = pt(a + ((b - a) * i) / n);
-   d += (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1);
-  }
-  return d;
- }
+/* أذكار اليوم */ (function () {
+ var R = document.documentElement;
+ var book = '<path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m19.648 5.437l-.659-1.043c-.364-.577-.546-.866-.785-.892c-.238-.027-.505.247-1.038.795c-1.722 1.77-3.444 1.508-5.166 4.691c-1.722-3.183-3.444-2.921-5.166-4.691c-.533-.548-.8-.822-1.038-.795c-.239.026-.421.315-.785.892l-.658 1.043c-.255.402-.382.604-.347.816c.034.212.217.357.584.647l6.182 4.898c.591.468.887.702 1.228.702s.637-.234 1.228-.702L19.41 6.9c.367-.29.55-.435.584-.647c.035-.212-.092-.414-.346-.816M22 8.5l-16 12v-4.696M2 8.5l16 12v-4.696"/>';
  function cat(rx) {
   try {
    return (
@@ -205,39 +173,16 @@
    {
     k: "morning",
     n: "الصباح",
-    at: t.sunrise != null ? t.sunrise : t.fajr + 1,
-    from: t.fajr,
-    to: t.asr,
-    ic: "sun",
     rx: /الصباح/
    },
    {
     k: "duha",
     n: "الضحى",
-    at: (t.sunrise + t.dhuhr) / 2,
-    from: t.sunrise + 1 / 3,
-    to: t.dhuhr - 1 / 6,
-    ic: "duha",
     rx: /الضحى/
    },
-   { k: "evening", n: "المساء", at: t.asr, from: t.asr, to: t.isha, ic: "moon", rx: /المساء/ },
-   { k: "sleep", n: "النوم", at: t.isha, from: t.isha, to: t.fajr + 24, ic: "zz", rx: /النوم/ }
+   { k: "evening", n: "المساء", rx: /المساء/ },
+   { k: "sleep", n: "النوم", rx: /النوم/ }
   ];
-  // Keep touch targets aligned with four equal label columns. Interpolate
-  // elapsed time between the actual local times of consecutive stations.
-  function station(i) {
-   return (W * (i + 0.5) / st.length - P2[0]) / (P0[0] - P2[0]);
-  }
-  function pos(h) {
-   var start = t.fajr, a = 0;
-   for (var i = 0; i < st.length; i++) {
-    var end = st[i].at, b = station(i);
-    if (h <= end && end > start) return a + (b - a) * Math.max(0, (h - start) / (end - start));
-    start = end;
-    a = b;
-   }
-   return 1;
-  }
   var night = now < t.fajr || now >= t.isha,
    gap = !night && now >= t.dhuhr && now < t.asr,
    /* بعد الظهر لحد العصر: الصباح خلص، والجاي المساء */ cur = night
@@ -246,71 +191,7 @@
       ? "evening"
       : now >= t.sunrise + 1 / 3 && now < t.dhuhr - 1 / 6
         ? "duha"
-        : "morning",
-   sun = pos(now);
-  var g =
-   '<svg class="da-svg" viewBox="0 0 ' +
-   W +
-   " " +
-   H +
-   '" role="group" aria-label="مسار اليوم">' +
-   '<path class="da-track" d="' +
-   arc(0, 1) +
-   '"/>' +
-   (night ? "" : '<path class="da-done" d="' + arc(0, sun) + '"/>');
-  if (!night && now < t.maghrib) {
-   var s = pt(sun);
-   /* بعد المغرب الشمس غربت: مفيش نقطة شمس */ g +=
-    '<circle class="da-sun" cx="' + s[0].toFixed(1) + '" cy="' + s[1].toFixed(1) + '" r="5"/>';
-  }
-  st.forEach(function (x, i) {
-   var p = pt(station(i)),
-    on = x.k === cur,
-    past =
-     !on &&
-     now >= t.fajr &&
-     now < t.isha + 24 &&
-     (x.k === "morning"
-      ? now >= t.sunrise + 1 / 3
-      : x.k === "duha"
-        ? now >= t.dhuhr - 1 / 6
-        : x.k === "evening"
-          ? now >= t.isha
-          : false),
-    r = on ? 21 : 16;
-   g +=
-    '<g class="da-st' +
-    (on ? " is-now" : "") +
-    (past ? " is-past" : "") +
-    '" data-k="' +
-    x.k +
-    '" tabindex="0" role="button" aria-label="أذكار ' +
-    x.n +
-    '"><circle class="da-halo" cx="' +
-    p[0] +
-    '" cy="' +
-    p[1] +
-    '" r="' +
-    (r + 7) +
-    '"/><circle class="da-dot" cx="' +
-    p[0] +
-    '" cy="' +
-    p[1] +
-    '" r="' +
-    r +
-    '"/><svg x="' +
-    (p[0] - r * 0.6) +
-    '" y="' +
-    (p[1] - r * 0.6) +
-    '" width="' +
-    r * 1.2 +
-    '" height="' +
-    r * 1.2 +
-    '" viewBox="0 0 24 24" fill="none" class="da-ic">' +
-    (x.ic === "duha" ? DUHA : IC[x.ic]) +
-    "</svg></g>";
-  });
-  g += "</svg>";
+        : "morning";
   var labels =
    '<div class="da-labels">' +
    st
@@ -341,11 +222,10 @@
    '"><div class="da-hd"><h2>أذكار اليوم</h2>' +
    (fri
     ? '<button type="button" class="da-kahf" data-sura="18"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
-      IC.book +
+      book +
       "</svg>سورة الكهف</button>"
     : "") +
    "</div>" +
-   g +
    labels +
    '<button type="button" class="da-go" data-k="' +
    cur +
@@ -356,7 +236,6 @@
   box._st = st;
   place();
  }
- /* القوس جزء من مشهد السماء نفسه: نفس السماء ونفس الشمس، مش بطاقة منفصلة. كارت السماء بيتبني بعدين، فبنتأكد مع كل تغيير في الصفحة */
  function place() {
   var box = document.getElementById("homeAlerts"),
    sky = document.getElementById("skyCard");
@@ -391,14 +270,6 @@
    return;
   }
   open(el.dataset.k);
- });
- document.addEventListener("keydown", function (e) {
-  if (e.key !== "Enter" && e.key !== " ") return;
-  var el = e.target.closest && e.target.closest("#homeAlerts .da-st");
-  if (el) {
-   e.preventDefault();
-   open(el.dataset.k);
-  }
  });
  window.__renderDayArc = render;
  function tick() {
