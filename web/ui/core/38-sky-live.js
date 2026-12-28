@@ -142,7 +142,7 @@
     المدينة اللي ليها مسجد عندنا بتاخد مسجدها، والباقي بياخد مسجد دولته. مكة والمدينة والقدس لمدنهم هم بس. اللي ملوش صورة ليل بياخد صورة النهار مظلّلة (17-sky-live.css)،
     واللي لقطة نهاره ضعيفة بياخد صورة المعرض طول اليوم، واللي ملوش صورة نهار خالص بياخد رسمة المنطقة */
  var photo = {
-  AE: "ae2|n/ae",
+  AE: "ae|n/ae",
   AF: "af|",
   AL: "al|",
   AR: "argentina|argentina",
@@ -161,7 +161,7 @@
   BR: "d/brazil|brazil",
   BW: "bw|",
   BY: "d/belarus|belarus",
-  CA: "ca2|",
+  CA: "d/canada|canada",
   CH: "d/switzerland|switzerland",
   CI: "ci|",
   CL: "chile|chile",
@@ -173,17 +173,17 @@
   DE: "d/germany|germany",
   DJ: "dj|",
   DK: "denmark|denmark",
-  DZ: "dz2|dz",
-  EG: "eg|eg3",
+  DZ: "dz2|",
+  EG: "eg|",
   ER: "er|",
-  ES: "es2|",
+  ES: "d/spain|spain",
   ET: "et2|",
-  FI: "finland|finland",
+  FI: "d/finland|finland",
   FR: "d/france|france",
   GA: "ga|",
   GB: "gb|",
-  GE: "georgia|georgia",
-  GH: "gh|gh2",
+  GE: "d/georgia|georgia",
+  GH: "gh|",
   GI: "gi|",
   GM: "gm|",
   GN: "gn|",
@@ -200,20 +200,20 @@
   IR: "ir|",
   IT: "d/italy|italy",
   JO: "jo|n/jo",
-  JP: "japan|japan",
+  JP: "d/japan|japan",
   KE: "ke|",
   KG: "kg|",
   KH: "cambodia|cambodia",
   KM: "km|n/km",
   KR: "kr|",
-  KW: "kw2|n/kw",
+  KW: "kw|n/kw",
   KZ: "kz|",
   LA: "la|",
   LB: "lb|n/lb",
   LK: "d/sri-lanka|sri-lanka",
-  LT: "lithuania|lithuania",
+  LT: "d/lithuania|lithuania",
   LY: "ly|",
-  MA: "ma|ma2",
+  MA: "ma|",
   ME: "d/montenegro|montenegro",
   MK: "d/north-macedonia|north-macedonia",
   ML: "ml|",
@@ -236,7 +236,7 @@
   PE: "pe|",
   PH: "ph|",
   PK: "pk|n/pk",
-  PL: "pl2|",
+  PL: "d/poland|poland",
   PR: "pr|",
   PS: "ps|",
   PT: "pt|",
@@ -244,7 +244,7 @@
   QA: "qa4|n/qa4",
   RE: "re|n/re",
   RO: "d/romania|romania",
-  RS: "serbia|serbia",
+  RS: "d/serbia|serbia",
   RU: "d/russia|russia",
   RW: "rw|",
   riyadh: "kk|",
@@ -265,16 +265,16 @@
   TN: "d/tunisia|tunisia",
   TR: "tr|n/tr",
   TT: "trinidad-and-tobago|trinidad-and-tobago",
-  TW: "tw2|n/tw",
+  TW: "tw|n/tw",
   TZ: "tz|",
   UA: "d/ukraine|ukraine",
   UG: "ug|",
   US: "d/united-states|united-states",
-  UZ: "uz2|uz3",
+  UZ: "d/uzbekistan|uzbekistan",
   VE: "ve|",
   VN: "vn|",
   WS: "samoa|samoa",
-  XK: "xk|xk2",
+  XK: "xk|",
   YE: "ye|",
   YT: "yt|",
   ZA: "za|",
@@ -299,6 +299,9 @@
  /* مكان المسجد في كل صورة بالنسبة المئوية من ارتفاعها: من راس المئذنة لحد القاعدة. البنر العريض بيتظبط عليه */
  var frame = Object.create(null);
  (
+  "d/argentina:1-67 d/belgium:1-92 d/canada:12-89 canada:24-76 d/chile:22-89 d/spain:19-66 spain:19-66 " +
+  "d/finland:10-94 d/georgia:4-90 d/japan:13-89 d/cambodia:17-89 kw:44-86 d/lithuania:12-81 d/myanmar:11-89 " +
+  "d/poland:5-95 poland:11-79 d/paraguay:1-89 d/serbia:6-95 d/sweden:1-90 tw:36-78 d/uzbekistan:50-86 uzbekistan:28-75 " +
   "ae2:9-97 n/ae:10-54 af:4-98 al:4-88 argentina:27-56 d/austria:16-76 austria:11-72 d/australia:34-86 " +
   "australia:14-86 az:9-85 ba:4-90 n/ba:32-73 bb:39-82 bd2:42-80 belgium:12-66 bf:31-78 d/bulgaria:38-80 " +
   "bulgaria:18-78 bh:4-70 n/bh:47-88 bj:13-64 bn:55-84 n/bn:18-60 d/brazil:10-98 brazil:10-98 bw:42-75 " +
@@ -333,7 +336,7 @@
   const selected = window.__mosqueBanner(ph);
   if (selected) {
    const name = selected.src.slice("/masajid/".length, -5);
-   return {id:name.split("/").pop(), url:selected.src, shot:selected.night ? "night" : "day", at:frame[name] || [30,85]};
+   return {fixed:selected.fixed, id:name.split("/").pop(), url:selected.src, shot:selected.night ? "night" : "day", at:frame[name] || [30,85]};
   }
   const cityShot = shotOf(photo[ownLandmark()], ph);
   if (cityShot?.id === "kk") return {...cityShot, timed:true};
@@ -342,8 +345,8 @@
  function shotOf(pair, ph) {
   if (!pair) return null;
   var two = pair.split("|"),
-   golden = /^(d\/|$)/.test(two[0]) || two[0] === two[1], // صورة المساء بتاعته بإضاءة غروب، فتنفع للفجر والمغرب كمان
-   night = !!two[1] && ph !== "day" && (golden || /night|dusk/.test(ph)),
+   golden = /^d\//.test(two[0]) || two[0] === two[1], // صورة المساء بتاعته بإضاءة غروب، فتنفع للفجر والمغرب كمان
+   night = !!two[1] && (!two[0] || (ph !== "day" && (golden || /night|dusk/.test(ph)))),
    name = night ? two[1] : two[0];
   return name
    ? {
@@ -504,12 +507,15 @@
    if (el.dataset.ph !== ph) el.dataset.ph = ph;
    if (landmark) el.dataset.landmark = landmark;
    else delete el.dataset.landmark;
-   if (el.id === "skyCard" && own?.timed) {
+   if (el.id === "skyCard" && own && !own.fixed) {
     const light = homeLight(ph, h);
     el.dataset.light = light;
-    st.setProperty("--home-light", 'url("/art/kk-sky-' + light + '.webp")');
+    el.dataset.scene = own.timed ? "series" : "photo";
+    if (own.timed) st.setProperty("--home-light", 'url("/art/kk-sky-' + light + '.webp")');
+    else st.removeProperty("--home-light");
    } else {
     delete el.dataset.light;
+    delete el.dataset.scene;
     st.removeProperty("--home-light");
    }
    if (own) {

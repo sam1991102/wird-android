@@ -161,12 +161,37 @@ html.art-wc #dailyCardSection .daily-card::after {
  #skyCard .sk-meta:after{order:3;transform:rotate(180deg)}
  #skyCard.w-sky[data-landmark="photo"] .sk-bg:after{background:linear-gradient(#082f41d9,#16455ca6 22%,#22597a91 43%,transparent 59%,transparent 71%,#031b1cfa 88%)}
  html.dark #skyCard.w-sky[data-landmark="photo"] .sk-bg:after{background:linear-gradient(#040f20f5,#112342df 32%,#293461b0 53%,#63537a6b 66%,#0a172757 74%,#041420f7 89%)}
- html.art-wc #skyCard.w-sky[data-landmark="photo"][data-light][data-shot] .sk-bg{
+ html.art-wc #skyCard.w-sky[data-landmark="photo"][data-scene="series"][data-shot] .sk-bg{
   background:var(--home-light) center top/cover no-repeat,var(--prayer-art) center/cover no-repeat,var(--deep);
   background-blend-mode:normal;filter:none
  }
- html.art-wc #skyCard.w-sky[data-landmark="photo"][data-light] .sk-bg::after{
+ html.art-wc #skyCard.w-sky[data-landmark="photo"][data-scene="series"] .sk-bg::after{
   background:linear-gradient(#00132c55,#02142c77 40%,transparent 56%,transparent 74%,#071316d9 90%)
+ }
+ /* A clear area for the clock above the skyline. Keep the original photo and its credit. */
+ #skyCard[data-scene="photo"]{
+  --sky-zenith:#092349;--sky-edge:#4276a6;--sky-horizon:#cedeeb;
+  --sky-crop:clamp(0%,calc(125% * var(--base) - 35%),100%);
+  --sky-start:clamp(24%,calc(43% - 36% * var(--top)),40%)
+ }
+ #skyCard[data-light="dawn"]{--sky-zenith:#0d213e;--sky-edge:#546d98;--sky-horizon:#f2c5a1}
+ #skyCard[data-light="asr"]{--sky-zenith:#103356;--sky-edge:#42769c;--sky-horizon:#f3d4a3}
+ #skyCard[data-light="sunset"]{--sky-zenith:#0a1e3e;--sky-edge:#394e78;--sky-horizon:#ec966e}
+ #skyCard[data-light="night"]{--sky-zenith:#020c1d;--sky-edge:#122b48;--sky-horizon:#465671}
+ html.art-wc #skyCard.w-sky[data-landmark="photo"][data-scene="photo"][data-shot] .sk-bg{
+  background:linear-gradient(var(--sky-zenith),var(--sky-edge) 46%,var(--sky-horizon) 76%);
+  background-blend-mode:normal;filter:none
+ }
+ #skyCard[data-scene="photo"][data-light="night"][data-shot="day"]{--sky-reflection:#031627dc}
+ #skyCard[data-scene="photo"][data-light="asr"]{--sky-reflection:#ffdca133}
+ #skyCard[data-scene="photo"][data-light="sunset"][data-shot="day"]{--sky-reflection:#e48b595e}
+ #skyCard[data-scene="photo"] .sk-bg::before{
+  content:"";position:absolute;inset:var(--sky-start) 0 0;
+  background:linear-gradient(var(--sky-reflection,transparent),transparent 82%),var(--prayer-art) center var(--sky-crop)/cover no-repeat;
+  -webkit-mask-image:linear-gradient(transparent,#000 34%);mask-image:linear-gradient(transparent,#000 34%)
+ }
+ html.art-wc #skyCard.w-sky[data-landmark="photo"][data-scene="photo"] .sk-bg::after{
+  background:linear-gradient(transparent 22%,#00132c59 43%,transparent 62%,transparent 72%,#071316dc 88%)
  }
  #skyCard #homeAlerts{padding:var(--s6) var(--s16) var(--s16)}
  #skyCard #homeAlerts .da-card{padding:0}
@@ -183,6 +208,7 @@ html.art-wc #dailyCardSection .daily-card::after {
 }
 @media(min-width:761px){#skyCard .da-go :is(svg,i){display:none}}
 @media (max-width:760px) and (max-height:600px){
+ #skyCard[data-scene="photo"]{--sky-start:clamp(35%,calc(57% - 42% * var(--top)),54%);--sky-crop:clamp(0%,calc(100% * var(--base) - 48%),58%)}
  #skyCard .sk-info{padding-top:var(--s8);gap:0}
  #skyCard .sk-next.sk-x-on{margin-top:var(--s8)}
  #skyCard #homeAlerts{padding-block:0 var(--s12)}

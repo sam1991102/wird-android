@@ -25,7 +25,7 @@ const cases = [
   ['القاهرة', { city: 'cairo', countryCode: null, lat: 30.0444, lng: 31.2357, tz: 'Africa/Cairo' }, 'eg', 'day'],
   ['جدة', { city: 'geo', pick: 1, countryCode: 'SA', lat: 21.4858, lng: 39.1925, tz: 'Asia/Riyadh' }, 'd/jd', 'day'],
   ['الرياض بالليل', { city: 'geo', pick: 1, countryCode: 'SA', lat: 24.7136, lng: 46.6753, tz: 'Asia/Riyadh' }, 'kk', 'day'],
-  ['حائل الضهر', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'd/rk', 'day'],
+  ['حائل الضهر', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'rj', 'day'],
   ['حائل بالليل', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'rj', 'night'],
   ['الشارقة', { city: 'geo', pick: 1, countryCode: 'AE', lat: 25.3463, lng: 55.4209, tz: 'Asia/Dubai' }, 'ae', 'day'],
   ['الدمام بتحديد الموقع', { city: 'geo', pick: 0, countryCode: null, lat: 26.4207, lng: 50.0888, tz: 'Asia/Riyadh' }, 'rk', 'night'],
@@ -42,7 +42,7 @@ const cases = [
   ['بانكوك بتحديد موقع من غير رمز بلد (التوقيت مشترك) فالكعبة', { city: 'geo', pick: 0, countryCode: null, lat: 13.7563, lng: 100.5018, tz: 'Asia/Bangkok' }, 'mk', 'day'],
   ['برلين بالليل', { city: 'geo', pick: 1, countryCode: 'DE', lat: 52.52, lng: 13.405, tz: 'Europe/Berlin' }, 'germany', 'night'],
   ['برلين الضهر', { city: 'geo', pick: 1, countryCode: 'DE', lat: 52.52, lng: 13.405, tz: 'Europe/Berlin' }, 'd/germany', 'day'],
-  ['بلغراد الضهر', { city: 'geo', pick: 1, countryCode: 'RS', lat: 44.8, lng: 20.46, tz: 'Europe/Belgrade' }, 'serbia', 'day'],
+  ['بلغراد الضهر', { city: 'geo', pick: 1, countryCode: 'RS', lat: 44.8, lng: 20.46, tz: 'Europe/Belgrade' }, 'd/serbia', 'day'],
   ['أثينا', { city: 'geo', pick: 1, countryCode: 'GR', lat: 37.98, lng: 23.73, tz: 'Europe/Athens' }, 'gr', 'day'],
   ['يريفان ملهاش مسجد سني فالكعبة', { city: 'geo', pick: 1, countryCode: 'AM', lat: 40.18, lng: 44.51, tz: 'Asia/Yerevan' }, 'mk', 'day'],
   ['بلد مش معروف فالكعبة بالليل', { city: 'geo', pick: 1, countryCode: '', lat: -21.1, lng: -175.2, tz: 'Pacific/Tongatapu' }, 'n/mk', 'night'],
@@ -72,6 +72,24 @@ for (const light of ['dawn','day','asr','sunset','night']) {
     await img.decode();
     if (!bg.backgroundImage.includes(img.src) || bg.backgroundBlendMode.includes('multiply') || bg.filter !== 'none') throw Error(light+' artwork not displayed');
   },light);
+}
+// The automatic city banner must keep the same mosque across the five light states.
+for (const [city, countryCode, id] of [['makkah','SA','mk'],['madinah','SA','md'],['cairo','EG','eg'],['jeddah','SA','jd'],['jerusalem','PS','js2']]) {
+  for (const light of ['dawn','day','asr','sunset','night']) {
+    await page.evaluate(({city,countryCode,light}) => {
+      Object.assign(P,{city,countryCode});
+      const t=prayerDay(0).t;
+      __nowH=()=>({dawn:t.fajr,day:t.dhuhr,asr:t.asr+.1,sunset:t.maghrib,night:23})[light];
+      dispatchEvent(new Event('wird-masajid-ready'));
+    },{city,countryCode,light});
+    await page.waitForFunction(({id,light})=>{
+      const card=document.querySelector('#skyCard');
+      if(card.dataset.scene!=='photo'||card.dataset.light!==light)return false;
+      const bg=card.querySelector('.sk-bg');
+      return getComputedStyle(bg,'::before').backgroundImage.includes('/'+id+'.webp') &&
+       !getComputedStyle(bg).backgroundBlendMode.includes('multiply');
+    },{id,light},{timeout:4000});
+  }
 }
 /* القمر فوق الصورة ما يدخلش تحت خانة الطقس ولا اسم اليوم */
 await page.evaluate(() => { __nowH = () => 22; Object.assign(P, { city: 'geo', pick: 1, name: 'الرياض', countryCode: 'SA', lat: 24.71, lng: 46.67 }); savePrayer(); });
@@ -123,7 +141,11 @@ const bad = await page.evaluate(async src => {
       await i.decode().catch(() => out.push(f + ' مش بتتحمّل'));
     }
   }
-  for (const m of src.match(/: "[\w/-]*\|[\w/-]*"/g) || []) for (const f of m.slice(3, -1).split('|')) if (f && !known.has(f)) out.push('الكارت بيستخدم ' + f + ' ومش في الفهرس');
+  for (const m of src.match(/: "[\w/-]*\|[\w/-]*"/g) || []) {
+    const pair=m.slice(3,-1).split('|').filter(Boolean);
+    if (new Set(pair.map(f=>f.split('/').pop())).size>1) out.push('المسجد يتغير بتغير الوقت: '+pair.join(', '));
+    for (const f of pair) if (!known.has(f)) out.push('الكارت بيستخدم ' + f + ' ومش في الفهرس');
+  }
   return out;
 }, readFileSync(new URL('../web/ui/core/38-sky-live.js', import.meta.url), 'utf8'));
 fails.push(...bad);
@@ -209,6 +231,7 @@ await probe.setViewportSize({width:320,height:520});
 await probe.route(u => u.hostname !== 'localhost', r => r.abort());
 await probe.goto(page.url());
 await checkArt('/d/jd.webp');
+if (await probe.locator('#skyCard[data-scene]').count()) fails.push('fixed shot overridden by daily lighting');
 if (!(await probe.evaluate(() => document.documentElement.classList.contains('mj-no-weather')))) fails.push('weather preference lost');
 await probe.evaluate(() => __openMasajid());
 await pick('.mj-f [data-r="fav"]');
