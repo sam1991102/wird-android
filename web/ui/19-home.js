@@ -158,10 +158,10 @@
  var hm = __t12;
  /* طرفي القوس جوّه بمسافة تكفي نصف قطر المحطة الحالية مع هالتها، عشان دائرة النوم/الصباح ما تطلعش بره الكارت */
  var W = 340,
-  H = 132,
-  P0 = [304, 112],
-  C = [170, -26],
-  P2 = [36, 112];
+  H = 78,
+  P0 = [332, 50],
+  C = [170, 14],
+  P2 = [8, 50];
  function pt(t) {
   var u = 1 - t;
   return [u * u * P0[0] + 2 * u * t * C[0] + t * t * P2[0], u * u * P0[1] + 2 * u * t * C[1] + t * t * P2[1]];
@@ -200,11 +200,7 @@
    box.innerHTML = "";
    return;
   }
-  var span = t.isha - t.fajr,
-   pos = function (h) {
-    return Math.max(0, Math.min(1, (h - t.fajr) / span));
-   },
-   now = hours();
+  var now = hours();
   var st = [
    {
     k: "morning",
@@ -227,6 +223,21 @@
    { k: "evening", n: "المساء", at: t.asr, from: t.asr, to: t.isha, ic: "moon", rx: /المساء/ },
    { k: "sleep", n: "النوم", at: t.isha, from: t.isha, to: t.fajr + 24, ic: "zz", rx: /النوم/ }
   ];
+  // Keep touch targets aligned with four equal label columns. Interpolate
+  // elapsed time between the actual local times of consecutive stations.
+  function station(i) {
+   return (W * (i + 0.5) / st.length - P2[0]) / (P0[0] - P2[0]);
+  }
+  function pos(h) {
+   var start = t.fajr, a = 0;
+   for (var i = 0; i < st.length; i++) {
+    var end = st[i].at, b = station(i);
+    if (h <= end && end > start) return a + (b - a) * Math.max(0, (h - start) / (end - start));
+    start = end;
+    a = b;
+   }
+   return 1;
+  }
   var night = now < t.fajr || now >= t.isha,
    gap = !night && now >= t.dhuhr && now < t.asr,
    /* بعد الظهر لحد العصر: الصباح خلص، والجاي المساء */ cur = night
@@ -252,8 +263,8 @@
    /* بعد المغرب الشمس غربت: مفيش نقطة شمس */ g +=
     '<circle class="da-sun" cx="' + s[0].toFixed(1) + '" cy="' + s[1].toFixed(1) + '" r="5"/>';
   }
-  st.forEach(function (x) {
-   var p = pt(pos(x.at)),
+  st.forEach(function (x, i) {
+   var p = pt(station(i)),
     on = x.k === cur,
     past =
      !on &&
@@ -304,16 +315,13 @@
    '<div class="da-labels">' +
    st
     .map(function (x) {
-     var on = x.k === cur,
-      left = Math.max(13, Math.min(87, (pt(pos(x.at))[0] / W) * 100));
+     var on = x.k === cur;
      return (
       '<button type="button" class="da-lb' +
       (on ? " is-now" : "") +
       '" data-k="' +
       x.k +
-      '" style="left:' +
-      left.toFixed(1) +
-      '%"><b>' +
+      '"><b>' +
       x.n +
       "</b>" +
       (on ? "<small>" + (gap ? "بعد العصر" : "الآن") + "</small>" : "") +
