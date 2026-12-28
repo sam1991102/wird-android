@@ -55,6 +55,24 @@ for (const [name, state, want, at] of cases) {
   const file = /url\(["']?([^"')]+)/.exec(got.url)?.[1];
   if (!file || !(await page.evaluate(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = u; }), file))) fails.push(`${name}: الصورة ${file} مش بتتحمّل`);
 }
+for (const light of ['dawn','day','asr','sunset','night']) {
+  await page.evaluate(light => {
+    Object.assign(P, {city:'geo', pick:1, name:'الرياض', countryCode:'SA', lat:24.71, lng:46.67, tz:'Asia/Riyadh'});
+    const t = prayerDay(0).t;
+    const hour = {dawn:t.fajr, day:t.dhuhr, asr:t.asr+.1, sunset:t.maghrib, night:23}[light];
+    __nowH = () => hour;
+    savePrayer();
+    dispatchEvent(new Event('wird-masajid-ready'));
+  }, light);
+  await page.waitForSelector('#skyCard[data-light="'+light+'"]',{timeout:4000});
+  await page.evaluate(async light => {
+    const bg = getComputedStyle(document.querySelector('#skyCard .sk-bg'));
+    const img = new Image();
+    img.src = '/art/kk-sky-'+light+'.webp';
+    await img.decode();
+    if (!bg.backgroundImage.includes(img.src) || bg.backgroundBlendMode.includes('multiply') || bg.filter !== 'none') throw Error(light+' artwork not displayed');
+  },light);
+}
 /* القمر فوق الصورة ما يدخلش تحت خانة الطقس ولا اسم اليوم */
 await page.evaluate(() => { __nowH = () => 22; Object.assign(P, { city: 'geo', pick: 1, name: 'الرياض', countryCode: 'SA', lat: 24.71, lng: 46.67 }); savePrayer(); });
 await page.waitForSelector('#skyCard .sk-moon', { state: 'attached' }); // المشهد بيترسم مع عدّاد الثانية، مش فورًا
