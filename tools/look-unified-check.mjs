@@ -109,26 +109,32 @@ try {
     await context.close();
   }
 
-  // ٣) لون واحد لكل أيقونات الشريط السفلي والأقسام والإعدادات، بيتغير من صفحة المظهر ويتحفظ
-  {
-    const { context, page } = await open({});
+  // Default tab hues are distinct. A saved user colour overrides all of them.
+  for (const theme of ['light', 'dark']) {
+    const { context, page } = await open({}, theme);
     const colors = () => page.evaluate(() => {
-      const icons = document.querySelectorAll('.bottom-nav .ni svg,.sh-hub .sh-row .nt-ic svg');
-      return { count: icons.length, colors: [...new Set([...icons].map(e => getComputedStyle(e).color))] };
+      const palette = sel => [...document.querySelectorAll(sel)].map(e => getComputedStyle(e).color);
+      const tabs = palette('.bottom-nav .ni svg');
+      const settings = palette('.sh-hub .sh-row .nt-ic svg');
+      return { tabs, settings, labels: palette('.bottom-nav .nt'), colors: [...new Set([...tabs,...settings])] };
     });
     await page.evaluate(() => { window.__setView('library'); window.__openSettings(); });
     const before = await colors();
-    assert.ok(before.count > 15, `only ${before.count} icons found`);
-    assert.equal(before.colors.length, 1, `icon colours: ${before.colors}`);
+    assert.equal(before.tabs.length, 6);
+    assert.equal(new Set(before.tabs).size, 6);
+    assert.equal(new Set(before.labels).size, 1);
+    assert.ok(before.settings.length > 9);
+    assert.equal(new Set(before.settings).size, 1);
     await page.evaluate(() => window.__openSettingsPage('st-look'));
     await page.click('[data-row="icl"] .lk-rh');
     await page.click('[data-lk="icl"][data-v="#22303c"]');
     const after = await colors();
     assert.equal(after.colors.length, 1, `icon colours after choosing: ${after.colors}`);
-    assert.notEqual(after.colors[0], before.colors[0]);
+    assert.notEqual(after.colors[0], before.settings[0]);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()), '', 'the accent must not change');
     await page.goto(origin);
     await page.waitForFunction(() => document.documentElement.classList.contains('icl-on'));
+    assert.deepEqual((await colors()).tabs, after.tabs);
     await context.close();
   }
 

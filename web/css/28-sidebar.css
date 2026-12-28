@@ -111,18 +111,18 @@ html .sb-glass .sb-k svg{width:24px;height:24px;stroke-width:1.8}
   html body .bottom-nav.nav5>[data-tab]:is(.is-lit,[aria-current=page]){--bottom-tab-ink:var(--look-tab-ink)}
  }
  html body .bottom-nav.nav5.nav5 .nt{color:var(--bottom-tab-ink,var(--gold-ink))!important}
- html .bottom-nav.nav5>[data-tab="home"]{--tab-symbol:#087B54}
- html .bottom-nav.nav5>[data-tab="library"]{--tab-symbol:#AC5B0A}
- html .bottom-nav.nav5>[data-tab="mushaf"]{--tab-symbol:#215C43}
- html .bottom-nav.nav5>[data-tab="radio"]{--tab-symbol:#A02C49}
- html .bottom-nav.nav5>[data-tab="prayer"]{--tab-symbol:#096E87}
- html .bottom-nav.nav5>[data-tab="settings"]{--tab-symbol:#7150A2}
- html.dark .bottom-nav.nav5>[data-tab="home"]{--tab-symbol:#62D9AC}
- html.dark .bottom-nav.nav5>[data-tab="library"]{--tab-symbol:#F6B769}
- html.dark .bottom-nav.nav5>[data-tab="mushaf"]{--tab-symbol:#94D5B0}
- html.dark .bottom-nav.nav5>[data-tab="radio"]{--tab-symbol:#F2899B}
- html.dark .bottom-nav.nav5>[data-tab="prayer"]{--tab-symbol:#69CBD9}
- html.dark .bottom-nav.nav5>[data-tab="settings"]{--tab-symbol:#C0A8F3}
+ html:not(.icl-on) .bottom-nav.nav5>[data-tab="home"]{--tab-symbol:#087B54}
+ html:not(.icl-on) .bottom-nav.nav5>[data-tab="library"]{--tab-symbol:#AC5B0A}
+ html:not(.icl-on) .bottom-nav.nav5>[data-tab="mushaf"]{--tab-symbol:#215C43}
+ html:not(.icl-on) .bottom-nav.nav5>[data-tab="radio"]{--tab-symbol:#A02C49}
+ html:not(.icl-on) .bottom-nav.nav5>[data-tab="prayer"]{--tab-symbol:#096E87}
+ html:not(.icl-on) .bottom-nav.nav5>[data-tab="settings"]{--tab-symbol:#7150A2}
+ html.dark:not(.icl-on) .bottom-nav.nav5>[data-tab="home"]{--tab-symbol:#62D9AC}
+ html.dark:not(.icl-on) .bottom-nav.nav5>[data-tab="library"]{--tab-symbol:#F6B769}
+ html.dark:not(.icl-on) .bottom-nav.nav5>[data-tab="mushaf"]{--tab-symbol:#94D5B0}
+ html.dark:not(.icl-on) .bottom-nav.nav5>[data-tab="radio"]{--tab-symbol:#F2899B}
+ html.dark:not(.icl-on) .bottom-nav.nav5>[data-tab="prayer"]{--tab-symbol:#69CBD9}
+ html.dark:not(.icl-on) .bottom-nav.nav5>[data-tab="settings"]{--tab-symbol:#C0A8F3}
  html body .bottom-nav.nav5 .ni svg{
   --section-icon-gold:var(--tab-symbol,var(--bottom-tab-ink,var(--gold-ink)));
   color:var(--section-icon-gold)!important;
