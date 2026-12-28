@@ -135,19 +135,10 @@ html.art-wc #dailyCardSection .daily-card::after {
  #skyCard .sk-meta{justify-content:center;opacity:1}
  #skyCard #homeAlerts{background:linear-gradient(transparent,color-mix(in srgb,black 48%,transparent) 48%);color:var(--on-dark);padding:var(--s12) var(--s12) var(--s16);border-radius:var(--rd-xl) var(--rd-xl) 0 0;text-shadow:var(--sk-ts)}
  #skyCard #homeAlerts .da-card{--da-ink:var(--on-dark);--da-mute:var(--on-dark);--da-gold:var(--primary);text-shadow:var(--sk-ts);padding:0}
- #skyCard #homeAlerts .da-svg{filter:none;margin:0}
- #skyCard #homeAlerts .da-sun{r:4px;filter:none}
- #skyCard #homeAlerts .da-track{stroke:var(--on-dark)}
- #skyCard #homeAlerts .da-done{stroke:var(--on-dark)}
- #skyCard #homeAlerts .da-dot{fill:var(--paper-2);stroke:var(--on-dark)}
- #skyCard #homeAlerts .is-now .da-dot{fill:var(--primary);stroke:none}
- #skyCard #homeAlerts .is-now .da-ic{color:var(--on-primary)}
- #skyCard #homeAlerts .da-st{color:var(--ink)}
- #skyCard #homeAlerts .da-st.is-past{opacity:.9}
- #skyCard #homeAlerts .da-lb b{font-size:var(--t-lg)}
- #skyCard #homeAlerts .da-st:focus-visible .da-dot{stroke:var(--on-dark);stroke-width:3}
- #skyCard #homeAlerts .da-labels{height:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
- #skyCard #homeAlerts .da-lb{position:static;transform:none;min-height:var(--w-control-size);padding:0;line-height:1.45}
+ #skyCard #homeAlerts .da-lb b{font-size:calc((var(--t-md) + var(--t-base))/2)}
+ #skyCard #homeAlerts .da-labels{height:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:var(--s16) 0 var(--s8);gap:var(--s4)}
+ #skyCard #homeAlerts .da-lb{position:static;transform:none;min-height:max(var(--w-control-size),calc(var(--s48) + var(--s6)));justify-content:center;--daily-glass:#071d21a6;background:var(--daily-glass);border-radius:var(--s16);padding:0;line-height:1.45}
+ #skyCard #homeAlerts .da-lb.is-now{background:var(--primary)}
  #skyCard #homeAlerts .da-lb.is-now :is(b,small){color:var(--on-dark)}
  #skyCard #homeAlerts .da-go{text-shadow:none;margin:var(--s8) 0 0;width:100%;min-height:var(--w-control-size);padding-block:var(--s10)}
 }
