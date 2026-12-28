@@ -122,23 +122,61 @@ html.art-wc #dailyCardSection .daily-card::after {
  #lib2 .l2-daily .l2-n{min-width:0;overflow-wrap:anywhere}
  #lib2 .l2-daily .l2-pb{display:none}
 }
+#season .season-txt strong{font:600 var(--t-base)/1.45 var(--font-ui)}
+#season .season-txt small{font:400 var(--t-md)/1.5 var(--font-ui)}
 @media (max-width:760px){
- #skyCard .sk-info{padding:var(--s16);gap:var(--s8)}
- #skyCard .sk-day{gap:var(--s4)}
- #skyCard .sk-wd{font-size:var(--t-3xl);line-height:1.35}
- #skyCard .sk-dates{display:flex;flex-wrap:wrap;gap:var(--s4) var(--s10);padding-top:0;border:0}
- #skyCard .sk-dates>div{display:flex;flex-direction:row;align-items:baseline;gap:var(--s4)}
- #skyCard .sk-dates b,#skyCard .sk-dates small{font-size:var(--t-lg);opacity:1}
- #skyCard .sk-next{margin-top:var(--s8);padding:var(--s10) var(--s16)}
- #skyCard .sk-x-n b{font-size:var(--t-xl)}
- #skyCard .sk-x-n small,#skyCard .sk-meta,#skyCard .sk-day small{opacity:1;font-size:var(--t-lg)}
- #skyCard .sk-meta{justify-content:center;opacity:1}
- #skyCard #homeAlerts{background:linear-gradient(transparent,color-mix(in srgb,black 48%,transparent) 48%);color:var(--on-dark);padding:var(--s12) var(--s12) var(--s16);border-radius:var(--rd-xl) var(--rd-xl) 0 0;text-shadow:var(--sk-ts)}
- #skyCard #homeAlerts .da-card{--da-ink:var(--on-dark);--da-mute:var(--on-dark);--da-gold:var(--primary);text-shadow:var(--sk-ts);padding:0}
- #skyCard #homeAlerts .da-lb b{font-size:calc((var(--t-md) + var(--t-base))/2)}
- #skyCard #homeAlerts .da-labels{height:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:var(--s16) 0 var(--s8);gap:var(--s4)}
- #skyCard #homeAlerts .da-lb{position:static;transform:none;min-height:max(var(--w-control-size),calc(var(--s48) + var(--s6)));justify-content:center;--daily-glass:#071d21a6;background:var(--daily-glass);border-radius:var(--s16);padding:0;line-height:1.45}
- #skyCard #homeAlerts .da-lb.is-now{background:var(--primary)}
- #skyCard #homeAlerts .da-lb.is-now :is(b,small){color:var(--on-dark)}
- #skyCard #homeAlerts .da-go{text-shadow:none;margin:var(--s8) 0 0;width:100%;min-height:var(--w-control-size);padding-block:var(--s10)}
+ html:is([data-view="home"],:not([data-view])):not(.tb-light) {
+  --sky-inset:var(--sky-header,calc(66px + env(safe-area-inset-top)));
+  & body .topbar.tb2 {
+   --sky-bar:var(--brand);
+   background:color-mix(in srgb,var(--sky-bar) var(--sky-opacity,0%),transparent)!important;
+   border:0!important;box-shadow:none!important;
+   -webkit-backdrop-filter:blur(var(--sky-blur,0px))!important;backdrop-filter:blur(var(--sky-blur,0px))!important;
+  }
+  &.dark body .topbar.tb2{--sky-bar:var(--deep)}
+  & .tb2 :is(.icon-btn,.tb-inst){--btn-fill:#ffffff17;--btn-ink:var(--on-dark);background-color:var(--btn-fill)}
+  & main #skyCard.sky-card{margin-top:calc(-1 * var(--sky-inset))!important;padding-top:var(--sky-inset)}
+  & #skyCard .sk-wx{top:calc(var(--sky-inset) + var(--s16))}
+  & #skyCard .sk-scene{top:var(--sky-inset)}
+  & #skyCard .sk-scene .sk-sun{--hx:50%;--hy:var(--s40)}
+ }
+ main #skyCard.sky-card{width:100vw!important;max-width:none!important;margin:0 calc(50% - 50vw) var(--s14)!important;border-radius:0;box-shadow:none;border:0;--font-num:var(--font-ui)}
+ #skyCard .sk-info{box-sizing:border-box;padding:var(--s20) var(--s18,var(--s16)) 0;gap:var(--s4);min-height:clamp(305px,calc(52svh + 36px),475px)}
+ #skyCard .sk-info > .sk-day{display:contents}
+ #skyCard .sk-pl{order:10;margin-top:auto;align-self:center}
+ #skyCard .sk-info .sk-wd{font:500 var(--t-3xl)/1.35 var(--font-ui)}
+ #skyCard .sk-dates{justify-content:start;flex-wrap:wrap;gap:var(--s4) var(--s14);padding-top:var(--s4);border:0}
+ #skyCard .sk-dates>div{flex-direction:row;align-items:baseline;gap:var(--s4)}
+ #skyCard .sk-dates b,#skyCard .sk-dates small{font:500 var(--t-md)/1.5 var(--font-ui);opacity:1}
+ #skyCard .sk-next.sk-x-on{margin-top:var(--s20);padding:0;background:none!important;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+ #skyCard .sk-next .sk-x{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:var(--s2) var(--s24)}
+ #skyCard .sk-x-n{display:contents}
+ #skyCard .sk-x-n b{grid-area:1/1;font:500 var(--t-xl)/1.3 var(--font-ui)}
+ #skyCard .sk-x-n small{grid-area:2/1/3/3;text-align:center;font:400 var(--t-md)/1.4 var(--font-ui);opacity:1}
+ #skyCard .sk-x-t{grid-area:1/2;position:relative}
+ #skyCard .sk-x-t:before{content:"";position:absolute;right:calc(-1 * var(--s12));top:22%;height:58%;border-right:1px solid #fffa}
+ #skyCard .sk-x-t span{font:500 var(--t-3xl)/1.2 var(--font-ui)}
+ #skyCard .sk-meta.sk-has-dhikr{flex-direction:row;justify-content:center;align-items:center;gap:var(--s10)}
+ #skyCard .sk-meta:before,#skyCard .sk-meta:after{content:"";width:var(--s40);height:1px;background:linear-gradient(90deg,#ffffff90,transparent)}
+ #skyCard .sk-meta:after{order:3;transform:rotate(180deg)}
+ #skyCard.w-sky[data-landmark="photo"] .sk-bg:after{background:linear-gradient(#082f41d9,#16455ca6 22%,#22597a91 43%,transparent 59%,transparent 71%,#031b1cfa 88%)}
+ html.dark #skyCard.w-sky[data-landmark="photo"] .sk-bg:after{background:linear-gradient(#040f20f5,#112342df 32%,#293461b0 53%,#63537a6b 66%,#0a172757 74%,#041420f7 89%)}
+ #skyCard #homeAlerts{padding:var(--s6) var(--s16) var(--s16)}
+ #skyCard #homeAlerts .da-card{padding:0}
+ #skyCard #homeAlerts .da-labels,#skyCard .da-hd:not(:has(button)){display:none}
+ #skyCard #homeAlerts .da-go{text-shadow:none;margin:var(--s8) 0 0;width:100%;min-height:var(--w-control-size);display:flex;align-items:center;justify-content:space-between;gap:var(--s6);padding:var(--s8) var(--s10);border-radius:var(--rd-pill);font:500 var(--t-lg)/1.45 var(--font-ui);transition:transform .25s}
+ #skyCard .da-go svg{width:var(--s24);height:var(--s24);margin-inline:var(--s8);flex:none}
+ #skyCard .da-go i{position:relative;display:grid;place-items:center;width:var(--s40);height:var(--s40);flex:none;border-radius:50%;background:#ffffff19;font:500 var(--t-sm) var(--font-ui)}
+ #skyCard .da-go i:empty:before{content:"";width:var(--s8);height:var(--s8);border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}
+ #skyCard .da-go i:not(:empty):after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(currentColor var(--pct),#ffffff40 0);mask:radial-gradient(closest-side,transparent 83%,black 86%);-webkit-mask:radial-gradient(closest-side,transparent 83%,black 86%)}
+ #skyCard #homeAlerts .da-go[data-complete=true]{justify-content:center}
+ html:not([style*="--btn-1:"]) #skyCard .da-go{--glass-base:#10272cc4;--btn-fill:radial-gradient(ellipse at 13% 0%,#ffffff24,transparent 47%),linear-gradient(155deg,#ffffff15,transparent 55%,#ffffff10),var(--glass-base);--btn-ink:#fffdf6;backdrop-filter:blur(10px) saturate(145%);-webkit-backdrop-filter:blur(10px) saturate(145%);--sh-1:inset 0 1px 1px #ffffff70,inset 0 -1px 2px #ffffff50,0 4px 14px #0003}
+ html:not([style*="--btn-1:"]) #skyCard .da-go[data-complete=true]{--glass-base:#064535e6}
+ @media(prefers-reduced-motion:no-preference){#skyCard .da-go:active{transform:scale(.97)}}
+}
+@media(min-width:761px){#skyCard .da-go :is(svg,i){display:none}}
+@media (max-width:760px) and (max-height:600px){
+ #skyCard .sk-info{padding-top:var(--s8);gap:0}
+ #skyCard .sk-next.sk-x-on{margin-top:var(--s8)}
+ #skyCard #homeAlerts{padding-block:0 var(--s12)}
 }

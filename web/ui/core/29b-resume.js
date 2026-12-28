@@ -21,6 +21,12 @@
  };
  const today = window.__wDay;
  /* ---------- ١) التكملة من آخر مكان ---------- */
+ function resumeIndex(cat, list, first, saved) {
+  const a = saved || J("wird-resume", {});
+  const i = a.d === today() ? a[cat] : null;
+  return !window.__wirdTesting && Number.isInteger(i) && i > first && i < list.length ? i : first;
+ }
+ window.__dailyResumeIndex = resumeIndex;
  var o0 = window.openFocus,
   r0 = window.renderFocus,
   c0 = window.closeFocus,
@@ -43,9 +49,8 @@
     restoring = false;
    }
    try {
-    var a = a0;
-    var s = a.d === today() ? a[cat] : null;
-    if (!window.__wirdTesting && F && F.cat === cat && typeof s === "number" && s > F.i && s < F.list.length) {
+    const s = F && F.cat === cat ? resumeIndex(cat, F.list, F.i, a0) : -1;
+    if (s >= 0 && s > F.i) {
      F.i = s;
      restoring = true;
      renderFocus();
@@ -61,6 +66,7 @@
  if (typeof c0 === "function") {
   window.closeFocus = function () {
    var x = c0.apply(this, arguments);
+   window.__renderDayArc?.(document.getElementById("homeAlerts"));
    setTimeout(chip, 50);
    return x;
   };

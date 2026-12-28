@@ -406,7 +406,7 @@
  const [cat, t, s] = S[0];
  el.innerHTML =
   '<span class="season-ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' +
-  (ICONS[cat] || ICONS.friday) +
+  (cat === "fadail" && /يوم (الاثنين|الخميس)/.test(t) ? "M6 5h12q3 0 3 3v11q0 2-3 2H6q-3 0-3-2V8q0-3 3-3M8 3v4m8-4v4M3 10h18M12 13a3.4 3.4 0 1 0 4 4 4 4 0 0 1-4-4Z" : ICONS[cat] || ICONS.friday) +
   '"/></svg></span><span class="season-txt"><strong></strong><small></small></span><button class="btn btn-ghost season-btn" type="button">افتح الأذكار</button>';
  el.querySelector("strong").textContent = t;
  el.querySelector("small").textContent = s;

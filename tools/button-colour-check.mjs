@@ -50,6 +50,7 @@ const scan = page => page.evaluate(() => {
   const probe = document.createElement('i');
   document.body.append(probe);
   const color = name => { probe.style.color = `var(${name})`; return getComputedStyle(probe).color; };
+
   const ends = [color('--btn-1'), color('--btn-2')];
   probe.style.background = 'var(--btn-fill)';
   const fill = getComputedStyle(probe).backgroundImage;
@@ -60,7 +61,9 @@ const scan = page => page.evaluate(() => {
   const other = [], faint = [];
   let painted = 0;
   for (const button of visible) {
-    const own = getComputedStyle(button).backgroundImage === fill;
+    const daily = button.matches('#skyCard .da-go') && matchMedia('(max-width:760px)').matches && !document.documentElement.style.getPropertyValue('--btn-1');
+    const style = getComputedStyle(button);
+    const own = daily ? style.backgroundImage.includes('radial-gradient') && style.backgroundColor !== 'rgba(0, 0, 0, 0)' : style.backgroundImage === fill;
     if (button.matches('.btn:not(.btn-danger),.da-go,.mh-go,.rd-main,.l2-all,.rt-nav,.wp-back,.pc-city,[role=tab][aria-selected=true]') && !own) other.push(name(button));
     if (!own) continue;
     painted++;
@@ -72,6 +75,14 @@ const scan = page => page.evaluate(() => {
       const inks = shape ? [style.fill, style.stroke].filter(value => value !== 'none') : [style.color];
       // خلفية داخلية مصمتة (زي عدّاد كارت الأذكار) هي اللي تحت الكلام مش التدرج
       let under = ends;
+      if (daily) {
+        // Composite the glass over white, including the highlight behind the label.
+        for (const layer of ['white', getComputedStyle(button).backgroundColor, 'rgba(255,255,255,.1)']) {
+          canvas.fillStyle = layer;
+          canvas.fillRect(0, 0, 1, 1);
+        }
+        under = ['rgb(' + [...canvas.getImageData(0,0,1,1).data].slice(0,3).join(',') + ')'];
+      }
       for (let box = e; box !== button; box = box.parentElement) {
         const back = getComputedStyle(box).backgroundColor;
         if (/^rgb\(/.test(back)) { under = [back]; break; }

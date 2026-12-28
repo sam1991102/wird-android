@@ -247,6 +247,7 @@
   RS: "serbia|serbia",
   RU: "d/russia|russia",
   RW: "rw|",
+  riyadh: "kk|",
   SA: "d/rk|rk",
   SC: "sc|",
   SD: "sd2|",
@@ -315,7 +316,7 @@
   "np:9-88 d/new-zealand:10-88 new-zealand:18-74 om:2-96 n/om:1-90 d/panama:6-86 panama:12-78 pe:16-88 " +
   "ph:22-92 pk:47-74 n/pk:51-84 pl2:15-94 pr:6-94 ps:3-92 pt:38-80 paraguay:11-78 qa4:10-93 n/qa4:42-84 " +
   "re:21-86 n/re:41-82 d/romania:17-98 romania:10-94 serbia:5-88 d/russia:2-92 russia:10-94 rw:28-74 " +
-  "d/rk:59-78 rk:59-78 sc:38-86 sd2:4-92 sweden:10-88 d/singapore:32-78 singapore:5-92 slovenia:35-70 " +
+  "kk:55-80 d/rk:59-78 rk:59-78 sc:38-86 sd2:4-92 sweden:10-88 d/singapore:32-78 singapore:5-92 slovenia:35-70 " +
   "sn:12-88 so:22-82 sy:36-80 n/sy:42-80 tg:16-92 th2:46-82 tj2:14-66 tl:39-77 tm:55-82 d/tunisia:18-54 " +
   "tunisia:24-51 tr:8-86 n/tr:42-78 trinidad-and-tobago:26-80 tw2:50-78 n/tw:43-78 tz:6-92 d/ukraine:35-94 " +
   "ukraine:38-74 ug:7-92 d/united-states:12-96 united-states:4-90 uz2:14-92 uz3:23-74 ve:5-90 vn:43-76 " +

@@ -24,7 +24,7 @@ const cases = [
   ['أسوان بتحديد الموقع', { city: 'geo', pick: 0, countryCode: null, lat: 24.0889, lng: 32.8998, tz: 'Africa/Cairo' }, 'eg', 'day'],
   ['القاهرة', { city: 'cairo', countryCode: null, lat: 30.0444, lng: 31.2357, tz: 'Africa/Cairo' }, 'eg', 'day'],
   ['جدة', { city: 'geo', pick: 1, countryCode: 'SA', lat: 21.4858, lng: 39.1925, tz: 'Asia/Riyadh' }, 'd/jd', 'day'],
-  ['الرياض بالليل', { city: 'geo', pick: 1, countryCode: 'SA', lat: 24.7136, lng: 46.6753, tz: 'Asia/Riyadh' }, 'rk', 'night'],
+  ['الرياض بالليل', { city: 'geo', pick: 1, countryCode: 'SA', lat: 24.7136, lng: 46.6753, tz: 'Asia/Riyadh' }, 'kk', 'day'],
   ['حائل الضهر', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'd/rk', 'day'],
   ['حائل بالليل', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'rj', 'night'],
   ['الشارقة', { city: 'geo', pick: 1, countryCode: 'AE', lat: 25.3463, lng: 55.4209, tz: 'Asia/Dubai' }, 'ae', 'day'],
@@ -71,7 +71,7 @@ const hit = await page.evaluate(() => {
 });
 fails.push(...hit);
 /* اسم المسجد جنب المدينة: بمدينته لو غير مدينة المستخدم، ومن غيرها لو نفس المدينة، والكعبة لأي بلد من غير صورة */
-for (const [name, countryCode, lat, lng, want] of [['الرياض', 'SA', 24.71, 46.67, 'جامع مطار الملك خالد'], ['تبوك', 'SA', 28.38, 36.56, 'جامع الوالدين'], ['الدمام', 'SA', 26.42, 50.09, 'جامع مطار الملك خالد، الرياض'], ['مكة المكرمة', 'SA', 21.42, 39.82, 'المسجد الحرام'], ['أثينا', 'GR', 37.98, 23.73, 'مسجد الفتحية'], ['يريفان', 'AM', 40.18, 44.51, 'المسجد الحرام، مكة المكرمة']]) {
+for (const [name, countryCode, lat, lng, want] of [['الرياض', 'SA', 24.71, 46.67, 'جامع الملك خالد'], ['تبوك', 'SA', 28.38, 36.56, 'جامع الوالدين'], ['الدمام', 'SA', 26.42, 50.09, 'جامع مطار الملك خالد، الرياض'], ['مكة المكرمة', 'SA', 21.42, 39.82, 'المسجد الحرام'], ['أثينا', 'GR', 37.98, 23.73, 'مسجد الفتحية'], ['يريفان', 'AM', 40.18, 44.51, 'المسجد الحرام، مكة المكرمة']]) {
   await page.evaluate(s => { __nowH = () => 12.6; Object.assign(P, { city: 'geo', pick: 1 }, s); savePrayer(); }, { name, countryCode, lat, lng });
   await page.waitForTimeout(600);
   const shown = await page.evaluate(() => { const b = document.querySelector('#skyCard .sk-msj'); return b.hidden ? '' : b.textContent; });

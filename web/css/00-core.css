@@ -1017,7 +1017,7 @@ html.tb-scrolled .tb-strip{height:34px!important;opacity:1!important;padding:0 v
 .sk-clouds{position:absolute;inset:0;z-index:-1;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.sk-stars b{animation:none}}
 .sk-info{position:relative;padding:var(--s20) var(--s20) var(--s16);display:flex;flex-direction:column;gap:var(--s10)}
-.sk-day{display:flex;flex-direction:column;align-items:flex-start}
+.sk-info > .sk-day{display:flex;flex-direction:column;align-items:flex-start}
 .sk-wd{font-family:var(--font-accent);font-weight:400;font-size:46px;line-height:1.25}
 .sk-city{font-size:var(--t-md);opacity:.8}
 .sk-dates{display:flex;justify-content:space-between;gap:var(--s10);padding-top:var(--s10);border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
