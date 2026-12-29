@@ -158,6 +158,22 @@ for (const width of [768,1024,1152,1440,1800]) {
   });
   if (!ok) fails.push('Wide daily card at '+width);
 }
+for (const width of [768,1440]) for (const night of [false,true]) {
+  await page.setViewportSize({width,height:900});
+  await page.evaluate(n => {
+    Object.assign(P,{city:'islamabad',countryCode:'PK',tz:'Asia/Karachi'});
+    __nowH=()=>n?23:12;
+    savePrayer();
+    dispatchEvent(new Event('wird-masajid-ready'));
+  },night);
+  const shot=night?'n-pk2':'pk2';
+  await page.waitForSelector('#skyCard[data-panorama="'+shot+'"]');
+  await page.evaluate(async id=>{
+    const c=document.querySelector('#skyCard'), bg=getComputedStyle(c.querySelector('.sk-bg'),'::after');
+    const img=new Image();img.src='/masajid/w/'+id+'.webp';await img.decode();
+    if (!bg.backgroundImage.includes(img.src)||bg.maskImage!=='none'||img.naturalWidth<=img.naturalHeight)throw Error('Invalid panoramic photo '+id);
+  },shot);
+}
 const src38 = readFileSync(new URL('../web/ui/core/38-sky-live.js', import.meta.url), 'utf8');
 for (const m of src38.match(/: "[\w/-]*\|[\w/-]*"/g) || []) for (const f of m.slice(3, -1).split('|')) if (f && !new RegExp('[" ]' + f + ':\\d+-\\d+').test(src38)) fails.push(`مكان المسجد في ${f} مش متسجّل`);
 await page.setViewportSize({ width: 1440, height: 900 });
@@ -165,7 +181,7 @@ for (const [name, countryCode, lat, lng] of [['الرياض', 'SA', 24.71, 46.67
   await page.evaluate(([s, h]) => { __nowH = () => h; Object.assign(P, { city: 'geo', pick: 1 }, s); savePrayer(); }, [{ name, countryCode, lat, lng }, h]);
   await page.waitForTimeout(500);
   const [top, seen] = await page.evaluate(() => {
-    const card = document.getElementById('skyCard'), at = k => +card.style.getPropertyValue(k), st = getComputedStyle(card.querySelector('.sk-bg'), '::after');
+    const card = document.getElementById('skyCard'), at = k => +card.style.getPropertyValue(card.dataset.panorama ? k.replace("--","--wide-") : k), st = getComputedStyle(card.querySelector('.sk-bg'), '::after');
     const y = parseFloat(st.backgroundPosition.split(',').pop().trim().split(' ')[1]), hh = parseFloat(st.backgroundSize.split(',').pop().trim().split(' ')[1]), room = card.querySelector('.sk-info').offsetHeight;
     const a = y + hh * at('--top'), b = y + hh * at('--base');
     return [a / room, (Math.min(b, room) - Math.max(a, 0)) / Math.min(b - a, room)];
@@ -180,6 +196,11 @@ const bad = await page.evaluate(async src => {
     const all = [[x.id, x], ['t/' + x.id, x]].concat(x.x ? [[x.x.s + '/' + x.id, x.x]] : []);
     for (const [f, c] of all) {
       known.add(f);
+      if (f===x.id) for(const wide of Object.values(x.wide || {})){
+        const photo=new Image();photo.src='/masajid/w/'+wide.id+'.webp';
+        await photo.decode();
+        if(photo.width<=photo.height)out.push('Not landscape '+wide.id);
+      }
       if (!f.startsWith('t/') && !src.includes('"' + f + ':') && !src.includes(' ' + f + ':')) out.push('Missing photo framing: ' + f);
       if (!c.by || !c.li || !c.f) out.push(f + ' من غير بيانات المصور');
       const i = new Image(); i.src = '/masajid/' + f + '.webp';

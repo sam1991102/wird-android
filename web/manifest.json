@@ -7157,6 +7157,50 @@
   {
    "name": "masajid/t/yt.webp",
    "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/argentina.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/australia.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/austria.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/switzerland.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/uzbekistan.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/sd.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/tr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/pk2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/n-pk2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/belarus.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/belgium.webp",
+   "type": "image/webp"
   }
  ],
  "ui": [
