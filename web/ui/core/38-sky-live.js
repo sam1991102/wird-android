@@ -371,6 +371,11 @@
  }
  /* اسم المسجد اللي في الصورة جنب المدينة، ومعاه مدينته لو مش مدينة المستخدم. الضغط عليه بيفتحه في «مساجد العالم» */
  var wanted = "";
+ const wideSky = matchMedia("(min-width: 761px)");
+ wideSky.addEventListener("change", () => {
+  wanted = "";
+  paintSky(true);
+ });
  function nameMosque(own, light) {
   var b = document.querySelector("#skyCard .sk-msj"),
    key = own ? own.url + "|" + light + "|" + own.shot + "|" + own.fixed + "|" + P.name : "";
@@ -392,18 +397,29 @@
      return m.id === own.id;
     });
     if (!x || key !== wanted) return;
-    const wide = !own.fixed && x.wide && ((light === "night" && x.wide.night) || x.wide[own.shot] || ((!x.x || x.x.f === x.f) && x.wide.day));
-    if (wide && /^[a-z0-9_-]+$/.test(wide.id)) {
-     card.style.setProperty("--wide-image", 'url("/masajid/w/' + wide.id + '.webp")');
-     card.style.setProperty("--wide-y", (wide.y || 50) + "%");
-     card.dataset.panorama = wide.id;
-     if (wide === x.wide.day) card.dataset.wideDay = "true";
-     if (wide.at) {
-      card.dataset.framed = "true";
-      card.style.setProperty("--wide-top", wide.at[0] / 100);
-      card.style.setProperty("--wide-base", wide.at[1] / 100);
-      card.style.setProperty("--wide-ratio", wide.ratio);
-     }
+    // Prefer a matching night exposure, otherwise light the same skyline.
+    // A night-only photo must not replace the daytime scene.
+    const wide = !own.fixed && x.wide && (
+     ((light === "night" || light === "sunset") && x.wide.night) ||
+     x.wide.day || (own.shot === "night" && x.wide.night)
+    );
+    if (wideSky.matches && wide && /^[a-z0-9_-]+$/.test(wide.id)) {
+     // Keep the decoded city photo visible during a slow or failed download.
+     const image = new Image();
+     image.src = "/masajid/w/" + wide.id + ".webp";
+     image.decode().then(() => {
+      if (key !== wanted || !wideSky.matches) return;
+      card.style.setProperty("--wide-image", 'url("/masajid/w/' + wide.id + '.webp")');
+      card.style.setProperty("--wide-y", (wide.y || 50) + "%");
+      card.dataset.panorama = wide.id;
+      if (wide === x.wide.day) card.dataset.wideDay = "true";
+      if (wide.at) {
+       card.dataset.framed = "true";
+       card.style.setProperty("--wide-top", wide.at[0] / 100);
+       card.style.setProperty("--wide-base", wide.at[1] / 100);
+       card.style.setProperty("--wide-ratio", wide.ratio);
+      }
+     }).catch(() => {}); // The original photo is already displayed.
     }
     b.textContent = x.n + ((P.name + x.n).indexOf(x.p) >= 0 ? "" : "، " + x.p);
     b.dataset.k = key;

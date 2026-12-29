@@ -1,3 +1,13 @@
+/* Light falls from the sky. Keep original detail and avoid lateral fades.
+   A fixed gallery choice and pre-lit mobile scenes keep their own exposure. */
+#skyCard[data-light]{
+ --night-from-day:linear-gradient(#06152bd6,#0b1b368c 54%,#07132091);
+ --daily-light:linear-gradient(transparent,transparent);
+ &[data-light="dawn"]{--daily-light:linear-gradient(#16274670,#85495629 48%,transparent 85%)}
+ &[data-light="asr"]{--daily-light:linear-gradient(#15356319,#f598361a 62%,transparent)}
+ &[data-light="sunset"]{--daily-light:linear-gradient(#26163769,#cb581e35 50%,#2712254d)}
+ &[data-light="night"]{--daily-light:var(--night-light,linear-gradient(#06152b33,transparent 70%))}
+}
 /* «يومي» — زر المتابعة وبيانات آخر صفحة في الرئيسية على الويب. */
 html[data-view="home"] #quranCard .qk-go {
   background: var(--primary);
@@ -189,13 +199,10 @@ html.art-wc #dailyCardSection .daily-card::after {
   background:linear-gradient(var(--sky-zenith),var(--sky-edge) 46%,var(--sky-horizon) 70%,#071316 87%);
   background-blend-mode:normal;filter:none
  }
- #skyCard[data-scene="photo"][data-light="night"][data-shot="day"]{--sky-reflection:#031627dc}
- #skyCard[data-scene="photo"][data-light="dawn"]{--sky-reflection:#84668644}
- #skyCard[data-scene="photo"][data-light="asr"]{--sky-reflection:#ffdca133}
- #skyCard[data-scene="photo"][data-light="sunset"][data-shot="day"]{--sky-reflection:#e48b595e}
+ #skyCard[data-scene="photo"][data-shot="day"]{--night-light:var(--night-from-day)}
  #skyCard[data-scene="photo"] .sk-bg::before{
   content:"";position:absolute;inset:var(--sky-start) 0 4rem;
-  background:linear-gradient(var(--sky-reflection,transparent),transparent 82%),var(--prayer-art) center var(--sky-crop)/cover no-repeat;
+  background:var(--daily-light),var(--prayer-art) center var(--sky-crop)/cover no-repeat;
   -webkit-mask-image:linear-gradient(transparent,#000 34%,#000 83%,transparent);mask-image:linear-gradient(transparent,#000 34%,#000 83%,transparent)
  }
  html.art-wc #skyCard.w-sky[data-landmark="photo"][data-scene="photo"] .sk-bg::after{
