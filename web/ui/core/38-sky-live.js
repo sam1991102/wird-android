@@ -142,7 +142,7 @@
     المدينة اللي ليها مسجد عندنا بتاخد مسجدها، والباقي بياخد مسجد دولته. مكة والمدينة والقدس لمدنهم هم بس. اللي ملوش صورة ليل بياخد صورة النهار مظلّلة (17-sky-live.css)،
     واللي لقطة نهاره ضعيفة بياخد صورة المعرض طول اليوم، واللي ملوش صورة نهار خالص بياخد رسمة المنطقة */
  var photo = {
-  AE: "ae2|n/ae",
+  AE: "ae|n/ae",
   AF: "af|",
   AL: "al|",
   AR: "argentina|argentina",
@@ -161,7 +161,7 @@
   BR: "d/brazil|brazil",
   BW: "bw|",
   BY: "d/belarus|belarus",
-  CA: "ca2|",
+  CA: "d/canada|canada",
   CH: "d/switzerland|switzerland",
   CI: "ci|",
   CL: "chile|chile",
@@ -173,17 +173,17 @@
   DE: "d/germany|germany",
   DJ: "dj|",
   DK: "denmark|denmark",
-  DZ: "dz2|dz",
-  EG: "eg|eg3",
+  DZ: "dz2|",
+  EG: "eg|",
   ER: "er|",
-  ES: "es2|",
+  ES: "d/spain|spain",
   ET: "et2|",
-  FI: "finland|finland",
+  FI: "d/finland|finland",
   FR: "d/france|france",
   GA: "ga|",
   GB: "gb|",
-  GE: "georgia|georgia",
-  GH: "gh|gh2",
+  GE: "d/georgia|georgia",
+  GH: "gh|",
   GI: "gi|",
   GM: "gm|",
   GN: "gn|",
@@ -200,20 +200,20 @@
   IR: "ir|",
   IT: "d/italy|italy",
   JO: "jo|n/jo",
-  JP: "japan|japan",
+  JP: "d/japan|japan",
   KE: "ke|",
   KG: "kg|",
   KH: "cambodia|cambodia",
   KM: "km|n/km",
   KR: "kr|",
-  KW: "kw2|n/kw",
+  KW: "kw|n/kw",
   KZ: "kz|",
   LA: "la|",
   LB: "lb|n/lb",
   LK: "d/sri-lanka|sri-lanka",
-  LT: "lithuania|lithuania",
+  LT: "d/lithuania|lithuania",
   LY: "ly|",
-  MA: "ma|ma2",
+  MA: "ma|",
   ME: "d/montenegro|montenegro",
   MK: "d/north-macedonia|north-macedonia",
   ML: "ml|",
@@ -236,7 +236,7 @@
   PE: "pe|",
   PH: "ph|",
   PK: "pk|n/pk",
-  PL: "pl2|",
+  PL: "d/poland|poland",
   PR: "pr|",
   PS: "ps|",
   PT: "pt|",
@@ -244,7 +244,7 @@
   QA: "qa4|n/qa4",
   RE: "re|n/re",
   RO: "d/romania|romania",
-  RS: "serbia|serbia",
+  RS: "d/serbia|serbia",
   RU: "d/russia|russia",
   RW: "rw|",
   riyadh: "kk|",
@@ -265,16 +265,16 @@
   TN: "d/tunisia|tunisia",
   TR: "tr|n/tr",
   TT: "trinidad-and-tobago|trinidad-and-tobago",
-  TW: "tw2|n/tw",
+  TW: "tw|n/tw",
   TZ: "tz|",
   UA: "d/ukraine|ukraine",
   UG: "ug|",
   US: "d/united-states|united-states",
-  UZ: "uz2|uz3",
+  UZ: "d/uzbekistan|uzbekistan",
   VE: "ve|",
   VN: "vn|",
   WS: "samoa|samoa",
-  XK: "xk|xk2",
+  XK: "xk|",
   YE: "ye|",
   YT: "yt|",
   ZA: "za|",
@@ -299,16 +299,19 @@
  /* مكان المسجد في كل صورة بالنسبة المئوية من ارتفاعها: من راس المئذنة لحد القاعدة. البنر العريض بيتظبط عليه */
  var frame = Object.create(null);
  (
+  "d/argentina:1-67 d/belgium:1-92 d/canada:12-89 canada:24-76 d/chile:22-89 d/spain:19-66 spain:19-66 " +
+  "d/finland:10-94 d/georgia:4-90 d/japan:13-89 d/cambodia:17-89 kw:44-86 d/lithuania:12-81 d/myanmar:11-89 " +
+  "d/poland:5-95 poland:11-79 d/paraguay:1-89 d/serbia:6-95 d/sweden:1-90 tw:36-78 d/uzbekistan:50-86 uzbekistan:28-75 " +
   "ae2:9-97 n/ae:10-54 af:4-98 al:4-88 argentina:27-56 d/austria:16-76 austria:11-72 d/australia:34-86 " +
   "australia:14-86 az:9-85 ba:4-90 n/ba:32-73 bb:39-82 bd2:42-80 belgium:12-66 bf:31-78 d/bulgaria:38-80 " +
   "bulgaria:18-78 bh:4-70 n/bh:47-88 bj:13-64 bn:55-84 n/bn:18-60 d/brazil:10-98 brazil:10-98 bw:42-75 " +
   "d/belarus:7-90 belarus:28-72 ca2:16-96 d/switzerland:41-88 switzerland:22-80 ci:6-96 chile:22-84 " +
   "cm:46-74 cn:10-86 colombia:21-98 cw:46-84 d/cyprus:12-80 cyprus:22-52 d/germany:3-97 germany:10-86 " +
-  "dj:22-97 denmark:22-70 dz2:7-96 dz:8-82 eg:31-82 eg3:42-88 er:38-84 es2:23-92 et2:26-98 finland:23-74 " +
-  "d/france:4-86 france:4-86 ga:2-80 gb:10-70 georgia:11-92 gh:53-86 gh2:24-80 gi:6-98 gm:6-56 gn:31-78 " +
+  "dj:11-76 denmark:22-70 dz2:7-96 dz:8-82 eg:31-82 eg3:42-88 er:38-84 es2:23-92 et2:26-98 finland:23-74 " +
+  "d/france:13-95 france:4-86 ga:2-80 gb:10-70 georgia:11-92 gh:53-86 gh2:24-80 gi:6-98 gm:6-56 gn:31-78 " +
   "gr:49-82 n/gr:50-84 gw:42-84 hk:19-97 croatia:42-84 d/hungary:14-92 hungary:14-92 id:45-70 ie:45-86 " +
   "js2:55-86 n/js2:32-74 in:11-94 n/in:53-86 iq:23-96 ir:16-88 d/italy:2-80 italy:2-80 jo:34-80 n/jo:22-78 " +
-  "japan:22-88 ke:7-80 kg:1-98 cambodia:28-77 km:33-57 n/km:26-66 kr:33-88 kw2:16-98 n/kw:53-78 kz:11-56 " +
+  "japan:22-88 ke:3-92 kg:1-98 cambodia:28-77 km:33-57 n/km:26-66 kr:33-88 kw2:16-98 n/kw:53-78 kz:11-56 " +
   "la:48-76 lb:23-96 n/lb:16-76 d/sri-lanka:6-94 sri-lanka:14-90 lithuania:30-73 ly:22-74 ma:7-86 " +
   "ma2:33-58 d/montenegro:3-92 montenegro:9-92 d/north-macedonia:2-92 north-macedonia:3-90 ml:43-78 " +
   "myanmar:18-84 mn:53-82 mr2:45-84 d/malta:15-92 malta:7-90 mu:43-86 mv:12-56 n/mv:20-70 my:5-53 " +
@@ -321,6 +324,7 @@
   "tunisia:24-51 tr:8-86 n/tr:42-78 trinidad-and-tobago:26-80 tw2:50-78 n/tw:43-78 tz:6-92 d/ukraine:35-94 " +
   "ukraine:38-74 ug:7-92 d/united-states:12-96 united-states:4-90 uz2:14-92 uz3:23-74 ve:5-90 vn:43-76 " +
   "samoa:30-76 xk:11-92 xk2:4-76 ye:1-94 yt:8-97 za:14-58 zm:20-88 zw:40-86 md:46-88 n/md:44-84 mk:29-70 " +
+  "d/croatia:41-92 quba:34-80 rr:7-91 hl:2-95 js:40-79 n/js:24-93 eg2:14-94 qa:39-82 qa2:56-76 sd:28-70 mr:29-97 bd:59-79 tj:37-71 et:17-79 th:54-78 " +
   "n/mk:20-88 rj:48-86 pk2:23-76 d/jd:46-86 jd:11-84 ae:1-70 tb:46-85 n/tb:12-68 tn:29-84"
  )
   .split(" ")
@@ -328,22 +332,33 @@
    var at = x.split(":");
    frame[at[0]] = at[1].split("-");
   });
+ // Bounds of the landmark in the timed artwork, independent of gallery photos.
+ const timedFrames = {
+  kk: {at:[51,81], ratio:1122/698},
+  mk: {at:[39,85], ratio:909/570},
+  md: {at:[47,82], ratio:724/430},
+  js2: {at:[47,84], ratio:724/430}
+ };
+ function hasSeries(id) {
+  return Object.hasOwn(timedFrames,id);
+ }
  function realPhoto(ph) {
   if (!window.__mosqueBanner) return null;
   const selected = window.__mosqueBanner(ph);
   if (selected) {
    const name = selected.src.slice("/masajid/".length, -5);
-   return {id:name.split("/").pop(), url:selected.src, shot:selected.night ? "night" : "day", at:frame[name] || [30,85]};
+   const id = name.split("/").pop();
+   return {fixed:selected.fixed, id, timed:hasSeries(id), url:selected.src, shot:selected.night ? "night" : "day", at:frame[name] || [30,85]};
   }
   const cityShot = shotOf(photo[ownLandmark()], ph);
-  if (cityShot?.id === "kk") return {...cityShot, timed:true};
-  return cityShot || shotOf(photo[cityCountry()], ph) || shotOf(photo.makkah, ph); // أي بلد من غير صورة مسجد: الكعبة
+  const shot = cityShot || shotOf(photo[cityCountry()], ph) || shotOf(photo.makkah, ph);
+  return shot && hasSeries(shot.id) ? {...shot, timed:true} : shot; // أي بلد من غير صورة مسجد: الكعبة
  }
  function shotOf(pair, ph) {
   if (!pair) return null;
   var two = pair.split("|"),
-   golden = /^(d\/|$)/.test(two[0]) || two[0] === two[1], // صورة المساء بتاعته بإضاءة غروب، فتنفع للفجر والمغرب كمان
-   night = !!two[1] && ph !== "day" && (golden || /night|dusk/.test(ph)),
+   golden = /^d\//.test(two[0]) || two[0] === two[1], // صورة المساء بتاعته بإضاءة غروب، فتنفع للفجر والمغرب كمان
+   night = !!two[1] && (!two[0] || (ph !== "day" && (golden || /night|dusk/.test(ph)))),
    name = night ? two[1] : two[0];
   return name
    ? {
@@ -453,14 +468,14 @@
  var pendingPhoto;
  function readyPhoto(shot) {
   if (!shot) {pendingPhoto = null; return null;}
-  if (pendingPhoto?.url === shot.url) return pendingPhoto.ready ? shot : null;
+  if (pendingPhoto?.url === shot.url) return pendingPhoto.height ? {...shot, height:pendingPhoto.height} : null;
   const image = new Image();
   image.fetchPriority = "high";
-  const request = pendingPhoto = {url:shot.url, ready:false};
+  const request = pendingPhoto = {url:shot.url, height:0};
   image.src = shot.url;
   image.decode().then(() => {
    if (pendingPhoto !== request) return;
-   request.ready = true;
+   request.height = 100 * image.naturalHeight / image.naturalWidth;
    paintSky(true);
   }).catch(() => {
    if (pendingPhoto === request) pendingPhoto = null;
@@ -504,18 +519,27 @@
    if (el.dataset.ph !== ph) el.dataset.ph = ph;
    if (landmark) el.dataset.landmark = landmark;
    else delete el.dataset.landmark;
-   if (el.id === "skyCard" && own?.timed) {
+   if (el.id === "skyCard" && own && !own.fixed) {
     const light = homeLight(ph, h);
     el.dataset.light = light;
-    st.setProperty("--home-light", 'url("/art/kk-sky-' + light + '.webp")');
+    el.dataset.mosque = own.id;
+    el.dataset.scene = own.timed ? "series" : "photo";
+    if (own.timed) st.setProperty("--home-light", 'url("/art/' + own.id + '-sky-' + light + '.webp")');
+    else st.removeProperty("--home-light");
    } else {
     delete el.dataset.light;
+    delete el.dataset.mosque;
+    delete el.dataset.scene;
     st.removeProperty("--home-light");
    }
    if (own) {
     st.setProperty("--prayer-art", 'url("' + own.url + '")');
-    st.setProperty("--top", own.at[0] / 100);
-    st.setProperty("--base", own.at[1] / 100);
+    const scene = el.dataset.scene === "series" ? timedFrames[own.id] : null;
+    const bounds = scene?.at || own.at;
+    st.setProperty("--top", bounds[0] / 100);
+    st.setProperty("--sky-ratio", String(scene?.ratio || own.height / 100));
+    st.setProperty("--sky-height", own.height + "vw");
+    st.setProperty("--base", bounds[1] / 100);
     el.dataset.shot = own.shot;
    } else {
     st.removeProperty("--prayer-art");

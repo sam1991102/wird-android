@@ -110,10 +110,11 @@
  const valid = src => typeof src === "string" && /^\/masajid\/(?:[a-z]\/)?[a-z0-9_-]+\.webp$/i.test(src);
  window.__mosqueBanner = ph => {
   const { mode, src, night } = prefs();
-  if (mode === "fixed" && valid(src) && (!catalog || catalog.some(x => shots(x).some(s => s.src === src)))) return {src, night:/^\/masajid\/n\//.test(src) || !!night};
+  if (mode === "fixed" && valid(src) && (!catalog || catalog.some(x => shots(x).some(s => s.src === src)))) return {fixed:true, src, night:/^\/masajid\/n\//.test(src) || !!night};
   if (mode !== "daily" || !catalog?.length) return null;
   const pics = shots(today(catalog));
-  const pick = pics.find(s => s.k === (/night|dusk/.test(ph) ? "n" : ph === "day" ? "d" : "g")) || pics[0];
+  const order = /night|dusk/.test(ph) ? "negd" : ph === "day" ? "dgen" : "gedn";
+  const pick = pics.reduce((a,b) => order.indexOf(a.k) <= order.indexOf(b.k) ? a : b);
   return {src:pick.src, night:pick.k === "n"};
  };
  const credit = s =>
