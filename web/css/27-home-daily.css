@@ -165,10 +165,17 @@ html.art-wc #dailyCardSection .daily-card::after {
   background:var(--home-light) center top/cover no-repeat,var(--prayer-art) center/cover no-repeat,var(--deep);
   background-blend-mode:normal;filter:none
  }
+ html.art-wc #skyCard.w-sky[data-landmark="photo"][data-scene="series"][data-mosque="mk"] .sk-bg{
+  background-position:center bottom,center; background-size:cover,cover
+ }
  html.art-wc #skyCard.w-sky[data-landmark="photo"][data-scene="series"] .sk-bg::after{
   background:linear-gradient(#00132c55,#02142c77 40%,transparent 56%,transparent 74%,#071316d9 90%)
  }
  /* A clear area for the clock above the skyline. Keep the original photo and its credit. */
+ html.art-wc #skyCard.w-sky[data-scene="series"][data-mosque="mk"][data-shot] .sk-bg::after{
+  background:linear-gradient(#00132c66,#02142c88 41%,transparent 59%,transparent 75%,#071316d9 84%)
+ }
+
  #skyCard[data-scene="photo"]{
   --sky-zenith:#092349;--sky-edge:#4276a6;--sky-horizon:#cedeeb;
   --sky-crop:clamp(0%,calc(125% * var(--base) - 35%),100%);
@@ -208,6 +215,9 @@ html.art-wc #dailyCardSection .daily-card::after {
 }
 @media(min-width:761px){#skyCard .da-go :is(svg,i){display:none}}
 @media (max-width:760px) and (max-height:600px){
+ html.art-wc #skyCard.w-sky[data-scene="series"][data-mosque="mk"][data-shot] .sk-bg::after{
+  background:linear-gradient(#00132c55,#02142c99 38%,#001027bd 55%,transparent 65%,transparent 73%,#071316eb 81%)
+ }
  #skyCard[data-scene="photo"]{--sky-start:clamp(35%,calc(57% - 42% * var(--top)),54%);--sky-crop:clamp(0%,calc(100% * var(--base) - 48%),58%)}
  #skyCard .sk-info{padding-top:var(--s8);gap:0}
  #skyCard .sk-next.sk-x-on{margin-top:var(--s8)}

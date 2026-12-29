@@ -5279,6 +5279,26 @@
    "type": "image/webp"
   },
   {
+   "name": "art/mk-sky-dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/mk-sky-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/mk-sky-asr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/mk-sky-sunset.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/mk-sky-night.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/kk-sky-dawn.webp",
    "type": "image/webp"
   },

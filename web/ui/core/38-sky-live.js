@@ -339,7 +339,7 @@
    return {fixed:selected.fixed, id:name.split("/").pop(), url:selected.src, shot:selected.night ? "night" : "day", at:frame[name] || [30,85]};
   }
   const cityShot = shotOf(photo[ownLandmark()], ph);
-  if (cityShot?.id === "kk") return {...cityShot, timed:true};
+  if (cityShot && ["kk","mk"].includes(cityShot.id)) return {...cityShot, timed:true};
   return cityShot || shotOf(photo[cityCountry()], ph) || shotOf(photo.makkah, ph); // أي بلد من غير صورة مسجد: الكعبة
  }
  function shotOf(pair, ph) {
@@ -510,11 +510,13 @@
    if (el.id === "skyCard" && own && !own.fixed) {
     const light = homeLight(ph, h);
     el.dataset.light = light;
+    el.dataset.mosque = own.id;
     el.dataset.scene = own.timed ? "series" : "photo";
-    if (own.timed) st.setProperty("--home-light", 'url("/art/kk-sky-' + light + '.webp")');
+    if (own.timed) st.setProperty("--home-light", 'url("/art/' + own.id + '-sky-' + light + '.webp")');
     else st.removeProperty("--home-light");
    } else {
     delete el.dataset.light;
+    delete el.dataset.mosque;
     delete el.dataset.scene;
     st.removeProperty("--home-light");
    }

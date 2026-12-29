@@ -84,9 +84,10 @@ for (const [city, countryCode, id] of [['makkah','SA','mk'],['madinah','SA','md'
     },{city,countryCode,light});
     await page.waitForFunction(({id,light})=>{
       const card=document.querySelector('#skyCard');
-      if(card.dataset.scene!=='photo'||card.dataset.light!==light)return false;
+      if(card.dataset.light!==light)return false;
       const bg=card.querySelector('.sk-bg');
-      return getComputedStyle(bg,'::before').backgroundImage.includes('/'+id+'.webp') &&
+      if(id==='mk') return card.dataset.scene==='series' && getComputedStyle(bg).backgroundImage.includes('/art/mk-sky-'+light+'.webp');
+      return card.dataset.scene==='photo' && getComputedStyle(bg,'::before').backgroundImage.includes('/'+id+'.webp') &&
        !getComputedStyle(bg).backgroundBlendMode.includes('multiply');
     },{id,light},{timeout:4000});
   }
