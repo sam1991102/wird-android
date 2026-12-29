@@ -67,7 +67,7 @@
   return L[Math.floor(day / 864e5) * 29 % L.length];
  };
  const KEY = "wird-mosque-banner", FAV = "wird-mosque-favorites";
- const modes = {city:"مدينتي", daily:"مسجد اليوم", fixed:"صورة ثابتة"};
+ const modes = {city:"مدينتي", daily:"مسجد اليوم", fixed:"مسجد ثابت"};
  const read = key => {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
  };
@@ -110,7 +110,7 @@
  const valid = src => typeof src === "string" && /^\/masajid\/(?:[a-z]\/)?[a-z0-9_-]+\.webp$/i.test(src);
  window.__mosqueBanner = ph => {
   const { mode, src, night } = prefs();
-  if (mode === "fixed" && valid(src) && (!catalog || catalog.some(x => shots(x).some(s => s.src === src)))) return {fixed:true, src, night:/^\/masajid\/n\//.test(src) || !!night};
+  if (mode === "fixed" && valid(src) && (!catalog || catalog.some(x => shots(x).some(s => s.src === src)))) return {src, night:/^\/masajid\/n\//.test(src) || !!night};
   if (mode !== "daily" || !catalog?.length) return null;
   const pics = shots(today(catalog));
   const order = /night|dusk/.test(ph) ? "negd" : ph === "day" ? "dgen" : "gedn";
@@ -166,7 +166,7 @@
    const fixed = L.find(x => shots(x).some(s => s.src === src));
    const current = mode === "daily" || (mode === "fixed" && fixed) ? mode : "city";
    pg.body.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === current)));
-   hint.textContent = current === "fixed" ? fixed.n + " · المواقيت حسب مدينتك" :
+   hint.textContent = current === "fixed" ? fixed.n + " · تتغيّر الإضاءة مع الوقت والمواقيت حسب مدينتك" :
     current === "daily" ? "يتغيّر المسجد عند منتصف الليل بتوقيت مدينتك" : "حسب المدينة ووقت الصلاة والطقس المتاح";
   }
   function redraw() { if (filter === "fav") draw(filter); }
@@ -187,7 +187,7 @@
    const mode = e.target.closest("[data-mode]")?.dataset.mode;
    if (mode) {
     if (mode === "fixed" && !L.some(x => shots(x).some(s => s.src === prefs().src))) {
-     hint.textContent = "افتح أي صورة من المعرض ثم اضغط «تثبيت الصورة»";
+     hint.textContent = "افتح أي صورة من المعرض ثم اضغط «تثبيت المسجد»";
      return;
     }
     write(KEY, {...prefs(), mode});
@@ -218,7 +218,7 @@
      x =>
       `<article data-m="${x.id}">${x.x ? `<button type="button" class="mj-sw" data-i="0">${SHOT[shots(x)[1].k]}</button>` : ""}<img alt="${esc(x.n + "، " + x.c)}" decoding="async"><div class="mj-cap"><b>${esc(x.n)}</b><span>${esc(x.p === x.c ? x.c : x.p + "، " + x.c)}</span>${needle(x)}<span class="mj-cr">${galleryCredit(x, shots(x)[0])}</span></div></article>`
     ).join("") +
-    '</div><div class="mj-actions"><button type="button" data-fav>المفضلة</button><button type="button" data-pin>تثبيت الصورة</button></div><button type="button" class="mj-share">مشاركة الصورة</button>'
+    '</div><div class="mj-actions"><button type="button" data-fav>المفضلة</button><button type="button" data-pin>تثبيت المسجد</button></div><button type="button" class="mj-share">مشاركة الصورة</button>'
   });
   const row = pg.body.querySelector(".mj-s"),
    arts = Array.from(row.children);
@@ -230,11 +230,11 @@
   const favBtn = pg.body.querySelector("[data-fav]"), pin = pg.body.querySelector("[data-pin]");
   const syncActions = () => {
    const {src} = shotOf(cur), pref = prefs();
-   const pinned = pref.mode === "fixed" && pref.src === src;
+   const pinned = pref.mode === "fixed" && shots(L[cur]).some(s => s.src === pref.src);
    favBtn.setAttribute("aria-pressed", String(favorites().has(src)));
    pin.setAttribute("aria-pressed", String(pinned));
-   pin.textContent = pinned ? "مثبّتة" : "تثبيت الصورة";
-   pin.setAttribute("aria-label", pinned ? "إلغاء تثبيت الصورة والعودة إلى مدينتي" : "تثبيت الصورة على كارت اليوم");
+   pin.textContent = pinned ? "مثبّت" : "تثبيت المسجد";
+   pin.setAttribute("aria-label", pinned ? "إلغاء تثبيت المسجد والعودة إلى مدينتي" : "تثبيت المسجد على كارت اليوم");
   };
   addEventListener(KEY, syncActions);
   addEventListener(FAV, syncActions);
