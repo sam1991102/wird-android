@@ -177,6 +177,26 @@ for (const width of [768,1440]) for (const night of [false,true]) {
     if (!bg.backgroundImage.includes(img.src)||bg.maskImage!=='none'||img.naturalWidth<=img.naturalHeight)throw Error('Invalid panoramic photo '+id);
   },shot);
 }
+// Cold and failed landscape loads must leave the original visible.
+const wideRoute = '**/masajid/w/ae2.webp';
+await page.route(wideRoute, route => route.abort());
+const failedPhoto = page.waitForEvent('requestfailed', r => r.url().endsWith('/masajid/w/ae2.webp'));
+await page.evaluate(() => {
+  Object.assign(P,{city:'dubai',countryCode:'AE',tz:'Asia/Dubai'});
+  __nowH=()=>12;
+  savePrayer();
+  dispatchEvent(new Event('wird-masajid-ready'));
+});
+await failedPhoto;
+if (!await page.evaluate(()=>{
+ const card=document.querySelector('#skyCard');
+ return !card.dataset.panorama && getComputedStyle(card.querySelector('.sk-bg'),'::after').backgroundImage.includes('/masajid/ae2.webp');
+})) fails.push('Failed panorama hid the original photo');
+await page.unroute(wideRoute);
+await page.setViewportSize({width:393,height:850});
+await page.waitForFunction(()=>!matchMedia('(min-width:761px)').matches);
+await page.setViewportSize({width:820,height:900});
+await page.waitForSelector('#skyCard[data-panorama="ae2"]');
 // Exercise the real stylesheet with every catalogue entry, without fetching
 // hundreds of off-screen images. The asset audit below checks the files.
 for (const width of [393, 820, 1440]) {
