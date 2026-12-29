@@ -243,7 +243,7 @@
      @media(max-width:1050px){
       & .sk-day{flex-direction:column;align-items:start}
       & .sk-day .sk-third{flex-basis:auto}
-      &[data-mosque="ph"] .sk-bg::after{background-position:center,calc(50% - min(6vw,50px)) top}
+      &[data-mosque="ph"] .sk-bg::after{background-position:center,max(100%,calc(50% - min(6vw,50px))) top}
      }
     }
     & .sk-scene,& .sk-clouds{display:none}
