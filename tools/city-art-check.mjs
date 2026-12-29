@@ -73,6 +73,23 @@ for (const light of ['dawn','day','asr','sunset','night']) {
     if (!bg.backgroundImage.includes(img.src) || bg.backgroundBlendMode.includes('multiply') || bg.filter !== 'none') throw Error(light+' artwork not displayed');
   },light);
 }
+// A wider phone used to crop the Riyadh facade behind the action button.
+for (const [width,height] of [[320,520],[483,852]]) {
+  await page.setViewportSize({width,height});
+  const clearance = await page.evaluate(async () => {
+    const bg = document.querySelector('#skyCard .sk-bg');
+    const image = new Image();
+    image.src = '/art/kk-sky-night.webp';
+    await image.decode();
+    const rect = bg.getBoundingClientRect();
+    const h = Math.max(rect.height, rect.width * image.naturalHeight / image.naturalWidth);
+    const anchor = parseFloat(getComputedStyle(bg).backgroundPositionY) / 100;
+    const facade = rect.top + (rect.height - h) * anchor + h * .80;
+    return document.querySelector('#skyCard .da-go').getBoundingClientRect().top - facade;
+  });
+  if (!(clearance > 0)) fails.push('Riyadh facade obscured at ' + width);
+}
+await page.setViewportSize({width:393,height:851});
 // The automatic city banner must keep the same mosque across the five light states.
 for (const [city, countryCode, id] of [['makkah','SA','mk'],['madinah','SA','md'],['cairo','EG','eg'],['jeddah','SA','jd'],['jerusalem','PS','js2']]) {
   for (const light of ['dawn','day','asr','sunset','night']) {
@@ -143,6 +160,7 @@ const bad = await page.evaluate(async src => {
     const all = [[x.id, x], ['t/' + x.id, x]].concat(x.x ? [[x.x.s + '/' + x.id, x.x]] : []);
     for (const [f, c] of all) {
       known.add(f);
+      if (!f.startsWith('t/') && !src.includes('"' + f + ':') && !src.includes(' ' + f + ':')) out.push('Missing photo framing: ' + f);
       if (!c.by || !c.li || !c.f) out.push(f + ' من غير بيانات المصور');
       const i = new Image(); i.src = '/masajid/' + f + '.webp';
       await i.decode().catch(() => out.push(f + ' مش بتتحمّل'));

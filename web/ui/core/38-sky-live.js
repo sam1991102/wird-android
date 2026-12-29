@@ -307,11 +307,11 @@
   "bulgaria:18-78 bh:4-70 n/bh:47-88 bj:13-64 bn:55-84 n/bn:18-60 d/brazil:10-98 brazil:10-98 bw:42-75 " +
   "d/belarus:7-90 belarus:28-72 ca2:16-96 d/switzerland:41-88 switzerland:22-80 ci:6-96 chile:22-84 " +
   "cm:46-74 cn:10-86 colombia:21-98 cw:46-84 d/cyprus:12-80 cyprus:22-52 d/germany:3-97 germany:10-86 " +
-  "dj:22-97 denmark:22-70 dz2:7-96 dz:8-82 eg:31-82 eg3:42-88 er:38-84 es2:23-92 et2:26-98 finland:23-74 " +
-  "d/france:4-86 france:4-86 ga:2-80 gb:10-70 georgia:11-92 gh:53-86 gh2:24-80 gi:6-98 gm:6-56 gn:31-78 " +
+  "dj:11-76 denmark:22-70 dz2:7-96 dz:8-82 eg:31-82 eg3:42-88 er:38-84 es2:23-92 et2:26-98 finland:23-74 " +
+  "d/france:13-95 france:4-86 ga:2-80 gb:10-70 georgia:11-92 gh:53-86 gh2:24-80 gi:6-98 gm:6-56 gn:31-78 " +
   "gr:49-82 n/gr:50-84 gw:42-84 hk:19-97 croatia:42-84 d/hungary:14-92 hungary:14-92 id:45-70 ie:45-86 " +
   "js2:55-86 n/js2:32-74 in:11-94 n/in:53-86 iq:23-96 ir:16-88 d/italy:2-80 italy:2-80 jo:34-80 n/jo:22-78 " +
-  "japan:22-88 ke:7-80 kg:1-98 cambodia:28-77 km:33-57 n/km:26-66 kr:33-88 kw2:16-98 n/kw:53-78 kz:11-56 " +
+  "japan:22-88 ke:3-92 kg:1-98 cambodia:28-77 km:33-57 n/km:26-66 kr:33-88 kw2:16-98 n/kw:53-78 kz:11-56 " +
   "la:48-76 lb:23-96 n/lb:16-76 d/sri-lanka:6-94 sri-lanka:14-90 lithuania:30-73 ly:22-74 ma:7-86 " +
   "ma2:33-58 d/montenegro:3-92 montenegro:9-92 d/north-macedonia:2-92 north-macedonia:3-90 ml:43-78 " +
   "myanmar:18-84 mn:53-82 mr2:45-84 d/malta:15-92 malta:7-90 mu:43-86 mv:12-56 n/mv:20-70 my:5-53 " +
@@ -324,6 +324,7 @@
   "tunisia:24-51 tr:8-86 n/tr:42-78 trinidad-and-tobago:26-80 tw2:50-78 n/tw:43-78 tz:6-92 d/ukraine:35-94 " +
   "ukraine:38-74 ug:7-92 d/united-states:12-96 united-states:4-90 uz2:14-92 uz3:23-74 ve:5-90 vn:43-76 " +
   "samoa:30-76 xk:11-92 xk2:4-76 ye:1-94 yt:8-97 za:14-58 zm:20-88 zw:40-86 md:46-88 n/md:44-84 mk:29-70 " +
+  "d/croatia:41-92 quba:34-80 rr:7-91 hl:2-95 js:40-79 n/js:24-93 eg2:14-94 qa:39-82 qa2:56-76 sd:28-70 mr:29-97 bd:59-79 tj:37-71 et:17-79 th:54-78 " +
   "n/mk:20-88 rj:48-86 pk2:23-76 d/jd:46-86 jd:11-84 ae:1-70 tb:46-85 n/tb:12-68 tn:29-84"
  )
   .split(" ")
@@ -331,16 +332,20 @@
    var at = x.split(":");
    frame[at[0]] = at[1].split("-");
   });
+ function hasSeries(id) {
+  return ["kk","mk","md","js2"].includes(id);
+ }
  function realPhoto(ph) {
   if (!window.__mosqueBanner) return null;
   const selected = window.__mosqueBanner(ph);
   if (selected) {
    const name = selected.src.slice("/masajid/".length, -5);
-   return {fixed:selected.fixed, id:name.split("/").pop(), url:selected.src, shot:selected.night ? "night" : "day", at:frame[name] || [30,85]};
+   const id = name.split("/").pop();
+   return {fixed:selected.fixed, id, timed:hasSeries(id), url:selected.src, shot:selected.night ? "night" : "day", at:frame[name] || [30,85]};
   }
   const cityShot = shotOf(photo[ownLandmark()], ph);
-  if (cityShot && ["kk","mk","md","js2"].includes(cityShot.id)) return {...cityShot, timed:true};
-  return cityShot || shotOf(photo[cityCountry()], ph) || shotOf(photo.makkah, ph); // أي بلد من غير صورة مسجد: الكعبة
+  const shot = cityShot || shotOf(photo[cityCountry()], ph) || shotOf(photo.makkah, ph);
+  return shot && hasSeries(shot.id) ? {...shot, timed:true} : shot; // أي بلد من غير صورة مسجد: الكعبة
  }
  function shotOf(pair, ph) {
   if (!pair) return null;
@@ -456,14 +461,14 @@
  var pendingPhoto;
  function readyPhoto(shot) {
   if (!shot) {pendingPhoto = null; return null;}
-  if (pendingPhoto?.url === shot.url) return pendingPhoto.ready ? shot : null;
+  if (pendingPhoto?.url === shot.url) return pendingPhoto.height ? {...shot, height:pendingPhoto.height} : null;
   const image = new Image();
   image.fetchPriority = "high";
-  const request = pendingPhoto = {url:shot.url, ready:false};
+  const request = pendingPhoto = {url:shot.url, height:0};
   image.src = shot.url;
   image.decode().then(() => {
    if (pendingPhoto !== request) return;
-   request.ready = true;
+   request.height = 100 * image.naturalHeight / image.naturalWidth;
    paintSky(true);
   }).catch(() => {
    if (pendingPhoto === request) pendingPhoto = null;
@@ -523,6 +528,7 @@
    if (own) {
     st.setProperty("--prayer-art", 'url("' + own.url + '")');
     st.setProperty("--top", own.at[0] / 100);
+    st.setProperty("--sky-height", own.height + "vw");
     st.setProperty("--base", own.at[1] / 100);
     el.dataset.shot = own.shot;
    } else {
