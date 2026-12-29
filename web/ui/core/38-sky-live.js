@@ -348,7 +348,7 @@
   if (selected) {
    const name = selected.src.slice("/masajid/".length, -5);
    const id = name.split("/").pop();
-   return {fixed:selected.fixed, id, timed:hasSeries(id), url:selected.src, shot:selected.night ? "night" : "day", at:frame[name] || [30,85]};
+   return {id, timed:hasSeries(id), url:selected.src, shot:selected.night ? "night" : "day", at:frame[name] || [30,85]};
   }
   const cityShot = shotOf(photo[ownLandmark()], ph);
   const shot = cityShot || shotOf(photo[cityCountry()], ph) || shotOf(photo.makkah, ph);
@@ -378,7 +378,7 @@
  });
  function nameMosque(own, light) {
   var b = document.querySelector("#skyCard .sk-msj"),
-   key = own ? own.url + "|" + light + "|" + own.shot + "|" + own.fixed + "|" + P.name : "";
+   key = own ? own.url + "|" + light + "|" + own.shot + "|" + P.name : "";
   if (!b || (key === wanted && (!key || b.dataset.k === key))) return;
   if (own && !window.__masajid) return;
   const card = document.getElementById("skyCard");
@@ -387,7 +387,7 @@
   delete card.dataset.framed;
   delete card.dataset.extended;
   card.style.removeProperty("--wide-image");
-  card.style.removeProperty("--wide-y");
+  for (const prop of ["--wide-y", "--wide-top", "--wide-base", "--wide-ratio"]) card.style.removeProperty(prop);
   wanted = key;
   b.hidden = true;
   if (!own) return;
@@ -400,7 +400,7 @@
     if (!x || key !== wanted) return;
     // Prefer a matching night exposure, otherwise light the same skyline.
     // A night-only photo must not replace the daytime scene.
-    const wide = !own.fixed && x.wide && (
+    const wide = x.wide && (
      ((light === "night" || light === "sunset") && x.wide.night) ||
      x.wide.day || (own.shot === "night" && x.wide.night)
     );
@@ -542,7 +542,8 @@
    own = readyPhoto(realPhoto(ph)),
    landmark = own ? "photo" : cityLandmark(),
    region = landmark ? "" : cityRegion();
-  nameMosque(own, homeLight(ph, h));
+  const light = homeLight(ph, h);
+  nameMosque(own, light);
   cards().forEach(function (el) {
    var st = el.style;
    st.setProperty("--sk-top", c[0]);
@@ -556,8 +557,7 @@
    if (el.dataset.ph !== ph) el.dataset.ph = ph;
    if (landmark) el.dataset.landmark = landmark;
    else delete el.dataset.landmark;
-   if (el.id === "skyCard" && own && !own.fixed) {
-    const light = homeLight(ph, h);
+   if (el.id === "skyCard" && own) {
     el.dataset.light = light;
     el.dataset.mosque = own.id;
     el.dataset.scene = own.timed ? "series" : "photo";

@@ -350,6 +350,9 @@ if (await probe.locator('.mj-view article img[src]').count() !== 1) fails.push('
 await pick('.mj-actions [data-fav]');
 await pick('.mj-actions [data-pin]');
 await checkArt('/d/jd.webp');
+await pick('.mj-view article[data-m=jd] .mj-sw');
+if (await probe.locator('.mj-actions [data-pin]').getAttribute('aria-pressed') !== 'true' ||
+    await probe.locator('.mj-actions [data-fav]').getAttribute('aria-pressed') !== 'false') fails.push('pin should follow mosque, favorite should follow shot');
 await closePage('.mj-view');
 await pick('.mj-weather input');
 await pick('.mj-f [data-r="fav"]');
@@ -361,7 +364,26 @@ await probe.setViewportSize({width:320,height:520});
 await probe.route(u => u.hostname !== 'localhost', r => r.abort());
 await probe.goto(page.url());
 await checkArt('/d/jd.webp');
-if (await probe.locator('#skyCard[data-scene]').count()) fails.push('fixed shot overridden by daily lighting');
+// A saved gallery shot identifies the mosque across layouts and light changes.
+const originalHour = await probe.evaluateHandle(() => __nowH);
+for (const [width, night, panorama] of [[320,false,null],[820,false,'d-jd'],[1440,true,'jd'],[760,true,null],[761,false,'d-jd'],[320,false,null]]) {
+  await probe.setViewportSize({width,height:width===320?520:900});
+  await probe.evaluate(night => {
+    document.documentElement.classList.toggle('dark',night);
+    __nowH = () => night ? 23 : 12;
+    dispatchEvent(new Event('wird-masajid-ready'));
+  },night);
+  await probe.waitForFunction(({night,panorama}) => {
+    const c=document.querySelector('#skyCard'), d=c.dataset;
+    return d.mosque==='jd' && d.scene==='photo' && d.light===(night?'night':'day') &&
+      (d.panorama||null)===panorama && (panorama
+        ? getComputedStyle(c.querySelector('.sk-bg'),'::after').backgroundImage.includes('/masajid/w/'+panorama+'.webp')
+        : !d.framed && !c.style.getPropertyValue('--wide-image') && !c.style.getPropertyValue('--wide-ratio'));
+  },{night,panorama},{timeout:5000});
+  await checkArt('/d/jd.webp');
+}
+await probe.evaluate(hour => { __nowH = hour; }, originalHour);
+await originalHour.dispose();
 if (!(await probe.evaluate(() => document.documentElement.classList.contains('mj-no-weather')))) fails.push('weather preference lost');
 await probe.evaluate(() => __openMasajid());
 await pick('.mj-f [data-r="fav"]');
