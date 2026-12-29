@@ -55,11 +55,17 @@ try {
     if (localStorage.getItem('wird-setup-done')) return;
     for (const [key, value] of Object.entries({ 'wird-setup-done': '1', 'wird-onboarded': '1', 'wird-welcome': String(Date.now()) })) localStorage.setItem(key, value);
   });
+  const radioArt = [];
+  page.on('request', req => {
+    if (req.resourceType() === 'image' && /\/(?:qari-shuraim|radio-logo-jordan)\.png$/.test(req.url())) radioArt.push(req.url());
+  });
   await page.goto(origin);
   await page.waitForFunction(() => window.__goTab && document.querySelector('.bottom-nav svg'));
+  assert.deepEqual(radioArt, [], 'hidden radio downloads station artwork on home');
   await page.evaluate(() => { window.__goTab('radio'); });
   await page.waitForSelector('.rd-card[data-id=jordan]');
 
+  await page.waitForFunction(() => document.querySelector('.rd-hero > img')?.naturalWidth > 0);
   const official = ['jordan', 'sharjah', 'bahrain', 'algeria'];
   for (const id of official) {
     const flag = page.locator(`.rd-card[data-id=${id}] .rd-fl img`);

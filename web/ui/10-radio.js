@@ -526,7 +526,7 @@
   return (
    '<article class="rd-card" data-id="' +
    first.id +
-   '"><span class="rd-fl"><img src="' +
+   '"><span class="rd-fl"><img loading="lazy" decoding="async" src="' +
    cover(first) +
    '" alt=""></span>' +
    '<div class="rd-tx"><b>' +
@@ -870,7 +870,7 @@
    '<header class="rd-top"><h1>الإذاعة</h1>' +
    clock +
    "</header>" +
-   '<div class="rd-hero"><img alt=""><div class="rd-identity"><div class="rd-badge"><span class="rd-eq" aria-hidden="true"><b></b><b></b><b></b></span><span class="rd-status" role="status"></span></div><img class="rd-logo" hidden alt=""></div>' +
+   '<div class="rd-hero"><img loading="lazy" decoding="async" alt=""><div class="rd-identity"><div class="rd-badge"><span class="rd-eq" aria-hidden="true"><b></b><b></b><b></b></span><span class="rd-status" role="status"></span></div><img class="rd-logo" loading="lazy" decoding="async" hidden alt=""></div>' +
    '<div class="rd-caption"><h2></h2><span class="rd-place"></span><span class="rd-duration"></span></div>' +
    '<div class="air-wave"></div><div class="rd-console"><button type="button" data-star-current aria-label="حفظ المحطة">' +
    glyph("save") +
