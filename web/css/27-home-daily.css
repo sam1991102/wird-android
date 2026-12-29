@@ -140,6 +140,7 @@ html.art-wc #dailyCardSection .daily-card::after {
   & #skyCard .sk-scene{top:var(--sky-inset)}
   & #skyCard .sk-scene .sk-sun{--hx:50%;--hy:var(--s40)}
  }
+ #skyCard[data-landmark="photo"] .sk-wx{box-sizing:border-box;max-width:calc(53% - var(--s16) - var(--s32));white-space:normal}
  main #skyCard.sky-card{width:100vw!important;max-width:none!important;margin:0 calc(50% - 50vw) var(--s14)!important;border-radius:0;box-shadow:none;border:0;--font-num:var(--font-ui)}
  #skyCard .sk-info{box-sizing:border-box;padding:var(--s20) var(--s18,var(--s16)) 0;gap:var(--s4);min-height:clamp(305px,calc(52svh + 36px),475px)}
  #skyCard .sk-info > .sk-day{display:contents}
