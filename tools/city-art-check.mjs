@@ -250,6 +250,10 @@ await page.setViewportSize({ width: 393, height: 851 });
 /* كل صورة في فهرس «مساجد العالم» موجودة ومعاها اسم مصورها ورخصتها، وكل صورة بيستخدمها الكارت ليها بيانات في الفهرس */
 const bad = await page.evaluate(async src => {
   const items = (await (await fetch('/masajid/index.json')).json()).items, known = new Set(), out = [];
+  for (const id of ['hl','sd2','ph','iq','tz','ga','mz','tg','pr']) {
+    const wide=items.find(x=>x.id===id)?.wide?.day;
+    if (!wide?.extended || wide.id!==id || wide.ratio>.36) out.push('Missing extended panorama '+id);
+  }
   for (const x of items) {
     const all = [[x.id, x], ['t/' + x.id, x]].concat(x.x ? [[x.x.s + '/' + x.id, x.x]] : []);
     for (const [f, c] of all) {

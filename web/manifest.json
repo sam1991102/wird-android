@@ -7857,6 +7857,42 @@
   {
    "name": "masajid/w/yt.webp",
    "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/hl.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/sd2.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/ph.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/tg.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/ga.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/iq.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/tz.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/mz.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "masajid/w/pr.webp",
+   "type": "image/webp"
   }
  ],
  "ui": [
