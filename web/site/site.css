@@ -269,3 +269,8 @@ ol{list-style:arabic-indic}
  .article-list .cat div{padding:.85rem}
  .article-list h3{font-size:1.12rem}
 }
+.pt-x{overflow-x:auto;background:var(--paper);border-radius:var(--r-m)}
+.pt{width:100%;border-collapse:collapse;font-size:15px;white-space:nowrap}
+.pt th,.pt td{padding:12px 14px;text-align:start}
+.pt thead th{color:var(--muted);font-weight:600}
+.pt tbody tr+tr>*{border-top:1px solid var(--line)}
