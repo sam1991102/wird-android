@@ -392,7 +392,12 @@
      return m.id === own.id;
     });
     if (!x || key !== wanted) return;
-    const wide = !own.fixed && x.wide && ((light === "night" && x.wide.night) || x.wide[own.shot] || ((!x.x || x.x.f === x.f) && x.wide.day));
+    // Prefer a matching night exposure, otherwise light the same skyline.
+    // A night-only photo must not replace the daytime scene.
+    const wide = !own.fixed && x.wide && (
+     ((light === "night" || light === "sunset") && x.wide.night) ||
+     x.wide.day || (own.shot === "night" && x.wide.night)
+    );
     if (wide && /^[a-z0-9_-]+$/.test(wide.id)) {
      card.style.setProperty("--wide-image", 'url("/masajid/w/' + wide.id + '.webp")');
      card.style.setProperty("--wide-y", (wide.y || 50) + "%");

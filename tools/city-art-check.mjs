@@ -147,13 +147,15 @@ for (const width of [768,1024,1152,1440,1800]) {
     savePrayer();
     dispatchEvent(new Event('wird-masajid-ready'));
   });
-  await page.waitForSelector('#skyCard[data-mosque="kk"][data-light="night"]');
+  await page.waitForSelector('#skyCard[data-mosque="kk"][data-light="night"][data-panorama="kk"]');
   const ok=await page.evaluate(()=>{
     const card=document.querySelector('#skyCard');
     const box=s=>card.querySelector(s).getBoundingClientRect();
     return box('.sk-meta').top >= box('.sk-cd').bottom &&
       box('.da-go').right <= box('.da-labels').left &&
-      getComputedStyle(card.querySelector('.sk-bg'),'::after').backgroundImage.includes('kk-sky-night') &&
+      getComputedStyle(card.querySelector('.sk-bg'),'::after').backgroundImage.includes('/masajid/w/kk.webp') &&
+      getComputedStyle(card.querySelector('.sk-bg'),'::after').backgroundImage.includes('linear-gradient') &&
+      card.dataset.wideDay === 'true' &&
       document.body.scrollWidth <= innerWidth;
   });
   if (!ok) fails.push('Wide daily card at '+width);
@@ -174,6 +176,41 @@ for (const width of [768,1440]) for (const night of [false,true]) {
     if (id.startsWith('n-') && getComputedStyle(c).getPropertyValue('--tint').includes('#071531')) throw Error('Night panorama dimmed');
     if (!bg.backgroundImage.includes(img.src)||bg.maskImage!=='none'||img.naturalWidth<=img.naturalHeight)throw Error('Invalid panoramic photo '+id);
   },shot);
+}
+// Exercise the real stylesheet with every catalogue entry, without fetching
+// hundreds of off-screen images. The asset audit below checks the files.
+for (const width of [393, 820, 1440]) {
+ await page.setViewportSize({width,height:900});
+ const missing = await page.evaluate(async () => {
+  const items = await window.__masajid();
+  const sample = document.querySelector('#skyCard');
+  const test = document.createElement('div');
+  test.id='skyCard'; test.className=sample.className;
+  test.style.cssText='--prayer-art:none;--wide-image:none;--wide-y:50%;--y:0px;--w:100%;--h:100%;--sky-crop:50%;--base:.8;--top:.1';test.dataset.landmark='photo';test.dataset.scene='photo';
+  test.innerHTML='<div class="sk-bg"></div>';
+  sample.after(test);
+  const errors=[];
+  try {
+   for(const item of items){
+    test.dataset.mosque=item.id;
+    test.dataset.shot=item.s==='n'?'night':'day';
+    if(item.wide) test.dataset.panorama=item.id;
+    else delete test.dataset.panorama;
+    if(item.wide?.day) test.dataset.wideDay='true';
+    else delete test.dataset.wideDay;
+    const layers=new Set();
+    for(const state of ['dawn','day','asr','sunset','night']){
+     test.dataset.light=state;
+     const s=getComputedStyle(test.querySelector('.sk-bg'),innerWidth>760?'::after':'::before');
+     layers.add(s.backgroundImage);
+     if(s.filter.includes('blur(')) errors.push(item.id+' blur');
+    }
+    if(layers.size!==5) errors.push(item.id);
+   }
+  } finally {test.remove()}
+  return errors;
+ });
+ if(missing.length) fails.push('Daily light '+width+': '+missing.slice(0,5).join(', '));
 }
 const src38 = readFileSync(new URL('../web/ui/core/38-sky-live.js', import.meta.url), 'utf8');
 for (const m of src38.match(/: "[\w/-]*\|[\w/-]*"/g) || []) for (const f of m.slice(3, -1).split('|')) if (f && !new RegExp('[" ]' + f + ':\\d+-\\d+').test(src38)) fails.push(`مكان المسجد في ${f} مش متسجّل`);
