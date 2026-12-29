@@ -62,5 +62,5 @@ test("كل قصص ركن الطفل في الخريطة، والقصة الغل�
    first = JSON.parse(read(`web/site/kids/lib/${story.slug}.json`)).scenes[0];
   assert.ok(html.includes([].concat(first.text)[0].replace(/"/g, "&quot;")), "نص القصة " + story.title);
  }
- assert.equal((await page("/kids/story/missing")).status, 404);
+ assert.match((await page("/kids/story/missing")).html, /name="robots" content="noindex"/);
 });

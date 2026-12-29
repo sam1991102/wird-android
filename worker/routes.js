@@ -221,7 +221,6 @@ async function kidsPage(seg,origin,assets){
   if(seg[1]==="library"){const x=sections.find(x=>x.id===seg[2]);if(!x)return missing();const l=of(x.id);
     return appHtml(origin,{path:"/kids/library/"+x.id,title:x.title+" للأطفال مكتوبة ومصوّرة | وِرد",desc:x.title+" للأطفال في وِرد: "+x.sub+". "+AR(l.length)+" قصة بالنص والصور والفيديو.",
       seo:seoBox(esc(x.title)+" للأطفال",'<p>'+esc(x.sub)+'</p>'+linkList("القصص",links(l))+linkList("أقسام أخرى",sections.filter(y=>y!==x).map(y=>["/kids/library/"+y.id,y.title])))})}
-  if(seg[1]!=="story")return missing();
   const s=stories.find(s=>s.slug===seg[2]);if(!s)return missing();
   let j=null;const file="kids/lib/"+s.slug+".json";
   try{if(FILES[file])j=JSON.parse(FILES[file][1]);else if(assets){const a=await assets.fetch(new Request(origin+"/"+file));if(a.ok)j=await a.json()}}catch(e){}
@@ -258,7 +257,7 @@ async function appRoute(dp,origin,ctx,assets){
     const short=DHEAD[d.id],name=TITLE[k]||ROUTES[k],same=ADHKAR.filter(x=>x!==d&&ROUTES[x.cat]&&plain(x.text)===plain(d.text)),l=ADHKAR.filter(x=>x.cat===k),i=l.indexOf(d);
     return appHtml(origin,{path:dPath(d),title:short+"… — "+(TITLE[k]||ROUTES[k])+" | وِرد",desc:"من "+name+": "+plain(d.text).slice(0,120)+(d.source?" — "+d.source:""),boot:{cat:k,dhikr:d.id},
       seo:seoBox(esc(short)+"…",'<p>'+esc(d.text)+'</p>'+(d.fadl?'<p>'+esc(d.fadl)+'</p>':"")+(d.source?'<p>المصدر: '+esc(d.source)+'</p>':"")+'<p><a href="'+enc(catPath(k))+'">'+esc(TITLE[k]||ROUTES[k])+' كاملة</a></p>'+linkList("من "+name,[l[i-1],l[i+1],l[i+2],l[i+3]].filter(Boolean).map(x=>[dPath(x),DHEAD[x.id]+"…"]))+linkList("يُقال أيضًا في",same.map(x=>[dPath(x),TITLE[x.cat]||ROUTES[x.cat]])))})}
-  if(seg[0]==="kids")return kidsPage(seg,origin,assets);
+  if(dp==="kids"||/^kids\/(library|story)(\/[^\/.]+)?$/.test(dp))return kidsPage(seg,origin,assets);
   if(dp==="الأذكار")return appHtml(origin,{path:"/الأذكار",title:"الأذكار كاملة: الصباح والمساء والنوم وبعد الصلاة | وِرد",desc:"كل أقسام الأذكار مكتوبة كاملة بالتشكيل مع عدّاد لكل ذكر ومصدره من القرآن والسنة.",boot:{view:"library"},
     seo:seoBox("الأذكار",'<ul>'+Object.keys(ROUTES).filter(c=>CAT_SLUG[c]&&ADHKAR.some(x=>x.cat===c)).map(c=>'<li><a href="'+enc(catPath(c))+'">'+esc(TITLE[c]||ROUTES[c])+'</a></li>').join("")+'</ul>')});
   if(seg[0]===PRAY_ROOT){const c=seg[1]?P_CITIES.find(c=>citySlug(c)===seg[1]):null;if(seg.length>2||(seg[1]&&!c))return null;
