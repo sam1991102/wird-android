@@ -171,6 +171,7 @@ for (const width of [768,1440]) for (const night of [false,true]) {
   await page.evaluate(async id=>{
     const c=document.querySelector('#skyCard'), bg=getComputedStyle(c.querySelector('.sk-bg'),'::after');
     const img=new Image();img.src='/masajid/w/'+id+'.webp';await img.decode();
+    if (id.startsWith('n-') && getComputedStyle(c).getPropertyValue('--tint').includes('#071531')) throw Error('Night panorama dimmed');
     if (!bg.backgroundImage.includes(img.src)||bg.maskImage!=='none'||img.naturalWidth<=img.naturalHeight)throw Error('Invalid panoramic photo '+id);
   },shot);
 }
