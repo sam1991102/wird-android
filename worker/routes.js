@@ -78,7 +78,7 @@ const fT=x=>{x=(x%24+24)%24;let h=Math.floor(x),mi=Math.round(60*(x-h));if(mi===
 function qibla(la,lo){const r=Math.PI/180,K=[21.4225,39.8262],dl=(K[1]-lo)*r,y=Math.sin(dl),x=Math.cos(la*r)*Math.tan(K[0]*r)-Math.sin(la*r)*Math.cos(dl);return(Math.atan2(y,x)/r+360)%360}
 /* ===== قالب الصفحات التعريفية (التنزيل وعن وِرد والخصوصية والتواصل والمقالات والإنجليزي) =====
    الصفحة الرئيسية وكل الروابط العربي = التطبيق نفسه (appRoute)، والقالب ده للصفحات التعريفية بس.
-   مسارات التطبيق الداخلية (/kids و/learn و/hadith…) بتفتح التطبيق برضه.
+   مسارات التطبيق الداخلية (/learn و/hadith…) بتفتح التطبيق برضه.
    كل الصفحات بنفس القالب: siteShell (شريط علوي + تذييل) وملف /site.css. */
 const NAV=[["/","الرئيسية"],["/الأذكار","الأذكار"],["/القرآن-الكريم","القرآن"],["/"+PRAY_ROOT,"المواقيت"],["/اتجاه-القبلة","القبلة"],["/التقويم-الهجري","التقويم الهجري"],["/عداد-التسبيح","السبحة"]];
 function siteShell(o){
@@ -116,7 +116,7 @@ function kaabaKm(la,lo){const r=Math.PI/180,K=[21.4225,39.8262],a=Math.sin((K[0]
 /* عداد التسبيح: سبحة من المتصفح بتحفظ العدد على الجهاز */
 const TASBIH=[["سُبْحَانَ اللَّهِ",33],["الْحَمْدُ لِلَّهِ",33],["اللَّهُ أَكْبَرُ",34],["لَا إِلَهَ إِلَّا اللَّهُ",100],["أَسْتَغْفِرُ اللَّهَ",100],["سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",100],["اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ",10]];
 /* ما الجديد: سجل يدوي لأهم التحديثات */
-const CHANGELOG=[["2026-12-21","الوصول السريع للمساعدة",["دليل الاستخدام والأسئلة الشائعة متاحان من أسفل صفحات الموقع"]],["2026-12-20","صفحات وِرد والتواصل",["دليل التثبيت على أندرويد وآيفون والكمبيوتر","نموذج ملاحظات خاص دون حساب","ستة مقالات مرتبطة بأقسام الأذكار"]],["2026-11-28","موقع وِرد الجديد",["صفحة رئيسية بالسما الحية والصلاة القادمة","صفحات مواقيت الصلاة لـ٢٧ مدينة","التقويم الهجري واتجاه القبلة وعداد التسبيح","روابط عربية لكل الأذكار"]],["2026-11-27","تخصيص المظهر",["صفحة مظهر بإعدادات تفصيلية: الألوان والخطوط والزوايا والأيقونات","أنماط جاهزة: الافتراضي، وعصري، وبسيط","الإذاعة بقت تبويب كامل","تحديث تطبيق الأندرويد من داخل التطبيق"]],["2026-11-26","حركة وألوان",["انتقالات ناعمة بين التبويبات","أخضر ودهبي جديد للمظهر الافتراضي","القمر الحقيقي بمرحلته في السما"]]];
+const CHANGELOG=[["2026-12-29","قصص الأطفال ومواقيت المدن",["صفحة لكل قصة في ركن الطفل بالنص والصور والفيديو","مواقيت الأسبوع واتجاه القبلة في صفحة كل مدينة"]],["2026-12-21","الوصول السريع للمساعدة",["دليل الاستخدام والأسئلة الشائعة متاحان من أسفل صفحات الموقع"]],["2026-12-20","صفحات وِرد والتواصل",["دليل التثبيت على أندرويد وآيفون والكمبيوتر","نموذج ملاحظات خاص دون حساب","ستة مقالات مرتبطة بأقسام الأذكار"]],["2026-11-28","موقع وِرد الجديد",["صفحة رئيسية بالسما الحية والصلاة القادمة","صفحات مواقيت الصلاة لـ٢٧ مدينة","التقويم الهجري واتجاه القبلة وعداد التسبيح","روابط عربية لكل الأذكار"]],["2026-11-27","تخصيص المظهر",["صفحة مظهر بإعدادات تفصيلية: الألوان والخطوط والزوايا والأيقونات","أنماط جاهزة: الافتراضي، وعصري، وبسيط","الإذاعة بقت تبويب كامل","تحديث تطبيق الأندرويد من داخل التطبيق"]],["2026-11-26","حركة وألوان",["انتقالات ناعمة بين التبويبات","أخضر ودهبي جديد للمظهر الافتراضي","القمر الحقيقي بمرحلته في السما"]]];
 function changelogPage(origin){const url=origin+enc("/ما-الجديد"),gF=s=>new Intl.DateTimeFormat("ar-EG-u-nu-arab",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(s+"T12:00:00Z"));
  return siteShell({origin,path:"/ما-الجديد",url,title:"ما الجديد في وِرد — سجل التحديثات",desc:"آخر التحديثات والمميزات الجديدة في موقع وتطبيق وِرد للأذكار ومواقيت الصلاة.",
  body:`<div class="w pg"><p class="crumb"><a href="/">وِرد</a> · ما الجديد</p><h1>ما الجديد في وِرد</h1><p class="pg-lead">أهم التحديثات، الأحدث فوق.</p><div class="log">${CHANGELOG.map(c=>`<article><time datetime="${c[0]}">${gF(c[0])}</time><h3>${c[1]}</h3><ul>${c[2].map(x=>"<li>"+esc(x)+"</li>").join("")}</ul></article>`).join("")}</div></div>`})}
@@ -186,7 +186,7 @@ const LANG_ALT=o=>'<link rel="alternate" hreflang="ar" href="'+o+'/"><link rel="
 function llms(o){const L=(t,u,d)=>"- ["+t+"]("+o+enc(u)+")"+(d?": "+d:"");
   return ["# وِرد (Wird)","","> تطبيق ويب عربي مجاني للأذكار ومواقيت الصلاة والقرآن الكريم. كل ذكر معاه مصدره من القرآن والسنة. من غير إعلانات ولا حساب، وبيشتغل من غير إنترنت. Free Arabic web app for adhkar, prayer times and the Quran.","",
    "## الأذكار",...Object.keys(ROUTES).filter(c=>CAT_SLUG[c]&&ADHKAR.some(x=>x.cat===c)).map(c=>L(TITLE[c]||ROUTES[c],catPath(c),"مكتوبة كاملة بالتشكيل مع العدد والمصدر")),"",
-   "## الصلاة والقرآن",L("مواقيت الصلاة","/"+PRAY_ROOT,"مواقيت اليوم لكل مدينة مع الأذان"),L("القرآن الكريم","/"+QROOT,"المصحف كامل بالرسم العثماني، وصفحة لكل سورة"),L("اتجاه القبلة","/اتجاه-القبلة"),L("التقويم الهجري","/التقويم-الهجري"),L("عداد التسبيح","/عداد-التسبيح"),L("الإذاعة","/الإذاعة","إذاعة القرآن الكريم"),"",
+   "## الصلاة والقرآن",L("مواقيت الصلاة","/"+PRAY_ROOT,"مواقيت اليوم لكل مدينة مع الأذان"),L("القرآن الكريم","/"+QROOT,"المصحف كامل بالرسم العثماني، وصفحة لكل سورة"),L("اتجاه القبلة","/اتجاه-القبلة"),L("التقويم الهجري","/التقويم-الهجري"),L("عداد التسبيح","/عداد-التسبيح"),L("الإذاعة","/الإذاعة","إذاعة القرآن الكريم"),L("قصص الأطفال","/kids","قصص إسلامية مكتوبة ومصوّرة مع فيديو"),"",
    "## عن وِرد",L("المقالات","/مقالات"),L("تنزيل التطبيق","/download"),L("English","/en"),""].join("\n")}
 function enPage(origin){
   const body=`<div class="w pg info" dir="ltr" lang="en"><h1>Wird: daily adhkar, prayer times and the Quran</h1><img class="guide-image" src="/landing/book.webp" alt=""><p class="pg-lead">Wird is a free Arabic app for Muslims: morning and evening adhkar with a counter, accurate prayer times with the adhan, the Qibla direction, and the full Quran. No ads or account required. Download the Quran for offline reading. Live radio requires an internet connection.</p>
@@ -198,17 +198,50 @@ function enPage(origin){
 const WEB_BAND='<section id="webWelcome" class="ww" data-v="home" aria-labelledby="wwH"><button type="button" class="ww-x icon-btn" aria-label="إخفاء التعريف">✕</button><div class="ww-copy"><h2 id="wwH" class="ww-h">أذكارك ومواقيت صلاتك ومصحفك، في مكان واحد</h2><p class="ww-resume" hidden></p><p class="ww-p">من القرآن والسنة، وكل ذكر معاه مصدره. مجاني، ومن غير إعلانات ولا حساب، وبيشتغل من غير إنترنت.</p><div class="ww-act"><button type="button" class="btn btn-primary ww-go" data-focus="morning">ابدأ أذكار الصباح</button><button type="button" class="btn btn-ghost" data-ww="lib">كل الأذكار</button></div></div><nav class="ww-cats" aria-label="أقسام الأذكار">'+[["morning","الصباح"],["evening","المساء"],["sleep","النوم"],["prayer","بعد الصلاة"],["wake","الاستيقاظ"],["travel","السفر"]].map(c=>'<button type="button" class="ww-c" data-focus="'+c[0]+'">أذكار '+c[1]+'</button>').join("")+'</nav></section><script>try{if(localStorage.getItem("wird-ww-off")==="1"||matchMedia("(display-mode: standalone)").matches)document.getElementById("webWelcome").remove()}catch(e){}</script>';
 /* ===== التطبيق على الروابط العربي ===== */
 const VIEW_PATH={library:"الأذكار",prayer:PRAY_ROOT,mushaf:"القرآن-الكريم",tasbih:"عداد-التسبيح",radio:"الإذاعة"};
-function seoBox(h1,inner){return '<section class="seo-ix" aria-labelledby="seoH"><h1 id="seoH">'+h1+'</h1>'+inner+'</section>'}
+const SEO_MORE='<nav aria-label="أقسام وِرد"><ul>'+[["/الأذكار","كل الأذكار"],["/القرآن-الكريم","القرآن الكريم"],["/مواقيت-الصلاة","مواقيت الصلاة"],["/kids","قصص الأطفال"],["/الإذاعة","إذاعة القرآن الكريم"],["/مقالات","مقالات عن الأذكار"]].map(x=>'<li><a href="'+enc(x[0])+'">'+x[1]+'</a></li>').join("")+'</ul></nav>';
+function seoBox(h1,inner){return '<section class="seo-ix" aria-labelledby="seoH"><h1 id="seoH">'+h1+'</h1>'+inner+SEO_MORE+'</section>'}
+const linkList=(title,list)=>list.length?'<h2>'+title+'</h2><ul>'+list.map(x=>'<li><a href="'+enc(x[0])+'">'+esc(x[1])+'</a></li>').join("")+'</ul>':"";
+/* عنوان الذكر في نتائج البحث: أول كلماته من غير البسملة، وبيطول لو ذكر تاني في نفس القسم بيبدأ بنفس الكلام */
+const DHEAD={};
+{const words=d=>plain(d.text).replace(/^بسم الله الرحمن الرحيم[.،]?\s*/,"").split(/\s+/),head=(d,n)=>words(d).slice(0,n).join(" ");
+ for(const d of ADHKAR){let n=7;while(n<words(d).length&&ADHKAR.some(x=>x!==d&&x.cat===d.cat&&head(x,n)===head(d,n)))n++;DHEAD[d.id]=head(d,n)}}
+/* ===== ركن الطفل: /kids و/kids/library/<القسم> و/kids/story/<القصة>. النص من ملفات القصص نفسها، والتطبيق بيفتح نفس الصفحة من الرابط ===== */
+const KIDS_DATE="2026-12-25",KIDS_LIB=JSON.parse(FILES["kids/lib/index.json"][1]);
+const kidsBase=(j,s)=>{const t=String(j&&j.page_title||s.title).replace(/\s*للأطفال$/,"");return/^قصة /.test(t)?t:"قصة «"+t+"»"};
+const minutesAr=v=>{const n=Math.max(1,Math.round(v/60));return n===1?"دقيقة":n===2?"دقيقتان":AR(n)+(n<11?" دقائق":" دقيقة")};
+async function kidsPage(seg,origin,assets){
+  const {sections,stories}=KIDS_LIB,of=id=>stories.filter(s=>s.section===id),links=l=>l.map(s=>["/kids/story/"+s.slug,s.title]);
+  if(seg.length===1)return appHtml(origin,{path:"/kids",title:"قصص أطفال إسلامية مكتوبة ومصوّرة مع فيديو | وِرد",
+    desc:AR(stories.length)+" قصة إسلامية للأطفال بالنص والصور والفيديو: قصص الأنبياء، وقصص من القرآن، والصحابة، وتعليم الوضوء والصلاة، وعادات وآداب.",
+    seo:seoBox("قصص أطفال إسلامية",sections.map(x=>'<h2><a href="/kids/library/'+x.id+'">'+esc(x.title)+'</a></h2><p>'+esc(x.sub)+'</p><ul>'+links(of(x.id)).map(l=>'<li><a href="'+l[0]+'">'+esc(l[1])+'</a></li>').join("")+'</ul>').join(""))});
+  if(seg.length!==3)return null;
+  if(seg[1]==="library"){const x=sections.find(x=>x.id===seg[2]);if(!x)return null;const l=of(x.id);
+    return appHtml(origin,{path:"/kids/library/"+x.id,title:x.title+" للأطفال مكتوبة ومصوّرة | وِرد",desc:x.title+" للأطفال في وِرد: "+x.sub+". "+AR(l.length)+" قصة بالنص والصور والفيديو.",
+      seo:seoBox(esc(x.title)+" للأطفال",'<p>'+esc(x.sub)+'</p>'+linkList("القصص",links(l))+linkList("أقسام أخرى",sections.filter(y=>y!==x).map(y=>["/kids/library/"+y.id,y.title])))})}
+  if(seg[1]!=="story")return null;
+  const s=stories.find(s=>s.slug===seg[2]);if(!s)return null;
+  let j=null;const file="kids/lib/"+s.slug+".json";
+  try{if(FILES[file])j=JSON.parse(FILES[file][1]);else if(assets){const a=await assets.fetch(new Request(origin+"/"+file));if(a.ok)j=await a.json()}}catch(e){}
+  const base=kidsBase(j,s),x=sections.find(x=>x.id===s.section),l=of(s.section),i=l.indexOf(s),url=origin+"/kids/story/"+s.slug;
+  const intro=j&&!/^(القصة كاملة|نموذج)/.test(j.introduction||"")?j.introduction:"";
+  const desc=base+" للأطفال مكتوبة كاملة في "+AR(s.scenes)+" مشهدًا مصوّرًا"+(s.v?"، مع فيديو بالتعليق الصوتي مدته "+minutesAr(s.v):"")+"."+(intro?" "+intro:"");
+  const pic=origin+"/kids/lib/"+s.slug+".webp",note=j&&j.source_note&&!/^لا وجوه/.test(j.source_note)?j.source_note:"";
+  const data=[{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[["ركن الطفل",origin+"/kids"],[x.title,origin+"/kids/library/"+x.id],[base,url]].map((b,n)=>({"@type":"ListItem","position":n+1,"name":b[0],"item":b[1]}))}];
+  if(s.v)data.push({"@context":"https://schema.org","@type":"VideoObject","name":base+" للأطفال","description":desc,"thumbnailUrl":[pic],"uploadDate":KIDS_DATE+"T00:00:00+03:00","duration":"PT"+Math.floor(s.v/60)+"M"+s.v%60+"S","contentUrl":origin+"/kids/video/"+s.slug+".mp4","url":url,"inLanguage":"ar"});
+  return appHtml(origin,{path:"/kids/story/"+s.slug,title:base+" للأطفال مكتوبة ومصوّرة | وِرد",desc,img:pic,ld:data,
+    seo:seoBox(esc(base)+" للأطفال",(intro?'<p>'+esc(intro)+'</p>':"")+(j?j.scenes.map(c=>'<h2>'+esc(String(c.title).replace(/^مشهد\s+[٠-٩\d]+\s*:\s*/,""))+'</h2>'+[].concat(c.text).map(t=>'<p>'+esc(t)+'</p>').join("")).join("")+(j.lessons&&j.lessons.length?'<h2>ماذا تعلّمنا؟</h2><ul>'+j.lessons.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul>':"")+(note?'<p>المصدر: '+esc(note)+'</p>':""):"")
+      +linkList("قصص قريبة",links([l[i-1],l[i+1],l[i+2],l[i+3]].filter(Boolean)))+'<p><a href="/kids/library/'+x.id+'">كل '+esc(x.title)+'</a></p>')})}
 function appHtml(origin,o){let html=FILES["index.html"][1].split(OLD_ORIGIN).join(origin);
   if(o.cat)html=pageFor(html,o.cat,ROUTES[o.cat],origin);
   else{const url=origin+(o.path?enc(o.path):"/");
     if(o.title)html=html.replace(/<title>[^<]*<\/title>/,"<title>"+esc(o.title)+"</title>").replace(/(<meta property="og:title" content=")[^"]*/,"$1"+esc(o.title));
     if(o.desc)html=html.replace(/(<meta name="description" content=")[^"]*/,"$1"+esc(o.desc)).replace(/(<meta property="og:description" content=")[^"]*/,"$1"+esc(o.desc));
     html=html.replace(/(<link rel="canonical" href=")[^"]*/,"$1"+url).replace(/(<meta property="og:url" content=")[^"]*/,"$1"+url);
-    if(o.seo)html=html.replace('<div id="toast"',o.seo+'\n<div id="toast"')}
+    if(o.seo)html=html.replace('<div id="toast"',()=>o.seo+'\n<div id="toast"')}
   html=html.replace('<main id="main">','<main id="main">'+WEB_BAND);
   if(!o.cat&&!o.path)html=html.replace('</head>',LANG_ALT(origin)+'</head>');
-  if(o.ld)html=html.replace('</head>',ld(o.ld)+'</head>');
+  if(o.ld)html=html.replace('</head>',()=>[].concat(o.ld).map(ld).join("")+'</head>');
+  if(o.img)html=html.replace(/(<meta property="og:image" content=")[^"]*/,(m,a)=>a+o.img).replace(/(<meta name="twitter:image" content=")[^"]*/,(m,a)=>a+o.img).replace(/<meta property="og:image:(width|height)"[^>]*>\n?/g,"");
   /* عنوان رئيسي واحد بس: لو الصفحة ليها عنوانها (seo أو صفحة قسم)، العنوان العام المخفي بيبقى فقرة */
   if((html.match(/<h1[\s>]/g)||[]).length>1)html=html.replace(/<h1 id="pageH1"([^>]*)>([\s\S]*?)<\/h1>/,'<p id="pageH1"$1>$2</p>');
   if((html.match(/<h1[\s>]/g)||[]).length>1)html=html.replace(/<h1 id="prayerPageTitle"([^>]*)>([\s\S]*?)<\/h1>/,'<h2 id="prayerPageTitle"$1>$2</h2>');
@@ -219,26 +252,31 @@ async function appRoute(dp,origin,ctx,assets){
   const seg=dp.split("/"),k=SLUG_CAT[seg[0]];
   if(k&&seg.length===1&&ROUTES[k])return appHtml(origin,{cat:k});
   if(k&&seg.length===2){const id=SLUG_D[k+"/"+seg[1]],d=id&&ADHKAR.find(x=>x.id===id);if(!d)return null;
-    const short=plain(d.text).split(/\s+/).slice(0,7).join(" ");
-    return appHtml(origin,{path:dPath(d),title:short+"… — "+(TITLE[k]||ROUTES[k])+" | وِرد",desc:plain(d.text).slice(0,150)+(d.source?" — "+d.source:""),boot:{cat:k,dhikr:d.id},
-      seo:seoBox(esc(short)+"…",'<p>'+esc(d.text)+'</p>'+(d.fadl?'<p>'+esc(d.fadl)+'</p>':"")+(d.source?'<p>المصدر: '+esc(d.source)+'</p>':"")+'<p><a href="'+enc(catPath(k))+'">'+esc(TITLE[k]||ROUTES[k])+' كاملة</a></p>')})}
+    const short=DHEAD[d.id],name=TITLE[k]||ROUTES[k],same=ADHKAR.filter(x=>x!==d&&ROUTES[x.cat]&&plain(x.text)===plain(d.text)),l=ADHKAR.filter(x=>x.cat===k),i=l.indexOf(d);
+    return appHtml(origin,{path:dPath(d),title:short+"… — "+(TITLE[k]||ROUTES[k])+" | وِرد",desc:"من "+name+": "+plain(d.text).slice(0,120)+(d.source?" — "+d.source:""),boot:{cat:k,dhikr:d.id},
+      seo:seoBox(esc(short)+"…",'<p>'+esc(d.text)+'</p>'+(d.fadl?'<p>'+esc(d.fadl)+'</p>':"")+(d.source?'<p>المصدر: '+esc(d.source)+'</p>':"")+'<p><a href="'+enc(catPath(k))+'">'+esc(TITLE[k]||ROUTES[k])+' كاملة</a></p>'+linkList("من "+name,[l[i-1],l[i+1],l[i+2],l[i+3]].filter(Boolean).map(x=>[dPath(x),DHEAD[x.id]+"…"]))+linkList("يُقال أيضًا في",same.map(x=>[dPath(x),TITLE[x.cat]||ROUTES[x.cat]])))})}
+  if(seg[0]==="kids")return kidsPage(seg,origin,assets);
   if(dp==="الأذكار")return appHtml(origin,{path:"/الأذكار",title:"الأذكار كاملة: الصباح والمساء والنوم وبعد الصلاة | وِرد",desc:"كل أقسام الأذكار مكتوبة كاملة بالتشكيل مع عدّاد لكل ذكر ومصدره من القرآن والسنة.",boot:{view:"library"},
     seo:seoBox("الأذكار",'<ul>'+Object.keys(ROUTES).filter(c=>CAT_SLUG[c]&&ADHKAR.some(x=>x.cat===c)).map(c=>'<li><a href="'+enc(catPath(c))+'">'+esc(TITLE[c]||ROUTES[c])+'</a></li>').join("")+'</ul>')});
   if(seg[0]===PRAY_ROOT){const c=seg[1]?P_CITIES.find(c=>citySlug(c)===seg[1]):null;if(seg.length>2||(seg[1]&&!c))return null;
     const cities='<ul>'+P_CITIES.map(x=>'<li><a href="'+enc("/"+PRAY_ROOT+"/"+citySlug(x))+'">مواقيت الصلاة في '+esc(x[1])+'</a></li>').join("")+'</ul>';
     if(!c)return appHtml(origin,{path:"/"+PRAY_ROOT,title:"مواقيت الصلاة اليوم | وِرد",desc:"مواقيت الصلاة اليوم لمدينتك مع الأذان واتجاه القبلة.",boot:{view:"prayer"},seo:seoBox("مواقيت الصلاة اليوم",cities)});
     const now=new Date(),t=cityDay(c,now).t,title="مواقيت الصلاة في "+c[1]+" اليوم";
-    const route="/"+PRAY_ROOT+"/"+citySlug(c),date=new Intl.DateTimeFormat("ar",{dateStyle:"full",timeZone:c[4]}).format(now);
+    const route="/"+PRAY_ROOT+"/"+citySlug(c),date=new Intl.DateTimeFormat("ar-EG-u-nu-arab",{dateStyle:"full",timeZone:c[4]}).format(now);
     const rows=PK.map(q=>'<div class="ev-r"><b>'+PN[q]+'</b><span dir="rtl">'+fT(t[q])+'</span></div>').join("");
-    return siteShell({origin,path:route,url:origin+enc(route),title:title+" | وِرد",
+    const week=[...Array(7)].map((_,n)=>{const day=new Date(now.getTime()+n*864e5);return[new Intl.DateTimeFormat("ar-EG-u-nu-arab",{weekday:"long",day:"numeric",month:"long",timeZone:c[4]}).format(day),cityDay(c,day).t]});
+    const table='<h2>مواقيت الصلاة في '+esc(c[1])+' هذا الأسبوع</h2><div class="pt-x"><table class="pt"><thead><tr><th scope="col">اليوم</th>'+PK.map(q=>'<th scope="col">'+PN[q]+'</th>').join("")+'</tr></thead><tbody>'+week.map(w=>'<tr><th scope="row">'+esc(w[0])+'</th>'+PK.map(q=>'<td>'+fT(w[1][q])+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+    const faq=[["متى أذان الفجر في "+c[1]+" اليوم؟","أذان الفجر في "+c[1]+" اليوم الساعة "+fT(t.fajr)+"، والشروق الساعة "+fT(t.sunrise)+"."],["متى أذان المغرب في "+c[1]+" اليوم؟","أذان المغرب في "+c[1]+" اليوم الساعة "+fT(t.maghrib)+"، والعشاء الساعة "+fT(t.isha)+"."],["ما طريقة حساب مواقيت "+c[1]+"؟","المواقيت محسوبة فلكيًا لموقع "+c[1]+" بطريقة "+(P_METHOD_NAMES[c[5]]||"")+"، ويمكنك تغيير الطريقة من إعدادات وِرد."]];
+    if(c[0]!=="makkah")faq.push(["ما اتجاه القبلة من "+c[1]+"؟","القبلة من "+c[1]+" على زاوية "+AR(Math.round(qibla(c[2],c[3])))+" درجة من الشمال باتجاه عقارب الساعة، والمسافة إلى الكعبة نحو "+AR(kaabaKm(c[2],c[3]))+" كيلومترًا."]);
+    return siteShell({origin,path:route,url:origin+enc(route),title:title+" | وِرد",ld:[{"@context":"https://schema.org","@type":"FAQPage","mainEntity":faq.map(f=>({"@type":"Question","name":f[0],"acceptedAnswer":{"@type":"Answer","text":f[1]}}))}],
       desc:title+": الفجر "+fT(t.fajr)+"، المغرب "+fT(t.maghrib)+".",
-      body:'<div class="w pg"><h1>'+esc(title)+'</h1><p class="pg-lead">'+esc(date)+' · '+esc(P_METHOD_NAMES[c[5]]||"")+'</p>'+(t.estimated?'<p class="pg-lead">بعض المواقيت تقديرية. يُستخدم جزء من الليل للفجر والعشاء، وخط العرض ٤٨٫٥° عند غياب الشروق أو الغروب.</p>':'')+'<div class="evs">'+rows+'</div><p><a class="b b-line" href="'+enc("/"+PRAY_ROOT)+'">افتح مواقيت موقعك في وِرد</a></p><h2>مواقيت مدن أخرى</h2>'+cities+'</div>'})}
+      body:'<div class="w pg"><h1>'+esc(title)+'</h1><p class="pg-lead">'+esc(date)+' · '+esc(P_METHOD_NAMES[c[5]]||"")+'</p>'+(t.estimated?'<p class="pg-lead">بعض المواقيت تقديرية. يُستخدم جزء من الليل للفجر والعشاء، وخط العرض ٤٨٫٥° عند غياب الشروق أو الغروب.</p>':'')+'<div class="evs">'+rows+'</div><p><a class="b b-line" href="'+enc("/"+PRAY_ROOT)+'">افتح مواقيت موقعك في وِرد</a></p>'+table+'<h2>أسئلة عن مواقيت '+esc(c[1])+'</h2>'+faq.map(f=>'<h3>'+esc(f[0])+'</h3><p>'+esc(f[1])+'</p>').join("")+'<h2>مواقيت مدن أخرى</h2>'+cities+'</div>'})}
   if(dp===QROOT)return appHtml(origin,{path:"/"+QROOT,title:"القرآن الكريم مكتوبًا كاملًا بالرسم العثماني | وِرد",desc:"المصحف كامل بالرسم العثماني مع التفسير والتلاوة.",boot:{view:"mushaf"},
     seo:seoBox("القرآن الكريم",'<ol>'+SUR_N.map((n,i)=>'<li><a href="'+enc("/"+surSlug(i))+'">سورة '+esc(n)+'</a></li>').join("")+'</ol>')});
   if(dp.startsWith("سورة-")){const i=SUR_N.findIndex((n,j)=>surSlug(j)===dp);if(i<0)return null;const vs=await surahText(i,ctx,assets,origin);
     return appHtml(origin,{path:"/"+surSlug(i),title:"سورة "+SUR_N[i]+" مكتوبة كاملة بالرسم العثماني | وِرد",desc:"سورة "+SUR_N[i]+" مكتوبة كاملة بالتشكيل، "+AR(SUR_C[i])+" آية، مع التفسير والتلاوة في مصحف وِرد.",boot:{view:"mushaf",surah:i+1},
       ld:{"@context":"https://schema.org","@type":"Chapter","name":"سورة "+SUR_N[i],"position":i+1,"inLanguage":"ar","url":origin+enc("/"+surSlug(i)),"isPartOf":{"@type":"Book","name":"القرآن الكريم","inLanguage":"ar","url":origin+enc("/"+QROOT)}},
-      seo:seoBox("سورة "+esc(SUR_N[i]),vs?'<p>'+vs.map((v,j)=>esc(v)+" ﴿"+AR(j+1)+"﴾").join(" ")+'</p>':"")})}
+      seo:seoBox("سورة "+esc(SUR_N[i]),(vs?'<p>'+vs.map((v,j)=>esc(v)+" ﴿"+AR(j+1)+"﴾").join(" ")+'</p>':"")+linkList("سور أخرى",[i-2,i-1,i+1,i+2,i+3,17,35,54,55,66].filter((n,q,a)=>n>=0&&n<114&&n!==i&&a.indexOf(n)===q).map(n=>["/"+surSlug(n),"سورة "+SUR_N[n]]))+'<p><a href="'+enc("/"+QROOT)+'">كل سور القرآن الكريم</a></p>')})}
   const T={"عداد-التسبيح":["عداد التسبيح | وِرد","سبحة إلكترونية: اختار الذكر ودوس، والعدد بيتحفظ على جهازك.",{view:"tasbih"}],
     "اتجاه-القبلة":["اتجاه القبلة من موقعك | وِرد","اعرف اتجاه القبلة بالبوصلة من موقعك.",{open:"qibla"}],
     "التقويم-الهجري":["التاريخ الهجري اليوم والتقويم الهجري | وِرد","التاريخ الهجري اليوم، والتقويم الهجري للشهر، والمناسبات الإسلامية الجاية.",{open:"hijri"}],
@@ -258,8 +296,9 @@ function sitemap(origin){const day=CHANGELOG[0][0],u=(path,pr)=>"<url><loc>"+ori
  const pages=["/","/download","/en","/الأذكار","/الإذاعة","/"+QROOT,"/"+ART_ROOT,...ARTS.map(a=>"/"+ART_ROOT+"/"+a.slug),...SUR_N.map((n,i)=>"/"+surSlug(i)),"/التقويم-الهجري","/اتجاه-القبلة","/عداد-التسبيح","/ما-الجديد","/about.html","/privacy.html","/contact.html"].map(x=>u(x,x==="/"?"1.0":"0.6"));
  const cats=Object.keys(ROUTES).filter(k=>ADHKAR.some(x=>x.cat===k)).map(k=>u(catPath(k),"0.9"));
  const dk=ADHKAR.filter(d=>ROUTES[d.cat]).map(d=>u(dPath(d),"0.7"));
+ const kids=["/kids",...KIDS_LIB.sections.map(x=>"/kids/library/"+x.id),...KIDS_LIB.stories.map(x=>"/kids/story/"+x.slug)].map(x=>u(x,"0.8"));
  const pr=[u("/"+PRAY_ROOT,"0.8")].concat(P_CITIES.map(c=>u("/"+PRAY_ROOT+"/"+citySlug(c),"0.8")));
- return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+pages.concat(cats,pr,dk).join("\n")+"\n</urlset>\n"}
+ return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+pages.concat(cats,pr,kids,dk).join("\n")+"\n</urlset>\n"}
 function pageFor(html,slug,name,origin){
   const t=TITLE[slug]||name,n=ADHKAR.filter(x=>x.cat===slug).length;
   const title=t+" مكتوبة كاملة مع عداد"+(n?" — "+AR(n)+" ذكرًا":"")+" | وِرد";
@@ -553,7 +592,7 @@ async function kidsVideo(req,p,env,base){
 }
 export default{
   async scheduled(ev,env,ctx){ctx.waitUntil((async()=>{let n=0;try{n=((await env.DB.prepare("SELECT count(*) n FROM ev WHERE t<=?").bind(Date.now()+25000).first())||{}).n||0}catch(e){}const N=Math.min(6,Math.max(1,Math.ceil(n/38)));if(N===1||!env.SELF)return runCron(env,0,1);const tok=await cronTok(env);await Promise.all(Array.from({length:N},(_,k)=>env.SELF.fetch("https://self/__cron?k="+k+"&n="+N,{headers:{"x-cron":tok}}).catch(()=>{})))})())},
-  async fetch(req,env,ctx){{const __u=new URL(req.url);const __m={"/tools":"/","/test":"/","/hadith":"/","/kids":"/","/learn":"/","/ruqya":"/","/names":"/","/masajid":"/","/privacy":"/privacy.html","/about":"/about.html","/contact":"/contact.html","/og.png":"/og/site.jpg"};const __t=__m[__u.pathname.replace(/\/$/,"")||"/"]||(/^\/kids\/(library|story)(\/[^\/.]+)?\/?$/.test(__u.pathname)?"/":0);if(__t&&__u.pathname!=="/"){if(__u.pathname==="/og.png")return Response.redirect(new URL(__t,req.url),301);__u.pathname=__t;req=new Request(__u.toString(),req)}}{const __ar=await adminRoutes(req,env);if(__ar)return __ar}{const __c=new URL(req.url);if(__c.pathname==="/__cron"){if(env&&env.VAPID_PRIVATE_JWK&&req.headers.get("x-cron")===await cronTok(env)){const k=+__c.searchParams.get("k")||0,n=+__c.searchParams.get("n")||1;await runCron(env,k,n);return new Response("ok")}return new Response("no",{status:404})}}{const __p=new URL(req.url);/* IndexNow: ملف المفتاح اللي Bing وYandex بيتأكدوا منه إن الموقع بتاعنا (المفتاح عام بطبيعته). الإبلاغ نفسه من web-deploy/deploy.mjs */
+  async fetch(req,env,ctx){{const __u=new URL(req.url);const __m={"/tools":"/","/test":"/","/hadith":"/","/learn":"/","/ruqya":"/","/names":"/","/masajid":"/","/privacy":"/privacy.html","/about":"/about.html","/contact":"/contact.html","/og.png":"/og/site.jpg"};const __t=__m[__u.pathname.replace(/\/$/,"")||"/"];if(__t&&__u.pathname!=="/"){if(__u.pathname==="/og.png")return Response.redirect(new URL(__t,req.url),301);__u.pathname=__t;req=new Request(__u.toString(),req)}}{const __ar=await adminRoutes(req,env);if(__ar)return __ar}{const __c=new URL(req.url);if(__c.pathname==="/__cron"){if(env&&env.VAPID_PRIVATE_JWK&&req.headers.get("x-cron")===await cronTok(env)){const k=+__c.searchParams.get("k")||0,n=+__c.searchParams.get("n")||1;await runCron(env,k,n);return new Response("ok")}return new Response("no",{status:404})}}{const __p=new URL(req.url);/* IndexNow: ملف المفتاح اللي Bing وYandex بيتأكدوا منه إن الموقع بتاعنا (المفتاح عام بطبيعته). الإبلاغ نفسه من web-deploy/deploy.mjs */
  if(__p.pathname==="/697fdf0010e539a98af74280271d7069.txt")return new Response("697fdf0010e539a98af74280271d7069",{headers:{"content-type":"text/plain; charset=utf-8"}});
  if(__p.pathname==="/api/ping"&&req.method==="POST"){if(!rl("ping"+(req.headers.get("cf-connecting-ip")||"x"),20))return new Response(null,{status:204});try{const b=await req.json();const id=String(b.id||"");if(/^[a-z0-9]{16,40}$/.test(id)&&env&&env.DB){const os=["android","ios","windows","mac","linux","other"].includes(b.os)?b.os:"other";const day=new Date(Date.now()+3*3600e3).toISOString().slice(0,10);await env.DB.prepare("insert or ignore into pings(id,day,sa,os) values(?,?,?,?)").bind(id,day,b.sa?1:0,os).run()}}catch(e){}return new Response(null,{status:204,headers:{"cache-control":"no-store"}})}}{const __h=new URL(req.url);if(__h.pathname==="/sw.js"&&!/wird-azkar\.pages\.dev$/.test(__h.hostname)&&!/^[0-9a-f]{8}\.wird-azkar/.test(__h.hostname)&&/workers\.dev$/.test(__h.hostname))return new Response("self.addEventListener('install',function(){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){return self.registration.unregister()}).then(function(){return self.clients.matchAll({type:'window'})}).then(function(cs){cs.forEach(function(c){try{c.navigate(c.url)}catch(e){}})}))});self.addEventListener('fetch',function(){});",{headers:{"content-type":"application/javascript; charset=utf-8","cache-control":"no-store","service-worker-allowed":"/"}})}
     const url=new URL(req.url);
