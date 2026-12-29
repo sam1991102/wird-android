@@ -218,6 +218,7 @@ html.art-wc #dailyCardSection .daily-card::after {
  html.art-wc #skyCard.w-sky[data-scene="series"][data-mosque="mk"][data-shot] .sk-bg::after{
   background:linear-gradient(#00132c55,#02142c99 38%,#001027bd 55%,transparent 65%,transparent 73%,#071316eb 81%)
  }
+ html.art-wc #skyCard.w-sky[data-landmark="photo"][data-scene="series"]:is([data-mosque="md"],[data-mosque="js2"]) .sk-bg{background-position:center 60%,center}
  #skyCard[data-scene="photo"]{--sky-start:clamp(35%,calc(57% - 42% * var(--top)),54%);--sky-crop:clamp(0%,calc(100% * var(--base) - 48%),58%)}
  #skyCard .sk-info{padding-top:var(--s8);gap:0}
  #skyCard .sk-next.sk-x-on{margin-top:var(--s8)}
