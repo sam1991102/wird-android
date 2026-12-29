@@ -53,7 +53,7 @@ test("كل صفحات خريطة الموقع جاهزة لجوجل", async () =
  );
 });
 
-test("كل قصص ركن الطفل في الخريطة، والقصة الغلط 404", async () => {
+test("كل قصص ركن الطفل في الخريطة، والقصة الغلط بره الفهرسة", async () => {
  const sitemap = (await page("/sitemap.xml")).html;
  const { stories } = JSON.parse(read("web/site/kids/lib/index.json"));
  for (const story of stories) {

@@ -206,20 +206,23 @@ const DHEAD={};
 {const words=d=>plain(d.text).replace(/^بسم الله الرحمن الرحيم[.،]?\s*/,"").split(/\s+/),head=(d,n)=>words(d).slice(0,n).join(" ");
  for(const d of ADHKAR){let n=7;while(n<words(d).length&&ADHKAR.some(x=>x!==d&&x.cat===d.cat&&head(x,n)===head(d,n)))n++;DHEAD[d.id]=head(d,n)}}
 /* ===== ركن الطفل: /kids و/kids/library/<القسم> و/kids/story/<القصة>. النص من ملفات القصص نفسها، والتطبيق بيفتح نفس الصفحة من الرابط ===== */
-const KIDS_DATE="2026-12-25",KIDS_LIB=JSON.parse(FILES["kids/lib/index.json"][1]);
+const KIDS_DATE="2026-12-25",kidsLib=()=>KIDS_LIB||(KIDS_LIB=JSON.parse(FILES["kids/lib/index.json"][1]));
+let KIDS_LIB;
 const kidsBase=(j,s)=>{const t=String(j&&j.page_title||s.title).replace(/\s*للأطفال$/,"");return/^قصة /.test(t)?t:"قصة «"+t+"»"};
 const minutesAr=v=>{const n=Math.max(1,Math.round(v/60));return n===1?"دقيقة":n===2?"دقيقتان":AR(n)+(n<11?" دقائق":" دقيقة")};
 async function kidsPage(seg,origin,assets){
-  const {sections,stories}=KIDS_LIB,of=id=>stories.filter(s=>s.section===id),links=l=>l.map(s=>["/kids/story/"+s.slug,s.title]);
+  /* رابط قصة أو قسم غلط: التطبيق بيفتح المكتبة، وnoindex عشان جوجل ما يفهرسهوش */
+  const missing=()=>appHtml(origin,{path:"/kids"}).replace("</head>",'<meta name="robots" content="noindex"></head>');
+  const {sections,stories}=kidsLib(),of=id=>stories.filter(s=>s.section===id),links=l=>l.map(s=>["/kids/story/"+s.slug,s.title]);
   if(seg.length===1)return appHtml(origin,{path:"/kids",title:"قصص أطفال إسلامية مكتوبة ومصوّرة مع فيديو | وِرد",
     desc:AR(stories.length)+" قصة إسلامية للأطفال بالنص والصور والفيديو: قصص الأنبياء، وقصص من القرآن، والصحابة، وتعليم الوضوء والصلاة، وعادات وآداب.",
     seo:seoBox("قصص أطفال إسلامية",sections.map(x=>'<h2><a href="/kids/library/'+x.id+'">'+esc(x.title)+'</a></h2><p>'+esc(x.sub)+'</p><ul>'+links(of(x.id)).map(l=>'<li><a href="'+l[0]+'">'+esc(l[1])+'</a></li>').join("")+'</ul>').join(""))});
-  if(seg.length!==3)return null;
-  if(seg[1]==="library"){const x=sections.find(x=>x.id===seg[2]);if(!x)return null;const l=of(x.id);
+  if(seg.length!==3)return missing();
+  if(seg[1]==="library"){const x=sections.find(x=>x.id===seg[2]);if(!x)return missing();const l=of(x.id);
     return appHtml(origin,{path:"/kids/library/"+x.id,title:x.title+" للأطفال مكتوبة ومصوّرة | وِرد",desc:x.title+" للأطفال في وِرد: "+x.sub+". "+AR(l.length)+" قصة بالنص والصور والفيديو.",
       seo:seoBox(esc(x.title)+" للأطفال",'<p>'+esc(x.sub)+'</p>'+linkList("القصص",links(l))+linkList("أقسام أخرى",sections.filter(y=>y!==x).map(y=>["/kids/library/"+y.id,y.title])))})}
-  if(seg[1]!=="story")return null;
-  const s=stories.find(s=>s.slug===seg[2]);if(!s)return null;
+  if(seg[1]!=="story")return missing();
+  const s=stories.find(s=>s.slug===seg[2]);if(!s)return missing();
   let j=null;const file="kids/lib/"+s.slug+".json";
   try{if(FILES[file])j=JSON.parse(FILES[file][1]);else if(assets){const a=await assets.fetch(new Request(origin+"/"+file));if(a.ok)j=await a.json()}}catch(e){}
   const base=kidsBase(j,s),x=sections.find(x=>x.id===s.section),l=of(s.section),i=l.indexOf(s),url=origin+"/kids/story/"+s.slug;
@@ -296,7 +299,7 @@ function sitemap(origin){const day=CHANGELOG[0][0],u=(path,pr)=>"<url><loc>"+ori
  const pages=["/","/download","/en","/الأذكار","/الإذاعة","/"+QROOT,"/"+ART_ROOT,...ARTS.map(a=>"/"+ART_ROOT+"/"+a.slug),...SUR_N.map((n,i)=>"/"+surSlug(i)),"/التقويم-الهجري","/اتجاه-القبلة","/عداد-التسبيح","/ما-الجديد","/about.html","/privacy.html","/contact.html"].map(x=>u(x,x==="/"?"1.0":"0.6"));
  const cats=Object.keys(ROUTES).filter(k=>ADHKAR.some(x=>x.cat===k)).map(k=>u(catPath(k),"0.9"));
  const dk=ADHKAR.filter(d=>ROUTES[d.cat]).map(d=>u(dPath(d),"0.7"));
- const kids=["/kids",...KIDS_LIB.sections.map(x=>"/kids/library/"+x.id),...KIDS_LIB.stories.map(x=>"/kids/story/"+x.slug)].map(x=>u(x,"0.8"));
+ const kids=["/kids",...kidsLib().sections.map(x=>"/kids/library/"+x.id),...kidsLib().stories.map(x=>"/kids/story/"+x.slug)].map(x=>u(x,"0.8"));
  const pr=[u("/"+PRAY_ROOT,"0.8")].concat(P_CITIES.map(c=>u("/"+PRAY_ROOT+"/"+citySlug(c),"0.8")));
  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+pages.concat(cats,pr,kids,dk).join("\n")+"\n</urlset>\n"}
 function pageFor(html,slug,name,origin){
