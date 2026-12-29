@@ -184,7 +184,7 @@
    --banner-h:clamp(320px,27vw,408px);
    --side:clamp(20px,4vw,74px);
    --font-num:var(--font-ui);
-   --sky-shadow:#061b29dc;--sky-end:#061b29fa;--sky-glass:linear-gradient(135deg,#ffffff30,#ffffff0d),#20495180;
+   --sky-shadow:#061b29dc;--sky-end:var(--bg);--sky-glass:linear-gradient(135deg,#ffffff30,#ffffff0d),#20495180;
    --sky-side:linear-gradient(90deg,#031933c9,transparent 34% 66%,#031933d9);
    --sky-edge:#37628a;
    --sky-floor:#102639;
@@ -206,6 +206,33 @@
     background:var(--tint),var(--home-light,var(--prayer-art)) 50% var(--y)/var(--w) var(--h) no-repeat;
     mask:linear-gradient(90deg,transparent,black 19% 81%,transparent) center/var(--w) 100% no-repeat;
    }
+   border-radius:var(--rd-m) var(--rd-m) 0 0;
+   box-shadow:none;
+   border:0;
+   &[data-panorama]{
+    --sky-shadow:transparent;
+    --sky-side:radial-gradient(ellipse 29% 72% at 90% 42%,#061723bd,transparent),radial-gradient(ellipse 23% 54% at 12% 58%,#061723ad,transparent);
+    & .sk-bg::after{
+     background:var(--tint),var(--wide-image) center var(--wide-y)/cover no-repeat;
+     mask:none;
+    }
+    /* Preserve the skyline when the original is less wide than the viewport. */
+    &[data-framed] .sk-bg::after{
+     --height:max(calc(var(--banner-h) + var(--s24)),calc(var(--banner-h)*.96/(var(--wide-base) - var(--wide-top))));
+     --width:calc(var(--height)/var(--wide-ratio));
+     background-position:center,center calc(var(--banner-h)*.02 - var(--height)*var(--wide-top));
+     background-size:cover,var(--width) var(--height);
+     mask:linear-gradient(black 0 var(--banner-h),transparent calc(var(--banner-h) + var(--s24)));
+    }
+    & .sk-scene,& .sk-clouds{display:none}
+    & .sk-info{text-shadow:0 1px var(--s4) var(--veil)}
+    @media(max-width:1050px){
+     & .sk-day{gap:var(--s4);flex-direction:column;align-items:start}
+     & .sk-day .sk-third{flex-basis:auto}
+     & .sk-city,& .sk-msj{font-size:var(--t-sm);margin-inline:0 var(--s4);padding-inline:0 var(--s4)}
+     & .sk-meta,& .sk-next.sk-x-on .sk-cd{width:18vw;min-width:0}
+    }
+   }
    & .sk-info{background:var(--sky-side),linear-gradient(transparent 79%,var(--sky-shadow));color:white;padding-bottom:63px;text-shadow:0 1px 4px var(--veil)}
    & .sk-day{row-gap:var(--s4)}
    & .sk-day .sk-third{flex-basis:100%}
@@ -217,15 +244,15 @@
    & .sk-x-t span,& .sk-next.sk-x-on .sk-cd{font-size:clamp(28px,3vw,46px);letter-spacing:0}
    & .sk-x-n b{font-size:25px}
    & .sk-meta{bottom:clamp(35px,calc(var(--banner-h)*.5 - 117px),90px)}
-   & #homeAlerts{background:var(--sky-side),linear-gradient(var(--sky-shadow),var(--sky-end));color:white}
+   & #homeAlerts{--tray:linear-gradient(var(--sky-shadow),#04141cd9 27% 57%,var(--sky-end) 98%);background:var(--tray);padding-block:var(--s12) var(--s24);color:white}
    & .da-hd:not(:has(button)){display:none}
    & .da-card{color:white;gap:8px;padding:12px var(--side) 18px}
-   & #homeAlerts .da-card button.da-go{--btn-fill:#ffffff24;color:white;background:var(--sky-glass);border:1px solid color-mix(in srgb,currentColor 38%,transparent);border-radius:var(--rd-pill);box-shadow:var(--sh-1);padding:var(--s12) var(--s24);backdrop-filter:blur(var(--s12))}
+   & #homeAlerts .da-card button.da-go{--btn-fill:#ffffff24;color:white;background:var(--sky-glass),var(--deep);border:1px solid color-mix(in srgb,currentColor 38%,transparent);border-radius:var(--rd-pill);box-shadow:var(--sh-1);padding:var(--s12) var(--s24);backdrop-filter:blur(var(--s12))}
    & .da-card :is(button,span,b,svg){color:white}
    & .da-labels{gap:4px}
    & .sk-wd,& .sk-city{font-size:18px}
    @media(max-width:1100px){
-    --sky-side:linear-gradient(90deg,#031933cb,#03193380 23%,transparent 38% 62%,#03193380 77%,#031933cb);
+    &:not([data-panorama]){--sky-side:linear-gradient(90deg,#031933cb,#03193380 23%,transparent 38% 62%,#03193380 77%,#031933cb);}
     & .da-card{padding-inline:10px}
     & #homeAlerts .da-card button.da-go{padding-inline:14px}
    }

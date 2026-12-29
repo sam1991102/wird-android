@@ -119,6 +119,11 @@
  };
  const credit = s =>
   `<a href="${COMMONS}${encodeURIComponent(s.f.replace(/ /g, "_"))}" target="_blank" rel="noopener">تصوير <bdi>${esc(s.by)}</bdi>، <bdi data-latn>${esc(s.li)}</bdi>، ${s.k === "g" ? "والسما والإضاءة معدّلة" : "والمقاس والسما معدّلين"}</a>`;
+ const galleryCredit = (x, shot) => {
+  const extra = Object.values(x.wide || {}).filter(w => w.by).map(w =>
+   `<a href="${COMMONS}${encodeURIComponent(w.f)}" target="_blank" rel="noopener">بانوراما <bdi>${esc(w.by)}</bdi>، ${esc(w.li)} (تغيير المقاس)</a>`);
+  return [credit(shot), ...extra].join(" · ");
+ };
  const needle = x =>
   `<span class="mj-q"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5"/><g transform="rotate(${x.q.toFixed(1)} 16 16)"><path d="M16 5l5.5 19-5.5-4-5.5 4z"/></g></svg><span>الكعبة ناحية ${x.dir}، على بُعد ${km(x.km)} كم</span></span>`;
  const tile = x =>
@@ -210,7 +215,7 @@
     '<div class="mj-s" tabindex="0" aria-label="اسحب للمسجد التالي">' +
     L.map(
      x =>
-      `<article data-m="${x.id}">${x.x ? `<button type="button" class="mj-sw" data-i="0">${SHOT[shots(x)[1].k]}</button>` : ""}<img alt="${esc(x.n + "، " + x.c)}" decoding="async"><div class="mj-cap"><b>${esc(x.n)}</b><span>${esc(x.p === x.c ? x.c : x.p + "، " + x.c)}</span>${needle(x)}<span class="mj-cr">${credit(shots(x)[0])}</span></div></article>`
+      `<article data-m="${x.id}">${x.x ? `<button type="button" class="mj-sw" data-i="0">${SHOT[shots(x)[1].k]}</button>` : ""}<img alt="${esc(x.n + "، " + x.c)}" decoding="async"><div class="mj-cap"><b>${esc(x.n)}</b><span>${esc(x.p === x.c ? x.c : x.p + "، " + x.c)}</span>${needle(x)}<span class="mj-cr">${galleryCredit(x, shots(x)[0])}</span></div></article>`
     ).join("") +
     '</div><div class="mj-actions"><button type="button" data-fav>المفضلة</button><button type="button" data-pin>تثبيت الصورة</button></div><button type="button" class="mj-share">مشاركة الصورة</button>'
   });
@@ -257,7 +262,7 @@
    b.textContent = SHOT[two[+b.dataset.i].k];
    b.dataset.i = String(1 - +b.dataset.i);
    arts[i].querySelector("img").src = shotOf(i).src;
-   arts[i].querySelector(".mj-cr").innerHTML = credit(shotOf(i));
+   arts[i].querySelector(".mj-cr").innerHTML = galleryCredit(L[i], shotOf(i));
    if (i === cur) syncActions();
   };
   row.addEventListener("click", e => {
