@@ -200,6 +200,8 @@ const bad = await page.evaluate(async src => {
       if (f===x.id) for(const wide of Object.values(x.wide || {})){
         const photo=new Image();photo.src='/masajid/w/'+wide.id+'.webp';
         await photo.decode();
+        if (wide.at && (!(wide.at[0] < wide.at[1]) || wide.at[0]<0 || wide.at[1]>100 || Math.abs(wide.ratio-photo.height/photo.width)>.002)) out.push('Invalid panorama bounds '+wide.id);
+        if (wide.f && (!wide.by || !wide.li)) out.push('Missing panorama credit '+wide.id);
         if(photo.width<=photo.height)out.push('Not landscape '+wide.id);
       }
       if (!f.startsWith('t/') && !src.includes('"' + f + ':') && !src.includes(' ' + f + ':')) out.push('Missing photo framing: ' + f);

@@ -378,6 +378,7 @@
   if (own && !window.__masajid) return;
   const card = document.getElementById("skyCard");
   delete card.dataset.panorama;
+  delete card.dataset.wideDay;
   delete card.dataset.framed;
   card.style.removeProperty("--wide-image");
   card.style.removeProperty("--wide-y");
@@ -391,11 +392,12 @@
      return m.id === own.id;
     });
     if (!x || key !== wanted) return;
-    const wide = !own.fixed && x.wide && ((light === "night" && x.wide.night) || x.wide[own.shot] || (!x.x && x.wide.day));
+    const wide = !own.fixed && x.wide && ((light === "night" && x.wide.night) || x.wide[own.shot] || ((!x.x || x.x.f === x.f) && x.wide.day));
     if (wide && /^[a-z0-9_-]+$/.test(wide.id)) {
      card.style.setProperty("--wide-image", 'url("/masajid/w/' + wide.id + '.webp")');
      card.style.setProperty("--wide-y", (wide.y || 50) + "%");
      card.dataset.panorama = wide.id;
+     if (wide === x.wide.day) card.dataset.wideDay = "true";
      if (wide.at) {
       card.dataset.framed = "true";
       card.style.setProperty("--wide-top", wide.at[0] / 100);

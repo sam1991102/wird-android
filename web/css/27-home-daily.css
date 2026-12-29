@@ -190,6 +190,7 @@ html.art-wc #dailyCardSection .daily-card::after {
   background-blend-mode:normal;filter:none
  }
  #skyCard[data-scene="photo"][data-light="night"][data-shot="day"]{--sky-reflection:#031627dc}
+ #skyCard[data-scene="photo"][data-light="dawn"]{--sky-reflection:#84668644}
  #skyCard[data-scene="photo"][data-light="asr"]{--sky-reflection:#ffdca133}
  #skyCard[data-scene="photo"][data-light="sunset"][data-shot="day"]{--sky-reflection:#e48b595e}
  #skyCard[data-scene="photo"] .sk-bg::before{

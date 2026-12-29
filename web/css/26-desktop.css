@@ -193,8 +193,10 @@
    &[data-light="sunset"]{--sky-edge:#884e43}
    &[data-light="night"]{--sky-edge:#0e203b}
    --tint:linear-gradient(transparent,transparent);
-   &[data-scene="photo"][data-shot="day"][data-light="night"]:not([data-panorama^="n-"]){--tint:linear-gradient(#071531bb,#07153166)}
-   &[data-scene="photo"][data-shot="day"][data-light="sunset"]{--tint:linear-gradient(#b65d4438,transparent)}
+   &[data-scene="photo"][data-light="dawn"]{--tint:linear-gradient(#28365055,#ffba8624 68%,transparent)}
+   &[data-scene="photo"][data-light="asr"]{--tint:linear-gradient(transparent,#e7973926)}
+   &[data-scene="photo"]:is([data-shot="day"]:not([data-panorama]),[data-wide-day])[data-light="night"]{--tint:linear-gradient(#071531bb,#07153166)}
+   &[data-scene="photo"]:is([data-shot="day"]:not([data-panorama]),[data-wide-day])[data-light="sunset"]{--tint:linear-gradient(#b65d4438,transparent)}
    --h:clamp(var(--banner-h),calc(var(--banner-h)*.86/(var(--base) - var(--top))),calc(var(--banner-h)*3.2));
    --w:calc(var(--h)/var(--sky-ratio,1.5));
    --gap:max(calc(var(--banner-h)*.07),calc((var(--banner-h) - var(--h)*(var(--base) - var(--top)))*.5));
@@ -204,7 +206,7 @@
    & .sk-bg::before{display:none}
    & .sk-bg::after{
     background:var(--tint),var(--home-light,var(--prayer-art)) 50% var(--y)/var(--w) var(--h) no-repeat;
-    mask:linear-gradient(90deg,transparent,black 19% 81%,transparent) center/var(--w) 100% no-repeat;
+    mask:none;
    }
    border-radius:var(--rd-m) var(--rd-m) 0 0;
    box-shadow:none;
