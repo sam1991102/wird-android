@@ -332,8 +332,15 @@
    var at = x.split(":");
    frame[at[0]] = at[1].split("-");
   });
+ // Bounds of the landmark in the timed artwork, independent of gallery photos.
+ const timedFrames = {
+  kk: {at:[51,81], ratio:1122/698},
+  mk: {at:[39,85], ratio:909/570},
+  md: {at:[47,82], ratio:724/430},
+  js2: {at:[47,84], ratio:724/430}
+ };
  function hasSeries(id) {
-  return ["kk","mk","md","js2"].includes(id);
+  return Object.hasOwn(timedFrames,id);
  }
  function realPhoto(ph) {
   if (!window.__mosqueBanner) return null;
@@ -527,9 +534,12 @@
    }
    if (own) {
     st.setProperty("--prayer-art", 'url("' + own.url + '")');
-    st.setProperty("--top", own.at[0] / 100);
+    const scene = el.dataset.scene === "series" ? timedFrames[own.id] : null;
+    const bounds = scene?.at || own.at;
+    st.setProperty("--top", bounds[0] / 100);
+    st.setProperty("--sky-ratio", String(scene?.ratio || own.height / 100));
     st.setProperty("--sky-height", own.height + "vw");
-    st.setProperty("--base", own.at[1] / 100);
+    st.setProperty("--base", bounds[1] / 100);
     el.dataset.shot = own.shot;
    } else {
     st.removeProperty("--prayer-art");

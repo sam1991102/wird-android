@@ -138,6 +138,26 @@ for (const [name, countryCode, lat, lng, want] of [['الرياض', 'SA', 24.71,
   if (shown !== want) fails.push(`اسم المسجد في ${name}: «${shown}» بدل «${want}»`);
 }
 /* البنر العريض: راس المسجد جوه البنر وجزء معقول منه باين، وكل صورة بيستخدمها الكارت مكان مسجدها متسجّل */
+// Cover tablet and effective desktop sizes at 125%, 100% and 80% zoom.
+for (const width of [768,1024,1152,1440,1800]) {
+  await page.setViewportSize({width,height:900});
+  await page.evaluate(() => {
+    Object.assign(P,{city:'riyadh',countryCode:'SA'});
+    __nowH=()=>23;
+    savePrayer();
+    dispatchEvent(new Event('wird-masajid-ready'));
+  });
+  await page.waitForSelector('#skyCard[data-mosque="kk"][data-light="night"]');
+  const ok=await page.evaluate(()=>{
+    const card=document.querySelector('#skyCard');
+    const box=s=>card.querySelector(s).getBoundingClientRect();
+    return box('.sk-meta').top >= box('.sk-cd').bottom &&
+      box('.da-go').right <= box('.da-labels').left &&
+      getComputedStyle(card.querySelector('.sk-bg'),'::after').backgroundImage.includes('kk-sky-night') &&
+      document.body.scrollWidth <= innerWidth;
+  });
+  if (!ok) fails.push('Wide daily card at '+width);
+}
 const src38 = readFileSync(new URL('../web/ui/core/38-sky-live.js', import.meta.url), 'utf8');
 for (const m of src38.match(/: "[\w/-]*\|[\w/-]*"/g) || []) for (const f of m.slice(3, -1).split('|')) if (f && !new RegExp('[" ]' + f + ':\\d+-\\d+').test(src38)) fails.push(`مكان المسجد في ${f} مش متسجّل`);
 await page.setViewportSize({ width: 1440, height: 900 });
