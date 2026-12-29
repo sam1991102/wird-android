@@ -385,6 +385,7 @@
   delete card.dataset.panorama;
   delete card.dataset.wideDay;
   delete card.dataset.framed;
+  delete card.dataset.extended;
   card.style.removeProperty("--wide-image");
   card.style.removeProperty("--wide-y");
   wanted = key;
@@ -412,6 +413,7 @@
       card.style.setProperty("--wide-image", 'url("/masajid/w/' + wide.id + '.webp")');
       card.style.setProperty("--wide-y", (wide.y || 50) + "%");
       card.dataset.panorama = wide.id;
+      if (wide.extended) card.dataset.extended = "true";
       if (wide === x.wide.day) card.dataset.wideDay = "true";
       if (wide.at) {
        card.dataset.framed = "true";

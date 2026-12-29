@@ -122,6 +122,7 @@
  const galleryCredit = (x, shot) => {
   const extra = Object.values(x.wide || {}).filter(w => w.by).map(w =>
    `<a href="${COMMONS}${encodeURIComponent(w.f)}" target="_blank" rel="noopener">بانوراما <bdi>${esc(w.by)}</bdi>، ${esc(w.li)} (تغيير المقاس)</a>`);
+  if (x.wide?.day?.extended) extra.push("الصورة البانورامية امتداد جانبي بالذكاء الاصطناعي للصورة الأصلية");
   return [credit(shot), ...extra].join(" · ");
  };
  const needle = x =>
