@@ -86,10 +86,16 @@ for (const [city, countryCode, id] of [['makkah','SA','mk'],['madinah','SA','md'
       const card=document.querySelector('#skyCard');
       if(card.dataset.light!==light)return false;
       const bg=card.querySelector('.sk-bg');
-      if(id==='mk') return card.dataset.scene==='series' && getComputedStyle(bg).backgroundImage.includes('/art/mk-sky-'+light+'.webp');
+      if(['mk','md','js2'].includes(id)) return card.dataset.scene==='series' && getComputedStyle(bg).backgroundImage.includes('/art/'+id+'-sky-'+light+'.webp');
       return card.dataset.scene==='photo' && getComputedStyle(bg,'::before').backgroundImage.includes('/'+id+'.webp') &&
        !getComputedStyle(bg).backgroundBlendMode.includes('multiply');
     },{id,light},{timeout:4000});
+    if (['mk','md','js2'].includes(id)) await page.evaluate(async path=>{
+      const image=new Image();
+      image.src=path;
+      await image.decode();
+      if(image.naturalWidth<390 || image.naturalHeight<600) throw Error(path);
+    },'/art/'+id+'-sky-'+light+'.webp');
   }
 }
 /* القمر فوق الصورة ما يدخلش تحت خانة الطقس ولا اسم اليوم */

@@ -339,7 +339,7 @@
    return {fixed:selected.fixed, id:name.split("/").pop(), url:selected.src, shot:selected.night ? "night" : "day", at:frame[name] || [30,85]};
   }
   const cityShot = shotOf(photo[ownLandmark()], ph);
-  if (cityShot && ["kk","mk"].includes(cityShot.id)) return {...cityShot, timed:true};
+  if (cityShot && ["kk","mk","md","js2"].includes(cityShot.id)) return {...cityShot, timed:true};
   return cityShot || shotOf(photo[cityCountry()], ph) || shotOf(photo.makkah, ph); // أي بلد من غير صورة مسجد: الكعبة
  }
  function shotOf(pair, ph) {

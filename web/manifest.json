@@ -5299,6 +5299,46 @@
    "type": "image/webp"
   },
   {
+   "name": "art/md-sky-dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/md-sky-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/md-sky-asr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/md-sky-sunset.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/md-sky-night.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/js2-sky-dawn.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/js2-sky-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/js2-sky-asr.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/js2-sky-sunset.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/js2-sky-night.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/kk-sky-dawn.webp",
    "type": "image/webp"
   },
