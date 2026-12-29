@@ -217,12 +217,15 @@
      mask:none;
     }
     /* Preserve the skyline when the original is less wide than the viewport. */
+    &[data-framed]{--banner-h:clamp(clamp(320px,27vw,408px),calc(85vw * var(--wide-ratio) * (var(--wide-base) - var(--wide-top)) / .98),460px)}
+    &[data-framed] .sk-bg{container-type:inline-size}
     &[data-framed] .sk-bg::after{
-     --height:max(calc(var(--banner-h) + var(--s24)),calc(var(--banner-h)*.96/(var(--wide-base) - var(--wide-top))));
+     --height:clamp(var(--banner-h),calc(100cqw * var(--wide-ratio)),calc(var(--banner-h)*.98/(var(--wide-base) - var(--wide-top))));
      --width:calc(var(--height)/var(--wide-ratio));
-     background-position:center,center calc(var(--banner-h)*.02 - var(--height)*var(--wide-top));
+     --center:calc((var(--banner-h) - var(--height)*(var(--wide-top) + var(--wide-base)))*.5);
+     background-position:center,center clamp(calc(var(--banner-h) - var(--height)),var(--center),0px);
      background-size:cover,var(--width) var(--height);
-     mask:linear-gradient(black 0 var(--banner-h),transparent calc(var(--banner-h) + var(--s24)));
+     mask:linear-gradient(black 0 calc(var(--banner-h) - var(--s16)),transparent var(--banner-h));
     }
     & .sk-scene,& .sk-clouds{display:none}
     & .sk-info{text-shadow:0 1px var(--s4) var(--veil)}
