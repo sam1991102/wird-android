@@ -496,6 +496,38 @@ try {
   await js(`Capacitor.Plugins.WirdAdhan.stop().then(()=>1)`); await sleep(3000);
   res('stop really stops everything', !svc() && players() === 0, 'players ' + players());
 
+  // Only the Android emulator's virtual modem. No dial intent or real phone number.
+  if (adb('shell getprop ro.kernel.qemu') !== '1') throw Error('Call test requires an emulator');
+  const callState = async n => {
+    for (let i=0;i<25;i++) {
+      if (adb('shell dumpsys telephony.registry').includes('mCallState='+n)) return true;
+      await sleep(400);
+    }
+    return false;
+  };
+  const sampleAdhan = () => js(`Capacitor.Plugins.WirdAdhan.test({kind:'adhan',sound:'/media/a/7.mp3?v=2117341'}).then(()=>1)`);
+  await sampleAdhan();
+  await sleep(3000);
+  res('full adhan starts before virtual call', svc() && players() === 1);
+  try {
+    adb('emu gsm call 5550123');
+    res('emulated call rings',await callState(1));
+    await sleep(2000);
+    res('ringing stops adhan and service',!svc() && players() === 0);
+    adb('emu gsm accept 5550123');
+    res('emulated call connected',await callState(2));
+    await launch();
+    await sampleAdhan();
+    await sleep(2500);
+    res('adhan remains silent during a connected call',!svc() && !players() && await callState(2));
+  } finally {
+    adb('emu gsm cancel 5550123',true);
+  }
+  res('emulated call ended',await callState(0));
+  await sleep(2500);
+  res('call end does not replay adhan', !svc() && !players());
+  await launch();
+
   // ٥ب) الإذاعة والتلاوة في الخلفية: تفضل شغالة بعد الخروج من التطبيق وقفل الشاشة
   // Check the packaged player, not just direct calls to the Android plugin.
   await js('__closeOverlays(true);__goTab("mushaf");true');
