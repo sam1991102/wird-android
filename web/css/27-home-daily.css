@@ -137,14 +137,14 @@ html.art-wc #dailyCardSection .daily-card::after {
 @media (max-width:760px){
  html:is([data-view="home"],:not([data-view])):not(.tb-light) {
   --sky-inset:var(--sky-header,calc(66px + env(safe-area-inset-top)));
-  & body .topbar.tb2 {
+  &:not(.st-open,.wp-open) body .topbar.tb2 {
    --sky-bar:var(--brand);
    background:color-mix(in srgb,var(--sky-bar) var(--sky-opacity,0%),transparent)!important;
    border:0!important;box-shadow:none!important;
    -webkit-backdrop-filter:blur(var(--sky-blur,0px))!important;backdrop-filter:blur(var(--sky-blur,0px))!important;
   }
   &.dark body .topbar.tb2{--sky-bar:var(--deep)}
-  & .tb2 :is(.icon-btn,.tb-inst){--btn-fill:#ffffff17;--btn-ink:var(--on-dark);background-color:var(--btn-fill)}
+  &:not(.st-open,.wp-open) .tb2 :is(.icon-btn,.tb-inst){--btn-fill:#ffffff17;--btn-ink:var(--on-dark);background-color:var(--btn-fill)}
   & main #skyCard.sky-card{margin-top:calc(-1 * var(--sky-inset))!important;padding-top:var(--sky-inset)}
   & #skyCard .sk-wx{top:calc(var(--sky-inset) + var(--s16))}
   & #skyCard .sk-scene{top:var(--sky-inset)}

@@ -22,9 +22,30 @@ await page.goto(`http://localhost:${PORT}/`, { waitUntil: 'load' });
 await page.waitForTimeout(2500);
 const st = () => page.evaluate(() => ({ settings: [...document.querySelectorAll('.st')].some(x => !x.hidden && x.offsetHeight > 200), wizard: !!document.querySelector('.su-ov') }));
 const fails = [];
+async function checkSettingsBar(p) {
+ const result=await p.evaluate(()=>{
+  const bar=document.querySelector('.topbar.tb2');
+  const bg=getComputedStyle(bar).backgroundColor;
+  const visible=['menuBtn','searchBtn'].map(id=>document.getElementById(id)).filter(b=>b?.offsetWidth);
+  const ctx=document.createElement('canvas').getContext('2d');
+  const pixel=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return Array.from(ctx.getImageData(0,0,1,1).data)};
+  const lum=color=>{
+   const rgb=pixel(color).slice(0,3).map(n=>+n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+   return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+  };
+  const ratios=visible.map(b=>{
+   const l=lum(getComputedStyle(b.querySelector('svg')||b).color), back=lum(bg);
+   return (Math.max(l,back)+.05)/(Math.min(l,back)+.05);
+  });
+  return {bg,opaque:pixel(bg)[3]===255,ratios,width:innerWidth};
+ });
+ if(!result.opaque || result.ratios.length!==2 || result.ratios.some(v=>!(v>=3)))
+  fails.push('تباين أزرار إعدادات وِرد '+JSON.stringify(result));
+}
 const tap = () => page.locator('.bottom-nav.nav5 >> text=الإعدادات').first().click();
 await tap(); await page.waitForTimeout(800);
 if (!(await st()).settings) fails.push('الضغطة الأولى ما فتحتش الإعدادات');
+await checkSettingsBar(page);
 for (let i = 2; i <= 3; i++) { await tap(); await page.waitForTimeout(800); if (!(await st()).settings) fails.push(`الضغطة ${i} قفلت الإعدادات`); }
 const opened = await page.locator('.sh-hero [data-id="x-setup"]').isVisible();
 if(opened) await page.locator('.sh-hero [data-id="x-setup"]').tap();
@@ -68,7 +89,7 @@ async function checkSheets(dark){
  await p.route(u=>!/^https?:\/\/localhost/.test(u.href),r=>r.abort());
  await p.addInitScript(d=>{
   localStorage.setItem('wird-onboarded','1');localStorage.setItem('wird-setup-done','1');
-  localStorage.setItem('wird-dark',String(d));localStorage.setItem('wird-theme',d?'dark':'light');
+  localStorage.setItem('wird-theme-v2','1');localStorage.setItem('wird-theme-mode','device');
  },dark);
  if(!dark)await p.clock.install({time:new Date('2026-12-15T07:30:00Z')});
  await p.goto('http://localhost:'+PORT+'/');
@@ -88,6 +109,9 @@ async function checkSheets(dark){
    return r.top>=0 && r.bottom<=document.querySelector('.bottom-nav.nav5').getBoundingClientRect().top && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
  }),'زر القراءة محجوب');
  await p.locator('.bottom-nav [data-tab="settings"]').tap();await p.waitForTimeout(700);
+ check(await p.evaluate(()=>document.documentElement.classList.contains('dark'))===dark,'وضع العرض غير مطابق');
+ await capture('settings-header');
+ await checkSettingsBar(p);
  check(await p.evaluate(()=>!!document.activeElement.closest('.st')),'التركيز خارج الإعدادات');
  await p.locator('.sh-row[data-id="st-adhan"]').first().focus();
  await p.evaluate(()=>{window.__showAlarm()});
