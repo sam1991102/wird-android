@@ -80,6 +80,21 @@ for (const size of [{ width: 320, height: 520 }, { width: 568, height: 320 }, { 
   assert.deepEqual(errors, []);
   await ctx.close();
 }
+// At prayer time the native receiver owns automatic audio, even if a call silences it.
+for (const native of [true, false]) {
+  const { page, ctx } = await open(true);
+  const noon = await page.evaluate(onDevice => {
+    window.__WIRD_NATIVE = onDevice;
+    window.__adhanFor = () => '/sample.mp3';
+    window.__plays = 0;
+    HTMLAudioElement.prototype.play = async () => { window.__plays++; };
+    return prayerDay(0).events.dhuhr;
+  }, native);
+  await page.clock.fastForward(noon - await page.evaluate(() => Date.now()) + 20000);
+  assert.equal(await page.locator('.adhan-ov').count(), 1);
+  assert.equal(await page.evaluate(() => window.__plays), native ? 0 : 1);
+  await ctx.close();
+}
 await browser.close();
 console.log('✓ لوحات الأسماء: ١١٤ سورة و٦ أسماء صلاة، ٤ مقاسات، والرجوع للخط العادي');
 process.exit(0);
