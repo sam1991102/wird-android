@@ -512,10 +512,22 @@ try {
   try {
     adb('emu gsm call 5550123');
     res('emulated call rings',await callState(1));
+    // The modem reports RINGING before Telecom switches audio routing (cold dialer).
+    // Require a real ringtone route, then enforce the same two-second stop deadline.
+    let mode = '';
+    const startRing = Date.now();
+    do {
+      mode = adb('shell dumpsys audio').match(/Actual mode = (MODE_\w+)/)?.[1];
+      if (mode === 'MODE_RINGTONE') break;
+      await sleep(150);
+    } while (Date.now()-startRing < 10000);
+    res('Android audio entered ringtone mode',mode === 'MODE_RINGTONE',mode+' after '+(Date.now()-startRing)+'ms');
     await sleep(2000);
-    res('ringing stops adhan and service',!svc() && players() === 0);
+    res('ringing stops adhan and service',!svc() && players() === 0 && await callState(1));
     adb('emu gsm accept 5550123');
     res('emulated call connected',await callState(2));
+    await sleep(1500);
+    res('connected call has no leftover adhan before retry',!svc() && !players());
     await launch();
     await sampleAdhan();
     await sleep(2500);
