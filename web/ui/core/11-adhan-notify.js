@@ -465,7 +465,8 @@
    const key = L.y + "-" + L.m + "-" + L.d + "-" + p;
    if (diff >= 0 && diff < 1.2 && lastFired !== key) {
     lastFired = key;
-    showAdhan(p, true);
+    // Android owns automatic playback and may have silenced this prayer for a call.
+    showAdhan(p, !window.__WIRD_NATIVE);
     break;
    }
   }

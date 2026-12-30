@@ -63,7 +63,8 @@ public class AdhanReceiver extends BroadcastReceiver {
         if (kind.equals("dhikr")) { WNotify.dhikr(c, ev, raw); return; }
         boolean alarm = kind.equals("alarm");
         boolean adhan = WNotify.isAdhan(ev);
-        boolean quiet = adhan && AdhanStore.respectSilent(c) && AdhanStore.phoneSilent(c);
+        boolean quiet = adhan && (AdhanAudioGuard.inCall(c) ||
+                (AdhanStore.respectSilent(c) && AdhanStore.phoneSilent(c)));
         if (!quiet && (alarm || kind.equals("adhan"))) {
             Intent svc = new Intent(c, AdhanService.class);
             svc.putExtra("ev", raw);
@@ -75,7 +76,12 @@ public class AdhanReceiver extends BroadcastReceiver {
             }
         }
 
-        // plain reminder (azkar, khatma, fasting …)
+        notifyOnly(c, ev, raw);
+    }
+
+    static void notifyOnly(Context c, JSONObject ev, String raw) {
+        boolean alarm = "alarm".equals(ev.optString("kind"));
+        boolean adhan = WNotify.isAdhan(ev);
         Intent open = new Intent(c, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         open.setData(Uri.parse(AdhanStore.absolute(ev.optString("url", "/"))));

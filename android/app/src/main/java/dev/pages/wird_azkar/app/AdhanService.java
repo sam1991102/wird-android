@@ -33,6 +33,7 @@ public class AdhanService extends Service {
     private static final long ALARM_MAX_MS = 5 * 60_000L;
     private static final long ADHAN_MAX_MS = 6 * 60_000L;
 
+    private AdhanAudioGuard guard;
     private MediaPlayer player;
     private PowerManager.WakeLock wake;
     private JSONObject current;
@@ -62,6 +63,15 @@ public class AdhanService extends Service {
             startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         } else {
             startForeground(NOTIF_ID, n);
+        }
+
+        // Request focus after entering foreground. A call can start after broadcast delivery.
+        if (!isAlarm) {
+            guard = new AdhanAudioGuard(this, handler, this::interruptAdhan);
+            if (!guard.acquire()) {
+                interruptAdhan();
+                return START_NOT_STICKY;
+            }
         }
 
         PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
@@ -119,6 +129,12 @@ public class AdhanService extends Service {
         return b.build();
     }
 
+    private void interruptAdhan() {
+        JSONObject event = current;
+        stopAll();
+        if (event != null && event.has("id")) AdhanReceiver.notifyOnly(this, event, event.toString());
+    }
+
     private void play(boolean isAlarm) {
         try {
             player = new MediaPlayer();
@@ -174,6 +190,7 @@ public class AdhanService extends Service {
         source.setOnPreparedListener(mp -> {
             if (mp != player) return;
             handler.removeCallbacks(failed);
+            if (!alarm && AdhanAudioGuard.inCall(this)) { interruptAdhan(); return; }
             try { mp.start(); }
             catch (RuntimeException error) { failed.run(); return; }
             if (stopMs > 0 && !alarm) handler.postDelayed(() -> {
@@ -226,6 +243,7 @@ public class AdhanService extends Service {
     private void release() {
         handler.removeCallbacksAndMessages(null);
         releasePlayer();
+        if (guard != null) { guard.close(); guard = null; }
         current = null;
         try { Vibrator v = vibrator(); if (v != null) v.cancel(); } catch (Exception ignored) {}
         try { if (wake != null && wake.isHeld()) wake.release(); } catch (Exception ignored) {}
