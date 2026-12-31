@@ -28,7 +28,7 @@ const cases = [
   ['حائل الضهر', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'rj', 'day'],
   ['حائل بالليل', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'rj', 'night'],
   ['الشارقة', { city: 'geo', pick: 1, countryCode: 'AE', lat: 25.3463, lng: 55.4209, tz: 'Asia/Dubai' }, 'ae', 'day'],
-  ['الدمام بتحديد الموقع', { city: 'geo', pick: 0, countryCode: null, lat: 26.4207, lng: 50.0888, tz: 'Asia/Riyadh' }, 'rk', 'night'],
+  ['الدمام بتحديد الموقع', { city: 'geo', pick: 0, countryCode: null, lat: 26.4207, lng: 50.0888, tz: 'Asia/Riyadh' }, 'jd', 'night'],
   ['مكة المكرمة', { city: 'geo', pick: 1, countryCode: 'SA', lat: 21.3891, lng: 39.8579, tz: 'Asia/Riyadh' }, 'mk', 'day'],
   ['مكة المكرمة بالليل', { city: 'geo', pick: 1, countryCode: 'SA', lat: 21.3891, lng: 39.8579, tz: 'Asia/Riyadh' }, 'n/mk', 'night'],
   ['المدينة المنورة', { city: 'geo', pick: 1, countryCode: 'SA', lat: 24.5247, lng: 39.5692, tz: 'Asia/Riyadh' }, 'md', 'day'],
@@ -64,28 +64,25 @@ for (const light of ['dawn','day','asr','sunset','night']) {
     savePrayer();
     dispatchEvent(new Event('wird-masajid-ready'));
   }, light);
-  await page.waitForSelector('#skyCard[data-light="'+light+'"]',{timeout:4000});
+  await page.waitForSelector('#skyCard[data-panorama][data-light="'+light+'"]',{timeout:4000});
   await page.evaluate(async light => {
     const bg = getComputedStyle(document.querySelector('#skyCard .sk-bg'));
     const img = new Image();
     img.src = '/art/kk-sky-'+light+'.webp';
     await img.decode();
-    if (!bg.backgroundImage.includes(img.src) || bg.backgroundBlendMode.includes('multiply') || bg.filter !== 'none') throw Error(light+' artwork not displayed');
+    if (!bg.getPropertyValue('--home-light').includes(img.getAttribute('src')) || !getComputedStyle(document.querySelector('#skyCard .sk-info'),'::after').backgroundImage.includes('/masajid/w/') || bg.backgroundBlendMode.includes('multiply') || bg.filter !== 'none') throw Error(light+' artwork not displayed');
   },light);
 }
 // A wider phone used to crop the Riyadh facade behind the action button.
 for (const [width,height] of [[320,520],[483,852]]) {
   await page.setViewportSize({width,height});
   const clearance = await page.evaluate(async () => {
-    const bg = document.querySelector('#skyCard .sk-bg');
-    const image = new Image();
-    image.src = '/art/kk-sky-night.webp';
-    await image.decode();
-    const rect = bg.getBoundingClientRect();
-    const h = Math.max(rect.height, rect.width * image.naturalHeight / image.naturalWidth);
-    const anchor = parseFloat(getComputedStyle(bg).backgroundPositionY) / 100;
-    const facade = rect.top + (rect.height - h) * anchor + h * .80;
-    return document.querySelector('#skyCard .da-go').getBoundingClientRect().top - facade;
+    const card = document.querySelector('#skyCard');
+    const info = card.querySelector('.sk-info');
+    const style = getComputedStyle(info,'::after');
+    const base = parseFloat(style.getPropertyValue('--wide-base'));
+    const facade = card.querySelector('.sk-pl').getBoundingClientRect().top - parseFloat(style.height)*(1-base);
+    return card.querySelector('.da-go').getBoundingClientRect().top - facade;
   });
   if (!(clearance > 0)) fails.push('Riyadh facade obscured at ' + width);
 }
@@ -102,8 +99,12 @@ for (const [city, countryCode, id] of [['makkah','SA','mk'],['madinah','SA','md'
     await page.waitForFunction(({id,light})=>{
       const card=document.querySelector('#skyCard');
       if(card.dataset.light!==light)return false;
+      if(card.dataset.mosque!==id || !card.dataset.panorama)return false;
+      const photo=getComputedStyle(card.querySelector('.sk-info'),'::after');
+      const path=id==='jd'?'/art/rahma-'+(['night','dawn'].includes(light)?'night':'day')+'.webp':'/masajid/w/'+card.dataset.panorama+'.webp';
+      if(!photo.backgroundImage.includes(path)||parseFloat(photo.height)<=0)return false;
       const bg=card.querySelector('.sk-bg');
-      if(['mk','md','js2'].includes(id)) return card.dataset.scene==='series' && getComputedStyle(bg).backgroundImage.includes('/art/'+id+'-sky-'+light+'.webp');
+      if(['mk','md','js2'].includes(id)) return card.dataset.scene==='series' && getComputedStyle(bg).getPropertyValue('--home-light').includes('/art/'+id+'-sky-'+light+'.webp');
       return card.dataset.scene==='photo' && getComputedStyle(bg,'::before').backgroundImage.includes('/'+id+'.webp') &&
        !getComputedStyle(bg).backgroundBlendMode.includes('multiply');
     },{id,light},{timeout:4000});
@@ -131,7 +132,7 @@ const hit = await page.evaluate(() => {
 });
 fails.push(...hit);
 /* اسم المسجد جنب المدينة: بمدينته لو غير مدينة المستخدم، ومن غيرها لو نفس المدينة، والكعبة لأي بلد من غير صورة */
-for (const [name, countryCode, lat, lng, want] of [['الرياض', 'SA', 24.71, 46.67, 'جامع الملك خالد'], ['تبوك', 'SA', 28.38, 36.56, 'جامع الوالدين'], ['الدمام', 'SA', 26.42, 50.09, 'جامع مطار الملك خالد، الرياض'], ['مكة المكرمة', 'SA', 21.42, 39.82, 'المسجد الحرام'], ['أثينا', 'GR', 37.98, 23.73, 'مسجد الفتحية'], ['يريفان', 'AM', 40.18, 44.51, 'المسجد الحرام، مكة المكرمة']]) {
+for (const [name, countryCode, lat, lng, want] of [['الرياض', 'SA', 24.71, 46.67, 'جامع الملك خالد'], ['تبوك', 'SA', 28.38, 36.56, 'جامع الوالدين'], ['الدمام', 'SA', 26.42, 50.09, 'مسجد الرحمة، جدة'], ['مكة المكرمة', 'SA', 21.42, 39.82, 'المسجد الحرام'], ['أثينا', 'GR', 37.98, 23.73, 'مسجد الفتحية'], ['يريفان', 'AM', 40.18, 44.51, 'المسجد الحرام، مكة المكرمة']]) {
   await page.evaluate(s => { __nowH = () => 12.6; Object.assign(P, { city: 'geo', pick: 1 }, s); savePrayer(); }, { name, countryCode, lat, lng });
   await page.waitForTimeout(600);
   const shown = await page.evaluate(() => { const b = document.querySelector('#skyCard .sk-msj'); return b.hidden ? '' : b.textContent; });
@@ -174,7 +175,7 @@ for (const width of [768,1440]) for (const night of [false,true]) {
     const c=document.querySelector('#skyCard'), bg=getComputedStyle(c.querySelector('.sk-bg'),'::after');
     const img=new Image();img.src='/masajid/w/'+id+'.webp';await img.decode();
     if (id.startsWith('n-') && getComputedStyle(c).getPropertyValue('--tint').includes('#071531')) throw Error('Night panorama dimmed');
-    if (!bg.backgroundImage.includes(img.src)||bg.maskImage!=='none'||img.naturalWidth<=img.naturalHeight)throw Error('Invalid panoramic photo '+id);
+    if (!bg.backgroundImage.includes(img.src)||bg.maskImage.includes('90deg')||img.naturalWidth<=img.naturalHeight)throw Error('Invalid panoramic photo '+id);
   },shot);
 }
 // Cold and failed landscape loads must leave the original visible.
@@ -207,7 +208,7 @@ for (const width of [393, 820, 1440]) {
   const test = document.createElement('div');
   test.id='skyCard'; test.className=sample.className;
   test.style.cssText='--prayer-art:none;--wide-image:none;--wide-y:50%;--y:0px;--w:100%;--h:100%;--sky-crop:50%;--base:.8;--top:.1';test.dataset.landmark='photo';test.dataset.scene='photo';
-  test.innerHTML='<div class="sk-bg"></div>';
+  test.innerHTML='<div class="sk-bg"></div><div class="sk-info"></div>';
   sample.after(test);
   const errors=[];
   try {
@@ -221,7 +222,8 @@ for (const width of [393, 820, 1440]) {
     const layers=new Set();
     for(const state of ['dawn','day','asr','sunset','night']){
      test.dataset.light=state;
-     const s=getComputedStyle(test.querySelector('.sk-bg'),innerWidth>760?'::after':'::before');
+     const mobilePhoto=innerWidth<=760 && item.wide;
+     const s=getComputedStyle(test.querySelector(mobilePhoto?'.sk-info':'.sk-bg'),innerWidth>760||mobilePhoto?'::after':'::before');
      layers.add(s.backgroundImage);
      if(s.filter.includes('blur(')) errors.push(item.id+' blur');
     }
@@ -238,13 +240,14 @@ await page.setViewportSize({ width: 1440, height: 900 });
 for (const [name, countryCode, lat, lng] of [['الرياض', 'SA', 24.71, 46.67], ['الدوحة', 'QA', 25.3, 51.5], ['إسطنبول', 'TR', 41, 29], ['مكة المكرمة', 'SA', 21.42, 39.82], ['المنامة', 'BH', 26.2, 50.6]]) for (const h of [12.6, 23]) {
   await page.evaluate(([s, h]) => { __nowH = () => h; Object.assign(P, { city: 'geo', pick: 1 }, s); savePrayer(); }, [{ name, countryCode, lat, lng }, h]);
   await page.waitForTimeout(500);
-  const [top, seen] = await page.evaluate(() => {
-    const card = document.getElementById('skyCard'), at = k => +card.style.getPropertyValue(card.dataset.panorama ? k.replace("--","--wide-") : k), st = getComputedStyle(card.querySelector('.sk-bg'), '::after');
-    const y = parseFloat(st.backgroundPosition.split(',').pop().trim().split(' ')[1]), hh = parseFloat(st.backgroundSize.split(',').pop().trim().split(' ')[1]), room = card.querySelector('.sk-info').offsetHeight;
-    const a = y + hh * at('--top'), b = y + hh * at('--base');
-    return [a / room, (Math.min(b, room) - Math.max(a, 0)) / Math.min(b - a, room)];
+  await page.waitForSelector('#skyCard[data-panorama]');
+  const fit = await page.evaluate(() => {
+    const card=document.querySelector('#skyCard'), box=s=>card.querySelector(s).getBoundingClientRect();
+    const b=box('.sk-bg'), t=box('.sk-info');
+    return Math.abs(b.height - b.width*Number(card.style.getPropertyValue('--wide-ratio'))) < 1 &&
+      (Math.abs(b.width-card.clientWidth)<2 && t.bottom<=b.top+1) && b.bottom<=box('#homeAlerts').top+1;
   });
-  if (!(top >= 0 && top < .5 && seen > .85)) fails.push(`البنر العريض في ${name} الساعة ${h}: راس المسجد عند ${top.toFixed(2)} والباين منه ${seen.toFixed(2)}`);
+  if(!fit) fails.push('صورة المسجد خارج الإطار في '+name+' الساعة '+h);
 }
 await page.setViewportSize({ width: 393, height: 851 });
 /* كل صورة في فهرس «مساجد العالم» موجودة ومعاها اسم مصورها ورخصتها، وكل صورة بيستخدمها الكارت ليها بيانات في الفهرس */
@@ -366,7 +369,7 @@ await probe.goto(page.url());
 await checkArt('/d/jd.webp');
 // A saved gallery shot identifies the mosque across layouts and light changes.
 const originalHour = await probe.evaluateHandle(() => __nowH);
-for (const [width, night, panorama] of [[320,false,null],[820,false,'d-jd'],[1440,true,'jd'],[760,true,null],[761,false,'d-jd'],[320,false,null]]) {
+for (const [width, night, panorama] of [[320,false,'d-jd'],[820,false,'d-jd'],[1440,true,'jd'],[760,true,'jd'],[761,false,'d-jd'],[320,false,'d-jd']]) {
   await probe.setViewportSize({width,height:width===320?520:900});
   await probe.evaluate(night => {
     document.documentElement.classList.toggle('dark',night);
@@ -376,9 +379,8 @@ for (const [width, night, panorama] of [[320,false,null],[820,false,'d-jd'],[144
   await probe.waitForFunction(({night,panorama}) => {
     const c=document.querySelector('#skyCard'), d=c.dataset;
     return d.mosque==='jd' && d.scene==='photo' && d.light===(night?'night':'day') &&
-      (d.panorama||null)===panorama && (panorama
-        ? getComputedStyle(c.querySelector('.sk-bg'),'::after').backgroundImage.includes('/masajid/w/'+panorama+'.webp')
-        : !d.framed && !c.style.getPropertyValue('--wide-image') && !c.style.getPropertyValue('--wide-ratio'));
+      d.panorama===panorama && !d.rahma && d.framed &&
+      getComputedStyle(c.querySelector(innerWidth<=760?'.sk-info':'.sk-bg'),'::after').backgroundImage.includes('/masajid/w/'+panorama+'.webp');
   },{night,panorama},{timeout:5000});
   await checkArt('/d/jd.webp');
 }

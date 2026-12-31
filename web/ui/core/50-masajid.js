@@ -121,7 +121,8 @@
   `<a href="${COMMONS}${encodeURIComponent(s.f.replace(/ /g, "_"))}" target="_blank" rel="noopener">تصوير <bdi>${esc(s.by)}</bdi>، <bdi data-latn>${esc(s.li)}</bdi>، ${s.k === "g" ? "والسما والإضاءة معدّلة" : "والمقاس والسما معدّلين"}</a>`;
  const galleryCredit = (x, shot) => {
   const extra = Object.values(x.wide || {}).filter(w => w.by).map(w =>
-   `<a href="${COMMONS}${encodeURIComponent(w.f)}" target="_blank" rel="noopener">بانوراما <bdi>${esc(w.by)}</bdi>، ${esc(w.li)} (تغيير المقاس)</a>`);
+   `<a href="${COMMONS}${encodeURIComponent(w.f)}" target="_blank" rel="noopener">بانوراما <bdi>${esc(w.by)}</bdi>، ${esc(w.li)} (${w.relit ? "تصوّر نهاري مولّد بالذكاء الاصطناعي عن الصورة الأصلية" : "تغيير المقاس"})</a>`);
+  if (x.id === "jd") extra.push("خلفية اليوم تصوّر فني مولّد بالذكاء الاصطناعي عن صورة Ilmarry وفق CC BY-SA 4.0");
   if (x.wide?.day?.extended) extra.push("الصورة البانورامية امتداد جانبي بالذكاء الاصطناعي للصورة الأصلية");
   return [credit(shot), ...extra].join(" · ");
  };
