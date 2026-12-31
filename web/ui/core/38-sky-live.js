@@ -348,7 +348,7 @@
   if (selected) {
    const name = selected.src.slice("/masajid/".length, -5);
    const id = name.split("/").pop();
-   return {id, timed:hasSeries(id), url:selected.src, shot:selected.night ? "night" : "day", at:frame[name] || [30,85]};
+   return {id, pinned:true, timed:hasSeries(id), url:selected.src, shot:selected.night ? "night" : "day", at:frame[name] || [30,85]};
   }
   const cityShot = shotOf(photo[ownLandmark()], ph);
   const shot = cityShot || shotOf(photo[cityCountry()], ph) || shotOf(photo.makkah, ph);
@@ -371,17 +371,22 @@
  }
  /* اسم المسجد اللي في الصورة جنب المدينة، ومعاه مدينته لو مش مدينة المستخدم. الضغط عليه بيفتحه في «مساجد العالم» */
  var wanted = "";
- const wideSky = matchMedia("(min-width: 761px)");
- wideSky.addEventListener("change", () => {
+ let panoramaFailed = false;
+ function retryPanorama() {
+  if (!panoramaFailed) return;
   wanted = "";
   paintSky(true);
- });
+ }
+ window.addEventListener("online", retryPanorama);
+ matchMedia("(min-width: 761px)").addEventListener("change", retryPanorama);
  function nameMosque(own, light) {
   var b = document.querySelector("#skyCard .sk-msj"),
-   key = own ? own.url + "|" + light + "|" + own.shot + "|" + P.name : "";
+   key = own ? own.url + "|" + !!own.pinned + "|" + light + "|" + own.shot + "|" + P.name : "";
   if (!b || (key === wanted && (!key || b.dataset.k === key))) return;
   if (own && !window.__masajid) return;
   const card = document.getElementById("skyCard");
+  panoramaFailed = false;
+  delete card.dataset.rahma;
   delete card.dataset.panorama;
   delete card.dataset.wideDay;
   delete card.dataset.framed;
@@ -404,24 +409,32 @@
      ((light === "night" || light === "sunset") && x.wide.night) ||
      x.wide.day || (own.shot === "night" && x.wide.night)
     );
-    if (wideSky.matches && wide && /^[a-z0-9_-]+$/.test(wide.id)) {
+    if (wide && /^[a-z0-9_-]+$/.test(wide.id)) {
      // Keep the decoded city photo visible during a slow or failed download.
      const image = new Image();
-     image.src = "/masajid/w/" + wide.id + ".webp";
+     // The same exposure is used at every viewport width. Keep gallery pins photographic.
+     const rahma = x.id === "jd" && !own.pinned;
+     const exposure = light === "night" || light === "dawn" ? "night" : "day";
+     const src = rahma ? "/art/rahma-" + exposure + ".webp" : "/masajid/w/" + wide.id + ".webp";
+     image.src = src;
      image.decode().then(() => {
-      if (key !== wanted || !wideSky.matches) return;
-      card.style.setProperty("--wide-image", 'url("/masajid/w/' + wide.id + '.webp")');
+      if (key !== wanted) return;
+      card.style.setProperty("--wide-image", 'url("' + src + '")');
       card.style.setProperty("--wide-y", (wide.y || 50) + "%");
       card.dataset.panorama = wide.id;
-      if (wide.extended) card.dataset.extended = "true";
-      if (wide === x.wide.day) card.dataset.wideDay = "true";
-      if (wide.at) {
-       card.dataset.framed = "true";
-       card.style.setProperty("--wide-top", wide.at[0] / 100);
-       card.style.setProperty("--wide-base", wide.at[1] / 100);
-       card.style.setProperty("--wide-ratio", wide.ratio);
+      if (rahma) {
+       card.dataset.rahma = exposure;
+       b.setAttribute("aria-label", "تصوّر فني لمسجد الرحمة، افتح الصورة الأصلية في مساجد العالم");
       }
-     }).catch(() => {}); // The original photo is already displayed.
+      if (!rahma && wide.extended) card.dataset.extended = "true";
+      if (!rahma && wide === x.wide.day) card.dataset.wideDay = "true";
+      if (wide.at || rahma) {
+       card.dataset.framed = "true";
+       card.style.setProperty("--wide-top", rahma ? .18 : wide.at[0] / 100);
+       card.style.setProperty("--wide-base", rahma ? .79 : wide.at[1] / 100);
+       card.style.setProperty("--wide-ratio", image.naturalHeight / image.naturalWidth);
+      }
+     }).catch(() => { if (key === wanted) panoramaFailed = true; });
     }
     b.textContent = x.n + ((P.name + x.n).indexOf(x.p) >= 0 ? "" : "، " + x.p);
     b.dataset.k = key;

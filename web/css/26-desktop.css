@@ -220,7 +220,7 @@
    }
    &[data-panorama]{
     --sky-shadow:transparent;
-    --sky-side:radial-gradient(ellipse 29% 72% at 90% 42%,#061723bd,transparent),radial-gradient(ellipse 23% 54% at 12% 58%,#061723ad,transparent);
+    --sky-side:linear-gradient(transparent,transparent);
     & .sk-bg::after{
      background:var(--tint),var(--wide-image) center var(--wide-y)/cover no-repeat;
      mask:none;
@@ -239,12 +239,35 @@
     &[data-extended]{
      container-type:inline-size;
      --banner-h:max(340px,34.5cqw);
-     --sky-side:radial-gradient(ellipse 36% 74% at 90% 35%,#031323de,transparent),radial-gradient(ellipse 26% 55% at 10% 58%,#061723c4,transparent);
      @media(max-width:1050px){
       & .sk-day{flex-direction:column;align-items:start}
       & .sk-day .sk-third{flex-basis:auto}
       &[data-mosque="ph"] .sk-bg::after{background-position:center,max(100%,calc(50% - min(6vw,50px))) top}
      }
+    }
+    &[data-rahma]{
+     --banner-h:clamp(330px,31vw,510px);
+     & .sk-bg{background:linear-gradient(var(--sky-edge) 55%,#102639 var(--banner-h))}
+     &[data-rahma="day"]{--sky-edge:#76afe6}
+     &[data-rahma="night"]{--sky-edge:#021538}
+     & .sk-bg::after{
+      inset:max(0px,calc(var(--banner-h) - 39cqw)) 0 auto;height:min(var(--banner-h),39cqw);
+      background-size:cover,cover;background-position:center,left center;
+      mask:linear-gradient(transparent,black 12% 94%,transparent);
+     }
+     & .sk-info{background:linear-gradient(#041c405c,transparent 75%);text-shadow:0 1px 4px #06162d}
+     &[data-rahma="day"] .sk-info :is(.sk-day,.sk-day *,.sk-dates,.sk-dates *,.sk-next *){color:#051e35!important;text-shadow:0 1px 3px #ffffff78}
+     &[data-rahma="day"] .sk-info{background:none}
+     & .sk-cd::before,& .sk-x-n b::before{color:inherit;font-size:var(--t-md)}
+     & .sk-meta{background:#041d32c9;padding:var(--s4) var(--s12);border-radius:var(--rd-pill)}
+     & .sk-day,& .sk-dates{justify-content:start}
+     @media(max-width:1050px){
+      & .sk-info{padding-bottom:var(--s32)}
+      & .sk-next.sk-x-on .sk-cd,& .sk-x-t span{font-size:var(--t-2xl)}
+     }
+     & .sk-next.sk-x-on{grid-column:1;grid-template-columns:auto 1fr;gap:var(--s4) var(--s24)}
+     & .sk-next.sk-x-on .sk-cd{min-width:0;width:auto;justify-self:start}
+     & .sk-meta{position:static;grid-column:1;justify-self:start;width:auto}
     }
     & .sk-scene,& .sk-clouds{display:none}
     & .sk-info{text-shadow:0 1px var(--s4) var(--veil)}
