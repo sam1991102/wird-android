@@ -66,8 +66,8 @@ try {
        if(b.bottom>box('#homeAlerts').top+1 || (b.right>info.left+1 && info.bottom>b.top+1))fail('overlap');
        if(b.left<card.left-1 || b.right>card.right+1 || b.top<card.top-1)fail('crop');
       }else{
-       const space=box('.sk-pl').top-box('.sk-meta').bottom;
-       if(space+1<parseFloat(style.height)||box('.sk-pl').bottom>box('#homeAlerts').top+1)fail('order');
+       const space=box('#homeAlerts').top-box('.sk-pl').bottom;
+       if(space+1<parseFloat(style.height)||box('.sk-meta').bottom>box('.sk-pl').top+1)fail('order');
       }
      }
     }finally{last.replaceWith(original)}

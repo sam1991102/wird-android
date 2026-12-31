@@ -237,14 +237,15 @@ for (const width of [393, 820, 1440]) {
 const src38 = readFileSync(new URL('../web/ui/core/38-sky-live.js', import.meta.url), 'utf8');
 for (const m of src38.match(/: "[\w/-]*\|[\w/-]*"/g) || []) for (const f of m.slice(3, -1).split('|')) if (f && !new RegExp('[" ]' + f + ':\\d+-\\d+').test(src38)) fails.push(`مكان المسجد في ${f} مش متسجّل`);
 await page.setViewportSize({ width: 1440, height: 900 });
-for (const [name, countryCode, lat, lng] of [['الرياض', 'SA', 24.71, 46.67], ['الدوحة', 'QA', 25.3, 51.5], ['إسطنبول', 'TR', 41, 29], ['مكة المكرمة', 'SA', 21.42, 39.82], ['المنامة', 'BH', 26.2, 50.6]]) for (const h of [12.6, 23]) {
+for (const [name, countryCode, lat, lng] of [['الشارقة', 'AE', 25.3463, 55.4209], ['الرياض', 'SA', 24.71, 46.67], ['الدوحة', 'QA', 25.3, 51.5], ['إسطنبول', 'TR', 41, 29], ['مكة المكرمة', 'SA', 21.42, 39.82], ['المنامة', 'BH', 26.2, 50.6]]) for (const h of [12.6, 23]) {
   await page.evaluate(([s, h]) => { __nowH = () => h; Object.assign(P, { city: 'geo', pick: 1 }, s); savePrayer(); }, [{ name, countryCode, lat, lng }, h]);
   await page.waitForTimeout(500);
   await page.waitForSelector('#skyCard[data-panorama]');
   const fit = await page.evaluate(() => {
     const card=document.querySelector('#skyCard'), box=s=>card.querySelector(s).getBoundingClientRect();
     const b=box('.sk-bg'), t=box('.sk-info');
-    return Math.abs(b.height - b.width*Number(card.style.getPropertyValue('--wide-ratio'))) < 1 &&
+    const ratio = card.hasAttribute('data-sharjah') ? .5 : Number(card.style.getPropertyValue('--wide-ratio'));
+    return Math.abs(b.height - b.width*ratio) < 1 &&
       (Math.abs(b.width-card.clientWidth)<2 && t.bottom<=b.top+1) && b.bottom<=box('#homeAlerts').top+1;
   });
   if(!fit) fails.push('صورة المسجد خارج الإطار في '+name+' الساعة '+h);

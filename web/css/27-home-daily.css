@@ -245,27 +245,35 @@ html.art-wc #dailyCardSection .daily-card::after {
  #skyCard #homeAlerts{padding-block:0 var(--s12)}
 }
 
-/* The photo has its own row between prayer information and location.
-   Reserve the whole frame, including when the text wraps. */
-@media(max-width:760px){
- html.art-wc[data-view="home"] main #skyCard.w-sky[data-landmark="photo"][data-panorama][data-shot]{
-  --zenith:#234865;--water:#122e3f;
-  &[data-light="night"]{--zenith:#0b1b32;--water:#081827}
-  &[data-light="dawn"]{--zenith:#243451}
-  &[data-light="sunset"]{--zenith:#643f45}
+/* Extend the sky upward; keep the facade outside both controls and text. */
+html.art-wc[data-view="home"] main #skyCard.w-sky[data-landmark="photo"][data-panorama][data-shot]{
+ & .sk-info :is(.sk-day,.sk-day *,.sk-dates,.sk-dates *,.sk-next,.sk-next *,.sk-meta,.sk-meta *,.sk-pl,.sk-pl *){
+  color:var(--sky-ink)!important;text-shadow:none!important
+ }
+ & .sk-info{text-shadow:none}
+ &[data-sharjah]{
+  background:var(--daily-light),var(--wide-image) center bottom/cover no-repeat;
+  & .sk-bg,& .sk-info{background:none}
+  & .sk-bg::after{display:none}
+ }
+ @media(max-width:760px){
   &[data-wide-day]{--night-light:var(--night-from-day)}
-  & .sk-bg{background:linear-gradient(var(--zenith) 42%,var(--water) 72%);filter:none}
+  & .sk-bg{background:linear-gradient(var(--sky-high) 0% 32%,var(--sky-seam) 48% 70%,var(--court) 86%);filter:none}
   & .sk-bg::before,& .sk-bg::after{display:none}
   & .sk-info{min-height:0}
+  & .sk-pl{order:8;margin:12px auto 20px}
   & .sk-info::after{
    content:"";order:9;align-self:center;flex:none;width:calc(100% + 2 * var(--s18,var(--s16)));
    aspect-ratio:1 / var(--wide-ratio,.6);
    background:var(--daily-light),var(--wide-image) center/contain no-repeat;
-   mask-image:linear-gradient(transparent,black min(12%,var(--wide-top,0)*100%),black max(90%,var(--wide-base,1)*100%),transparent)
+   mask-image:linear-gradient(transparent,black min(6%,var(--wide-top,0)*100%),black max(92%,var(--wide-base,1)*100%),transparent)
   }
-  &[data-rahma="day"] .sk-bg{background:linear-gradient(#11335a,#36669a 35%,#76afe6 48% 55%,var(--water) 75%)}
-  &[data-rahma] .sk-info::after{aspect-ratio:1.72;background-position:center,left center;background-size:cover,cover}
-  /* Preserve the live lunar phase above the image. */
-  &[data-rahma="night"] .sk-info::after{mask-image:linear-gradient(transparent 12%,black 18% 90%,transparent)}
+  & #homeAlerts{background:none}
+  &[data-sharjah]{
+   background:var(--sky-high);
+   & .sk-bg{inset:auto 0 0;height:min(100%,170vw);background:var(--daily-light),var(--wide-image) center bottom/cover no-repeat;mask-image:linear-gradient(transparent,black 12%)}
+   & .sk-info::after{aspect-ratio:1.65;background:none;mask:none}
+   & #homeAlerts{padding-bottom:var(--s4)}
+  }
  }
 }
