@@ -62,6 +62,7 @@ try {
       if(Math.abs(parseFloat(style.height)-parseFloat(style.width)*ratio)>1 || !(parseFloat(style.width)>0))fail('aspect');
       if(card.left < -1||card.right>innerWidth+1||c.scrollWidth>c.clientWidth+1)fail('width');
       if(!mobile){
+       if(Math.abs(b.width-card.width)>2)fail('not full width');
        if(b.bottom>box('#homeAlerts').top+1 || (b.right>info.left+1 && info.bottom>b.top+1))fail('overlap');
        if(b.left<card.left-1 || b.right>card.right+1 || b.top<card.top-1)fail('crop');
       }else{

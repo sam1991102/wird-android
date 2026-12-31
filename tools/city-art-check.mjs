@@ -175,7 +175,7 @@ for (const width of [768,1440]) for (const night of [false,true]) {
     const c=document.querySelector('#skyCard'), bg=getComputedStyle(c.querySelector('.sk-bg'),'::after');
     const img=new Image();img.src='/masajid/w/'+id+'.webp';await img.decode();
     if (id.startsWith('n-') && getComputedStyle(c).getPropertyValue('--tint').includes('#071531')) throw Error('Night panorama dimmed');
-    if (!bg.backgroundImage.includes(img.src)||bg.maskImage!=='none'||img.naturalWidth<=img.naturalHeight)throw Error('Invalid panoramic photo '+id);
+    if (!bg.backgroundImage.includes(img.src)||bg.maskImage.includes('90deg')||img.naturalWidth<=img.naturalHeight)throw Error('Invalid panoramic photo '+id);
   },shot);
 }
 // Cold and failed landscape loads must leave the original visible.
@@ -245,7 +245,7 @@ for (const [name, countryCode, lat, lng] of [['الرياض', 'SA', 24.71, 46.67
     const card=document.querySelector('#skyCard'), box=s=>card.querySelector(s).getBoundingClientRect();
     const b=box('.sk-bg'), t=box('.sk-info');
     return Math.abs(b.height - b.width*Number(card.style.getPropertyValue('--wide-ratio'))) < 1 &&
-      (b.right<=t.left+1 || t.bottom<=b.top+1) && b.bottom<=box('#homeAlerts').top+1;
+      (Math.abs(b.width-card.clientWidth)<2 && t.bottom<=b.top+1) && b.bottom<=box('#homeAlerts').top+1;
   });
   if(!fit) fails.push('صورة المسجد خارج الإطار في '+name+' الساعة '+h);
 }

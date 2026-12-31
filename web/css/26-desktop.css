@@ -225,26 +225,26 @@
      background:var(--tint),var(--wide-image) center var(--wide-y)/cover no-repeat;
      mask:none;
     }
-    /* Separate the prayer details from the architecture on standard landscapes.
-       Grid sizing follows the actual decoded file, including tablet split view. */
+    /* The whole width belongs to the scene. Reserve sky above the roofline. */
     &:not([data-rahma]){
      --panel-ink:#f9f6ed;
      --sky-shadow:#102639;
-     container-type:inline-size;
      display:grid;
-     grid-template-columns:clamp(300px,37%,540px) minmax(0,1fr);
-     background:linear-gradient(155deg,var(--sky-edge),var(--sky-floor) 85%);
+     grid-template-columns:minmax(0,1fr);
+     background:var(--sky-floor);
      & .sk-bg{
-      grid-column:2;grid-row:1;position:relative;inset:auto;align-self:center;
-      aspect-ratio:1 / var(--wide-ratio);width:100%;height:auto;background:none;z-index:0;
+      grid-column:1;grid-row:2;position:relative;inset:auto;
+      aspect-ratio:1 / var(--wide-ratio);width:100%;height:auto;z-index:0;
+      background:linear-gradient(var(--sky-edge),var(--sky-floor));
      }
-     &[data-compact-photo] .sk-bg{border-radius:var(--rd-m);overflow:hidden}
      & .sk-bg::after{
       inset:0;background-position:center,center;background-size:100% 100%,100% 100%;
+      mask-image:linear-gradient(transparent,black min(12%,var(--wide-top,0)*100%),black max(90%,var(--wide-base,1)*100%),transparent)
      }
      & .sk-info{
-      grid-column:1;grid-row:1;grid-template-columns:1fr;min-height:0;
-      align-content:center;padding:var(--s20);gap:var(--s10);background:none;
+      grid-column:1;grid-row:1;min-height:0;align-content:center;
+      background:linear-gradient(var(--sky-floor),var(--sky-edge));
+      grid-template-columns:1fr 1fr;gap:var(--s6);padding:var(--s12) var(--side)
      }
      & .sk-day,& .sk-dates{flex-direction:row;align-items:center;gap:var(--s8)}
      & .sk-day,& .sk-pl,& .sk-msj{white-space:normal;flex-wrap:wrap;min-width:0}
@@ -255,12 +255,6 @@
      & .sk-cd::before,& .sk-x-n b::before{font-size:var(--t-md);color:var(--panel-ink)}
      & .sk-next.sk-x-on .sk-cd,& .sk-x-t span{min-width:0;width:auto;font-size:clamp(21px,2.2vw,32px)}
      & .sk-meta{position:static;grid-column:1;width:auto;justify-self:start}
-     & #homeAlerts{grid-column:1/-1;grid-row:2}
-    }
-    &:not([data-compact-photo],[data-rahma]){
-     grid-template-columns:1fr;
-     & .sk-bg{grid-column:1;grid-row:2}
-     & .sk-info{grid-template-columns:1fr 1fr;gap:var(--s6);padding:var(--s12) var(--side)}
      & .sk-next.sk-x-on{grid-column:2;grid-row:1/3;align-self:center}
      & .sk-meta{grid-column:2;grid-row:3}
      & #homeAlerts{grid-row:3}

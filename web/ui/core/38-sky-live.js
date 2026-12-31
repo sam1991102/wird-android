@@ -387,7 +387,6 @@
   const card = document.getElementById("skyCard");
   panoramaFailed = false;
   delete card.dataset.rahma;
-  delete card.dataset.compactPhoto;
   delete card.dataset.panorama;
   delete card.dataset.wideDay;
   delete card.dataset.framed;
@@ -432,7 +431,6 @@
       if (!rahma && wide === x.wide.day) card.dataset.wideDay = "true";
       const ratio = image.naturalHeight / image.naturalWidth;
       card.style.setProperty("--wide-ratio", ratio);
-      if (!rahma && ratio > .42) card.dataset.compactPhoto = "true";
       if (wide.at || rahma) {
        card.dataset.framed = "true";
        card.style.setProperty("--wide-top", rahma ? .18 : wide.at[0] / 100);
