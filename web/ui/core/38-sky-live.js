@@ -173,11 +173,11 @@
   DE: "d/germany|germany",
   DJ: "dj|",
   DK: "denmark|denmark",
-  DZ: "dz2|",
+  DZ: "|dz",
   EG: "eg|",
   ER: "er|",
   ES: "d/spain|spain",
-  ET: "et2|",
+  ET: "et|",
   FI: "d/finland|finland",
   FR: "d/france|france",
   GA: "ga|",
@@ -248,7 +248,7 @@
   RU: "d/russia|russia",
   RW: "rw|",
   riyadh: "kk|",
-  SA: "d/rk|rk",
+  SA: "d/jd|jd",
   SC: "sc|",
   SD: "sd2|",
   SE: "sweden|sweden",
@@ -259,13 +259,13 @@
   SY: "sy|n/sy",
   TG: "tg|",
   TH: "th2|",
-  TJ: "tj2|",
+  TJ: "tj|",
   TL: "tl|",
   TM: "tm|",
   TN: "d/tunisia|tunisia",
   TR: "tr|n/tr",
   TT: "trinidad-and-tobago|trinidad-and-tobago",
-  TW: "tw|n/tw",
+  TW: "tw2|",
   TZ: "tz|",
   UA: "d/ukraine|ukraine",
   UG: "ug|",
@@ -387,6 +387,7 @@
   const card = document.getElementById("skyCard");
   panoramaFailed = false;
   delete card.dataset.rahma;
+  delete card.dataset.compactPhoto;
   delete card.dataset.panorama;
   delete card.dataset.wideDay;
   delete card.dataset.framed;
@@ -404,10 +405,10 @@
     });
     if (!x || key !== wanted) return;
     // Prefer a matching night exposure, otherwise light the same skyline.
-    // A night-only photo must not replace the daytime scene.
+    // For single exposures keep the same architecture across all five phases.
     const wide = x.wide && (
      ((light === "night" || light === "sunset") && x.wide.night) ||
-     x.wide.day || (own.shot === "night" && x.wide.night)
+     x.wide.day || x.wide.night
     );
     if (wide && /^[a-z0-9_-]+$/.test(wide.id)) {
      // Keep the decoded city photo visible during a slow or failed download.
@@ -426,13 +427,16 @@
        card.dataset.rahma = exposure;
        b.setAttribute("aria-label", "تصوّر فني لمسجد الرحمة، افتح الصورة الأصلية في مساجد العالم");
       }
+      if (wide.relit) b.setAttribute("aria-label", "تصوّر نهاري لـ" + b.textContent + "، افتح الصورة الأصلية في مساجد العالم");
       if (!rahma && wide.extended) card.dataset.extended = "true";
       if (!rahma && wide === x.wide.day) card.dataset.wideDay = "true";
+      const ratio = image.naturalHeight / image.naturalWidth;
+      card.style.setProperty("--wide-ratio", ratio);
+      if (!rahma && ratio > .42) card.dataset.compactPhoto = "true";
       if (wide.at || rahma) {
        card.dataset.framed = "true";
        card.style.setProperty("--wide-top", rahma ? .18 : wide.at[0] / 100);
        card.style.setProperty("--wide-base", rahma ? .79 : wide.at[1] / 100);
-       card.style.setProperty("--wide-ratio", image.naturalHeight / image.naturalWidth);
       }
      }).catch(() => { if (key === wanted) panoramaFailed = true; });
     }

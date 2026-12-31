@@ -1,8 +1,17 @@
 /* Light falls from the sky. Keep original detail and avoid lateral fades.
    A fixed gallery choice and pre-lit mobile scenes keep their own exposure. */
 #skyCard[data-light]{
- --night-from-day:linear-gradient(#06152bd6,#0b1b368c 54%,#07132091);
+ --night-from-day:linear-gradient(#06152bbd,#10285364 52%,#06172b78);
  --daily-light:linear-gradient(transparent,transparent);
+ --scene-filter:none;
+ &[data-light="dawn"]{--scene-filter:brightness(.87) saturate(1.08)}
+ &[data-light="asr"]{--scene-filter:sepia(.12) saturate(1.14)}
+ &[data-light="sunset"]{--scene-filter:sepia(.2) saturate(1.22) brightness(.92)}
+ &[data-light="night"][data-wide-day]{--scene-filter:brightness(.98) contrast(1.07)}
+ &[data-panorama]:not([data-rahma]){
+  @media(min-width:761px){& .sk-bg::after{filter:var(--scene-filter)}}
+  @media(max-width:760px){& .sk-info::after{filter:var(--scene-filter)}}
+ }
  &[data-light="dawn"]{--daily-light:linear-gradient(#16274670,#85495629 48%,transparent 85%)}
  &[data-light="asr"]{--daily-light:linear-gradient(#15356319,#f598361a 62%,transparent)}
  &[data-light="sunset"]{--daily-light:linear-gradient(#26163769,#cb581e35 50%,#2712254d)}
@@ -249,7 +258,7 @@ html.art-wc #dailyCardSection .daily-card::after {
   & .sk-bg::before,& .sk-bg::after{display:none}
   & .sk-info{min-height:0}
   & .sk-info::after{
-   content:"";order:9;align-self:center;flex:none;width:100vw;
+   content:"";order:9;align-self:center;flex:none;width:calc(100% + 2 * var(--s18,var(--s16)));
    aspect-ratio:1 / var(--wide-ratio,.6);
    background:var(--daily-light),var(--wide-image) center/contain no-repeat;
    mask-image:linear-gradient(transparent,black min(12%,var(--wide-top,0)*100%),black max(90%,var(--wide-base,1)*100%),transparent)

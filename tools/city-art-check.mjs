@@ -28,7 +28,7 @@ const cases = [
   ['حائل الضهر', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'rj', 'day'],
   ['حائل بالليل', { city: 'geo', pick: 1, countryCode: 'SA', lat: 27.51, lng: 41.72, tz: 'Asia/Riyadh' }, 'rj', 'night'],
   ['الشارقة', { city: 'geo', pick: 1, countryCode: 'AE', lat: 25.3463, lng: 55.4209, tz: 'Asia/Dubai' }, 'ae', 'day'],
-  ['الدمام بتحديد الموقع', { city: 'geo', pick: 0, countryCode: null, lat: 26.4207, lng: 50.0888, tz: 'Asia/Riyadh' }, 'rk', 'night'],
+  ['الدمام بتحديد الموقع', { city: 'geo', pick: 0, countryCode: null, lat: 26.4207, lng: 50.0888, tz: 'Asia/Riyadh' }, 'jd', 'night'],
   ['مكة المكرمة', { city: 'geo', pick: 1, countryCode: 'SA', lat: 21.3891, lng: 39.8579, tz: 'Asia/Riyadh' }, 'mk', 'day'],
   ['مكة المكرمة بالليل', { city: 'geo', pick: 1, countryCode: 'SA', lat: 21.3891, lng: 39.8579, tz: 'Asia/Riyadh' }, 'n/mk', 'night'],
   ['المدينة المنورة', { city: 'geo', pick: 1, countryCode: 'SA', lat: 24.5247, lng: 39.5692, tz: 'Asia/Riyadh' }, 'md', 'day'],
@@ -132,7 +132,7 @@ const hit = await page.evaluate(() => {
 });
 fails.push(...hit);
 /* اسم المسجد جنب المدينة: بمدينته لو غير مدينة المستخدم، ومن غيرها لو نفس المدينة، والكعبة لأي بلد من غير صورة */
-for (const [name, countryCode, lat, lng, want] of [['الرياض', 'SA', 24.71, 46.67, 'جامع الملك خالد'], ['تبوك', 'SA', 28.38, 36.56, 'جامع الوالدين'], ['الدمام', 'SA', 26.42, 50.09, 'جامع مطار الملك خالد، الرياض'], ['مكة المكرمة', 'SA', 21.42, 39.82, 'المسجد الحرام'], ['أثينا', 'GR', 37.98, 23.73, 'مسجد الفتحية'], ['يريفان', 'AM', 40.18, 44.51, 'المسجد الحرام، مكة المكرمة']]) {
+for (const [name, countryCode, lat, lng, want] of [['الرياض', 'SA', 24.71, 46.67, 'جامع الملك خالد'], ['تبوك', 'SA', 28.38, 36.56, 'جامع الوالدين'], ['الدمام', 'SA', 26.42, 50.09, 'مسجد الرحمة، جدة'], ['مكة المكرمة', 'SA', 21.42, 39.82, 'المسجد الحرام'], ['أثينا', 'GR', 37.98, 23.73, 'مسجد الفتحية'], ['يريفان', 'AM', 40.18, 44.51, 'المسجد الحرام، مكة المكرمة']]) {
   await page.evaluate(s => { __nowH = () => 12.6; Object.assign(P, { city: 'geo', pick: 1 }, s); savePrayer(); }, { name, countryCode, lat, lng });
   await page.waitForTimeout(600);
   const shown = await page.evaluate(() => { const b = document.querySelector('#skyCard .sk-msj'); return b.hidden ? '' : b.textContent; });
@@ -240,13 +240,14 @@ await page.setViewportSize({ width: 1440, height: 900 });
 for (const [name, countryCode, lat, lng] of [['الرياض', 'SA', 24.71, 46.67], ['الدوحة', 'QA', 25.3, 51.5], ['إسطنبول', 'TR', 41, 29], ['مكة المكرمة', 'SA', 21.42, 39.82], ['المنامة', 'BH', 26.2, 50.6]]) for (const h of [12.6, 23]) {
   await page.evaluate(([s, h]) => { __nowH = () => h; Object.assign(P, { city: 'geo', pick: 1 }, s); savePrayer(); }, [{ name, countryCode, lat, lng }, h]);
   await page.waitForTimeout(500);
-  const [top, seen] = await page.evaluate(() => {
-    const card = document.getElementById('skyCard'), at = k => +card.style.getPropertyValue(card.dataset.panorama ? k.replace("--","--wide-") : k), st = getComputedStyle(card.querySelector('.sk-bg'), '::after');
-    const y = parseFloat(st.backgroundPosition.split(',').pop().trim().split(' ')[1]), hh = parseFloat(st.backgroundSize.split(',').pop().trim().split(' ')[1]), room = card.querySelector('.sk-info').offsetHeight;
-    const a = y + hh * at('--top'), b = y + hh * at('--base');
-    return [a / room, (Math.min(b, room) - Math.max(a, 0)) / Math.min(b - a, room)];
+  await page.waitForSelector('#skyCard[data-panorama]');
+  const fit = await page.evaluate(() => {
+    const card=document.querySelector('#skyCard'), box=s=>card.querySelector(s).getBoundingClientRect();
+    const b=box('.sk-bg'), t=box('.sk-info');
+    return Math.abs(b.height - b.width*Number(card.style.getPropertyValue('--wide-ratio'))) < 1 &&
+      (b.right<=t.left+1 || t.bottom<=b.top+1) && b.bottom<=box('#homeAlerts').top+1;
   });
-  if (!(top >= 0 && top < .5 && seen > .85)) fails.push(`البنر العريض في ${name} الساعة ${h}: راس المسجد عند ${top.toFixed(2)} والباين منه ${seen.toFixed(2)}`);
+  if(!fit) fails.push('صورة المسجد خارج الإطار في '+name+' الساعة '+h);
 }
 await page.setViewportSize({ width: 393, height: 851 });
 /* كل صورة في فهرس «مساجد العالم» موجودة ومعاها اسم مصورها ورخصتها، وكل صورة بيستخدمها الكارت ليها بيانات في الفهرس */
