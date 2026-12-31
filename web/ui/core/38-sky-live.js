@@ -371,6 +371,37 @@
  }
  /* اسم المسجد اللي في الصورة جنب المدينة، ومعاه مدينته لو مش مدينة المستخدم. الضغط عليه بيفتحه في «مساجد العالم» */
  var wanted = "";
+ // Sample only the decoded local photograph. Never stretch the architecture.
+ function skyPalette(image, card, light, dayShot) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 12; canvas.height = 2;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  for (let y = 0; y < 2; y++) ctx.drawImage(image, 0, y * (image.naturalHeight - 3), image.naturalWidth, 3, 0, y, 12, 1);
+  const pixel = ctx.getImageData(0, 0, 12, 2).data;
+  const tones = {
+   day: [122,191,244,.0], asr:[21,53,99,.10], dawn:[22,39,70,.44],
+   sunset:[38,22,55,.41], night:[6,21,43,dayShot ? .74 : .2]
+  };
+  const tint = tones[light] || tones.day;
+  const edge = (start, mix) => [0,1,2].map(channel => {
+   let sum = 0;
+   for (let i = start; i < start+12; i++) sum += pixel[i*4+channel];
+   return Math.round(sum/12*(1-mix)+tint[channel]*mix);
+  });
+  const sky = edge(0,tint[3]), ground = edge(12,light==="night" && dayShot ? .47 : 0);
+  const rgb = values => "rgb("+values.join(",")+")";
+  card.style.setProperty("--sky-seam",rgb(sky));
+  card.style.setProperty("--court",rgb(ground));
+  // Pick ink by relative luminance, including overcast and dark daytime skies.
+  const linear = sky.map(v=>v<=10 ? v/3294.6 : ((v/255+.055)/1.055)**2.4);
+  const luminance = .2126*linear[0]+.7152*linear[1]+.0722*linear[2];
+  const bright = card.hasAttribute("data-sharjah") ? light==="day" || light==="asr" : luminance>.21;
+  const zenith = bright ? [132,196,245] : light==="sunset" ? [97,55,74] : [15,42,83];
+  const top = sky.map((c,i)=>Math.round(.62*c+.38*zenith[i]));
+  card.style.setProperty("--sky-high",rgb(top));
+  card.style.setProperty("--sky-ink",bright ? "#09253c" : "#fff5df");
+ }
  let panoramaFailed = false;
  function retryPanorama() {
   if (!panoramaFailed) return;
@@ -387,6 +418,7 @@
   const card = document.getElementById("skyCard");
   panoramaFailed = false;
   delete card.dataset.rahma;
+  delete card.dataset.sharjah;
   delete card.dataset.panorama;
   delete card.dataset.wideDay;
   delete card.dataset.framed;
@@ -415,26 +447,30 @@
      // The same exposure is used at every viewport width. Keep gallery pins photographic.
      const rahma = x.id === "jd" && !own.pinned;
      const exposure = light === "night" || light === "dawn" ? "night" : "day";
-     const src = rahma ? "/art/rahma-" + exposure + ".webp" : "/masajid/w/" + wide.id + ".webp";
+     const sharjah = x.id === "ae" && !own.pinned;
+     const src = sharjah ? "/art/sharjah-" + exposure + ".webp" : rahma ? "/art/rahma-" + exposure + ".webp" : "/masajid/w/" + wide.id + ".webp";
      image.src = src;
      image.decode().then(() => {
       if (key !== wanted) return;
       card.style.setProperty("--wide-image", 'url("' + src + '")');
       card.style.setProperty("--wide-y", (wide.y || 50) + "%");
+      card.toggleAttribute("data-sharjah",sharjah);
+      skyPalette(image, card, light, !rahma && !sharjah && wide === x.wide.day);
+      if (sharjah) b.setAttribute("aria-label","تصوّر فني لمسجد الشارقة الكبير، افتح الصورة الأصلية في مساجد العالم");
       card.dataset.panorama = wide.id;
       if (rahma) {
        card.dataset.rahma = exposure;
        b.setAttribute("aria-label", "تصوّر فني لمسجد الرحمة، افتح الصورة الأصلية في مساجد العالم");
       }
-      if (wide.relit) b.setAttribute("aria-label", "تصوّر نهاري لـ" + b.textContent + "، افتح الصورة الأصلية في مساجد العالم");
+      if (!sharjah && wide.relit) b.setAttribute("aria-label", "تصوّر نهاري لـ" + b.textContent + "، افتح الصورة الأصلية في مساجد العالم");
       if (!rahma && wide.extended) card.dataset.extended = "true";
-      if (!rahma && wide === x.wide.day) card.dataset.wideDay = "true";
+      if (!sharjah && !rahma && wide === x.wide.day) card.dataset.wideDay = "true";
       const ratio = image.naturalHeight / image.naturalWidth;
       card.style.setProperty("--wide-ratio", ratio);
       if (wide.at || rahma) {
        card.dataset.framed = "true";
-       card.style.setProperty("--wide-top", rahma ? .18 : wide.at[0] / 100);
-       card.style.setProperty("--wide-base", rahma ? .79 : wide.at[1] / 100);
+       card.style.setProperty("--wide-top", sharjah ? .61 : rahma ? .18 : wide.at[0] / 100);
+       card.style.setProperty("--wide-base", sharjah ? .91 : rahma ? .79 : wide.at[1] / 100);
       }
      }).catch(() => { if (key === wanted) panoramaFailed = true; });
     }
