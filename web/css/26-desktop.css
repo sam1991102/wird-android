@@ -238,11 +238,11 @@
      }
      & .sk-bg::after{
       inset:0;background-position:center,center;background-size:100% 100%,100% 100%;
-      mask-image:linear-gradient(transparent,black min(6%,var(--wide-top,0)*100%),black max(90%,var(--wide-base,1)*100%),transparent)
+      mask-image:linear-gradient(transparent,black clamp(3%,var(--wide-top,0)*100%,12%),black max(90%,var(--wide-base,1)*100%),transparent)
      }
      & .sk-info{
       grid-column:1;grid-row:1;min-height:0;align-content:center;
-      background:linear-gradient(var(--sky-high) 0% 57%,var(--sky-seam));
+      background:linear-gradient(var(--sky-high) 0%,var(--sky-seam));
       grid-template-columns:1fr 1fr;gap:var(--s6);padding:var(--s12) var(--side)
      }
      & .sk-day,& .sk-dates{flex-direction:row;align-items:center;gap:var(--s8)}

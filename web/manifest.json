@@ -5343,6 +5343,30 @@
    "type": "image/webp"
   },
   {
+   "name": "art/makkah-evening.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/medina-evening.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/hassan-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/hassan-night.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/khalid-day.webp",
+   "type": "image/webp"
+  },
+  {
+   "name": "art/khalid-night.webp",
+   "type": "image/webp"
+  },
+  {
    "name": "art/sharjah-day.webp",
    "type": "image/webp"
   },
