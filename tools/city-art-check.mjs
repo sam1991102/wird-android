@@ -70,7 +70,7 @@ for (const light of ['dawn','day','asr','sunset','night']) {
     const img = new Image();
     img.src = '/art/kk-sky-'+light+'.webp';
     await img.decode();
-    if (!bg.getPropertyValue('--home-light').includes(img.getAttribute('src')) || !getComputedStyle(document.querySelector('#skyCard .sk-info'),'::after').backgroundImage.includes('/masajid/w/') || bg.backgroundBlendMode.includes('multiply') || bg.filter !== 'none') throw Error(light+' artwork not displayed');
+    if (!bg.getPropertyValue('--home-light').includes(img.getAttribute('src')) || !getComputedStyle(document.querySelector('#skyCard .sk-bg'),'::after').backgroundImage.includes('/art/khalid-'+(['night','dawn'].includes(light)?'night':'day')+'.webp') || bg.backgroundBlendMode.includes('multiply') || bg.filter !== 'none') throw Error(light+' artwork not displayed');
   },light);
 }
 // A wider phone used to crop the Riyadh facade behind the action button.
@@ -81,7 +81,8 @@ for (const [width,height] of [[320,520],[483,852]]) {
     const info = card.querySelector('.sk-info');
     const style = getComputedStyle(info,'::after');
     const base = parseFloat(style.getPropertyValue('--wide-base'));
-    const facade = card.querySelector('.sk-pl').getBoundingClientRect().top - parseFloat(style.height)*(1-base);
+    const photo = getComputedStyle(card.querySelector('.sk-bg'),'::after');
+    const facade = card.querySelector('.sk-bg').getBoundingClientRect().bottom - parseFloat(photo.bottom) - parseFloat(photo.height)*(1-base);
     return card.querySelector('.da-go').getBoundingClientRect().top - facade;
   });
   if (!(clearance > 0)) fails.push('Riyadh facade obscured at ' + width);
@@ -101,7 +102,8 @@ for (const [city, countryCode, id] of [['makkah','SA','mk'],['madinah','SA','md'
       if(card.dataset.light!==light)return false;
       if(card.dataset.mosque!==id || !card.dataset.panorama)return false;
       const photo=getComputedStyle(card.querySelector('.sk-info'),'::after');
-      const path=id==='jd'?'/art/rahma-'+(['night','dawn'].includes(light)?'night':'day')+'.webp':'/masajid/w/'+card.dataset.panorama+'.webp';
+      const evening=['dawn','sunset','night'].includes(light);
+      const path=evening && (id==='mk'||id==='md')?'/art/'+(id==='mk'?'makkah':'medina')+'-evening.webp':id==='jd'?'/art/rahma-'+(['night','dawn'].includes(light)?'night':'day')+'.webp':'/masajid/w/'+card.dataset.panorama+'.webp';
       if(!photo.backgroundImage.includes(path)||parseFloat(photo.height)<=0)return false;
       const bg=card.querySelector('.sk-bg');
       if(['mk','md','js2'].includes(id)) return card.dataset.scene==='series' && getComputedStyle(bg).getPropertyValue('--home-light').includes('/art/'+id+'-sky-'+light+'.webp');
@@ -154,9 +156,9 @@ for (const width of [768,1024,1152,1440,1800]) {
     const box=s=>card.querySelector(s).getBoundingClientRect();
     return box('.sk-meta').top >= box('.sk-cd').bottom &&
       box('.da-go').right <= box('.da-labels').left &&
-      getComputedStyle(card.querySelector('.sk-bg'),'::after').backgroundImage.includes('/masajid/w/kk.webp') &&
-      getComputedStyle(card.querySelector('.sk-bg'),'::after').backgroundImage.includes('linear-gradient') &&
-      card.dataset.wideDay === 'true' &&
+      getComputedStyle(card).backgroundImage.includes('/art/khalid-night.webp') &&
+      getComputedStyle(card).backgroundImage.includes('linear-gradient') &&
+      card.dataset.khalid === 'night' &&
       document.body.scrollWidth <= innerWidth;
   });
   if (!ok) fails.push('Wide daily card at '+width);
@@ -244,7 +246,7 @@ for (const [name, countryCode, lat, lng] of [['الشارقة', 'AE', 25.3463, 5
   const fit = await page.evaluate(() => {
     const card=document.querySelector('#skyCard'), box=s=>card.querySelector(s).getBoundingClientRect();
     const b=box('.sk-bg'), t=box('.sk-info');
-    const ratio = card.hasAttribute('data-sharjah') ? .5 : Number(card.style.getPropertyValue('--wide-ratio'));
+    const ratio = card.hasAttribute('data-khalid') ? 1/2.25 : card.hasAttribute('data-sharjah') ? .5 : Number(card.style.getPropertyValue('--wide-ratio'));
     return Math.abs(b.height - b.width*ratio) < 1 &&
       (Math.abs(b.width-card.clientWidth)<2 && t.bottom<=b.top+1) && b.bottom<=box('#homeAlerts').top+1;
   });

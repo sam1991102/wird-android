@@ -1,13 +1,13 @@
 /* Light falls from the sky. Keep original detail and avoid lateral fades.
    A fixed gallery choice and pre-lit mobile scenes keep their own exposure. */
 #skyCard[data-light]{
- --night-from-day:linear-gradient(#06152bbd,#10285364 52%,#06172b78);
+ --night-from-day:linear-gradient(#06152bbd,#10285345 52%,#06172b4d);
  --daily-light:linear-gradient(transparent,transparent);
  --scene-filter:none;
  &[data-light="dawn"]{--scene-filter:brightness(.87) saturate(1.08)}
- &[data-light="asr"]{--scene-filter:sepia(.12) saturate(1.14)}
+ &[data-light="asr"]{--scene-filter:sepia(.18) saturate(1.24)}
  &[data-light="sunset"]{--scene-filter:sepia(.2) saturate(1.22) brightness(.92)}
- &[data-light="night"][data-wide-day]{--scene-filter:brightness(.98) contrast(1.07)}
+ &[data-light="night"][data-wide-day]{--scene-filter:contrast(1.12) saturate(1.16)}
  &[data-panorama]:not([data-rahma]){
   @media(min-width:761px){& .sk-bg::after{filter:var(--scene-filter)}}
   @media(max-width:760px){& .sk-info::after{filter:var(--scene-filter)}}
@@ -153,7 +153,7 @@ html.art-wc #dailyCardSection .daily-card::after {
    -webkit-backdrop-filter:blur(var(--sky-blur,0px))!important;backdrop-filter:blur(var(--sky-blur,0px))!important;
   }
   &.dark body .topbar.tb2{--sky-bar:var(--deep)}
-  &:not(.st-open,.wp-open) .tb2 :is(.icon-btn,.tb-inst){--btn-fill:#ffffff17;--btn-ink:var(--on-dark);background-color:var(--btn-fill)}
+  &:not(.st-open,.wp-open) .tb2 :is(.icon-btn,.tb-inst){--btn-fill:#0b304fb5;--btn-ink:var(--on-dark);background-color:var(--btn-fill)}
   & main #skyCard.sky-card{margin-top:calc(-1 * var(--sky-inset))!important;padding-top:var(--sky-inset)}
   & #skyCard .sk-wx{top:calc(var(--sky-inset) + var(--s16))}
   & #skyCard .sk-scene{top:var(--sky-inset)}
@@ -251,6 +251,57 @@ html.art-wc[data-view="home"] main #skyCard.w-sky[data-landmark="photo"][data-pa
   color:var(--sky-ink)!important;text-shadow:none!important
  }
  & .sk-info{text-shadow:none}
+ & .sk-info :is(.sk-city,.sk-msj,.sk-period,.sk-third,.sk-dates small){opacity:1}
+ & .sk-info .sk-next.sk-x-on .sk-x-n small{font-size:var(--t-md);font-weight:600}
+ & .sk-info :is(.sk-msj,.sk-city,.sk-third,.sk-meta,.sk-pl,.sk-x-n small,.sk-dates small,.sk-dates b){
+  opacity:1;font-size:var(--t-md);font-weight:600
+ }
+ & .sk-info .sk-x-t::before{border-color:currentColor;opacity:.48}
+ & .sk-wx{background:#102f48cc}
+ &[data-haram-photo]{--scene-filter:none}
+ &[data-haram-photo][data-light="night"]{--daily-light:linear-gradient(#06152b33,transparent 28%)}
+ &[data-haram-photo="medina"] :is(.sk-bg,.sk-info)::after{
+  background-size:100% 100%,100% auto;background-position:center,center 24%
+ }
+ &:is([data-mosque="rk"],[data-mosque="sd2"],[data-mosque="kw2"],[data-mosque="et2"],[data-mosque="lb"],[data-mosque="ug"],[data-mosque="ke"],[data-mosque="romania"],[data-mosque="ly"],[data-mosque="montenegro"],[data-mosque="tn"],[data-mosque="italy"],[data-mosque="km"],[data-mosque="poland"],[data-mosque="yt"],[data-mosque="lithuania"],[data-mosque="kg"],[data-mosque="pl2"],[data-mosque="mv"],[data-mosque="kz"],[data-mosque="zm"],[data-mosque="denmark"],[data-mosque="es2"],[data-mosque="gh2"],[data-mosque="bw"],[data-mosque="za"],[data-mosque="myanmar"],[data-mosque="cambodia"],[data-mosque="japan"],[data-mosque="pr"],[data-mosque="argentina"],[data-mosque="pe"]){
+  --scene-filter:contrast(1.09) saturate(1.16);
+  &[data-light="night"][data-wide-day]{--night-light:linear-gradient(#08193199,#20386235 55%,#05142755)}
+  &[data-light="asr"]{--scene-filter:contrast(1.1) sepia(.14) saturate(1.25)}
+  &[data-light="dawn"]{--scene-filter:contrast(1.08) saturate(1.14)}
+  &[data-light="sunset"]{--scene-filter:contrast(1.12) saturate(1.24)}
+  & :is(.sk-bg,.sk-info)::after{background-size:100% 100%,var(--frame-size,100%) auto;background-position:center,var(--frame-focus,50%) var(--frame-y,50%)}
+  &[data-mosque="kg"]{--frame-size:165%;--frame-focus:89%;--frame-y:44%}
+  &[data-mosque="romania"]{--frame-size:150%;--frame-focus:80%}
+  &[data-mosque="km"]{--frame-size:160%;--frame-focus:60%}
+  &[data-mosque="sd2"]{--frame-size:135%;--frame-y:6%}
+  &[data-mosque="rk"]{--frame-size:104%;--frame-y:100%}
+  &[data-mosque="bw"]{--frame-size:120%;--frame-y:38%}
+  &[data-mosque="poland"]{--frame-size:118%}
+ }
+ &:is([data-khalid],[data-hassan]){
+  --sky-ink:#fff9ed;
+  --scene-filter:none;
+  --daily-light:linear-gradient(#051d4277,transparent 60%);
+  &[data-light="asr"]{--daily-light:linear-gradient(#291a3b96,#f096341c 75%,transparent)}
+  &[data-light="sunset"]{--daily-light:linear-gradient(#371c44d9,#fc8f384d 65%,#42150944)}
+  &[data-light="dawn"]{--daily-light:linear-gradient(#35478088,#ed928531 60%,transparent)}
+  & .sk-info{background:none}
+  @media(min-width:761px){
+   background:var(--daily-light),var(--wide-image) center bottom/cover no-repeat;
+   & .sk-bg{aspect-ratio:2.25;background:none}
+   & .sk-bg::after{display:none}
+  }
+  @media(max-width:760px){
+   & .sk-bg{background:linear-gradient(var(--sky-seam) 0% 55%,var(--court) 82%)}
+   & .sk-bg::after{display:block;content:"";position:absolute;inset:auto 0 36px;height:100vw;background:var(--daily-light),var(--wide-image) center/cover no-repeat;mask-image:linear-gradient(transparent,black 24% 94%,transparent)}
+   & .sk-info::after{aspect-ratio:2.2;background:none;mask:none}
+  }
+ }
+
+ &[data-hassan]{
+  @media(min-width:761px){& .sk-bg{aspect-ratio:1.36}}
+  @media(max-width:760px){& .sk-info::after{aspect-ratio:1.35}}
+ }
  &[data-sharjah]{
   background:var(--daily-light),var(--wide-image) center bottom/cover no-repeat;
   & .sk-bg,& .sk-info{background:none}
@@ -258,7 +309,7 @@ html.art-wc[data-view="home"] main #skyCard.w-sky[data-landmark="photo"][data-pa
  }
  @media(max-width:760px){
   &[data-wide-day]{--night-light:var(--night-from-day)}
-  & .sk-bg{background:linear-gradient(var(--sky-high) 0% 32%,var(--sky-seam) 48% 70%,var(--court) 86%);filter:none}
+  & .sk-bg{background:linear-gradient(var(--sky-high) 0%,var(--sky-seam) 51% 70%,var(--court) 86%);filter:none}
   & .sk-bg::before,& .sk-bg::after{display:none}
   & .sk-info{min-height:0}
   & .sk-pl{order:8;margin:12px auto 20px}
@@ -266,7 +317,7 @@ html.art-wc[data-view="home"] main #skyCard.w-sky[data-landmark="photo"][data-pa
    content:"";order:9;align-self:center;flex:none;width:calc(100% + 2 * var(--s18,var(--s16)));
    aspect-ratio:1 / var(--wide-ratio,.6);
    background:var(--daily-light),var(--wide-image) center/contain no-repeat;
-   mask-image:linear-gradient(transparent,black min(6%,var(--wide-top,0)*100%),black max(92%,var(--wide-base,1)*100%),transparent)
+   mask-image:linear-gradient(transparent,black clamp(3%,var(--wide-top,0)*100%,12%),black max(92%,var(--wide-base,1)*100%),transparent)
   }
   & #homeAlerts{background:none}
   &[data-sharjah]{
