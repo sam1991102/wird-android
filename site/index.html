@@ -1,0 +1,17 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>وِرد · مراجعة المساجد</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#12392f;font:16px system-ui;text-align:center}main{max-width:720px;padding:12px;margin:auto}header,nav,footer{display:flex;align-items:center;gap:4px;justify-content:space-between}h1{font-size:20px;margin:4px 0 10px}small,p{color:#556b64;font-size:13px}select,button,a{background:white;border:1px solid #dddcd5;border-radius:13px;color:inherit;font:inherit;padding:8px;min-height:44px}select{width:100%;margin-bottom:8px}nav{margin-bottom:6px}nav button{flex:1;padding:3px;font-size:14px}button[aria-pressed=true]{background:#11654a;color:white}img{max-width:100%;display:block;margin:auto;border-radius:10px}a{display:block;padding:0;background:none;border:0}footer{margin:12px auto;max-width:480px}footer button{flex:1;font-size:14px}p{margin:6px}button{cursor:pointer}
+</style><main><header><h1>وِرد · معاينة المساجد</h1><small id="count"></small></header><select aria-label="المسجد" id="mosque"></select><nav id="time"></nav><nav id="size"></nav><p id="note"></p></main>
+<a id="full" target="_blank" rel="noopener"><img id="photo" alt="جارٍ التحميل"></a>
+<footer><button id="prev">السابق</button><button id="share">مشاركة اللقطة</button><button id="next">التالي</button></footer><p>اضغط الصورة لتكبيرها. الأوقات تجريبية لمراجعة التصميم فقط.</p>
+<script src="list.js"></script><script>
+const $=id=>document.getElementById(id), phases=['dawn','day','asr','sunset','night'];
+items.forEach(([id,n,c])=>$('mosque').add(new Option(c+' · '+n,id)));
+let i,t,w;
+function nav(id,names,action){names.forEach((s,j)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>{action(j);draw()};$(id).append(b)})}
+nav('time',['الفجر','النهار','العصر','الغروب','الليل'],j=>t=j);nav('size',['الموبايل · ٣٩٠','الويب · ١٢٨٠'],j=>w=j);
+function draw(){let [id,n]=items[i];$('mosque').value=id;$('count').textContent=(i+1)+' / '+items.length;for(let [k,v] of [['time',t],['size',w]])Array.from($(k).children).forEach((b,j)=>b.setAttribute('aria-pressed',j===v));
+let path=id+'-'+phases[t]+'-'+(w?1280:390)+'.jpg';$('photo').alt=n;$('full').href=path;$('photo').src=path;$('note').textContent=id==='ma2'?'تصوّر مولّد لمسجد الحسن الثاني':'معاينة الإضاءة على الصورة الفوتوغرافية';history.replaceState(null,'','#'+path.slice(0,-4))}
+function load(){let [a,b,c]=location.hash.slice(1).split('-');i=items.findIndex(x=>x[0]===(a||'ma2'));if(i<0)i=0;t=phases.indexOf(b);if(t<0)t=1;w=+(c==='1280');draw()}
+$('mosque').onchange=e=>{i=e.target.selectedIndex;draw()};$('prev').onclick=()=>{i=(i+32)%33;draw()};$('next').onclick=()=>{i=(i+1)%33;draw()};$('share').onclick=async()=>{try{if(navigator.share)await navigator.share({url:location.href});else{await navigator.clipboard.writeText(location.href);$('share').textContent='تم النسخ';setTimeout(()=>$('share').textContent='مشاركة اللقطة',1600)}}catch{}};onhashchange=load;load()
+</script></html>
