@@ -50,7 +50,14 @@ const cases = [
 ];
 const real = await page.evaluate(() => { window.__h0 = __nowH; return typeof __nowH; }); if (real !== 'function') fails.push('__nowH مش موجودة');
 for (const [name, state, want, at] of cases) {
-  const got = await page.evaluate(([s, at]) => { __nowH = at ? () => ({ day: 12.6, night: 23.5 })[at] : window.__h0; P = Object.assign({}, P, { name: 'x' }, s); savePrayer(); const c = document.getElementById('skyCard'); return new Promise(r => setTimeout(() => r({ art: c.dataset.landmark === 'photo' ? /masajid\/([\w\/-]+)\.webp/.exec(c.style.getPropertyValue('--prayer-art'))?.[1] : c.dataset.landmark || (c.dataset.region ? 'region-' + c.dataset.region : ''), url: getComputedStyle(c).getPropertyValue(c.style.getPropertyValue('--prayer-art') ? '--prayer-art' : '--landmark-day') }), 250)); }, [state, at]);
+  await page.evaluate(([s, at]) => { __nowH = at ? () => ({ day: 12.6, night: 23.5 })[at] : window.__h0; P = Object.assign({}, P, { name: 'x' }, s); savePrayer(); }, [state, at]);
+  const result = await page.waitForFunction(expected => {
+    const c = document.getElementById('skyCard');
+    const current = { art: c.dataset.landmark === 'photo' ? /masajid\/([\w\/-]+)\.webp/.exec(c.style.getPropertyValue('--prayer-art'))?.[1] : c.dataset.landmark || (c.dataset.region ? 'region-' + c.dataset.region : ''), url: getComputedStyle(c).getPropertyValue(c.style.getPropertyValue('--prayer-art') ? '--prayer-art' : '--landmark-day') };
+    return current.art === expected && current;
+  }, want, { timeout: 5000 }).catch(error => { throw new Error(name + ": " + want + " — " + error.message); });
+  const got = await result.jsonValue();
+  await result.dispose();
   if (got.art !== want) fails.push(`${name}: المتوقع ${want} والظاهر ${got.art || 'من غير صورة'}`);
   const file = /url\(["']?([^"')]+)/.exec(got.url)?.[1];
   if (!file || !(await page.evaluate(u => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = u; }), file))) fails.push(`${name}: الصورة ${file} مش بتتحمّل`);

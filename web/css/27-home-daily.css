@@ -153,7 +153,7 @@ html.art-wc #dailyCardSection .daily-card::after {
    -webkit-backdrop-filter:blur(var(--sky-blur,0px))!important;backdrop-filter:blur(var(--sky-blur,0px))!important;
   }
   &.dark body .topbar.tb2{--sky-bar:var(--deep)}
-  &:not(.st-open,.wp-open) .tb2 :is(.icon-btn,.tb-inst){--btn-fill:#0b304fb5;--btn-ink:var(--on-dark);background-color:var(--btn-fill)}
+  &:not(.st-open,.wp-open) .tb2 :is(.icon-btn,.tb-inst){--sky-control-fill:#0b304fb5;--btn-fill:var(--sky-control-fill);--btn-ink:var(--on-dark);background-color:var(--btn-fill)}
   & main #skyCard.sky-card{margin-top:calc(-1 * var(--sky-inset))!important;padding-top:var(--sky-inset)}
   & #skyCard .sk-wx{top:calc(var(--sky-inset) + var(--s16))}
   & #skyCard .sk-scene{top:var(--sky-inset)}
