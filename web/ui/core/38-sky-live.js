@@ -415,26 +415,34 @@
  }
  window.addEventListener("online", retryPanorama);
  matchMedia("(min-width: 761px)").addEventListener("change", retryPanorama);
+ let cardForMosque;
  function nameMosque(own, light) {
   var b = document.querySelector("#skyCard .sk-msj"),
    key = own ? own.url + "|" + !!own.pinned + "|" + light + "|" + own.shot + "|" + P.name : "";
-  if (!b || (key === wanted && (!key || b.dataset.k === key))) return;
+  if (!b || (key === wanted && cardForMosque === b)) return;
   if (own && !window.__masajid) return;
   const card = document.getElementById("skyCard");
+  const sameMosque = cardForMosque === b && b.dataset.mosqueId === own?.id;
+  cardForMosque = b;
   panoramaFailed = false;
-  delete card.dataset.rahma;
-  delete card.dataset.sharjah;
-  delete card.dataset.khalid;
-  delete card.dataset.hassan;
-  delete card.dataset.haramPhoto;
-  delete card.dataset.panorama;
-  delete card.dataset.wideDay;
-  delete card.dataset.framed;
-  delete card.dataset.extended;
-  card.style.removeProperty("--wide-image");
-  for (const prop of ["--wide-y", "--wide-top", "--wide-base", "--wide-ratio"]) card.style.removeProperty(prop);
   wanted = key;
-  b.hidden = true;
+  function clearPanorama() {
+   delete card.dataset.rahma;
+   delete card.dataset.sharjah;
+   delete card.dataset.khalid;
+   delete card.dataset.hassan;
+   delete card.dataset.haramPhoto;
+   delete card.dataset.panorama;
+   delete card.dataset.wideDay;
+   delete card.dataset.framed;
+   delete card.dataset.extended;
+   card.style.removeProperty("--wide-image");
+   for (const prop of ["--wide-y", "--wide-top", "--wide-base", "--wide-ratio"]) card.style.removeProperty(prop);
+  }
+  if (!sameMosque) {
+   clearPanorama();
+   b.hidden = true;
+  }
   if (!own) return;
   window
    .__masajid()
@@ -464,6 +472,7 @@
      image.src = src;
      image.decode().then(() => {
       if (key !== wanted) return;
+      clearPanorama();
       card.style.setProperty("--wide-image", 'url("' + src + '")');
       card.style.setProperty("--wide-y", (wide.y || 50) + "%");
       card.toggleAttribute("data-sharjah",sharjah);
@@ -494,9 +503,10 @@
        card.style.setProperty("--wide-base", khalid || hassan ? .87 : haram ? .82 : sharjah ? .91 : rahma ? .79 : wide.at[1] / 100);
       }
      }).catch(() => { if (key === wanted) panoramaFailed = true; });
-    }
+    } else clearPanorama();
     b.textContent = x.n + ((P.name + x.n).indexOf(x.p) >= 0 ? "" : "، " + x.p);
     b.dataset.k = key;
+    b.dataset.mosqueId = own.id;
     b.setAttribute("aria-label", "صورة " + b.textContent + "، افتحها في مساجد العالم");
     b.onclick = function () {
      __openMasajid(x.id, own.url);
@@ -574,22 +584,27 @@
   return "";
  }
  // Only display a decoded image. Ignore completions for cities the user left.
- var pendingPhoto;
+ var pendingPhoto, visiblePhoto;
  function readyPhoto(shot) {
-  if (!shot) {pendingPhoto = null; return null;}
-  if (pendingPhoto?.url === shot.url) return pendingPhoto.height ? {...shot, height:pendingPhoto.height} : null;
+  if (!shot) {pendingPhoto = visiblePhoto = null; return null;}
+  if (visiblePhoto?.url === shot.url) {
+   pendingPhoto = null;
+   return {...shot, height:visiblePhoto.height};
+  }
+  const previous = visiblePhoto?.id === shot.id ? visiblePhoto : null;
+  if (pendingPhoto?.url === shot.url) return previous;
   const image = new Image();
   image.fetchPriority = "high";
   const request = pendingPhoto = {url:shot.url, height:0};
   image.src = shot.url;
   image.decode().then(() => {
    if (pendingPhoto !== request) return;
-   request.height = 100 * image.naturalHeight / image.naturalWidth;
+   visiblePhoto = {...shot, height:100 * image.naturalHeight / image.naturalWidth};
    paintSky(true);
   }).catch(() => {
    if (pendingPhoto === request) pendingPhoto = null;
   });
-  return null;
+  return previous;
  }
  window.addEventListener("wird-masajid-ready", () => paintSky(true));
  var lastSky = -1;

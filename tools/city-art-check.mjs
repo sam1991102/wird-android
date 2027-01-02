@@ -254,7 +254,8 @@ for (const [name, countryCode, lat, lng] of [['الشارقة', 'AE', 25.3463, 5
     const card=document.querySelector('#skyCard'), box=s=>card.querySelector(s).getBoundingClientRect();
     const b=box('.sk-bg'), t=box('.sk-info');
     const ratio = card.hasAttribute('data-khalid') ? 1/2.25 : card.hasAttribute('data-sharjah') ? .5 : Number(card.style.getPropertyValue('--wide-ratio'));
-    return Math.abs(b.height - b.width*ratio) < 1 &&
+    const cap = Math.max(230, Math.min(innerHeight * .43, 460));
+    return Math.abs(b.height - Math.min(b.width * ratio, cap)) < 1 &&
       (Math.abs(b.width-card.clientWidth)<2 && t.bottom<=b.top+1) && b.bottom<=box('#homeAlerts').top+1;
   });
   if(!fit) fails.push('صورة المسجد خارج الإطار في '+name+' الساعة '+h);
